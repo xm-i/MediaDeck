@@ -331,6 +331,17 @@ function Set-FileFocus {
   (Get-Element $image -Root $main -Type $types::ListItem).SetFocus()
 }
 
+# 検索の条件を消して、元の一覧に戻す。空の検索欄で Backspace を押すと、1 回目で条件が選ばれ、次で消える
+function Clear-SearchCondition {
+  [System.Windows.Forms.SendKeys]::SendWait('^f')
+  $null = Wait-For '元の一覧' {
+    [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+    Start-Sleep -Milliseconds 500
+    Find-Element $image -Root $main -Type $types::ListItem
+  }
+  Set-FileFocus
+}
+
 # タグ管理で、カテゴリーとその先頭のタグを選ぶ
 $selectTag = {
   # 開いた直後のウィンドウは、マウスのクリックを受け付けないことがあるため、文字を囲む項目を直接選ぶ
@@ -578,14 +589,27 @@ foreach ($theme in $Themes) {
     }
     $null = Wait-For '動画だけの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
     Save-Picture 'main-property-searched' $main
-    # 条件を消して、元の一覧に戻す。空の検索欄で Backspace を押すと、1 回目で条件が選ばれ、次で消える
+    Clear-SearchCondition
+  }
+
+  # はい・いいえのプロパティも、入力せずに一覧から選ぶ
+  Step 'main-property-dialog-boolean' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')
-    $null = Wait-For '元の一覧' {
-      [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+    $null = Enter-SuggestText 'prop.isfavorite'
+    [System.Windows.Forms.SendKeys]::SendWait('{DOWN}{ENTER}')
+    $null = Get-Element $texts['PropertyComparisonDialog.PrimaryButtonText'] -Root $main -Type $types::Button
+    Start-Sleep -Milliseconds 500
+    [System.Windows.Forms.SendKeys]::SendWait(' ')
+    $null = Get-Element $texts['SearchToken_False'] -Type $types::ListItem
+    Save-Picture 'main-property-dialog-boolean' $main
+    # 「いいえ」を選んで確定する
+    foreach ($key in '{DOWN}', '{ENTER}', '{ENTER}') {
+      [System.Windows.Forms.SendKeys]::SendWait($key)
       Start-Sleep -Milliseconds 500
-      Find-Element $image -Root $main -Type $types::ListItem
     }
-    Set-FileFocus
+    $null = Wait-For 'お気に入りではないファイルの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
+    Save-Picture 'main-property-searched-boolean' $main
+    Clear-SearchCondition
   }
 
   # 設定は、左の一覧にあるページをすべて撮る

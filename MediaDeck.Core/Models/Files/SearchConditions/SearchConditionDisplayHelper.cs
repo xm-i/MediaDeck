@@ -202,6 +202,16 @@ public static class SearchConditionDisplayHelper {
 	}
 
 	/// <summary>
+	/// 真偽値のプロパティの値を、画面表示用の名前（はい・いいえ）に変換します。
+	/// </summary>
+	/// <param name="value">値。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示名。</returns>
+	public static string GetBooleanValueDisplayName(bool value, IStringProvider stringProvider) {
+		return stringProvider.GetString(value ? "SearchToken_True" : "SearchToken_False");
+	}
+
+	/// <summary>
 	/// プロパティ検索条件の表示情報を生成します。種類名にプロパティ名、値に「≥ 3」のような比較を入れます。
 	/// </summary>
 	/// <param name="property">プロパティ検索条件。</param>
@@ -264,9 +274,8 @@ public static class SearchConditionDisplayHelper {
 				return StringUtility.LongToFileSize(size);
 			case MediaItemPropertyInputKind.Duration when DurationText.TryParse(raw, out var seconds):
 				return DurationText.Format(seconds);
-		}
-		if (descriptor?.ValueType == typeof(bool) && bool.TryParse(raw, out var flag)) {
-			return stringProvider.GetString(flag ? "SearchToken_True" : "SearchToken_False");
+			case MediaItemPropertyInputKind.Boolean when bool.TryParse(raw, out var flag):
+				return GetBooleanValueDisplayName(flag, stringProvider);
 		}
 		if (descriptor?.ValueType.IsEnum == true) {
 			return GetEnumValueDisplayName(descriptor.ValueType, raw, stringProvider);

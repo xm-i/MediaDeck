@@ -28,7 +28,10 @@ public sealed class PropertyComparisonTemplateSelector : DataTemplateSelector {
 	public DataTemplate? DateTimeTemplate {
 		get; set;
 	}
-	public DataTemplate? EnumTemplate {
+	/// <summary>
+	/// 値を選択肢から選ぶプロパティ（列挙値、はい・いいえ）用のテンプレートを取得または設定します。
+	/// </summary>
+	public DataTemplate? ChoiceTemplate {
 		get; set;
 	}
 
@@ -37,7 +40,7 @@ public sealed class PropertyComparisonTemplateSelector : DataTemplateSelector {
 			return vm.Descriptor.InputKind switch {
 				MediaItemPropertyInputKind.FileSize => this.FileSizeTemplate,
 				MediaItemPropertyInputKind.Duration => this.DurationTemplate,
-				MediaItemPropertyInputKind.Enum => this.EnumTemplate,
+				MediaItemPropertyInputKind.Enum or MediaItemPropertyInputKind.Boolean => this.ChoiceTemplate,
 				MediaItemPropertyInputKind.DateTime => this.DateTimeTemplate,
 				MediaItemPropertyInputKind.Number => this.NumberTemplate,
 				_ => this.StringTemplate,

@@ -49,11 +49,11 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 	/// <summary>日時入力値を取得します。</summary>
 	public ReactiveProperty<DateTimeOffset?> DateTimeValue { get; } = new(null);
 
-	/// <summary>列挙値入力値を取得します。</summary>
-	public ReactiveProperty<object?> EnumValue { get; } = new(null);
+	/// <summary>選択肢から選んだ値を取得します。</summary>
+	public ReactiveProperty<object?> ChoiceValue { get; } = new(null);
 
-	/// <summary>列挙型プロパティの場合の選択肢一覧を取得します。</summary>
-	public IReadOnlyList<DisplayObject<object>> EnumItems {
+	/// <summary>値を選択肢から選ぶプロパティ（列挙値、はい・いいえ）の場合の選択肢一覧を取得します。</summary>
+	public IReadOnlyList<DisplayObject<object>> ChoiceItems {
 		get;
 		private set;
 	} = [];
@@ -68,7 +68,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 		this.StringValue.AddTo(this.CompositeDisposable);
 		this.NumberValue.AddTo(this.CompositeDisposable);
 		this.DateTimeValue.AddTo(this.CompositeDisposable);
-		this.EnumValue.AddTo(this.CompositeDisposable);
+		this.ChoiceValue.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -85,19 +85,30 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 
 		this.SelectedOperator.Value = this.OperatorItems.Count > 0 ? this.OperatorItems[0] : null;
 
-		if (descriptor.InputKind == MediaItemPropertyInputKind.Enum && descriptor.ValueType.IsEnum) {
-			this.EnumItems = Enum.GetValues(descriptor.ValueType)
-				.Cast<object>()
-				.Select(v => {
-					var raw = v.ToString() ?? string.Empty;
-					var display = SearchConditionDisplayHelper.GetEnumValueDisplayName(descriptor.ValueType, raw, this._stringProvider);
-					return new DisplayObject<object>(display, v);
-				})
-				.ToList();
-			this.EnumValue.Value = this.EnumItems.Count > 0 ? this.EnumItems[0].Value : null;
-		} else {
-			this.EnumItems = Array.Empty<DisplayObject<object>>();
+		this.ChoiceItems = this.CreateChoiceItems(descriptor);
+		this.ChoiceValue.Value = this.ChoiceItems.Count > 0 ? this.ChoiceItems[0].Value : null;
+	}
+
+	/// <summary>
+	/// 値を選択肢から選ぶプロパティの、選択肢の一覧を作ります。
+	/// </summary>
+	/// <param name="descriptor">プロパティ記述情報。</param>
+	/// <returns>選択肢の一覧。値を入力するプロパティの場合は空。</returns>
+	private IReadOnlyList<DisplayObject<object>> CreateChoiceItems(MediaItemPropertyDescriptor descriptor) {
+		if (descriptor.InputKind == MediaItemPropertyInputKind.Boolean) {
+			return [.. new[] { true, false }
+				.Select(v => new DisplayObject<object>(SearchConditionDisplayHelper.GetBooleanValueDisplayName(v, this._stringProvider), v))];
 		}
+		if (descriptor.InputKind != MediaItemPropertyInputKind.Enum || !descriptor.ValueType.IsEnum) {
+			return [];
+		}
+		return [.. Enum.GetValues(descriptor.ValueType)
+			.Cast<object>()
+			.Select(v => {
+				var raw = v.ToString() ?? string.Empty;
+				var display = SearchConditionDisplayHelper.GetEnumValueDisplayName(descriptor.ValueType, raw, this._stringProvider);
+				return new DisplayObject<object>(display, v);
+			})];
 	}
 
 	/// <summary>確定後の比較演算子を取得します。</summary>
@@ -150,7 +161,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 		return this.Descriptor.InputKind switch {
 			MediaItemPropertyInputKind.FileSize => this.StringValue.Value?.Trim() ?? string.Empty,
 			MediaItemPropertyInputKind.Duration => this.StringValue.Value?.Trim() ?? string.Empty,
-			MediaItemPropertyInputKind.Enum => this.EnumValue.Value?.ToString() ?? string.Empty,
+			MediaItemPropertyInputKind.Enum or MediaItemPropertyInputKind.Boolean => this.ChoiceValue.Value?.ToString() ?? string.Empty,
 			MediaItemPropertyInputKind.DateTime => this.DateTimeValue.Value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
 			MediaItemPropertyInputKind.Number => double.IsNaN(this.NumberValue.Value)
 				? string.Empty

@@ -68,6 +68,9 @@ public sealed class MediaItemPropertyDescriptor {
 		if (underlying.IsEnum) {
 			return MediaItemPropertyInputKind.Enum;
 		}
+		if (underlying == typeof(bool)) {
+			return MediaItemPropertyInputKind.Boolean;
+		}
 		if (underlying == typeof(DateTime)) {
 			return MediaItemPropertyInputKind.DateTime;
 		}
