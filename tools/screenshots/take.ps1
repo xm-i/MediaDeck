@@ -249,6 +249,21 @@ function Invoke-Menu([string[]]$Keys) {
   foreach ($key in $Keys) { Invoke-Element (Get-Element $texts["$key.Text"] -Type $types::MenuItem) }
 }
 
+# フォーカスのある検索欄に、人が打つくらいの間隔で入力し、出た候補の一覧を返す。候補は 1 文字ごとに選び直される
+function Enter-SearchText([string]$Text) {
+  foreach ($letter in $Text.ToCharArray()) {
+    [System.Windows.Forms.SendKeys]::SendWait($letter)
+    Start-Sleep -Milliseconds 300
+  }
+  Get-Element 'SuggestionsList'
+}
+
+# 検索欄の文字を消し、候補が閉じるのを待つ。閉じる前に Esc を押すと、消す前の文字に戻ってしまう
+function Clear-SearchText([int]$Length) {
+  [System.Windows.Forms.SendKeys]::SendWait("{BACKSPACE $Length}")
+  $null = Wait-For '候補が閉じること' { -not (Find-Element 'SuggestionsList') }
+}
+
 function Close-Window([IntPtr]$Window) {
   $null = [Native]::PostMessageW($Window, 0x10, 0, 0)
   $null = Wait-For 'ウィンドウが閉じること' { $Window -notin [Native]::Windows($script:app.Id) }
@@ -420,20 +435,18 @@ foreach ($theme in $Themes) {
 
   # 検索欄の候補。収まらないときだけ、続きのある方向に影と三角が出る
   Step 'main-search-suggestions' {
+    [System.Windows.Forms.SendKeys]::SendWait('^f')
     # 閉じて開き直しても出ることを確かめるため、一度消してから入力し直す
-    [System.Windows.Forms.SendKeys]::SendWait('^fprop.')
-    $null = Get-Element 'SuggestionsList'
-    [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE 5}')
-    $null = Wait-For '候補が閉じること' { -not (Find-Element 'SuggestionsList') }
-    [System.Windows.Forms.SendKeys]::SendWait('prop.')
-    $list = Get-Element 'SuggestionsList'
+    $null = Enter-SearchText 'prop.'
+    Clear-SearchText 5
+    $list = Enter-SearchText 'prop.'
     Save-Picture 'main-search-suggestions' $main
     Invoke-Wheel $list -1
     Save-Picture 'main-search-suggestions-scrolled' $main
     # 開いたまま候補を減らすと、影と三角は消える
-    [System.Windows.Forms.SendKeys]::SendWait('r')
+    $null = Enter-SearchText 'r'
     Save-Picture 'main-search-suggestions-short' $main
-    [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE 6}')
+    Clear-SearchText 6
   }
 
   # 「＋ OR」で足した行の検索欄
@@ -443,9 +456,9 @@ foreach ($theme in $Themes) {
     $remove = Get-Element $texts["Search_RemoveOrRow.$name"] -Root $main -Type $types::Button
     # 足した行には、表示されたあとにフォーカスが移る
     Start-Sleep -Seconds 1
-    [System.Windows.Forms.SendKeys]::SendWait('prop.')
-    $null = Get-Element 'SuggestionsList'
+    $null = Enter-SearchText 'prop.'
     Save-Picture 'main-search-suggestions-or' $main
+    Clear-SearchText 5
     Invoke-Element $remove
   }
 
