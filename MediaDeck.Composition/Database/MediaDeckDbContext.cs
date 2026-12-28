@@ -222,6 +222,10 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			.HasDefaultValue(FileHealthStatus.Normal);
 
 		modelBuilder.Entity<MediaItem>()
+			.Property(m => m.IsFavorite)
+			.HasDefaultValue(false);
+
+		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => x.FilePath)
 			.IsUnique();
 

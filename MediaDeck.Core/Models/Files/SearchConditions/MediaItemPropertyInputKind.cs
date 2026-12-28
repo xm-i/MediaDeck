@@ -25,6 +25,11 @@ public enum MediaItemPropertyInputKind {
 	Enum,
 
 	/// <summary>
+	/// はい・いいえ
+	/// </summary>
+	Boolean,
+
+	/// <summary>
 	/// 単位付きファイルサイズ
 	/// </summary>
 	FileSize,

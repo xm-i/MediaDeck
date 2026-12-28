@@ -135,25 +135,41 @@
 							Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
 						<!-- 情報表示エリア -->
-						<Grid Grid.Row="2" Padding="8,8,8,8"
+						<Grid Grid.Row="2" Padding="8,4,4,8"
 							Visibility="{Binding DataContext.ShowInfo.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 							<Grid.RowDefinitions>
 								<RowDefinition Height="Auto" />
 								<RowDefinition Height="Auto" />
 							</Grid.RowDefinitions>
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
 
 							<!-- タイトル -->
-							<TextBlock Grid.Row="0"
+							<TextBlock Grid.Row="0" Grid.Column="0"
+								VerticalAlignment="Center"
 								Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}"
 								FontWeight="SemiBold" FontSize="{StaticResource CaptionFontSize}"
 								TextTrimming="CharacterEllipsis" MaxLines="1"
 								ToolTipService.ToolTip="{x:Bind FilePath}" />
 
+							<!-- お気に入り。サムネイルに重ねると動画のプレビューに隠れるため、ファイル名の横に置く。
+								カードごとに Tab キーで止まらないようにする（キーボードでは、メニューか詳細ペインから操作できる） -->
+							<controls:FavoriteButton Grid.Row="0" Grid.Column="1"
+								Width="24"
+								Height="24"
+								IsTabStop="False"
+								IsFavorite="{x:Bind IsFavorite.Value, Mode=OneWay}"
+								ToolTipService.ToolTip="{x:Bind helpers:FavoriteTextHelper.ActionText(IsFavorite.Value), Mode=OneWay}"
+								AutomationProperties.Name="{x:Bind helpers:FavoriteTextHelper.ActionText(IsFavorite.Value), Mode=OneWay}"
+								Click="FavoriteButton_Click" />
+
 							<!-- メタデータ行 -->
 							<!-- 種類は右上のバッジとファイル名の拡張子でわかるため、ここには日時（撮影日時優先、無い場合は作成日時）と解像度を出す。
 								カードの幅に収まらないときは日時のほうを省略して解像度を残し、全体はツールチップで確かめられるようにする。
 								文字の無いところでもツールチップが出るように、透明の背景を付けておく -->
-							<controls:TrailingPriorityPanel Grid.Row="1" Margin="0,2,0,0"
+							<controls:TrailingPriorityPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,4,0"
 								Spacing="8"
 								Background="Transparent"
 								ToolTipService.ToolTip="{x:Bind helpers:MediaCardTextHelper.TimeAndResolution(DisplayTime.Value, Resolution.Value), Mode=OneWay}" >

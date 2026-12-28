@@ -53,6 +53,7 @@ internal static class MediaItemListQuery {
 					Altitude = m.Altitude,
 					FileSize = m.FileSize,
 					Rate = m.Rate,
+					IsFavorite = m.IsFavorite,
 					UsageCount = m.UsageCount,
 					Description = m.Description,
 					Width = m.Width,

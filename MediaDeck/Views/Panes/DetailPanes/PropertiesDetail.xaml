@@ -6,12 +6,13 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:MediaDeck.Views.Controls"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:metadata="using:MediaDeck.Composition.Tables.Metadata"
 	xmlns:primitives="using:MediaDeck.Core.Primitives"
 	mc:Ignorable="d" >
 
 	<StackPanel Spacing="12" >
-		<!-- 見出し: ファイル名・評価・パス（ファイル名は省略せず、長い場合は折り返して全体を表示する。
+		<!-- 見出し: ファイル名・評価・お気に入り・パス（ファイル名は省略せず、長い場合は折り返して全体を表示する。
 		     ファイル名とパスは 1 件だけ選択しているときに表示し、複数選択時は件数と種別の内訳を表示する） -->
 		<StackPanel Spacing="4" >
 			<StackPanel Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
@@ -29,12 +30,29 @@
 				TextWrapping="Wrap"
 				IsTextSelectionEnabled="True"
 				ToolTipService.ToolTip="{x:Bind ViewModel.RepresentativeFilePath.Value, Mode=OneWay}" />
-			<RatingControl x:Uid="Details_RatingControl"
-				HorizontalAlignment="Left"
-				Value="{x:Bind ViewModel.Rate.Value, Mode=OneWay}"
-				IsClearEnabled="True"
-				Caption="{x:Bind ViewModel.RateCaption.Value, Mode=OneWay}"
-				ValueChanged="RatingControl_ValueChanged"/>
+			<Grid ColumnSpacing="4" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<RatingControl x:Uid="Details_RatingControl"
+					Grid.Column="0"
+					HorizontalAlignment="Left"
+					Value="{x:Bind ViewModel.Rate.Value, Mode=OneWay}"
+					IsClearEnabled="True"
+					Caption="{x:Bind ViewModel.RateCaption.Value, Mode=OneWay}"
+					ValueChanged="RatingControl_ValueChanged"/>
+				<controls:FavoriteButton Grid.Column="1"
+					Width="32"
+					Height="32"
+					FontSize="{StaticResource IconSizeMedium}"
+					VerticalAlignment="Center"
+					IsFavorite="{x:Bind ViewModel.IsFavorite.Value, Mode=OneWay}"
+					IsMixed="{x:Bind ViewModel.IsFavoriteMixed.Value, Mode=OneWay}"
+					ToolTipService.ToolTip="{x:Bind ViewModel.FavoriteToolTip.Value, Mode=OneWay}"
+					AutomationProperties.Name="{x:Bind helpers:FavoriteTextHelper.ActionText(ViewModel.IsFavorite.Value), Mode=OneWay}"
+					Command="{x:Bind ViewModel.ToggleFavoriteCommand, Mode=OneWay}" />
+			</Grid>
 			<!-- パスは1行で省略表示し、全体はツールチップとコピーボタンで扱う -->
 			<Grid ColumnSpacing="4"
 				Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >

@@ -100,6 +100,7 @@ MediaDeck の UI 文字列とドキュメント類を多言語で提供するた
 | サムネイル | サムネイル | Thumbnail | 缩略图 | 縮圖 | 썸네일 | Miniaturansicht | Miniatura | Miniature | Miniatura | Эскиз | Miniatura |
 | アーカイブ | アーカイブ | Archive | 压缩文件 | 封存檔 | 압축 파일 | Archiv | Archivo comprimido | Archive | Arquivo compactado | Архив | Archivio compresso |
 | 評価（星 0〜5） | 評価 | Rating | 评分 | 評等 | 등급 | Bewertung | Clasificación | Classement | Classificação | Оценка | Classificazione |
+| お気に入り | お気に入り | Favorites | 收藏 | 我的最愛 | 즐겨찾기 | Favoriten | Favoritos | Favoris | Favoritos | Избранное | Preferiti |
 | グリッド表示 | グリッド | Grid | 网格 | 網格 | 그리드 | Raster | Cuadrícula | Grille | Grade | Сетка | Griglia |
 | トラック（音声・字幕共用） | トラック | Track | 轨道 | 軌道 | 트랙 | Spur | Pista | Piste | Faixa | Дорожка | Traccia |
 | 単語（検索キーワード） | 単語 | Word | 关键词 | 字詞 | 단어 | Stichwort | Palabra clave | Mot clé | Palavra-chave | Ключевое слово | Parola chiave |

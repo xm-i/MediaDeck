@@ -1007,6 +1007,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Добавить строку OR</value>
   </data>
+  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показать только избранное. Щелкните еще раз, чтобы вернуться к прежнему виду.</value>
+  </data>
+  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Показать только избранное</value>
+  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить эту строку</value>
   </data>
@@ -1232,6 +1238,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>Файл существует</value>
+  </data>
+  <data name="SearchProperty_IsFavorite" xml:space="preserve">
+    <value>Избранное</value>
   </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>Недопустимый файл</value>
@@ -4417,6 +4426,21 @@ Switch display language.</value>
   </data>
   <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
     <value>Не удалось сохранить оценку. Подробности см. в журнале.</value>
+  </data>
+  <data name="Favorite_Add" xml:space="preserve">
+    <value>Добавить в избранное</value>
+  </data>
+  <data name="Favorite_Remove" xml:space="preserve">
+    <value>Убрать из избранного</value>
+  </data>
+  <data name="Favorite_Add_ToolTip" xml:space="preserve">
+    <value>Добавить в избранное. Сердце рядом с полем поиска показывает только избранное.</value>
+  </data>
+  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
+    <value>Избранное среди выбранного: {0} из {1}. Щелкните, чтобы добавить и остальное.</value>
+  </data>
+  <data name="Favorite_SaveFailed_Message" xml:space="preserve">
+    <value>Не удалось сохранить изменение избранного. Подробности см. в журнале.</value>
   </data>
   <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
     <value>Оценка</value>

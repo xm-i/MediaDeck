@@ -96,6 +96,7 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 				mediaItem.ThumbnailFileName)
 			: null;
 		fileModel.Rate = mediaItem.Rate;
+		fileModel.IsFavorite = mediaItem.IsFavorite;
 		fileModel.Description = mediaItem.Description;
 		fileModel.UsageCount = mediaItem.UsageCount;
 		fileModel.Exists = mediaItem.IsExists;

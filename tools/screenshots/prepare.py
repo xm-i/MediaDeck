@@ -69,6 +69,7 @@ VIEWED_TIMES = {
     "風景/朝焼け.jpg": "2026-01-14 21:05:00", "動画/テスト映像.mp4": "2026-01-14 20:48:00", "図形/渦.png": "2026-01-12 08:30:00", "PDF・書庫/説明書.pdf": "2025-12-28 13:15:00",
     "風景/一覧やカードで長い名前がどこで省略されるかを確かめるための画像_2026年12月24日.jpg": "2025-12-28 13:10:00", "風景/海.png": "2025-11-03 09:00:00",
 }
+FAVORITES = ["風景/朝焼け.jpg", "図形/フラクタル（縦長）.png"]
 # 「履歴」を下までスクロールする画面で足すファイルの数。一度に読み込む数（500 件）より多くする
 HISTORY_COUNT = 600
 ALBUMS = {"お気に入り": ["風景/朝焼け.jpg", "図形/フラクタル（縦長）.png"], "旅行/2026年": ["風景/海.png"]}
@@ -187,6 +188,7 @@ def seed_database(work: pathlib.Path) -> None:
         for name, (_, rate, tags) in {**IMAGES, **VIDEOS}.items():
             db.execute("UPDATE MediaItems SET Rate = ? WHERE MediaItemId = ?", (rate, ids[name]))
             db.executemany("INSERT INTO MediaItemTags (MediaItemId, TagId) VALUES (?, ?)", [(ids[name], tag_ids[tag]) for tag in tags])
+        db.executemany("UPDATE MediaItems SET IsFavorite = 1 WHERE MediaItemId = ?", [(ids[name],) for name in FAVORITES])
         db.executemany("UPDATE MediaItems SET TakenTime = ? WHERE MediaItemId = ?", [(f"{date} 10:00:00", ids[name]) for name, date in TAKEN_DATES.items()])
         db.executemany("UPDATE MediaItems SET LastViewedTime = ? WHERE MediaItemId = ?", [(time, ids[name]) for name, time in VIEWED_TIMES.items()])
         # 「履歴」は記録した順（ID の降順）に並ぶため、古いものから入れる

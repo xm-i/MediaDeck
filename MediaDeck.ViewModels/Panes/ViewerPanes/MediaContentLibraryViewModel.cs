@@ -71,11 +71,13 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 		BackgroundTasksModel backgroundTasksModel,
 		SearchConfigModel searchConfig,
 		SearchNavigationHistory navigationHistory,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		FavoriteToggleViewModel favoriteToggle) {
 		this._albumRepository = albumRepository;
 		this._backgroundTasksModel = backgroundTasksModel;
 		this._stringProvider = stringProvider;
 		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.FavoriteToggle = favoriteToggle;
 
 		var filesView = mediaContentLibrary.Files
 			.CreateViewWithDisposal(MediaItemTypeService.CreateMediaItemViewModel);
@@ -382,6 +384,13 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 			return;
 		}
 		await this._albumRepository.AddItemsAsync(albumPath, ids);
+	}
+
+	/// <summary>
+	/// ファイルをお気に入りに追加する・お気に入りから外す操作の ViewModel を取得します。
+	/// </summary>
+	public FavoriteToggleViewModel FavoriteToggle {
+		get;
 	}
 
 	/// <summary>

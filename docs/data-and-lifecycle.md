@@ -69,7 +69,7 @@
 
 詳細なスキーマ変更手順は [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) を参照してください。
 
-- `DatabaseMigrationRegistry`: `InitialVersion = 1`, `DbVersionRecordId = 1`, `LatestVersion = 13`（`Migration002`～`Migration013`）。
+- `DatabaseMigrationRegistry`: `InitialVersion = 1`, `DbVersionRecordId = 1`, `LatestVersion = 14`（`Migration002`～`Migration014`）。
 - 新規 DB（または 0 バイト）は `EnsureCreatedAsync` で最新スキーマを一括作成し、`DbVersions` に `LatestVersion` を登録します。
 - 既存 DB が `currentVersion > LatestVersion` の場合は `DatabaseVersionTooNewException` を送出して起動を中止します（ダウングレード破損防止）。
 - 未適用マイグレーションがある場合は、適用前に **`DatabaseBackupKind.BeforeUpdate`** のバックアップを `VACUUM INTO` で作成します（失敗時はマイグレーション中止）。

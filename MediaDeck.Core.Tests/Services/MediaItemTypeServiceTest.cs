@@ -500,6 +500,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public bool IsFavorite {
+			get;
+			set;
+		}
+
 		public int UsageCount {
 			get;
 			set;
@@ -593,6 +598,7 @@ public class MediaItemTypeServiceTest {
 				: fileModel.CreationTime;
 			this.DisplayTime = new BindableReactiveProperty<DateTime>(displayTime).AddTo(this.CompositeDisposable);
 			this.Rate = new BindableReactiveProperty<int>(fileModel.Rate).AddTo(this.CompositeDisposable);
+			this.IsFavorite = new BindableReactiveProperty<bool>(fileModel.IsFavorite).AddTo(this.CompositeDisposable);
 			this.Exists = fileModel.Exists;
 			this.HealthStatus = fileModel.HealthStatus;
 			this.ErrorMessage = fileModel.ErrorMessage;
@@ -670,6 +676,10 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public BindableReactiveProperty<int> Rate {
+			get;
+		}
+
+		public BindableReactiveProperty<bool> IsFavorite {
 			get;
 		}
 

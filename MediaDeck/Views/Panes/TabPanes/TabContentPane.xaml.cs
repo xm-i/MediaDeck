@@ -23,9 +23,9 @@ public sealed partial class TabContentPane {
 	private const double LayoutChangeTolerance = 1e-3;
 
 	/// <summary>
-	/// ツールバーを検索欄と同じ行に置くときに、検索欄に確保する最小の幅。
+	/// ツールバーを検索欄と同じ行に置くときに、検索欄（隣のボタンを含む）に確保する最小の幅。
 	/// </summary>
-	private const double SearchBoxMinWidth = 360;
+	private const double SearchBoxMinWidth = 396;
 
 	/// <summary>ツールバーの位置の見直しを予約済みかどうか。</summary>
 	private bool _isToolbarPlacementQueued;

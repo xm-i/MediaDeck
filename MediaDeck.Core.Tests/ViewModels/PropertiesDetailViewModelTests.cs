@@ -4,7 +4,9 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Services.Database;
 using MediaDeck.ViewModels.Panes.DetailPanes;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -207,6 +209,38 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		third.Rate.ShouldBe(0);
 	}
 
+	/// <summary>
+	/// 選択中のファイルのお気に入りの状態と、ボタンを押したときの動作の説明を示すことを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(new[] { false }, false, false, "Favorite_Add_ToolTip")]
+	[InlineData(new[] { true }, true, false, "Favorite_Remove")]
+	[InlineData(new[] { true, true }, true, false, "Favorite_Remove")]
+	[InlineData(new[] { true, false, false }, false, true, "Favorite_AddRest_ToolTipFormat(1|3)")]
+	public void Favorite_DescribesSelection(bool[] favorites, bool isFavorite, bool isMixed, string toolTip) {
+		using var sut = this.CreateViewModel();
+
+		sut.TargetFiles.Value = [.. favorites.Select(x => CreateFile(-1, isFavorite: x))];
+
+		(sut.IsFavorite.Value, sut.IsFavoriteMixed.Value, sut.FavoriteToolTip.Value).ShouldBe((isFavorite, isMixed, toolTip));
+	}
+
+	/// <summary>
+	/// 複数選択でボタンを押すと、選択中のファイルすべてがお気に入りになり、表示も変わることを検証します。
+	/// </summary>
+	[Fact]
+	public void ToggleFavoriteCommand_MultipleSelection_UpdatesAllAndButton() {
+		using var sut = this.CreateViewModel();
+		var files = new[] { CreateFile(-1, isFavorite: true), CreateFile(-1), CreateFile(-1) };
+		sut.TargetFiles.Value = files;
+
+		sut.ToggleFavoriteCommand.Execute(Unit.Default);
+
+		SpinWait.SpinUntil(() => sut.IsFavorite.Value, TestTimeouts.Wait).ShouldBeTrue();
+		files.ShouldAllBe(x => x.IsFavorite);
+		sut.IsFavoriteMixed.Value.ShouldBeFalse();
+	}
+
 	private PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null) {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
@@ -219,13 +253,22 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 			rateEditor!,
 			new FilePropertyListBuilder(stringProvider.Object),
 			NullLogger<PropertiesDetailModel>.Instance);
-		return new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object);
+		var favoriteToggle = new FavoriteToggleViewModel(
+			new MediaItemFavoriteEditor(this._dbFactory, new DatabaseWriteCoordinator()),
+			Mock.Of<IAppNotificationService>(),
+			stringProvider.Object,
+			NullLogger<FavoriteToggleViewModel>.Instance);
+		var viewModel = new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object, favoriteToggle);
+		// アプリではタブの DI スコープが破棄する。破棄しないと、保存待ちの処理が残ってテストが終わらない
+		viewModel.OnDisposed.Subscribe(_ => favoriteToggle.Dispose());
+		return viewModel;
 	}
 
-	private static IMediaItemModel CreateFile(int rate, MediaType mediaType = MediaType.Image, string description = "") {
+	private static IMediaItemModel CreateFile(int rate, MediaType mediaType = MediaType.Image, string description = "", bool isFavorite = false) {
 		var file = new Mock<IMediaItemModel>();
 		file.SetupGet(x => x.Id).Returns(Interlocked.Increment(ref _lastFileId));
 		file.SetupProperty(x => x.Rate, rate);
+		file.SetupProperty(x => x.IsFavorite, isFavorite);
 		file.SetupGet(x => x.MediaType).Returns(mediaType);
 		file.SetupGet(x => x.FilePath).Returns("C:\\test\\file.jpg");
 		file.SetupGet(x => x.Description).Returns(description);

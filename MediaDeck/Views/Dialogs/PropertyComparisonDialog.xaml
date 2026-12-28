@@ -42,9 +42,10 @@
 								x:Uid="PropertyComparisonDialog_Date"
 								Loaded="ValueControl_Loaded" />
 		</DataTemplate>
-		<DataTemplate x:Key="EnumTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
-			<ComboBox ItemsSource="{x:Bind EnumItems}"
-					  SelectedValue="{x:Bind EnumValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		<!-- 列挙値と、はい・いいえは、入力させずに選択肢から選ぶ -->
+		<DataTemplate x:Key="ChoiceTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
+			<ComboBox ItemsSource="{x:Bind ChoiceItems}"
+					  SelectedValue="{x:Bind ChoiceValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 					  SelectedValuePath="Value"
 					  DisplayMemberPath="DisplayString"
 					  x:Uid="PropertyComparisonDialog_Value"
@@ -60,7 +61,7 @@
 			DurationTemplate="{StaticResource DurationTemplate}"
 			NumberTemplate="{StaticResource NumberTemplate}"
 			DateTimeTemplate="{StaticResource DateTimeTemplate}"
-			EnumTemplate="{StaticResource EnumTemplate}" />
+			ChoiceTemplate="{StaticResource ChoiceTemplate}" />
 	</ContentDialog.Resources>
 
 	<StackPanel x:Name="ContentRoot" Margin="0,8" Spacing="8" MinWidth="320">

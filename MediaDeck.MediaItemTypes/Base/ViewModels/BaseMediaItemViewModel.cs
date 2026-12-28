@@ -32,6 +32,7 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		this._creationTime = new(fileModel.CreationTime);
 		this._displayTime = new(ResolveDisplayTime(fileModel));
 		this._rate = new(fileModel.Rate);
+		this._isFavorite = new(fileModel.IsFavorite);
 		this._thumbnailSnapshot = CreateThumbnailSnapshot(fileModel);
 		this._thumbnailFilePath.AddTo(this.CompositeDisposable);
 		this._largeThumbnailFilePath.AddTo(this.CompositeDisposable);
@@ -43,6 +44,7 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		this._creationTime.AddTo(this.CompositeDisposable);
 		this._displayTime.AddTo(this.CompositeDisposable);
 		this._rate.AddTo(this.CompositeDisposable);
+		this._isFavorite.AddTo(this.CompositeDisposable);
 
 		fileModel.Changed?.Subscribe(_ => this.OnModelChanged())
 				.AddTo(this.CompositeDisposable);
@@ -194,6 +196,14 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		}
 	}
 
+	private BindableReactiveProperty<bool>? _isFavorite;
+	/// <inheritdoc />
+	public BindableReactiveProperty<bool> IsFavorite {
+		get {
+			return this._isFavorite ?? throw this.CreateNotInitializedException();
+		}
+	}
+
 	public MediaType MediaType {
 		get;
 		private set;
@@ -247,6 +257,9 @@ public abstract class BaseMediaItemViewModel : ViewModelBase, IMediaItemViewMode
 		}
 		if (!this.Rate.IsCompletedOrDisposed) {
 			this.Rate.Value = model.Rate;
+		}
+		if (!this.IsFavorite.IsCompletedOrDisposed) {
+			this.IsFavorite.Value = model.IsFavorite;
 		}
 
 		var nextSnapshot = CreateThumbnailSnapshot(model);

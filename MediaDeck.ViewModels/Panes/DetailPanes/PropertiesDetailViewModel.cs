@@ -9,6 +9,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Primitives;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
 
@@ -94,6 +95,27 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 選択中のファイルがすべてお気に入りかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsFavorite {
+		get;
+	}
+
+	/// <summary>
+	/// お気に入りのファイルと、そうでないファイルを一緒に選択しているかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsFavoriteMixed {
+		get;
+	}
+
+	/// <summary>
+	/// お気に入りのボタンを押したときの動作の説明
+	/// </summary>
+	public BindableReactiveProperty<string> FavoriteToolTip {
+		get;
+	}
+
+	/// <summary>
 	/// 説明文の入力欄の内容。入力のたびに書き換わり、<see cref="CommitDescriptionEdit"/> で保存します
 	/// </summary>
 	public BindableReactiveProperty<string> Description {
@@ -143,6 +165,13 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	} = new();
 
 	/// <summary>
+	/// 選択中のファイルをお気に入りに追加する・お気に入りから外すを切り替えるコマンド
+	/// </summary>
+	public ReactiveCommand ToggleFavoriteCommand {
+		get;
+	} = new();
+
+	/// <summary>
 	/// 代表ファイルのパスをクリップボードにコピーするコマンド
 	/// </summary>
 	public ReactiveCommand CopyFilePathCommand {
@@ -170,16 +199,19 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	/// <param name="clipboardService">クリップボード操作サービス</param>
 	/// <param name="fileReanalyzer">ファイル再解析サービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <param name="favoriteToggle">お気に入りを切り替える操作の ViewModel</param>
 	public PropertiesDetailViewModel(
 		PropertiesDetailModel model,
 		IClipboardService clipboardService,
 		FileReanalyzer fileReanalyzer,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		FavoriteToggleViewModel favoriteToggle) {
 		this._model = model.AddTo(this.CompositeDisposable);
 		this._fileReanalyzer = fileReanalyzer;
 		this._stringProvider = stringProvider;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
 		this.UpdateRateCommand.AddTo(this.CompositeDisposable);
+		this.ToggleFavoriteCommand.AddTo(this.CompositeDisposable);
 		this.CopyFilePathCommand.AddTo(this.CompositeDisposable);
 
 		this.RepresentativeFilePath = model.RepresentativeFilePath.ToBindableReactiveProperty(string.Empty).AddTo(this.CompositeDisposable);
@@ -187,6 +219,12 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.Rate = model.RateSummary.Select(x => x.Average).ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.RateCaption = model.RateSummary
 			.Select(this.CreateRateCaption)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
+		this.IsFavorite = model.FavoriteSummary.Select(x => x.IsAll).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.IsFavoriteMixed = model.FavoriteSummary.Select(x => x.IsMixed).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.FavoriteToolTip = model.FavoriteSummary
+			.Select(this.CreateFavoriteToolTip)
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
 		this.IsMultipleSelection = this.TargetFiles
@@ -263,6 +301,24 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.SubscribeAwait(async (x, ct) => {
 				await model.UpdateRateAsync(x.Files, x.Rate);
 			}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
+
+		this.ToggleFavoriteCommand
+			.Subscribe(_ => favoriteToggle.Toggle(this.TargetFileModels))
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// お気に入りのボタンを押したときの動作の説明を作ります。お気に入りのファイルが混ざっている場合は、その件数も示します。
+	/// </summary>
+	/// <param name="summary">お気に入りの集計結果</param>
+	/// <returns>説明</returns>
+	private string CreateFavoriteToolTip(MediaItemFavoriteSummary summary) {
+		return summary.IsMixed
+			? this._stringProvider.GetString(
+				"Favorite_AddRest_ToolTipFormat",
+				summary.FavoriteCount.ToString("N0", CultureInfo.CurrentCulture),
+				summary.TotalCount.ToString("N0", CultureInfo.CurrentCulture))
+			: this._stringProvider.GetString(summary.IsAll ? "Favorite_Remove" : "Favorite_Add_ToolTip");
 	}
 
 	/// <summary>

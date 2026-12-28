@@ -139,6 +139,18 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 			.ObserveOnCurrentSynchronizationContext()
 			.ToBindableReactiveProperty(HasRemovableCondition(conditions))
 			.AddTo(this.CompositeDisposable);
+		this.IsFavoritesOnly = new BindableReactiveProperty<bool>(FavoriteSearchCondition.IsApplied(conditions)).AddTo(this.CompositeDisposable);
+		conditions.ObserveChanged()
+			.ObserveOnCurrentSynchronizationContext()
+			// 切り替えの途中の状態に戻さないよう、通知された時点ではなく今の条件から求める
+			.Subscribe(_ => this.IsFavoritesOnly.Value = FavoriteSearchCondition.IsApplied(conditions))
+			.AddTo(this.CompositeDisposable);
+		this.IsFavoritesOnly
+			.Skip(1)
+			.Where(x => x != FavoriteSearchCondition.IsApplied(conditions))
+			.Subscribe(x => this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(x ? FavoriteSearchCondition.Apply : FavoriteSearchCondition.Remove))
+			.AddTo(this.CompositeDisposable);
+
 		this.ClearConditionsCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.ClearConditionsCommand
 			.Subscribe(_ => {
@@ -731,6 +743,13 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// フォルダ・アルバムの選択以外の検索条件（単語・タグ・プロパティなど）が適用されているかどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> HasRemovableConditions {
+		get;
+	}
+
+	/// <summary>
+	/// お気に入りだけを表示しているかどうかを取得・設定します。設定すると、検索条件に「お気に入り」を付け外しします。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsFavoritesOnly {
 		get;
 	}
 

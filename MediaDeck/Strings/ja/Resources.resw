@@ -935,6 +935,12 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>OR 条件の行を追加</value>
   </data>
+  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
+    <value>お気に入りだけを表示します。もう一度押すと元に戻ります。</value>
+  </data>
+  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>お気に入りだけを表示</value>
+  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>この行を削除</value>
   </data>
@@ -1160,6 +1166,9 @@ Restart the app for the change to take effect.</value>
   </data>
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>ファイルが存在</value>
+  </data>
+  <data name="SearchProperty_IsFavorite" xml:space="preserve">
+    <value>お気に入り</value>
   </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>無効なファイル</value>
@@ -4093,6 +4102,21 @@ Switch display language.</value>
   </data>
   <data name="RateShortcut_SaveFailed_Message" xml:space="preserve">
     <value>評価を保存できませんでした。詳しくはログを確認してください。</value>
+  </data>
+  <data name="Favorite_Add" xml:space="preserve">
+    <value>お気に入りに追加</value>
+  </data>
+  <data name="Favorite_Remove" xml:space="preserve">
+    <value>お気に入りから外す</value>
+  </data>
+  <data name="Favorite_Add_ToolTip" xml:space="preserve">
+    <value>お気に入りに追加します。検索欄の横のハートを押すと、お気に入りだけを表示できます。</value>
+  </data>
+  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
+    <value>選択中の {1} 件のうち、お気に入りは {0} 件です。押すと、残りもお気に入りに追加します。</value>
+  </data>
+  <data name="Favorite_SaveFailed_Message" xml:space="preserve">
+    <value>お気に入りを保存できませんでした。詳しくはログを確認してください。</value>
   </data>
   <data name="UiConfigPage_RatingSectionHeader.Text" xml:space="preserve">
     <value>評価</value>

@@ -331,6 +331,17 @@ function Set-FileFocus {
   (Get-Element $image -Root $main -Type $types::ListItem).SetFocus()
 }
 
+# 検索の条件を消して、元の一覧に戻す。空の検索欄で Backspace を押すと、1 回目で条件が選ばれ、次で消える
+function Clear-SearchCondition {
+  [System.Windows.Forms.SendKeys]::SendWait('^f')
+  $null = Wait-For '元の一覧' {
+    [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+    Start-Sleep -Milliseconds 500
+    Find-Element $image -Root $main -Type $types::ListItem
+  }
+  Set-FileFocus
+}
+
 # タグ管理で、カテゴリーとその先頭のタグを選ぶ
 $selectTag = {
   # 開いた直後のウィンドウは、マウスのクリックを受け付けないことがあるため、文字を囲む項目を直接選ぶ
@@ -468,6 +479,38 @@ foreach ($theme in $Themes) {
     }
   }
 
+  # カードのハートでお気に入りに加え、検索欄の横のハートで絞り込む。次のテーマでも同じ画面になるように、最後に元へ戻す
+  Step 'main-favorites' {
+    $getHeart = {
+      param([string]$Key)
+      Wait-For "$($texts[$Key])のハート" {
+        (Get-Element '三角形.png' -Root $main -Type $types::ListItem).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
+          [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts[$Key]),
+          [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button)))
+      }
+    }
+    # 続けて 2 回押しても、ファイルは開かず、お気に入りも元に戻る
+    $heart = & $getHeart 'Favorite_Add'
+    Invoke-Click $heart
+    Invoke-Click $heart
+    Start-Sleep -Seconds 1
+    Invoke-Click (& $getHeart 'Favorite_Add')
+    $null = & $getHeart 'Favorite_Remove'
+    # お気に入りのファイルとそうでないファイルを一緒に選ぶと、詳細のハートは色の付いた線になる
+    Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
+    (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+    Save-Picture 'main-favorites-mixed' $main
+    $toggle = (Get-Element $texts['Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $main -Type $types::Button).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    $toggle.Toggle()
+    $null = Wait-For 'お気に入りだけの一覧' { (Find-Element '三角形.png' -Root $main -Type $types::ListItem) -and -not (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) }
+    Save-Picture 'main-favorites-only' $main
+    $toggle.Toggle()
+    $null = Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem
+    Invoke-Click (& $getHeart 'Favorite_Remove')
+    $null = & $getHeart 'Favorite_Add'
+    Set-FileFocus
+  }
+
   # 検索欄の候補。収まらないときだけ、続きのある方向に影と三角が出る
   Step 'main-search-suggestions' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')
@@ -546,14 +589,27 @@ foreach ($theme in $Themes) {
     }
     $null = Wait-For '動画だけの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
     Save-Picture 'main-property-searched' $main
-    # 条件を消して、元の一覧に戻す。空の検索欄で Backspace を押すと、1 回目で条件が選ばれ、次で消える
+    Clear-SearchCondition
+  }
+
+  # はい・いいえのプロパティも、入力せずに一覧から選ぶ
+  Step 'main-property-dialog-boolean' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')
-    $null = Wait-For '元の一覧' {
-      [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+    $null = Enter-SuggestText 'prop.isfavorite'
+    [System.Windows.Forms.SendKeys]::SendWait('{DOWN}{ENTER}')
+    $null = Get-Element $texts['PropertyComparisonDialog.PrimaryButtonText'] -Root $main -Type $types::Button
+    Start-Sleep -Milliseconds 500
+    [System.Windows.Forms.SendKeys]::SendWait(' ')
+    $null = Get-Element $texts['SearchToken_False'] -Type $types::ListItem
+    Save-Picture 'main-property-dialog-boolean' $main
+    # 「いいえ」を選んで確定する
+    foreach ($key in '{DOWN}', '{ENTER}', '{ENTER}') {
+      [System.Windows.Forms.SendKeys]::SendWait($key)
       Start-Sleep -Milliseconds 500
-      Find-Element $image -Root $main -Type $types::ListItem
     }
-    Set-FileFocus
+    $null = Wait-For 'お気に入りではないファイルの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
+    Save-Picture 'main-property-searched-boolean' $main
+    Clear-SearchCondition
   }
 
   # 設定は、左の一覧にあるページをすべて撮る
