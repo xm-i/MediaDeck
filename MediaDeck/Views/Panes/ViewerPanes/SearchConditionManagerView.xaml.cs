@@ -202,7 +202,7 @@ public sealed partial class SearchConditionManagerView {
 	/// <param name="args">イベント引数。</param>
 	private void FocusSearchAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
 		var firstBox = this.FindDescendants().OfType<TokenizingTextBox>().FirstOrDefault();
-		if (firstBox != null && FocusInput(firstBox)) {
+		if (firstBox != null && this.FocusInput(firstBox)) {
 			args.Handled = true;
 		}
 	}
@@ -265,7 +265,7 @@ public sealed partial class SearchConditionManagerView {
 		}
 		var row = this.ViewModel.AddOrRow();
 		var box = this.FindDescendants().OfType<TokenizingTextBox>().FirstOrDefault(x => ReferenceEquals(x.DataContext, row));
-		if (box == null || !FocusInput(box)) {
+		if (box == null || !this.FocusInput(box)) {
 			// まだ表示されていない行は、表示されたときにフォーカスする
 			this._rowToFocus = row;
 		}
