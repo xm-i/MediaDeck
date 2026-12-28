@@ -1804,7 +1804,8 @@ Restart the app for the change to take effect.</value>
     <value>제외 취소</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>이 폴더 안에 있는 하위 폴더를 선택하세요.</value>
+    <value>다음 폴더는 이 폴더 안에 없으므로 제외할 수 없습니다.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>선택한 폴더는 이미 제외되어 있습니다.</value>

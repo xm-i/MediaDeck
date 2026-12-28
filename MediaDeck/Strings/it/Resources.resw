@@ -1846,7 +1846,8 @@ Per avviare con un database vuoto, spostare “{1}”, “{1}-wal” e “{1}-sh
     <value>Non escludere più</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>Selezionare una sottocartella di questa cartella.</value>
+    <value>Le cartelle seguenti non possono essere escluse perché non si trovano in questa cartella.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>La cartella selezionata è già esclusa.</value>

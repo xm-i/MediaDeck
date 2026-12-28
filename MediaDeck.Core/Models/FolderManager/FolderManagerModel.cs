@@ -81,22 +81,30 @@ public class FolderManagerModel : ModelBase {
 	}
 
 	/// <summary>
-	/// スキャンから除外するフォルダーを追加して保存します。
+	/// スキャンから除外するフォルダーを追加して保存します。追加できないものがあっても、残りは追加します。
 	/// </summary>
 	/// <param name="folder">対象のフォルダー</param>
-	/// <param name="excludedPath">除外するフォルダーのパス</param>
+	/// <param name="excludedPaths">除外するフォルダーのパス</param>
 	/// <returns>追加した結果</returns>
-	public AddExcludedFolderResult AddExcludedFolder(FolderModel folder, string excludedPath) {
-		var normalized = NormalizePath(excludedPath);
-		if (!FileChangePathUtility.IsSubPathOf(normalized, NormalizePath(folder.FolderPath))) {
-			return AddExcludedFolderResult.NotSubfolder;
+	public AddExcludedFoldersResult AddExcludedFolders(FolderModel folder, IEnumerable<string> excludedPaths) {
+		var root = NormalizePath(folder.FolderPath);
+		var addedCount = 0;
+		var notSubfolders = new List<string>();
+		foreach (var path in excludedPaths.Select(NormalizePath)) {
+			if (!FileChangePathUtility.IsSubPathOf(path, root)) {
+				notSubfolders.Add(path);
+				continue;
+			}
+			if (folder.ExcludedFolders.Any(x => FileChangePathUtility.IsSelfOrDescendant(path, x))) {
+				continue;
+			}
+			folder.ExcludedFolders.Add(path);
+			addedCount++;
 		}
-		if (folder.ExcludedFolders.Any(x => FileChangePathUtility.IsSelfOrDescendant(normalized, x))) {
-			return AddExcludedFolderResult.AlreadyExcluded;
+		if (addedCount > 0) {
+			this.OnScanScopeChanged(folder);
 		}
-		folder.ExcludedFolders.Add(normalized);
-		this.OnScanScopeChanged(folder);
-		return AddExcludedFolderResult.Added;
+		return new AddExcludedFoldersResult(addedCount, notSubfolders);
 	}
 
 	/// <summary>

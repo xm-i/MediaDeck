@@ -1804,7 +1804,8 @@ Restart the app for the change to take effect.</value>
     <value>除外をやめる</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>このフォルダの中にあるサブフォルダを選んでください。</value>
+    <value>次のフォルダは、このフォルダの中にないため除外に追加できません。
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>選んだフォルダは、すでに除外されています。</value>

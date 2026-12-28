@@ -1846,7 +1846,8 @@ Para iniciar con una base de datos vacía, mueva «{1}», «{1}-wal» y «{1}-sh
     <value>Dejar de excluir</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>Seleccione una subcarpeta de esta carpeta.</value>
+    <value>Las siguientes carpetas no se pueden excluir porque no están dentro de esta carpeta.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>La carpeta seleccionada ya está excluida.</value>

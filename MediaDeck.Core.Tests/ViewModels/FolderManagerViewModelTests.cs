@@ -106,17 +106,21 @@ public sealed class FolderManagerViewModelTests : IDisposable {
 		var folder = vm.SelectedFolder.Value.ShouldNotBeNull();
 		folder.IncludeSubfolders.Value.ShouldBeTrue();
 
-		folder.AddExcludedFolderCommand.Execute(root);
+		folder.AddExcludedFoldersCommand.Execute([root]);
 		folder.ExcludedFolders.ShouldBeEmpty();
 		folder.ExcludedFolderErrorMessage.Value.ShouldNotBeEmpty();
 
-		folder.AddExcludedFolderCommand.Execute(Path.Combine(root, "A", "B"));
+		folder.AddExcludedFoldersCommand.Execute([Path.Combine(root, "A", "B"), Path.Combine(root, "C")]);
 		folder.ExcludedFolderErrorMessage.Value.ShouldBeEmpty();
-		var excluded = folder.ExcludedFolders.ShouldHaveSingleItem();
-		excluded.DisplayPath.ShouldBe(Path.Combine("A", "B"));
+		folder.ExcludedFolders.Select(x => x.DisplayPath).ShouldBe([Path.Combine("A", "B"), "C"]);
 
-		excluded.RemoveCommand.Execute(R3.Unit.Default);
-		folder.ExcludedFolders.ShouldBeEmpty();
-		folder.GetModel().ExcludedFolders.ShouldBeEmpty();
+		// 選んだものがすべて除外済みのときだけ、そのことを伝える
+		folder.AddExcludedFoldersCommand.Execute([Path.Combine(root, "C")]);
+		folder.ExcludedFolderErrorMessage.Value.ShouldNotBeEmpty();
+
+		folder.ExcludedFolders.First().RemoveCommand.Execute(R3.Unit.Default);
+		folder.ExcludedFolders.Select(x => x.DisplayPath).ShouldBe(["C"]);
+		folder.GetModel().ExcludedFolders.ShouldBe([Path.Combine(root, "C")]);
+		folder.ExcludedFolderErrorMessage.Value.ShouldBeEmpty();
 	}
 }

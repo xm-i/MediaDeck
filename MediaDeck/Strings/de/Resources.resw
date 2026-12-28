@@ -1846,7 +1846,8 @@ Um mit einer leeren Datenbank zu starten, verschieben Sie „{1}“, „{1}-wal�
     <value>Nicht mehr ausschließen</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>Wählen Sie einen Unterordner dieses Ordners aus.</value>
+    <value>Folgende Ordner können nicht ausgeschlossen werden, da sie sich nicht in diesem Ordner befinden.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>Der ausgewählte Ordner ist bereits ausgeschlossen.</value>

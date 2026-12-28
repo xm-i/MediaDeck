@@ -1846,7 +1846,8 @@ Para iniciar com um banco de dados vazio, mova “{1}”, “{1}-wal” e “{1}
     <value>Deixar de ignorar</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>Selecione uma subpasta desta pasta.</value>
+    <value>As pastas a seguir não podem ser ignoradas porque não estão dentro desta pasta.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>A pasta selecionada já está sendo ignorada.</value>

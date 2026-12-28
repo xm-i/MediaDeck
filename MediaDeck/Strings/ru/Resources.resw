@@ -1930,7 +1930,8 @@ Restart the app for the change to take effect.</value>
     <value>Больше не исключать</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>Выберите папку, вложенную в эту папку.</value>
+    <value>Следующие папки нельзя исключить, так как они не находятся в этой папке.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>Выбранная папка уже исключена.</value>

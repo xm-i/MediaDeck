@@ -1804,7 +1804,8 @@ Restart the app for the change to take effect.</value>
     <value>取消排除</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>請選擇此資料夾中的子資料夾。</value>
+    <value>下列資料夾不在此資料夾中，因此無法排除。
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>所選資料夾已被排除。</value>

@@ -62,7 +62,7 @@ public class FolderViewModel : ViewModelBase {
 	/// <summary>
 	/// 除外するフォルダーを追加するコマンドを取得します。
 	/// </summary>
-	public ReactiveCommand<string> AddExcludedFolderCommand {
+	public ReactiveCommand<IReadOnlyList<string>> AddExcludedFoldersCommand {
 		get;
 	}
 
@@ -125,8 +125,8 @@ public class FolderViewModel : ViewModelBase {
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 		this.ExcludedFolderErrorMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
-		this.AddExcludedFolderCommand = new ReactiveCommand<string>().AddTo(this.CompositeDisposable);
-		this.AddExcludedFolderCommand.Subscribe(this.AddExcludedFolder).AddTo(this.CompositeDisposable);
+		this.AddExcludedFoldersCommand = new ReactiveCommand<IReadOnlyList<string>>().AddTo(this.CompositeDisposable);
+		this.AddExcludedFoldersCommand.Subscribe(this.AddExcludedFolders).AddTo(this.CompositeDisposable);
 
 		this.ScanOnStartup = new BindableReactiveProperty<bool>(folderModel.ScanOnStartup)
 			.AddTo(this.CompositeDisposable);
@@ -155,15 +155,21 @@ public class FolderViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 除外するフォルダーを追加し、追加できなかった場合は理由を表示します。
+	/// 除外するフォルダーを追加し、追加できなかったものがある場合は理由を表示します。
 	/// </summary>
-	/// <param name="folderPath">除外するフォルダーのパス</param>
-	private void AddExcludedFolder(string folderPath) {
-		this.ExcludedFolderErrorMessage.Value = this._folderManager.AddExcludedFolder(this._folderModel, folderPath) switch {
-			AddExcludedFolderResult.NotSubfolder => this._stringProvider.GetString("FolderManager_ExcludedFolderNotSubfolder_Message"),
-			AddExcludedFolderResult.AlreadyExcluded => this._stringProvider.GetString("FolderManager_ExcludedFolderAlreadyExcluded_Message"),
-			_ => string.Empty,
-		};
+	/// <param name="folderPaths">除外するフォルダーのパス</param>
+	private void AddExcludedFolders(IReadOnlyList<string> folderPaths) {
+		var result = this._folderManager.AddExcludedFolders(this._folderModel, folderPaths);
+		if (result.NotSubfolders.Count > 0) {
+			this.ExcludedFolderErrorMessage.Value = this._stringProvider.GetString(
+				"FolderManager_ExcludedFolderNotSubfolder_Message",
+				string.Join(Environment.NewLine, result.NotSubfolders));
+			return;
+		}
+		// 一部だけが除外済みの場合は、選んだものがすべて除外された状態になるため、何も伝えなくてよい
+		this.ExcludedFolderErrorMessage.Value = result.AddedCount == 0
+			? this._stringProvider.GetString("FolderManager_ExcludedFolderAlreadyExcluded_Message")
+			: string.Empty;
 	}
 
 	/// <summary>

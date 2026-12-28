@@ -40,7 +40,7 @@ public sealed partial class FolderManagerView {
 	}
 
 	/// <summary>
-	/// フォルダー選択ダイアログを表示し、選択されたフォルダーを、選択中の登録フォルダーのスキャンから除外します。
+	/// フォルダー選択ダイアログを表示し、選択されたフォルダー（複数可）を、選択中の登録フォルダーのスキャンから除外します。
 	/// </summary>
 	private async Task PickAndAddExcludedFolderAsync() {
 		// ダイアログを開いている間に選択が変わっても、開いたときのフォルダーに追加する
@@ -48,11 +48,11 @@ public sealed partial class FolderManagerView {
 			return;
 		}
 		var filePickerService = Ioc.Default.GetRequiredService<IFilePickerService>();
-		var folderPath = await filePickerService.PickFolderAsync(this.ParentWindow);
-		if (string.IsNullOrWhiteSpace(folderPath)) {
+		var folderPaths = await filePickerService.PickFoldersAsync(target.FolderPath, this.ParentWindow);
+		if (folderPaths.Count == 0) {
 			return;
 		}
-		target.AddExcludedFolderCommand.Execute(folderPath);
+		target.AddExcludedFoldersCommand.Execute(folderPaths);
 	}
 
 	/// <summary>

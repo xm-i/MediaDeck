@@ -1846,7 +1846,8 @@ Pour démarrer avec une base de données vide, déplacez « {1} », « {1}-wa
     <value>Ne plus exclure</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>Sélectionnez un sous-dossier de ce dossier.</value>
+    <value>Les dossiers suivants ne peuvent pas être exclus, car ils ne se trouvent pas dans ce dossier.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>Le dossier sélectionné est déjà exclu.</value>

@@ -1845,7 +1845,8 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Stop excluding</value>
   </data>
   <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
-    <value>Select a subfolder inside this folder.</value>
+    <value>The following folders cannot be excluded because they are not inside this folder.
+{0}</value>
   </data>
   <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
     <value>The selected folder is already excluded.</value>
