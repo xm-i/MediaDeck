@@ -418,6 +418,37 @@ foreach ($theme in $Themes) {
     }
   }
 
+  # 検索欄の候補。収まらないときだけ、続きのある方向に影と三角が出る
+  Step 'main-search-suggestions' {
+    # 閉じて開き直しても出ることを確かめるため、一度消してから入力し直す
+    [System.Windows.Forms.SendKeys]::SendWait('^fprop.')
+    $null = Get-Element 'SuggestionsList'
+    [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE 5}')
+    $null = Wait-For '候補が閉じること' { -not (Find-Element 'SuggestionsList') }
+    [System.Windows.Forms.SendKeys]::SendWait('prop.')
+    $list = Get-Element 'SuggestionsList'
+    Save-Picture 'main-search-suggestions' $main
+    Invoke-Wheel $list -1
+    Save-Picture 'main-search-suggestions-scrolled' $main
+    # 開いたまま候補を減らすと、影と三角は消える
+    [System.Windows.Forms.SendKeys]::SendWait('r')
+    Save-Picture 'main-search-suggestions-short' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE 6}')
+  }
+
+  # 「＋ OR」で足した行の検索欄
+  Step 'main-search-suggestions-or' {
+    $name = '[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'
+    Invoke-Element (Get-Element $texts["Search_AddOrRow.$name"] -Root $main -Type $types::Button)
+    $remove = Get-Element $texts["Search_RemoveOrRow.$name"] -Root $main -Type $types::Button
+    # 足した行には、表示されたあとにフォーカスが移る
+    Start-Sleep -Seconds 1
+    [System.Windows.Forms.SendKeys]::SendWait('prop.')
+    $null = Get-Element 'SuggestionsList'
+    Save-Picture 'main-search-suggestions-or' $main
+    Invoke-Element $remove
+  }
+
   foreach ($scene in $windows.Keys) {
     Step $scene {
       $window = Open-Window $windows[$scene].Open

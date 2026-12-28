@@ -13,6 +13,7 @@ using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
@@ -189,9 +190,25 @@ public sealed partial class SearchConditionManagerView {
 			|| inputBox.FindAscendant<AutoSuggestBox>() is not { } suggestBox) {
 			return;
 		}
+		ShowSuggestionScrollEdges(suggestBox);
 		viewModel.RefreshSearchTokenCandidates(string.Empty, GetRow(box));
 		if (viewModel.FilteredSearchConditionCandidates.Count > 0) {
 			suggestBox.IsSuggestionListOpen = true;
+		}
+	}
+
+	/// <summary>
+	/// 候補の一覧に、ほかの一覧と同じく、まだ先にスクロールできる方向の影と三角を出します。
+	/// </summary>
+	/// <remarks>
+	/// 候補の一覧は、ツールキットのテンプレートにあるポップアップの中にあり、XAML から指定できない。検索欄からたどっても
+	/// ポップアップの中身は見つからないため、ポップアップを探してからその中を探す。入力欄は、行を足したときなどに新しく作られるため、
+	/// 候補を出す前に毎回呼ぶ（設定済みの一覧に呼んでも何も起きない）。
+	/// </remarks>
+	/// <param name="suggestBox">候補を出す入力欄。</param>
+	private static void ShowSuggestionScrollEdges(AutoSuggestBox suggestBox) {
+		if (suggestBox.FindDescendant<Popup>()?.Child?.FindDescendantOrSelf<ListView>() is { } list) {
+			ScrollEdgeShadow.SetIsEnabled(list, true);
 		}
 	}
 
@@ -379,6 +396,7 @@ public sealed partial class SearchConditionManagerView {
 		if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput || this.ViewModel is not { } viewModel) {
 			return;
 		}
+		ShowSuggestionScrollEdges(sender);
 		// sender は TokenizingTextBox の中の入力欄なので、親の TokenizingTextBox から行を取得する
 		var row = GetRow(sender.FindAscendant<TokenizingTextBox>());
 		if (viewModel.TryAddDelimitedWordConditions(sender.Text, row, out var remainder)) {
