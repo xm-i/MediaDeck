@@ -1498,6 +1498,12 @@ Restart the app for the change to take effect.</value>
   <data name="PropertyComparisonDialog.Title" xml:space="preserve">
     <value>Condizione di confronto proprietà</value>
   </data>
+  <data name="PropertyComparisonDialog.PrimaryButtonText" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="PropertyComparisonDialog.CloseButtonText" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
   <data name="PropertyComparisonDialog_Value.Header" xml:space="preserve">
     <value>Valore</value>
   </data>
