@@ -1785,6 +1785,30 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>一般設定</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>サブフォルダを含める</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このフォルダの中のサブフォルダも調べて、ファイルをライブラリに追加します。オフにすると、このフォルダの直下にあるファイルだけを追加します。登録済みのファイルはそのままです。</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>除外するフォルダ</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>ここに追加したフォルダとその中にあるファイルは、ライブラリに追加しません。登録済みのファイルはそのままです。</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>除外するフォルダを追加</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>除外をやめる</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>このフォルダの中にあるサブフォルダを選んでください。</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>選んだフォルダは、すでに除外されています。</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>サブフォルダをグループ化</value>
   </data>

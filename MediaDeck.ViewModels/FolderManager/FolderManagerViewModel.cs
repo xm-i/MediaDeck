@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.FolderManager;
 
 namespace MediaDeck.ViewModels.FolderManager;
@@ -78,7 +79,8 @@ public class FolderManagerViewModel : ViewModelBase {
 	/// <see cref="FolderManagerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="folderManager">フォルダー管理モデル</param>
-	public FolderManagerViewModel(FolderManagerModel folderManager) {
+	/// <param name="stringProvider">文字列リソース</param>
+	public FolderManagerViewModel(FolderManagerModel folderManager, IStringProvider stringProvider) {
 		this._folderManager = folderManager;
 
 		this.SelectedFolder = new BindableReactiveProperty<FolderViewModel?>().AddTo(this.CompositeDisposable);
@@ -88,7 +90,7 @@ public class FolderManagerViewModel : ViewModelBase {
 		this.ScanSelectedFolderCommand = new ReactiveCommand<FolderViewModel>().AddTo(this.CompositeDisposable);
 
 		this.Folders = this._folderManager.Folders
-			.CreateViewWithDisposal(x => new FolderViewModel(x, this._folderManager))
+			.CreateViewWithDisposal(x => new FolderViewModel(x, this._folderManager, stringProvider))
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 

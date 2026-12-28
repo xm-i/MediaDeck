@@ -1827,6 +1827,30 @@ Para iniciar con una base de datos vacía, mueva «{1}», «{1}-wal» y «{1}-sh
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>Configuración general</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>Incluir subcarpetas</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>También examina las subcarpetas de esta carpeta y registra sus archivos en la biblioteca. Si está desactivado, solo se registran los archivos situados directamente en esta carpeta. Los archivos que ya están en la biblioteca se conservan.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>Carpetas excluidas</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>Los archivos de estas carpetas y de sus subcarpetas no se registran en la biblioteca. Los que ya están en la biblioteca se conservan.</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>Agregar carpeta excluida</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Dejar de excluir</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>Seleccione una subcarpeta de esta carpeta.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>La carpeta seleccionada ya está excluida.</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Agrupar subcarpetas</value>
   </data>

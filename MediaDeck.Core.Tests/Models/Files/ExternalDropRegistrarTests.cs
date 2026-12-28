@@ -121,4 +121,23 @@ public sealed class ExternalDropRegistrarTests : IDisposable {
 		var folderManager = new FolderManagerModel(registrar, config, new Mock<IConfigStore>().Object, new AppNotificationDispatcher(), new Mock<IStringProvider>().Object);
 		return (new ExternalDropRegistrar(folderManager, registrar, mediaItemTypeService.Object), registrar, config);
 	}
+
+	/// <summary>
+	/// 登録済みフォルダを落としたときは除外したサブフォルダを飛ばし、除外したフォルダそのものを落としたときは登録すること。
+	/// </summary>
+	[Fact]
+	public async Task RegisterAsync_SkipsExcludedFolderUnlessDroppedDirectly() {
+		var skip = Path.Combine(this._root, "Skip");
+		Directory.CreateDirectory(skip);
+		await File.WriteAllTextAsync(Path.Combine(this._root, "top.jpg"), string.Empty);
+		await File.WriteAllTextAsync(Path.Combine(skip, "a.jpg"), string.Empty);
+		await File.WriteAllTextAsync(Path.Combine(skip, "b.jpg"), string.Empty);
+		var (sut, _, config) = CreateSutWithConfig();
+		var folder = new FolderModel { FolderPath = this._root };
+		folder.ExcludedFolders.Add(skip);
+		config.Folders.Add(folder);
+
+		(await sut.RegisterAsync([this._root])).ShouldBe(1);
+		(await sut.RegisterAsync([skip])).ShouldBe(2);
+	}
 }

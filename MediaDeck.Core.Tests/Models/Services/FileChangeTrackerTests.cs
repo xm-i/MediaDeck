@@ -1705,4 +1705,109 @@ public sealed class FileChangeTrackerTests : IDisposable {
 
 		tracker.UnprocessedChanges.ShouldBe(items.Where((_, i) => i % 5 == 0));
 	}
+
+	/// <summary>
+	/// 除外したサブフォルダーに増えたファイルは追加として検出されず、ほかのサブフォルダーのファイルは検出されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Created_InExcludedFolder_IsNotDetectedAsAdded() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var excluded = this.CreateRealFile(Path.Combine("Skip", "Deep", "a.jpg"), "aaa");
+		var included = this.CreateRealFile(Path.Combine("Keep", "b.jpg"), "bbb");
+		var config = this.CreateTestConfig((this._tempRoot, false));
+		config.FolderManagerConfig.Folders[0].ExcludedFolders.Add(Path.Combine(this._tempRoot, "Skip"));
+
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, config);
+		tracker.OnCreated(excluded);
+		tracker.OnCreated(included);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.Select(x => x.NewPath).ShouldBe([included]);
+	}
+
+	/// <summary>
+	/// サブフォルダーを含めないフォルダーでは、直下のファイルだけが追加として検出され、フォルダーグループも作られないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Created_WithoutSubfolders_DetectsOnlyDirectFiles() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var nested = this.CreateRealFile(Path.Combine("Sub", "a.jpg"), "aaa");
+		var direct = this.CreateRealFile("b.jpg", "bbb");
+		var config = this.CreateTestConfig((this._tempRoot, true));
+		config.FolderManagerConfig.Folders[0].IncludeSubfolders = false;
+
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, config);
+		tracker.OnCreated(Path.GetDirectoryName(nested)!);
+		tracker.OnCreated(direct);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.Select(x => x.NewPath).ShouldBe([direct]);
+	}
+
+	/// <summary>
+	/// グループ化するフォルダーでも、除外したサブフォルダーはフォルダーグループとして検出されないことを確認します。
+	/// </summary>
+	[Fact]
+	public async Task Created_ExcludedFolderUnderGroupingRoot_IsNotDetectedAsFolderGroup() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var skip = Path.Combine(this._tempRoot, "Skip");
+		var keep = Path.Combine(this._tempRoot, "Keep");
+		this.CreateRealFile(Path.Combine("Skip", "a.jpg"), "aaa");
+		var included = this.CreateRealFile(Path.Combine("Keep", "b.jpg"), "bbb");
+		var config = this.CreateTestConfig((this._tempRoot, true));
+		config.FolderManagerConfig.Folders[0].ExcludedFolders.Add(skip);
+
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, config);
+		tracker.OnCreated(skip);
+		tracker.OnCreated(keep);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.Select(x => x.NewPath).ShouldBe([keep, included], ignoreOrder: true);
+	}
+
+	/// <summary>
+	/// 登録済みのファイルが除外したフォルダーへ移された場合は、削除ではなく移動として検出されることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task RegisteredFile_MovedIntoExcludedFolder_IsDetectedAsMoved() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var oldPath = Path.Combine(this._tempRoot, "photo.jpg");
+		var newPath = this.CreateRealFile(Path.Combine("Skip", "photo.jpg"), "photo-content");
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			db.MediaItems.Add(CreateMediaItemEntity(1, oldPath, fileSize: new FileInfo(newPath).Length, preHash: FileHashUtility.ComputeFileHash(newPath)));
+			await db.SaveChangesAsync();
+		}
+		var config = this.CreateTestConfig((this._tempRoot, false));
+		config.FolderManagerConfig.Folders[0].ExcludedFolders.Add(Path.GetDirectoryName(newPath)!);
+
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, config);
+		tracker.OnDeleted(oldPath);
+		tracker.OnCreated(newPath);
+		await tracker.ProcessPendingChangesAsync();
+
+		var change = tracker.UnprocessedChanges.ShouldHaveSingleItem();
+		change.ChangeType.ShouldBe(FileChangeType.Moved);
+		change.MediaItemId.ShouldBe(1);
+		change.NewPath.ShouldBe(newPath);
+	}
+
+	/// <summary>
+	/// 追加として一覧に出ているファイルのフォルダーをあとから除外すると、調べ直したときに一覧から消えることを確認します。
+	/// </summary>
+	[Fact]
+	public async Task ReevaluatePendingChanges_AfterExcludingFolder_RemovesPendingAdditions() {
+		var dbFactory = this.CreateSqliteDbFactory();
+		var file = this.CreateRealFile(Path.Combine("Skip", "a.jpg"), "aaa");
+		var config = this.CreateTestConfig((this._tempRoot, false));
+		using var tracker = new FileChangeTracker(dbFactory, NullLogger<FileChangeTracker>.Instance, config);
+		tracker.OnCreated(file);
+		await tracker.ProcessPendingChangesAsync();
+		tracker.UnprocessedChanges.Count.ShouldBe(1);
+
+		config.FolderManagerConfig.Folders[0].ExcludedFolders.Add(Path.GetDirectoryName(file)!);
+		tracker.ReevaluatePendingChanges(this._tempRoot);
+		await tracker.ProcessPendingChangesAsync();
+
+		tracker.UnprocessedChanges.ShouldBeEmpty();
+	}
 }

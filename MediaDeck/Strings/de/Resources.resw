@@ -1827,6 +1827,30 @@ Um mit einer leeren Datenbank zu starten, verschieben Sie „{1}“, „{1}-wal�
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>Allgemeine Einstellungen</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>Unterordner einbeziehen</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Durchsucht auch die Unterordner dieses Ordners und nimmt deren Dateien in die Bibliothek auf. Ist diese Option deaktiviert, werden nur Dateien direkt in diesem Ordner aufgenommen. Bereits aufgenommene Dateien bleiben in der Bibliothek.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>Ausgeschlossene Ordner</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>Dateien in diesen Ordnern und deren Unterordnern werden nicht in die Bibliothek aufgenommen. Bereits aufgenommene Dateien bleiben in der Bibliothek.</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>Ordner ausschließen</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nicht mehr ausschließen</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>Wählen Sie einen Unterordner dieses Ordners aus.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>Der ausgewählte Ordner ist bereits ausgeschlossen.</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Unterordner gruppieren</value>
   </data>

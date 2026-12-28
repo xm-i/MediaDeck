@@ -23,6 +23,21 @@ public class FolderModel() {
 		set;
 	}
 
+	/// <summary>
+	/// サブフォルダーの中もスキャンするかどうか。この項目がない以前の設定ファイルでは、既定値の <c>true</c> になる
+	/// </summary>
+	public bool IncludeSubfolders {
+		get;
+		set;
+	} = true;
+
+	/// <summary>
+	/// サブフォルダーの中もスキャンする場合に、除外するフォルダーのパス（その中も含めて除外する）
+	/// </summary>
+	public ObservableList<string> ExcludedFolders {
+		get;
+	} = [];
+
 	[ExcludeProperty]
 	public ReactiveProperty<bool> IsScanning {
 		get;

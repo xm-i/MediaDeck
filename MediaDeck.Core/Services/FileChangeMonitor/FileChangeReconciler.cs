@@ -3,6 +3,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.FolderManager;
 
 using Microsoft.Extensions.Logging;
 
@@ -137,6 +138,7 @@ internal sealed class FileChangeReconciler {
 			diskFolderGroups,
 			classification.MissingDbItems,
 			input.UntouchedExistingItems,
+			configSnapshot.ScanScope,
 			classification.ReconciledItems,
 			classification.RetryPaths,
 			cancellationToken);
@@ -466,9 +468,11 @@ internal sealed class FileChangeReconciler {
 
 				if (IsGroupingRoot(path, configSnapshot)) {
 					foreach (var subDir in Directory.EnumerateDirectories(path, "*", enumDirOptions)) {
-						diskFolderGroups.Add(FileChangePathUtility.NormalizePath(subDir));
+						if (!configSnapshot.ScanScope.IsExcludedDirectory(subDir)) {
+							diskFolderGroups.Add(FileChangePathUtility.NormalizePath(subDir));
+						}
 					}
-				} else if (IsGroupingRootChildDirectory(path, configSnapshot)) {
+				} else if (IsGroupingRootChildDirectory(path, configSnapshot) && !configSnapshot.ScanScope.IsExcludedDirectory(path)) {
 					diskFolderGroups.Add(FileChangePathUtility.NormalizePath(path));
 				}
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
@@ -831,12 +835,15 @@ internal sealed class FileChangeReconciler {
 
 	/// <summary>
 	/// 未登録ファイルのハッシュを計算し、消失レコードとの <see cref="FileChangeType.Moved"/> ペアリングおよび <see cref="FileChangeType.Added"/> 生成を行います。
+	/// 登録フォルダーの設定で対象から外したサブフォルダーのファイルは <see cref="FileChangeType.Added"/> にしません。
+	/// 登録済みのファイルがそこへ移された場合は、見失わないように <see cref="FileChangeType.Moved"/> として扱います。
 	/// </summary>
 	private AddedEvaluationResult EvaluateAddedAndCrossBatchMoves(
 		List<string> remainingDiskFiles,
 		HashSet<string> diskFolderGroups,
 		List<MediaItem> missingDbItems,
 		List<FileChangeItem> untouchedExistingItems,
+		FolderScanScope scanScope,
 		List<FileChangeItem> reconciledItems,
 		List<string> retryPaths,
 		CancellationToken cancellationToken) {
@@ -847,12 +854,18 @@ internal sealed class FileChangeReconciler {
 		foreach (var newFilePath in remainingDiskFiles) {
 			cancellationToken.ThrowIfCancellationRequested();
 
+			var isExcluded = scanScope.IsExcludedFile(newFilePath);
+			if (isExcluded && !HasMissingItemOfSameSize(newFilePath, missingDbItems, untouchedExistingItems)) {
+				// 移動先の候補にもならないため、時間のかかるハッシュの計算を省く
+				continue;
+			}
+
 			if (!this.TryReadFileSizeAndHash(newFilePath, out var fileSize, out var newHash, out var retryNeeded)) {
 				if (retryNeeded) {
 					retryPaths.Add(newFilePath);
 					continue;
 				}
-				if (fileSize >= 0 && string.IsNullOrEmpty(newHash)) {
+				if (!isExcluded && fileSize >= 0 && string.IsNullOrEmpty(newHash)) {
 					// リトライ上限到達または読み取りフォールバック時はハッシュなしで Added とする
 					newAddedItems.Add(new FileChangeItem {
 						MediaItemId = null,
@@ -899,6 +912,10 @@ internal sealed class FileChangeReconciler {
 				continue;
 			}
 
+			if (isExcluded) {
+				continue;
+			}
+
 			newAddedItems.Add(new FileChangeItem {
 				MediaItemId = null,
 				ChangeType = FileChangeType.Added,
@@ -924,6 +941,27 @@ internal sealed class FileChangeReconciler {
 		}
 
 		return new AddedEvaluationResult(upgradedUntouchedItems, matchedUntouchedItems);
+	}
+
+	/// <summary>
+	/// 消失したアイテムの中に、ファイルとサイズが同じもの（移動元の候補）があるかを判定します。
+	/// </summary>
+	/// <param name="filePath">実在するファイルのパス</param>
+	/// <param name="missingDbItems">消失した DB レコード一覧</param>
+	/// <param name="untouchedExistingItems">今回の評価対象外として維持する既存未処理アイテム</param>
+	/// <returns>移動元の候補がある場合は <c>true</c></returns>
+	private static bool HasMissingItemOfSameSize(string filePath, List<MediaItem> missingDbItems, List<FileChangeItem> untouchedExistingItems) {
+		var deletedItems = untouchedExistingItems.Where(x => x.ChangeType == FileChangeType.Deleted);
+		if (missingDbItems.Count == 0 && !deletedItems.Any()) {
+			return false;
+		}
+		long fileSize;
+		try {
+			fileSize = new FileInfo(filePath).Length;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			return false;
+		}
+		return missingDbItems.Exists(x => x.FileSize == fileSize) || deletedItems.Any(x => x.FileSize == fileSize);
 	}
 
 	/// <summary>
@@ -1084,7 +1122,7 @@ internal sealed class FileChangeReconciler {
 
 		var groupingRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		foreach (var folder in this._config.FolderManagerConfig.Folders) {
-			if (folder.IsGroupingRoot) {
+			if (folder.IsGroupingRoot && folder.IncludeSubfolders) {
 				var norm = FileChangePathUtility.NormalizePath(folder.FolderPath);
 				if (!string.IsNullOrEmpty(norm)) {
 					groupingRoots.Add(norm);
@@ -1092,7 +1130,7 @@ internal sealed class FileChangeReconciler {
 			}
 		}
 
-		return new ConfigSnapshot(targetExtensions, groupingRoots);
+		return new ConfigSnapshot(targetExtensions, groupingRoots, new FolderScanScope(this._config.FolderManagerConfig.Folders));
 	}
 
 	/// <summary>
@@ -1228,9 +1266,11 @@ internal sealed class FileChangeReconciler {
 	/// </summary>
 	/// <param name="TargetExtensions">監視対象となる拡張子集合</param>
 	/// <param name="GroupingRoots">正規化済みのグループ化ルートディレクトリ集合</param>
+	/// <param name="ScanScope">登録フォルダーの設定で対象から外したサブフォルダーの判定</param>
 	private sealed record ConfigSnapshot(
 		HashSet<string> TargetExtensions,
-		HashSet<string> GroupingRoots);
+		HashSet<string> GroupingRoots,
+		FolderScanScope ScanScope);
 
 	/// <summary>
 	/// リネーム履歴の時系列リプレイ中に各 DB レコードの現在パスと上書き消失状態を追跡するクラスです。

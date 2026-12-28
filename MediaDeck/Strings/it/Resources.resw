@@ -1827,6 +1827,30 @@ Per avviare con un database vuoto, spostare “{1}”, “{1}-wal” e “{1}-sh
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>Impostazioni generali</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>Includi sottocartelle</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Analizza anche le sottocartelle di questa cartella e aggiunge i relativi file alla raccolta. Se l'opzione è disattivata, vengono aggiunti solo i file che si trovano direttamente in questa cartella. I file già presenti nella raccolta vengono mantenuti.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>Cartelle escluse</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>I file di queste cartelle e delle relative sottocartelle non vengono aggiunti alla raccolta. Quelli già presenti nella raccolta vengono mantenuti.</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>Aggiungi cartella esclusa</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Non escludere più</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>Selezionare una sottocartella di questa cartella.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>La cartella selezionata è già esclusa.</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Raggruppa sottocartelle</value>
   </data>

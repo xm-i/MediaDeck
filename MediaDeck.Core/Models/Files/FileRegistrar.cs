@@ -7,6 +7,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Services.BackgroundWorkers;
 
@@ -203,21 +204,14 @@ public class FileRegistrar : ServiceBase {
 
 		try {
 			var files = await Task.Run(() => {
-				var fileEnumOptions = new EnumerationOptions {
-					IgnoreInaccessible = true,
-					RecurseSubdirectories = true,
-				};
-				var targets = Directory
-					.EnumerateFiles(folder.FolderPath, "*", fileEnumOptions)
+				var rule = new FolderScanRule(folder);
+				var targets = rule
+					.EnumerateFiles()
 					.Where(x => this._mediaItemTypeService.IsTargetPath(x))
 					.ToList();
 
 				if (folder.IsGroupingRoot) {
-					var dirEnumOptions = new EnumerationOptions {
-						IgnoreInaccessible = true,
-						RecurseSubdirectories = false,
-					};
-					targets.AddRange(Directory.EnumerateDirectories(folder.FolderPath, "*", dirEnumOptions));
+					targets.AddRange(rule.EnumerateSubfolders());
 				}
 
 				// 大文字と小文字を区別する設定のフォルダーには、違いがそれだけのファイルが並ぶことがある。DB の一意制約で同じとみなされるものだけをまとめる

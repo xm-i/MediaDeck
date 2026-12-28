@@ -1785,6 +1785,30 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>一般設定</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>包含子資料夾</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>同時檢查此資料夾中的子資料夾，並將其中的檔案登錄到媒體庫。關閉後，只會登錄直接位於此資料夾中的檔案。已登錄的檔案會保留。</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>排除的資料夾</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>這些資料夾及其子資料夾中的檔案不會登錄到媒體庫。已登錄的檔案會保留。</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>新增要排除的資料夾</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>取消排除</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>請選擇此資料夾中的子資料夾。</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>所選資料夾已被排除。</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>將子資料夾分組</value>
   </data>

@@ -78,7 +78,7 @@ public sealed class FolderManagerViewModelTests : IDisposable {
 		mediaItemTypeService.Setup(x => x.CreateMediaItemOperators()).Returns([]);
 		var fileRegistrar = new FileRegistrar(TestConfigModelFactory.Create(), new Mock<ILogger<FileRegistrar>>().Object, mediaItemTypeService.Object);
 		var model = new FolderManagerModel(fileRegistrar, config, new Mock<IConfigStore>().Object, new AppNotificationDispatcher(), new Mock<IStringProvider>().Object);
-		return new FolderManagerViewModel(model);
+		return new FolderManagerViewModel(model, new StubStringProvider());
 	}
 
 	/// <summary>
@@ -94,5 +94,29 @@ public sealed class FolderManagerViewModelTests : IDisposable {
 		public override void Send(SendOrPostCallback d, object? state) {
 			d(state);
 		}
+	}
+
+	/// <summary>
+	/// 除外するフォルダーを追加すると相対パスで一覧に出て、追加できないときは理由が表示され、一覧から除外をやめられることを確認します。
+	/// </summary>
+	[Fact]
+	public void ExcludedFolders_CanBeAddedAndRemoved() {
+		var root = Path.Combine(Path.GetTempPath(), "MD_Root");
+		using var vm = CreateViewModel(root);
+		var folder = vm.SelectedFolder.Value.ShouldNotBeNull();
+		folder.IncludeSubfolders.Value.ShouldBeTrue();
+
+		folder.AddExcludedFolderCommand.Execute(root);
+		folder.ExcludedFolders.ShouldBeEmpty();
+		folder.ExcludedFolderErrorMessage.Value.ShouldNotBeEmpty();
+
+		folder.AddExcludedFolderCommand.Execute(Path.Combine(root, "A", "B"));
+		folder.ExcludedFolderErrorMessage.Value.ShouldBeEmpty();
+		var excluded = folder.ExcludedFolders.ShouldHaveSingleItem();
+		excluded.DisplayPath.ShouldBe(Path.Combine("A", "B"));
+
+		excluded.RemoveCommand.Execute(R3.Unit.Default);
+		folder.ExcludedFolders.ShouldBeEmpty();
+		folder.GetModel().ExcludedFolders.ShouldBeEmpty();
 	}
 }

@@ -1827,6 +1827,30 @@ Pour démarrer avec une base de données vide, déplacez « {1} », « {1}-wa
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>Paramètres généraux</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>Inclure les sous-dossiers</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Analyse aussi les sous-dossiers de ce dossier et ajoute leurs fichiers à la bibliothèque. Si cette option est désactivée, seuls les fichiers situés directement dans ce dossier sont ajoutés. Les fichiers déjà présents dans la bibliothèque sont conservés.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>Dossiers exclus</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>Les fichiers de ces dossiers et de leurs sous-dossiers ne sont pas ajoutés à la bibliothèque. Ceux déjà présents dans la bibliothèque sont conservés.</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>Ajouter un dossier exclu</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ne plus exclure</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>Sélectionnez un sous-dossier de ce dossier.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>Le dossier sélectionné est déjà exclu.</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Grouper les sous-dossiers</value>
   </data>
