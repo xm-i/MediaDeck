@@ -87,6 +87,24 @@ public partial class FilePickerService(ILogger<FilePickerService> logger) : IFil
 	}
 
 	/// <inheritdoc />
+	public async Task<IReadOnlyList<string>> PickFoldersAsync(string initialFolder, object? parentWindow = null) {
+		try {
+			// Windows.Storage.Pickers では複数のフォルダを選べず、開くフォルダも指定できないため、Windows App SDK のものを使う
+			var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(ResolveWindowHandle(parentWindow));
+			var picker = new Microsoft.Windows.Storage.Pickers.FolderPicker(windowId);
+			if (Directory.Exists(initialFolder)) {
+				picker.SuggestedFolder = initialFolder;
+			}
+			var folders = await picker.PickMultipleFoldersAsync();
+			return folders.Select(x => x.Path).ToArray();
+		} catch (Exception ex) {
+			// 空を返すとキャンセルと区別できず、利用者には無反応に見えるため、ログに残して呼び出し元へ送出する
+			this._logger.LogWarning(ex, "Failed to pick folders");
+			throw;
+		}
+	}
+
+	/// <inheritdoc />
 	public async Task<string?> PickFileAsync(IReadOnlyList<string> fileTypes, object? parentWindow = null) {
 		var hWnd = ResolveWindowHandle(parentWindow);
 

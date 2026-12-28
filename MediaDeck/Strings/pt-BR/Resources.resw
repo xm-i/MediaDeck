@@ -1827,6 +1827,31 @@ Para iniciar com um banco de dados vazio, mova “{1}”, “{1}-wal” e “{1}
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>Configurações gerais</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>Incluir subpastas</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Também verifica as subpastas desta pasta e adiciona os arquivos delas à biblioteca. Com esta opção desativada, somente os arquivos diretamente nesta pasta são adicionados. Os arquivos que já estão na biblioteca permanecem.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>Pastas ignoradas</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>Os arquivos destas pastas e de suas subpastas não são adicionados à biblioteca. Os que já estão na biblioteca permanecem.</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>Adicionar pasta ignorada</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Deixar de ignorar</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>As pastas a seguir não podem ser ignoradas porque não estão dentro desta pasta.
+{0}</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>A pasta selecionada já está sendo ignorada.</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Agrupar subpastas</value>
   </data>

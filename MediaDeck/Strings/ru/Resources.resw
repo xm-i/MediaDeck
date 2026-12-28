@@ -1911,6 +1911,31 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>Общие параметры</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>Включать вложенные папки</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Проверяет также папки, вложенные в эту, и добавляет их файлы в библиотеку. Если параметр выключен, добавляются только файлы, находящиеся непосредственно в этой папке. Файлы, уже добавленные в библиотеку, остаются.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>Исключенные папки</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>Файлы из этих папок и вложенных в них папок не добавляются в библиотеку. Файлы, уже добавленные в библиотеку, остаются.</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>Добавить исключенную папку</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Больше не исключать</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>Следующие папки нельзя исключить, так как они не находятся в этой папке.
+{0}</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>Выбранная папка уже исключена.</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>Группировать вложенные папки</value>
   </data>

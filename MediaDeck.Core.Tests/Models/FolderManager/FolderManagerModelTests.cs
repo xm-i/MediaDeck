@@ -299,4 +299,50 @@ public class FolderManagerModelTests {
 			return $"{baseKey}: {string.Join(", ", effectiveArgs)}";
 		}
 	}
+
+	/// <summary>
+	///     サブフォルダーの設定の既定値が「含める・除外なし」であり、変更すると保存されることを確認します。
+	/// </summary>
+	[Fact]
+	public void SetIncludeSubfolders_ChangesValueAndSaves() {
+		var (model, configStoreMock, _) = CreateSut();
+		var folder = new FolderModel { FolderPath = "/test/path" };
+		folder.IncludeSubfolders.ShouldBeTrue();
+		folder.ExcludedFolders.ShouldBeEmpty();
+
+		model.SetIncludeSubfolders(folder, true);
+		configStoreMock.Verify(x => x.Save(), Times.Never);
+
+		model.SetIncludeSubfolders(folder, false);
+		folder.IncludeSubfolders.ShouldBeFalse();
+		configStoreMock.Verify(x => x.Save(), Times.Once);
+	}
+
+	/// <summary>
+	///     登録フォルダーの中のサブフォルダーだけを除外に追加でき、除外済みのフォルダーとその中は追加されないことを確認します。
+	/// </summary>
+	[Fact]
+	public void AddExcludedFolders_AcceptsOnlyNewSubfolders() {
+		var (model, configStoreMock, _) = CreateSut();
+		var root = Path.Combine(Path.GetTempPath(), "MD_Root");
+		var sub = Path.Combine(root, "Sub");
+		var folder = new FolderModel { FolderPath = root };
+
+		var outside = model.AddExcludedFolders(folder, [root, root + "2"]);
+		outside.AddedCount.ShouldBe(0);
+		outside.NotSubfolders.ShouldBe([root, root + "2"]);
+		configStoreMock.Verify(x => x.Save(), Times.Never);
+
+		// 追加できないものが混ざっていても、残りは追加し、保存は 1 回だけ行う
+		var mixed = model.AddExcludedFolders(folder, [sub + Path.DirectorySeparatorChar, root, sub + "2", Path.Combine(sub, "Deep")]);
+		mixed.AddedCount.ShouldBe(2);
+		mixed.NotSubfolders.ShouldBe([root]);
+		folder.ExcludedFolders.ShouldBe([sub, sub + "2"]);
+		model.AddExcludedFolders(folder, [sub]).AddedCount.ShouldBe(0);
+		configStoreMock.Verify(x => x.Save(), Times.Once);
+
+		model.RemoveExcludedFolder(folder, sub);
+		folder.ExcludedFolders.ShouldBe([sub + "2"]);
+		configStoreMock.Verify(x => x.Save(), Times.Exactly(2));
+	}
 }

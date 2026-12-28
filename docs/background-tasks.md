@@ -109,6 +109,7 @@ flowchart TD
 | --- | --- | --- |
 | `FileRegistrar`（Singleton） | `MediaDeck.Core/Models/Files/` | 登録・再解析のワーカー、フォルダー走査、失敗時のやり直し |
 | `FolderManagerModel` | `MediaDeck.Core/Models/FolderManager/` | 管理対象フォルダーの一覧とスキャンの呼び出し |
+| `FolderScanRule` / `FolderScanScope` | `MediaDeck.Core/Models/FolderManager/` | 「サブフォルダを含める」と「除外するフォルダ」の判定。前者は登録フォルダー 1 つ分、後者はすべての登録フォルダーを合わせたもの |
 | `ExternalDropRegistrar` | `MediaDeck.Core/Models/Files/` | ドロップされたファイル・フォルダーの登録 |
 | `FileReanalyzer` | `MediaDeck.Core/Models/Files/` | ユーザー操作による再解析と、結果の通知 |
 | `FileReadProblemReporter`（Singleton） | `MediaDeck.Core/Models/Files/` | 読み込めなかったファイルの通知をまとめる |
@@ -302,6 +303,7 @@ sequenceDiagram
 3. `FileChangeReconciler.ReconcileAsync` が DB と実際のファイルを照合する
    - 名前変更の履歴をたどって `Renamed` / `Moved` を判定する
    - 未登録のファイルは **PreHash を計算** し、無くなったアイテムと一致すれば `Moved`、なければ `Added` にする（0 バイトのファイルは照合しない）
+   - 登録フォルダーの設定で対象から外したサブフォルダーのファイルは `Added` にしない。登録済みのファイルがそこへ移された場合は、見失わないように `Moved` にする
    - 残った、無くなったアイテムは `Deleted` にする
    - 読み込みエラーのアイテムで、ファイルのサイズか更新日時が変わったものは再解析へ回す
 4. 結果を `UnprocessedChanges` に反映し、「ファイルの同期確認」画面（`FileChangeSyncViewModel`）に表示する

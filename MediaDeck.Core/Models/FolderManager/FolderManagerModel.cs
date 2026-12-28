@@ -5,6 +5,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services.FileChangeMonitor;
 using MediaDeck.Core.Stores.Config;
 
 namespace MediaDeck.Core.Models.FolderManager;
@@ -19,6 +20,7 @@ public class FolderManagerModel : ModelBase {
 	private readonly IConfigStore _configStore;
 	private readonly AppNotificationDispatcher _notificationDispatcher;
 	private readonly IStringProvider _stringProvider;
+	private readonly FileChangeTracker? _fileChangeTracker;
 
 	/// <summary>
 	/// <see cref="FolderManagerModel"/> クラスの新しいインスタンスを初期化します。
@@ -28,18 +30,21 @@ public class FolderManagerModel : ModelBase {
 	/// <param name="configStore">設定ストア</param>
 	/// <param name="notificationDispatcher">通知ディスパッチャー</param>
 	/// <param name="stringProvider">文字列リソース</param>
+	/// <param name="fileChangeTracker">未処理の変更の管理（省略時は、対象のサブフォルダーを変えても未処理の変更を調べ直さない）</param>
 	public FolderManagerModel(
 		FileRegistrar fileRegistrar,
 		FolderManagerConfigModel folderManagerConfig,
 		IConfigStore configStore,
 		AppNotificationDispatcher notificationDispatcher,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		FileChangeTracker? fileChangeTracker = null) {
 		this._fileRegistrar = fileRegistrar;
 		this._folderManagerConfig = folderManagerConfig;
 		this.Folders = this._folderManagerConfig.Folders;
 		this._configStore = configStore;
 		this._notificationDispatcher = notificationDispatcher;
 		this._stringProvider = stringProvider;
+		this._fileChangeTracker = fileChangeTracker;
 	}
 
 	/// <summary>
@@ -60,6 +65,66 @@ public class FolderManagerModel : ModelBase {
 		}
 		folder.ScanOnStartup = value;
 		this._configStore.Save();
+	}
+
+	/// <summary>
+	/// サブフォルダーの中もスキャンするかどうかを変更して保存します。
+	/// </summary>
+	/// <param name="folder">対象のフォルダー</param>
+	/// <param name="value">サブフォルダーの中もスキャンする場合は <c>true</c></param>
+	public void SetIncludeSubfolders(FolderModel folder, bool value) {
+		if (folder.IncludeSubfolders == value) {
+			return;
+		}
+		folder.IncludeSubfolders = value;
+		this.OnScanScopeChanged(folder);
+	}
+
+	/// <summary>
+	/// スキャンから除外するフォルダーを追加して保存します。追加できないものがあっても、残りは追加します。
+	/// </summary>
+	/// <param name="folder">対象のフォルダー</param>
+	/// <param name="excludedPaths">除外するフォルダーのパス</param>
+	/// <returns>追加した結果</returns>
+	public AddExcludedFoldersResult AddExcludedFolders(FolderModel folder, IEnumerable<string> excludedPaths) {
+		var root = NormalizePath(folder.FolderPath);
+		var addedCount = 0;
+		var notSubfolders = new List<string>();
+		foreach (var path in excludedPaths.Select(NormalizePath)) {
+			if (!FileChangePathUtility.IsSubPathOf(path, root)) {
+				notSubfolders.Add(path);
+				continue;
+			}
+			if (folder.ExcludedFolders.Any(x => FileChangePathUtility.IsSelfOrDescendant(path, x))) {
+				continue;
+			}
+			folder.ExcludedFolders.Add(path);
+			addedCount++;
+		}
+		if (addedCount > 0) {
+			this.OnScanScopeChanged(folder);
+		}
+		return new AddExcludedFoldersResult(addedCount, notSubfolders);
+	}
+
+	/// <summary>
+	/// スキャンから除外するフォルダーの指定を取り消して保存します。
+	/// </summary>
+	/// <param name="folder">対象のフォルダー</param>
+	/// <param name="excludedPath">除外をやめるフォルダーのパス</param>
+	public void RemoveExcludedFolder(FolderModel folder, string excludedPath) {
+		if (folder.ExcludedFolders.Remove(excludedPath)) {
+			this.OnScanScopeChanged(folder);
+		}
+	}
+
+	/// <summary>
+	/// 対象のサブフォルダーが変わったあとに、設定を保存し、対象から外れた追加が未処理の変更に残らないように調べ直します。
+	/// </summary>
+	/// <param name="folder">設定を変えたフォルダー</param>
+	private void OnScanScopeChanged(FolderModel folder) {
+		this._configStore.Save();
+		this._fileChangeTracker?.ReevaluatePendingChanges(folder.FolderPath);
 	}
 
 	/// <summary>

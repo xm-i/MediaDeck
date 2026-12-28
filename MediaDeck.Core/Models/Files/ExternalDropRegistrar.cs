@@ -44,8 +44,9 @@ public class ExternalDropRegistrar {
 	/// <param name="paths">登録済みフォルダの中にあるパス。</param>
 	/// <returns>登録キューへ入れたファイルの数。</returns>
 	public async Task<int> RegisterAsync(IReadOnlyList<string> paths) {
+		var scope = new FolderScanScope(this._folderManager.Folders);
 		var files = await Task.Run(() => paths
-			.SelectMany(this.EnumerateTargetFiles)
+			.SelectMany(x => this.EnumerateTargetFiles(x, scope))
 			.Distinct(StringComparer.OrdinalIgnoreCase)
 			.ToList()).ConfigureAwait(false);
 		if (files.Count > 0) {
@@ -74,8 +75,9 @@ public class ExternalDropRegistrar {
 
 	/// <summary>
 	/// パスがファイルなら対象のときだけそのファイルを、フォルダなら配下の対象ファイルを列挙します。
+	/// 登録フォルダの設定で対象から外したサブフォルダの中は除きます。ただし、外したファイルやフォルダそのものを落とした場合は、利用者の指示を優先して登録します。
 	/// </summary>
-	private IEnumerable<string> EnumerateTargetFiles(string path) {
+	private IEnumerable<string> EnumerateTargetFiles(string path, FolderScanScope scope) {
 		if (File.Exists(path)) {
 			if (this._mediaItemTypeService.IsTargetPath(path)) {
 				return [path];
@@ -89,7 +91,8 @@ public class ExternalDropRegistrar {
 			IgnoreInaccessible = true,
 			RecurseSubdirectories = true,
 		};
-		return Directory.EnumerateFiles(path, "*", options).Where(x => this._mediaItemTypeService.IsTargetPath(x));
+		var files = Directory.EnumerateFiles(path, "*", options).Where(x => this._mediaItemTypeService.IsTargetPath(x));
+		return scope.IsExcludedDirectory(path) ? files : files.Where(x => !scope.IsExcludedFile(x));
 	}
 
 	/// <summary>

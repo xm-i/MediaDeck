@@ -21,6 +21,15 @@ public interface IFilePickerService {
 	public Task<string?> PickFolderAsync(object? parentWindow = null);
 
 	/// <summary>
+	/// 複数のフォルダを選択できるダイアログを表示し、選択されたフォルダのパスを返す。
+	/// </summary>
+	/// <param name="initialFolder">最初に開くフォルダのパス。存在しない場合は無視する。</param>
+	/// <param name="parentWindow">親ウィンドウ（省略可能）。</param>
+	/// <returns>選択されたフォルダの絶対パス。ユーザーがキャンセルした場合は空。</returns>
+	/// <exception cref="Exception">フォルダ選択ダイアログを表示できなかった場合。</exception>
+	public Task<IReadOnlyList<string>> PickFoldersAsync(string initialFolder, object? parentWindow = null);
+
+	/// <summary>
 	/// 指定した種類のファイルを選択するダイアログを表示し、選択されたファイルのパスを返す。
 	/// </summary>
 	/// <param name="fileTypes">選択できるファイルの拡張子（例: <c>.pfx</c>）</param>

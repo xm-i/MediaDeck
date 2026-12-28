@@ -1785,6 +1785,31 @@ Restart the app for the change to take effect.</value>
   <data name="FolderManager_GeneralSettings.Text" xml:space="preserve">
     <value>일반 설정</value>
   </data>
+  <data name="FolderManager_IncludeSubfolders.Header" xml:space="preserve">
+    <value>하위 폴더 포함</value>
+  </data>
+  <data name="FolderManager_IncludeSubfolders.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더 안의 하위 폴더도 조사하여 파일을 라이브러리에 등록합니다. 끄면 이 폴더 바로 아래에 있는 파일만 등록합니다. 이미 등록된 파일은 그대로 남습니다.</value>
+  </data>
+  <data name="FolderManager_ExcludedFolders.Text" xml:space="preserve">
+    <value>제외할 폴더</value>
+  </data>
+  <data name="FolderManager_ExcludedFoldersDescription.Text" xml:space="preserve">
+    <value>여기에 추가한 폴더와 그 하위 폴더에 있는 파일은 라이브러리에 등록하지 않습니다. 이미 등록된 파일은 그대로 남습니다.</value>
+  </data>
+  <data name="FolderManager_AddExcludedFolder.Text" xml:space="preserve">
+    <value>제외할 폴더 추가</value>
+  </data>
+  <data name="FolderManager_RemoveExcludedFolderButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>제외 취소</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderNotSubfolder_Message" xml:space="preserve">
+    <value>다음 폴더는 이 폴더 안에 없으므로 제외할 수 없습니다.
+{0}</value>
+  </data>
+  <data name="FolderManager_ExcludedFolderAlreadyExcluded_Message" xml:space="preserve">
+    <value>선택한 폴더는 이미 제외되어 있습니다.</value>
+  </data>
   <data name="FolderManager_GroupSubfolders.Header" xml:space="preserve">
     <value>하위 폴더 그룹화</value>
   </data>

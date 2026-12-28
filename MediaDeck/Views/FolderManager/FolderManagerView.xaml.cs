@@ -35,6 +35,26 @@ public sealed partial class FolderManagerView {
 		await UiActionHelper.RunSafelyAsync(this.ConfirmAndRemoveFolderAsync, "フォルダーの登録解除");
 	}
 
+	private async void AddExcludedFolderButton_Click(object sender, RoutedEventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.PickAndAddExcludedFolderAsync, "除外するフォルダーの追加");
+	}
+
+	/// <summary>
+	/// フォルダー選択ダイアログを表示し、選択されたフォルダー（複数可）を、選択中の登録フォルダーのスキャンから除外します。
+	/// </summary>
+	private async Task PickAndAddExcludedFolderAsync() {
+		// ダイアログを開いている間に選択が変わっても、開いたときのフォルダーに追加する
+		if (this.ViewModel?.SelectedFolder.Value is not FolderViewModel target) {
+			return;
+		}
+		var filePickerService = Ioc.Default.GetRequiredService<IFilePickerService>();
+		var folderPaths = await filePickerService.PickFoldersAsync(target.FolderPath, this.ParentWindow);
+		if (folderPaths.Count == 0) {
+			return;
+		}
+		target.AddExcludedFoldersCommand.Execute(folderPaths);
+	}
+
 	/// <summary>
 	/// フォルダー選択ダイアログを表示し、選択されたフォルダーを管理対象に追加します。
 	/// </summary>

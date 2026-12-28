@@ -1,4 +1,6 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Core.Models.FolderManager;
 
@@ -10,6 +12,8 @@ namespace MediaDeck.ViewModels.FolderManager;
 [Inject(InjectServiceLifetime.Transient)]
 public class FolderViewModel : ViewModelBase {
 	private readonly FolderModel _folderModel;
+	private readonly FolderManagerModel _folderManager;
+	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
 	/// フォルダーパスを取得します。
@@ -31,6 +35,34 @@ public class FolderViewModel : ViewModelBase {
 	/// 配下フォルダーをグループ化するかどうかを取得または設定します。
 	/// </summary>
 	public BindableReactiveProperty<bool> IsGroupingRoot {
+		get;
+	}
+
+	/// <summary>
+	/// サブフォルダーの中もスキャンするかどうかを取得または設定します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IncludeSubfolders {
+		get;
+	}
+
+	/// <summary>
+	/// スキャンから除外するフォルダーの一覧を取得します。
+	/// </summary>
+	public INotifyCollectionChangedSynchronizedViewList<ExcludedFolderViewModel> ExcludedFolders {
+		get;
+	}
+
+	/// <summary>
+	/// 除外するフォルダーを追加できなかった理由を取得します。追加できた場合は空文字です。
+	/// </summary>
+	public BindableReactiveProperty<string> ExcludedFolderErrorMessage {
+		get;
+	}
+
+	/// <summary>
+	/// 除外するフォルダーを追加するコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand<IReadOnlyList<string>> AddExcludedFoldersCommand {
 		get;
 	}
 
@@ -67,8 +99,11 @@ public class FolderViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="folderModel">対象のフォルダーモデル</param>
 	/// <param name="folderManager">フォルダー管理モデル</param>
-	public FolderViewModel(FolderModel folderModel, FolderManagerModel folderManager) {
+	/// <param name="stringProvider">文字列リソース</param>
+	public FolderViewModel(FolderModel folderModel, FolderManagerModel folderManager, IStringProvider stringProvider) {
 		this._folderModel = folderModel;
+		this._folderManager = folderManager;
+		this._stringProvider = stringProvider;
 
 		this.IsScanning = folderModel.IsScanning
 			.ObserveOnCurrentSynchronizationContext()
@@ -78,6 +113,20 @@ public class FolderViewModel : ViewModelBase {
 		this.IsGroupingRoot = new BindableReactiveProperty<bool>(folderModel.IsGroupingRoot)
 			.AddTo(this.CompositeDisposable);
 		this.IsGroupingRoot.Subscribe(x => folderModel.IsGroupingRoot = x).AddTo(this.CompositeDisposable);
+
+		this.IncludeSubfolders = new BindableReactiveProperty<bool>(folderModel.IncludeSubfolders)
+			.AddTo(this.CompositeDisposable);
+		this.IncludeSubfolders.Skip(1)
+			.Subscribe(x => folderManager.SetIncludeSubfolders(folderModel, x))
+			.AddTo(this.CompositeDisposable);
+
+		this.ExcludedFolders = folderModel.ExcludedFolders
+			.CreateViewWithDisposal(x => new ExcludedFolderViewModel(folderModel.FolderPath, x, this.RemoveExcludedFolder))
+			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
+			.AddTo(this.CompositeDisposable);
+		this.ExcludedFolderErrorMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.AddExcludedFoldersCommand = new ReactiveCommand<IReadOnlyList<string>>().AddTo(this.CompositeDisposable);
+		this.AddExcludedFoldersCommand.Subscribe(this.AddExcludedFolders).AddTo(this.CompositeDisposable);
 
 		this.ScanOnStartup = new BindableReactiveProperty<bool>(folderModel.ScanOnStartup)
 			.AddTo(this.CompositeDisposable);
@@ -103,6 +152,33 @@ public class FolderViewModel : ViewModelBase {
 			.ObserveOnCurrentSynchronizationContext()
 			.ToBindableReactiveProperty(Math.Max(0, folderModel.TotalCount.Value - folderModel.RemainingCount.Value))
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 除外するフォルダーを追加し、追加できなかったものがある場合は理由を表示します。
+	/// </summary>
+	/// <param name="folderPaths">除外するフォルダーのパス</param>
+	private void AddExcludedFolders(IReadOnlyList<string> folderPaths) {
+		var result = this._folderManager.AddExcludedFolders(this._folderModel, folderPaths);
+		if (result.NotSubfolders.Count > 0) {
+			this.ExcludedFolderErrorMessage.Value = this._stringProvider.GetString(
+				"FolderManager_ExcludedFolderNotSubfolder_Message",
+				string.Join(Environment.NewLine, result.NotSubfolders));
+			return;
+		}
+		// 一部だけが除外済みの場合は、選んだものがすべて除外された状態になるため、何も伝えなくてよい
+		this.ExcludedFolderErrorMessage.Value = result.AddedCount == 0
+			? this._stringProvider.GetString("FolderManager_ExcludedFolderAlreadyExcluded_Message")
+			: string.Empty;
+	}
+
+	/// <summary>
+	/// フォルダーの除外をやめます。
+	/// </summary>
+	/// <param name="folderPath">除外をやめるフォルダーのパス</param>
+	private void RemoveExcludedFolder(string folderPath) {
+		this._folderManager.RemoveExcludedFolder(this._folderModel, folderPath);
+		this.ExcludedFolderErrorMessage.Value = string.Empty;
 	}
 
 	/// <summary>

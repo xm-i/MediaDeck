@@ -455,4 +455,40 @@ public sealed class ConfigStoreTests : IDisposable {
 
 		return services;
 	}
+
+	/// <summary>
+	/// サブフォルダーの設定がない以前の設定ファイルでは「含める・除外なし」になり、変更した設定は保存・再読み込みで保たれることを確認します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenSubfolderSettingsAreMissing_IncludesSubfoldersAndPersistsChanges() {
+		var legacyJson = """
+			{
+			  "Version": 1,
+			  "FolderManagerConfig": {
+			    "Folders": [
+			      { "FolderPath": "/photos", "IsGroupingRoot": false, "ScanOnStartup": true }
+			    ]
+			  }
+			}
+			""";
+		File.WriteAllText(this._testConfigFilePath, legacyJson);
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		using var store = new TestableConfigStore(serviceProvider, pathProvider);
+		var folder = store.Config.FolderManagerConfig.Folders.ShouldHaveSingleItem();
+		folder.FolderPath.ShouldBe("/photos");
+		folder.IncludeSubfolders.ShouldBeTrue();
+		folder.ExcludedFolders.ShouldBeEmpty();
+
+		folder.IncludeSubfolders = false;
+		folder.ExcludedFolders.Add("/photos/skip");
+		store.Save();
+
+		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
+		var reloaded = reloadedStore.Config.FolderManagerConfig.Folders.ShouldHaveSingleItem();
+		reloaded.IncludeSubfolders.ShouldBeFalse();
+		reloaded.ExcludedFolders.ShouldBe(["/photos/skip"]);
+	}
 }
