@@ -161,7 +161,7 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 
 ## Paramètres et options de ligne de commande
 
-Les paramètres sont créés au premier lancement et modifiables dans l’application : dossiers et types de fichiers analysés, nombre d’éléments par chargement, programmes externes par type de média (par exemple VLC), taille et qualité des miniatures, couleur d’accentuation et langue d’affichage.
+Les paramètres sont créés au premier lancement et modifiables dans l’application : dossiers et types de fichiers analysés, nombre d’éléments par chargement, programmes externes par type de média (par exemple VLC), affichage et taille des miniatures, couleur d’accentuation et langue d’affichage.
 
 Pour placer la bibliothèque dans un dossier précis (les paramètres, les fichiers d’état, les miniatures et la base de données y sont enregistrés), lancez MediaDeck avec `--base` :
 

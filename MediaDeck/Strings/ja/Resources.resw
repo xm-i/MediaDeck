@@ -275,7 +275,7 @@
     <value>重複ファイル検出</value>
   </data>
   <data name="NavMenu_DuplicateDetector.ToolTipService.ToolTip" xml:space="preserve">
-    <value>同じ内容のファイルを探し、見比べて、いらないものをごみ箱へ移動できます。</value>
+    <value>同じ内容のファイルを探し、見比べて、不要なファイルをごみ箱へ移動できます。</value>
   </data>
   <data name="NavMenu_Statistics.Text" xml:space="preserve">
     <value>統計</value>
@@ -341,7 +341,7 @@
     <value>データベースのバックアップ</value>
   </data>
   <data name="Maintenance_BackupDescription.Text" xml:space="preserve">
-    <value>タグ・評価・アルバムなどが入ったデータベースのバックアップです。MediaDeck の更新でデータベースの構造が変わる前と、バックアップから復元する前にも、自動で作成します。設定、サムネイル、画像や動画などのファイルは含まれません。自動では削除されないため、いらなくなったものはここで削除できます。問題が見つかったときに備えて、最新のものは残しておくことをおすすめします。</value>
+    <value>タグ・評価・アルバムなどが入ったデータベースのバックアップです。MediaDeck の更新でデータベースの構造が変わる前と、バックアップから復元する前にも、自動で作成します。設定、サムネイル、元の画像や動画などのファイルは含まれません。自動では削除されないため、不要になったものはここから削除できます。問題が見つかったときに備えて、最新のものは残しておくことをおすすめします。</value>
   </data>
   <data name="Maintenance_BackupEmpty.Text" xml:space="preserve">
     <value>バックアップはありません。</value>
@@ -404,13 +404,13 @@
     <value>このバックアップを復元しますか？</value>
   </data>
   <data name="Maintenance_RestoreBackupDialog_ContentFormat" xml:space="preserve">
-    <value>データベースを {0} の状態に戻し、MediaDeck を再起動します。このバックアップのあとに行ったタグ・評価・アルバムなどの変更は無くなります。今のデータベースは復元の前に自動でバックアップするため、あとから戻すこともできます。</value>
+    <value>データベースを {0} の状態に戻し、MediaDeck を再起動します。このバックアップのあとに行ったタグ・評価・アルバムなどの変更は失われます。現在のデータベースは復元の前に自動でバックアップするため、あとから元に戻すこともできます。</value>
   </data>
   <data name="Maintenance_RestoreBackupDialog_PrimaryButton" xml:space="preserve">
     <value>復元して再起動</value>
   </data>
   <data name="Maintenance_RestoreUnreadableError" xml:space="preserve">
-    <value>バックアップを読み込めないため、復元できません。ファイルが壊れているか、無くなっている可能性があります。</value>
+    <value>バックアップを読み込めないため、復元できません。ファイルが壊れているか、削除されている可能性があります。</value>
   </data>
   <data name="Maintenance_RestoreTooNewError" xml:space="preserve">
     <value>このバックアップは新しいバージョンの MediaDeck で作成されたため、復元できません。MediaDeck を最新版に更新してください。</value>
@@ -464,7 +464,7 @@
     <value>未使用のサムネイルを削除</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>ライブラリから削除したファイルのものなど、使われずに残っているサムネイルを削除して、空き容量を増やします。画像や動画などのファイルと、使用中のサムネイルは消えません。MediaDeck の起動後に作られたものは、次に起動したときから対象になります。バックアップを復元したあとに削除すると、復元前のデータベースに戻したときに、一部のサムネイルの作り直しが必要になります。</value>
+    <value>ライブラリから削除したファイルのサムネイルなど、使われずに残っているサムネイルを削除して、空き容量を増やします。元の画像や動画などのファイルと、使用中のサムネイルは消えません。今回の起動中に作成されたサムネイルは、次回起動したときから削除対象になります。バックアップを復元したあとに削除すると、復元前のデータベースに戻したときに、一部のサムネイルの作り直しが必要になります。</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>調べる</value>
@@ -494,7 +494,7 @@
     <value>見つかったサムネイルを、ごみ箱に移動せずに削除します。元に戻すことはできません。</value>
   </data>
   <data name="Maintenance_DeleteUnusedThumbnailsDialog_PreviousFolderWarning" xml:space="preserve">
-    <value>今は、前のデータの保存先にあるサムネイルを使っています。その保存先のデータベースを今も別に使っている場合は、そちらで使用中のサムネイルも消えます。</value>
+    <value>現在は、以前のデータ保存先にあるサムネイルを使っています。その保存先のデータベースを別に使用している場合は、そちらで使用中のサムネイルも削除されます。</value>
   </data>
   <data name="NavMenu_Config.Text" xml:space="preserve">
     <value>設定 / Settings</value>
@@ -1009,7 +1009,7 @@ Restart the app for the change to take effect.</value>
     <value>場所</value>
   </data>
   <data name="SearchToken_Address_NotAcquired" xml:space="preserve">
-    <value>住所を未取得</value>
+    <value>住所未取得</value>
   </data>
   <data name="SearchToken_Address_Unavailable" xml:space="preserve">
     <value>住所を取得できない場所</value>
@@ -1403,7 +1403,7 @@ Restart the app for the change to take effect.</value>
     <value>同じ名前のファイルがすでにあります。</value>
   </data>
   <data name="RenameFileDialog_Error_AlreadyRegistered" xml:space="preserve">
-    <value>同じ場所と名前のファイルが、ライブラリに登録されたまま残っています。ファイルがもう無い場合は、その登録をライブラリから削除してからもう一度お試しください。</value>
+    <value>同じ場所と名前のファイルが、ライブラリに登録されたまま残っています。実ファイルがすでにない場合は、その登録をライブラリから削除してからもう一度お試しください。</value>
   </data>
   <data name="RenameFileDialog_Error_SourceNotFound" xml:space="preserve">
     <value>元のファイルが見つかりません。</value>
@@ -1526,7 +1526,7 @@ Restart the app for the change to take effect.</value>
     <value>日付を選択してください。</value>
   </data>
   <data name="MetadataComparisonDialog_SlowSearchNotice.Text" xml:space="preserve">
-    <value>メタデータ検索は全件のメタデータを走査するため、件数が多い場合は検索に時間がかかることがあります。</value>
+    <value>メタデータ検索はすべてのファイルのメタデータを調べるため、件数が多い場合は検索に時間がかかることがあります。</value>
   </data>
   <data name="PropertyComparisonDialog_Operator.Header" xml:space="preserve">
     <value>演算子</value>
@@ -1582,19 +1582,19 @@ Restart the app for the change to take effect.</value>
     <value>サムネイルの場所の確認</value>
   </data>
   <data name="ThumbnailFolderDialog.PrimaryButtonText" xml:space="preserve">
-    <value>今の場所を使う</value>
+    <value>現在の場所を使う</value>
   </data>
   <data name="ThumbnailFolderDialog.SecondaryButtonText" xml:space="preserve">
-    <value>前の場所を使い続ける</value>
+    <value>以前の場所を使い続ける</value>
   </data>
   <data name="ThumbnailFolderDialog_Message.Text" xml:space="preserve">
     <value>データの保存先が変わっています。どちらの場所のサムネイルを使うかを選んでください。</value>
   </data>
   <data name="ThumbnailFolderDialog_CurrentHeader.Text" xml:space="preserve">
-    <value>今の場所</value>
+    <value>現在の場所</value>
   </data>
   <data name="ThumbnailFolderDialog_PreviousHeader.Text" xml:space="preserve">
-    <value>前の場所</value>
+    <value>以前の場所</value>
   </data>
   <data name="ThumbnailFolderDialog_Found" xml:space="preserve">
     <value>サムネイルがあります</value>
@@ -1603,13 +1603,13 @@ Restart the app for the change to take effect.</value>
     <value>サムネイルはありません</value>
   </data>
   <data name="ThumbnailFolderDialog_Note.Text" xml:space="preserve">
-    <value>今の場所を選ぶと、そこにないサムネイルは、作り直すまで表示されません。どちらを選んでも、サムネイルのファイルは移動も削除もしません。</value>
+    <value>現在の場所を選ぶと、そこにないサムネイルは、作り直すまで表示されません。どちらを選んでも、サムネイルのファイルは移動も削除もしません。</value>
   </data>
   <data name="ThumbnailFolder_FollowedFormat" xml:space="preserve">
-    <value>データの保存先が変わったため、サムネイルの場所を今の保存先に合わせました: {0}</value>
+    <value>データの保存先が変わったため、サムネイルの場所を現在の保存先に合わせました: {0}</value>
   </data>
   <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
-    <value>データの保存先が変わりましたが、前の場所にも今の場所にもサムネイルが見つかりませんでした。表示されないサムネイルは、ファイルの右クリックメニューの「サムネイルを再生成」で作り直せます。</value>
+    <value>データの保存先が変わりましたが、以前の場所にも現在の場所にもサムネイルが見つかりませんでした。表示されないサムネイルは、ファイルの右クリックメニューの「サムネイルを再生成...」で作り直せます。</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>MediaDeck を起動できませんでした</value>
@@ -1624,13 +1624,13 @@ Restart the app for the change to take effect.</value>
     <value>データベースが壊れているため、MediaDeck を起動できませんでした。バックアップから戻すには、次のフォルダを開いて操作してください。
 {0}
 
-1. 「{1}」「{1}-wal」「{1}-shm」のうち、あるものをすべて別のフォルダへ移します。
-2. 「{2}」をコピーし、コピーの名前を「{1}」に変えます。
+1. 「{1}」「{1}-wal」「{1}-shm」のうち、存在するファイルをすべて別のフォルダへ移動します。
+2. 「{2}」をコピーし、コピーしたファイルの名前を「{1}」に変更します。
 3. MediaDeck を起動します。</value>
   </data>
   <data name="App_StartupError_DatabaseCorrupted_NoBackup" xml:space="preserve">
     <value>データベースが壊れているため、MediaDeck を起動できませんでした。復元できるバックアップは見つかりませんでした。
-次のフォルダにある「{1}」「{1}-wal」「{1}-shm」のうち、あるものをすべて別のフォルダへ移すと、空のデータベースで起動できます。登録したファイルやタグ、評価は引き継がれません。
+次のフォルダにある「{1}」「{1}-wal」「{1}-shm」のうち、存在するファイルをすべて別のフォルダへ移動すると、空のデータベースで起動できます。登録したファイルやタグ、評価は引き継がれません。
 {0}</value>
   </data>
   <data name="App_StartupError_StoreFileUnreadable" xml:space="preserve">
@@ -1638,7 +1638,7 @@ Restart the app for the change to take effect.</value>
 {0}</value>
   </data>
   <data name="App_StartupError_BaseDirectoryUnavailable" xml:space="preserve">
-    <value>データの保存先のフォルダーを使えないため、MediaDeck を起動できません。ドライブが接続されているか、書き込みできる場所かを確認してから、もう一度起動してください。
+    <value>データの保存先のフォルダを使えないため、MediaDeck を起動できません。ドライブが接続されているか、書き込みできる場所かを確認してから、もう一度起動してください。
 {0}</value>
   </data>
   <data name="App_StartupError_LogHint" xml:space="preserve">
@@ -1911,7 +1911,7 @@ Switch display language.</value>
     <value>スキャン</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>対象拡張子やスキャン方法を設定します。</value>
+    <value>スキャン対象とするファイルの拡張子を設定します。</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>検索</value>
@@ -1926,10 +1926,10 @@ Switch display language.</value>
     <value>サムネイルの作成サイズなどを設定します。</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>サムネイル設定</value>
+    <value>サムネイルの作成</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>自動生成されるサムネイルの品質とサイズを設定します。</value>
+    <value>新しく作成するサムネイルのサイズを設定します。</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>小さいサムネイルのサイズ (px)</value>
@@ -2454,7 +2454,7 @@ Switch display language.</value>
     <value>現在のサムネイルと同じ方法で作り直す</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>動画の再生位置、PDF のページ、アーカイブの画像、フォルダグループのアイテムは、現在のサムネイルと同じものを使います。別の画像ファイルを指定したサムネイルは作り直さずにスキップします。ただし、v1.2.0 以前に作ったサムネイルは、別の画像ファイルや手で選んだフレーム・ページ・アイテムから作ったものでも、登録時と同じ方法で作り直されます。</value>
+    <value>動画は現在のサムネイルと同じ再生位置、PDF は同じページ、アーカイブは同じ画像、フォルダグループは同じアイテムから作り直します。別の画像ファイルを指定したサムネイルはスキップします。ただし、v1.2.0 以前に作成したサムネイルは、手動で選んだものや別の画像ファイルを指定したものでも、ファイルをライブラリに登録したときと同じ既定の方法で自動生成されます。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>実行中は設定を変更できません</value>
@@ -2481,7 +2481,7 @@ Switch display language.</value>
     <value>処理を中断しました</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>このウィンドウを閉じても再生成は続きます。進み具合は、ステータスバーの「バックグラウンドタスク」からもう一度開けます。アプリを終了すると中断します。</value>
+    <value>このウィンドウを閉じても再生成は続きます。進み具合は、ステータスバーの「バックグラウンドタスク」からこの画面をもう一度開いて確認できます。アプリを終了すると処理は中断されます。</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>サムネイルの再生成が完了しました</value>
@@ -2555,7 +2555,7 @@ Switch display language.</value>
     <value>未処理のファイル変更</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>外部でのファイル移動や削除が検出されました。</value>
+    <value>MediaDeck の外で行われたファイルの追加・移動・名前変更・削除が検出されました。</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_Other" xml:space="preserve">
     <value>表示中: {0} 件</value>
@@ -2737,7 +2737,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>このフォルダの登録を解除しますか？この操作は元に戻せません。</value>
+    <value>このフォルダの登録を解除しますか？</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>このフォルダを、スキャンと変更検出の対象から外します。ディスク上のファイルは削除されず、すでにライブラリに登録したファイルも残ります。</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>登録を解除</value>
@@ -2812,7 +2815,7 @@ Switch display language.</value>
     <value>変更の反映エラー</value>
   </data>
   <data name="FileChangeMonitor_AppliedSearchAgain_Message" xml:space="preserve">
-    <value>ファイルの変更をライブラリに反映しました。開いている一覧は、検索し直すと新しくなります。</value>
+    <value>ファイルの変更をライブラリに反映しました。開いている一覧は、検索し直すと最新の内容に更新されます。</value>
   </data>
 
   <!-- ConfigStore Notifications -->
@@ -3680,7 +3683,7 @@ Switch display language.</value>
     <value>ファイルが見つからないか、読み込めませんでした。他のアプリがクリップボードを使用している場合もあります。もう一度お試しください。</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>ファイル自体は削除されません。MediaDeck に登録したタグや説明などの情報は失われます。</value>
+    <value>ファイル自体は削除されません。MediaDeck に登録したタグ・評価・説明などの情報は失われます。</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>このファイルをごみ箱へ移動しますか？</value>
@@ -3689,7 +3692,7 @@ Switch display language.</value>
     <value>{0} 件のファイルをごみ箱へ移動しますか？</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>ファイルはごみ箱から元に戻せますが、MediaDeck に登録したタグや説明などの情報は失われます。</value>
+    <value>ファイルはごみ箱から元に戻せますが、MediaDeck に登録したタグ・評価・説明などの情報は失われます。</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_Other" xml:space="preserve">
     <value>{0} 件のファイルをごみ箱へ移動しました</value>
@@ -3728,7 +3731,7 @@ Switch display language.</value>
     <value>移動しなかったファイルがあります</value>
   </data>
   <data name="FileRelocator_MoveSkipped_Message_Other" xml:space="preserve">
-    <value>{0} 件は移動しませんでした。移動先に同じ名前のファイルかその登録があるか、すでに移動先にあります。</value>
+    <value>{0} 件のファイルは移動しませんでした。すでに移動先フォルダにあるか、移動先に同じ名前のファイルまたはライブラリ登録が残っています。</value>
   </data>
   <data name="FileRelocator_MoveFailed_Title" xml:space="preserve">
     <value>移動できませんでした</value>
@@ -4040,7 +4043,7 @@ Switch display language.</value>
     <value>前回の続きから再生する</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>再生をやめた位置を覚え、次に開いたときに続きから再生します。5 分未満の動画や、ほぼ最後まで見た動画は最初から再生します。オフにすると位置を覚えません。</value>
+    <value>再生をやめた位置を記録し、次に開いたときに続きから再生します。5 分未満の動画や、ほぼ最後まで見た動画は最初から再生します。オフにすると常に最初から再生し、位置も記録しません。</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>カーソルを載せた動画をプレビューする</value>
@@ -4151,7 +4154,7 @@ Switch display language.</value>
     <value>重複は見つかりませんでした</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>ハッシュをまだ計算していないファイルは対象になりません。</value>
+    <value>ハッシュの計算がまだ終わっていないファイルは対象になりません。</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>重複グループ</value>
@@ -4331,7 +4334,7 @@ Switch display language.</value>
     <value>PIN が正しくありません。</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>入力の失敗が続いたため、しばらく受け付けません。1 分ほど待ってからやり直してください。</value>
+    <value>入力の失敗が続いたため、一時的に接続を制限しています。1 分ほど待ってからやり直してください。</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>閉じる</value>
@@ -4592,7 +4595,7 @@ Switch display language.</value>
     <value>MediaDeck で作成</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateDescription.Text" xml:space="preserve">
-    <value>この PC の名前・ドメイン名・現在の IP アドレスを対象にした自己署名証明書を作成します。自己署名のため、端末に信頼済みとして登録しない限りブラウザに警告が表示されます。警告を出さないには、ドメイン名に対して発行された証明書を読み込んでください。IP アドレスやドメイン名が変わったら作成し直してください。</value>
+    <value>この PC の名前・ドメイン名・現在の IP アドレスを対象にした自己署名証明書を作成します。自己署名のため、端末に信頼済みとして登録しない限りブラウザに警告が表示されます。警告を出さないようにするには、ドメイン名に対して発行された証明書を読み込んでください。IP アドレスやドメイン名が変わったら作成し直してください。</value>
   </data>
   <data name="WebViewerWindow_GenerateCertificateButton.Content" xml:space="preserve">
     <value>作成</value>
@@ -4667,7 +4670,7 @@ Switch display language.</value>
     <value>QR コードと PIN の再発行</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>再発行すると、すべての端末がログアウトします。アプリを再起動したときも QR コードと PIN は変わりますが、ログイン済みの端末は、最後に見てから 30 日間はそのまま使えます。</value>
+    <value>再発行すると、すべての端末がログアウトします。アプリを再起動したときも QR コードと PIN は変わりますが、ログイン済みの端末は、最後にアクセスしてから 30 日間はそのまま使えます。</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>再発行</value>
@@ -4676,16 +4679,16 @@ Switch display language.</value>
     <value>閲覧中は PC をスリープさせない</value>
   </data>
   <data name="WebViewerWindow_KeepAwakeDescription.Text" xml:space="preserve">
-    <value>スマートフォンなどで見ている間、PC が自動でスリープしないようにします。見るのをやめると、PC の設定どおりにスリープします。</value>
+    <value>スマートフォンなどで閲覧している間、PC が自動でスリープしないようにします。閲覧を終えると、PC の設定どおりにスリープします。</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionHeader.Text" xml:space="preserve">
-    <value>最近見た端末</value>
+    <value>最近接続した端末</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>ログイン中の端末と、MediaDeck を起動してからこの PC のファイルを見た端末です。PIN を必須にしているときは、端末ごとに切断できます。切断した端末でもう一度見るには、ログインが必要です。</value>
+    <value>ログイン中の端末と、MediaDeck の起動後に接続した端末の一覧です。PIN を必須にしているときは、端末ごとに切断できます。切断した端末でもう一度閲覧するには、再ログインが必要です。</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>まだどの端末からも見ていません。</value>
+    <value>まだ接続した端末はありません。</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>切断</value>

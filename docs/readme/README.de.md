@@ -161,7 +161,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 
 ## Einstellungen und Befehlszeilenoptionen
 
-Die Einstellungen werden beim ersten Start angelegt und lassen sich in der App ändern: gescannte Ordner und Dateitypen, Anzahl der auf einmal geladenen Elemente, externe Programme je Medientyp (zum Beispiel VLC), Größe und Qualität der Miniaturansichten, Akzentfarbe und Anzeigesprache.
+Die Einstellungen werden beim ersten Start angelegt und lassen sich in der App ändern: gescannte Ordner und Dateitypen, Anzahl der auf einmal geladenen Elemente, externe Programme je Medientyp (zum Beispiel VLC), Anzeige und Größe der Miniaturansichten, Akzentfarbe und Anzeigesprache.
 
 Um die Bibliothek in einem bestimmten Ordner abzulegen (Einstellungen, Statusdateien, Miniaturansichten und Datenbank werden darin gespeichert), starten Sie MediaDeck mit `--base`:
 

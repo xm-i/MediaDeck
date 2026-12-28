@@ -52,7 +52,7 @@
 - No detector de arquivos duplicados, agora é possível comparar miniaturas e informações lado a lado para escolher quais arquivos manter
 - As condições na caixa de pesquisa ficaram mais fáceis de distinguir, e os tamanhos de arquivo podem ser digitados com unidade, como “400MB”
 - Os arquivos dentro de grupos de pastas não aparecem mais um a um nos resultados da pesquisa (você pode alternar com “Mostrar o conteúdo dos grupos de pastas”)
-- A regeneração de miniaturas em massa agora continua mesmo com a janela fechada e pode usar a mesma cena ou página da miniatura atual (miniaturas criadas na v1.2.0 ou anterior são recriadas da mesma forma que na adição do arquivo, mesmo que você tenha escolhido a cena ou a imagem)
+- A regeneração de miniaturas em massa agora continua mesmo com a janela fechada e pode usar a mesma cena ou página da miniatura atual (miniaturas criadas na v1.2.0 ou anteriores, mesmo que escolhidas manualmente ou definidas a partir de outro arquivo de imagem, são geradas automaticamente usando o mesmo método padrão de quando o arquivo foi adicionado pela primeira vez à biblioteca)
 - Arquivos que não podem ser lidos agora também são adicionados e identificados com um erro de leitura
 - Agora é possível definir, para cada pasta, se ela é verificada automaticamente ao iniciar
 - O carregamento das listas, a adição de arquivos, a alteração da classificação em massa e a exibição no visualizador de detalhes ficaram mais rápidos, com menor uso de memória

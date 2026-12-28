@@ -52,7 +52,7 @@
 - In der Duplikatsuche können Sie jetzt Miniaturansichten und Angaben nebeneinander vergleichen und auswählen, welche Dateien Sie behalten möchten
 - Bedingungen im Suchfeld sind jetzt besser zu unterscheiden, und Dateigrößen können mit Einheit eingegeben werden, zum Beispiel „400MB“
 - Dateien in Ordnergruppen werden in den Suchergebnissen nicht mehr einzeln angezeigt (umschaltbar mit „Inhalt von Ordnergruppen anzeigen“)
-- Das Neuerstellen mehrerer Miniaturansichten läuft jetzt auch nach dem Schließen des Fensters weiter und kann dieselbe Stelle oder Seite wie die aktuelle Miniaturansicht verwenden (mit v1.2.0 oder älter erstellte Miniaturansichten werden wie beim Hinzufügen der Datei neu erstellt, auch wenn Sie die Stelle oder das Bild selbst ausgewählt hatten)
+- Das Neuerstellen mehrerer Miniaturansichten läuft jetzt auch nach dem Schließen des Fensters weiter und kann dieselbe Stelle oder Seite wie die aktuelle Miniaturansicht verwenden (in v1.2.0 oder früher erstellte Miniaturansichten werden selbst dann, wenn sie manuell gewählt oder aus einer anderen Bilddatei festgelegt wurden, automatisch mit derselben Standardmethode neu erstellt wie beim ersten Hinzufügen der Datei zur Bibliothek)
 - Dateien, die nicht gelesen werden können, werden jetzt ebenfalls hinzugefügt und als Lesefehler gekennzeichnet
 - Für jeden Ordner lässt sich jetzt festlegen, ob er beim Start automatisch gescannt wird
 - Laden von Listen, Hinzufügen von Dateien, Ändern mehrerer Bewertungen und Anzeige in der Detailanzeige beschleunigt und Speicherverbrauch verringert

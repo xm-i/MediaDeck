@@ -1645,7 +1645,7 @@ Restart the app for the change to take effect.</value>
     <value>La cartella dei dati è cambiata, quindi la posizione delle miniature è stata aggiornata: {0}</value>
   </data>
   <data name="ThumbnailFolder_ThumbnailsNotFound" xml:space="preserve">
-    <value>La cartella dei dati è cambiata, ma non sono state trovate miniature né nella posizione precedente né in quella attuale. Per ripristinare le miniature mancanti, scegliere “Rigenera miniatura” nel menu contestuale dei file.</value>
+    <value>La cartella dei dati è cambiata, ma non sono state trovate miniature né nella posizione precedente né in quella attuale. Per ripristinare le miniature mancanti, scegliere “Rigenera miniatura...” nel menu contestuale dei file.</value>
   </data>
   <data name="App_StartupError_Title" xml:space="preserve">
     <value>Impossibile avviare MediaDeck</value>
@@ -1953,7 +1953,7 @@ Switch display language.</value>
     <value>Analisi</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configura le estensioni da analizzare e la modalità di analisi.</value>
+    <value>Configura le estensioni di file da analizzare.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Ricerca</value>
@@ -1968,10 +1968,10 @@ Switch display language.</value>
     <value>Configura le dimensioni delle miniature generate e altre opzioni.</value>
   </data>
   <data name="ThumbnailConfigPage_Header.Text" xml:space="preserve">
-    <value>Impostazioni miniature</value>
+    <value>Creazione miniature</value>
   </data>
   <data name="ThumbnailConfigPage_Description.Text" xml:space="preserve">
-    <value>Configura la qualità e le dimensioni delle miniature generate automaticamente.</value>
+    <value>Configura le dimensioni delle nuove miniature.</value>
   </data>
   <data name="ThumbnailConfigPage_ThumbnailSize.Text" xml:space="preserve">
     <value>Dimensioni miniature piccole (px)</value>
@@ -2499,7 +2499,7 @@ Switch display language.</value>
     <value>Ricrea nello stesso modo delle miniature attuali</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Usa la stessa posizione del video, pagina del PDF, immagine dell’archivio o elemento del gruppo di cartelle di ogni miniatura attuale. Le miniature impostate da un altro file immagine vengono saltate. Nota: le miniature create nella v1.2.0 o precedenti vengono ricreate come quando i file sono stati aggiunti, anche se erano state impostate da un altro file immagine o da un fotogramma, una pagina o un elemento scelti da te.</value>
+    <value>Ricrea ogni miniatura dalla stessa posizione del video, pagina del PDF, immagine dell'archivio o elemento del gruppo di cartelle della miniatura attuale. Le miniature impostate da un altro file immagine vengono saltate. Tuttavia, le miniature create nella v1.2.0 o precedenti, anche se scelte manualmente o impostate da un altro file immagine, vengono generate automaticamente con lo stesso metodo predefinito usato quando il file è stato aggiunto per la prima volta alla raccolta.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Le impostazioni non possono essere modificate durante l'esecuzione</value>
@@ -2529,7 +2529,7 @@ Switch display language.</value>
     <value>Operazione interrotta</value>
   </data>
   <data name="BulkThumbnailRegeneration_BackgroundHint.Text" xml:space="preserve">
-    <value>La rigenerazione continua anche se si chiude questa finestra. È possibile riaprirla da “Attività in background” nella barra di stato. La rigenerazione si interrompe se si esce dall'app.</value>
+    <value>La rigenerazione continua anche se si chiude questa finestra. È possibile riaprirla da “Attività in background” nella barra di stato per controllare l'avanzamento. L'operazione si interrompe se si esce dall'app.</value>
   </data>
   <data name="BulkThumbnailRegeneration_Notify_CompletedTitle" xml:space="preserve">
     <value>Rigenerazione delle miniature completata</value>
@@ -2603,7 +2603,7 @@ Switch display language.</value>
     <value>Modifiche ai file non elaborate</value>
   </data>
   <data name="FileChangeSync_Description.Text" xml:space="preserve">
-    <value>Sono stati rilevati file spostati o eliminati al di fuori dell'app.</value>
+    <value>Sono stati rilevati file aggiunti, spostati, rinominati o eliminati al di fuori di MediaDeck.</value>
   </data>
   <data name="FileChangeSync_ShowingFormat_One" xml:space="preserve">
     <value>Elementi visualizzati: {0}</value>
@@ -2791,7 +2791,10 @@ Switch display language.</value>
 {0}</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_Title" xml:space="preserve">
-    <value>Rimuovere questa cartella? Questa operazione non può essere annullata.</value>
+    <value>Rimuovere questa cartella?</value>
+  </data>
+  <data name="FolderManager_DeleteConfirmation_Content" xml:space="preserve">
+    <value>Questa cartella non viene più analizzata e le modifiche non vengono più rilevate. I file sul disco non vengono eliminati e quelli già presenti nella raccolta vengono mantenuti.</value>
   </data>
   <data name="FolderManager_DeleteConfirmation_PrimaryButton" xml:space="preserve">
     <value>Rimuovi</value>
@@ -3740,7 +3743,7 @@ Switch display language.</value>
     <value>Impossibile trovare o leggere il file. È anche possibile che un'altra app stia usando gli Appunti. Riprovare.</value>
   </data>
   <data name="Viewer_RemoveFileDialog_Content" xml:space="preserve">
-    <value>I file non verranno eliminati, ma le informazioni salvate in MediaDeck, come tag e descrizioni, andranno perse.</value>
+    <value>I file non verranno eliminati, ma le informazioni salvate in MediaDeck, come tag, classificazioni e descrizioni, andranno perse.</value>
   </data>
   <data name="Viewer_RecycleFileDialog_TitleSingle" xml:space="preserve">
     <value>Spostare questo file nel Cestino?</value>
@@ -3752,7 +3755,7 @@ Switch display language.</value>
     <value>Spostare {0} file nel Cestino?</value>
   </data>
   <data name="Viewer_RecycleFileDialog_Content" xml:space="preserve">
-    <value>È possibile ripristinare i file dal Cestino, ma le informazioni salvate in MediaDeck, come tag e descrizioni, andranno perse.</value>
+    <value>È possibile ripristinare i file dal Cestino, ma le informazioni salvate in MediaDeck, come tag, classificazioni e descrizioni, andranno perse.</value>
   </data>
   <data name="FileRecycler_MovedToRecycleBin_One" xml:space="preserve">
     <value>{0} file spostato nel Cestino</value>
@@ -4148,7 +4151,7 @@ Switch display language.</value>
     <value>Riprendi dall'ultima posizione</value>
   </data>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
-    <value>Memorizza il punto in cui la riproduzione è stata interrotta e riprende da lì alla successiva apertura. I video di durata inferiore a 5 minuti e quelli visti quasi fino alla fine vengono riprodotti dall'inizio. Se disattivato, la posizione non viene memorizzata.</value>
+    <value>Memorizza il punto in cui la riproduzione è stata interrotta e riprende da lì alla successiva apertura. I video di durata inferiore a 5 minuti e quelli visti quasi fino alla fine vengono riprodotti dall'inizio. Se disattivato, i video partono sempre dall'inizio e la posizione non viene memorizzata.</value>
   </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Anteprima dei video al passaggio del mouse</value>
@@ -4265,7 +4268,7 @@ Switch display language.</value>
     <value>Nessun duplicato trovato</value>
   </data>
   <data name="Duplicate_NoResultMessage.Text" xml:space="preserve">
-    <value>I file di cui non è ancora stato calcolato l'hash non vengono inclusi.</value>
+    <value>I file per i quali il calcolo dell'hash non è ancora terminato non vengono inclusi.</value>
   </data>
   <data name="Duplicate_GroupList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Gruppi di duplicati</value>
@@ -4463,7 +4466,7 @@ Switch display language.</value>
     <value>Il PIN non è corretto.</value>
   </data>
   <data name="WebViewerWeb_LoginLocked" xml:space="preserve">
-    <value>Troppi tentativi errati. Attendere circa un minuto e riprovare.</value>
+    <value>L'accesso è temporaneamente limitato a causa di troppi tentativi errati. Attendere circa un minuto e riprovare.</value>
   </data>
   <data name="WebViewerWeb_Close" xml:space="preserve">
     <value>Chiudi</value>
@@ -4799,7 +4802,7 @@ Switch display language.</value>
     <value>Rigenera il codice QR e il PIN</value>
   </data>
   <data name="WebViewerWindow_RegenerateDescription.Text" xml:space="preserve">
-    <value>Tutti i dispositivi verranno disconnessi. Il codice QR e il PIN cambiano anche a ogni riavvio dell'app, ma i dispositivi già connessi restano tali per 30 giorni dall'ultimo utilizzo.</value>
+    <value>Tutti i dispositivi verranno disconnessi. Il codice QR e il PIN cambiano anche a ogni riavvio dell'app, ma i dispositivi già connessi restano tali per 30 giorni dall'ultimo accesso.</value>
   </data>
   <data name="WebViewerWindow_RegenerateButton.Content" xml:space="preserve">
     <value>Rigenera</value>
@@ -4814,10 +4817,10 @@ Switch display language.</value>
     <value>Dispositivi recenti</value>
   </data>
   <data name="WebViewerWindow_DevicesSectionDescription.Text" xml:space="preserve">
-    <value>Dispositivi connessi e dispositivi che hanno visualizzato file di questo PC dall’avvio di MediaDeck. Se è richiesto un PIN, è possibile disconnettere ogni dispositivo. Un dispositivo disconnesso deve accedere di nuovo.</value>
+    <value>Elenco dei dispositivi connessi e dei dispositivi che si sono collegati dall'avvio di MediaDeck. Se è richiesto un PIN, è possibile disconnettere ogni dispositivo. Per continuare a consultare la libreria, un dispositivo disconnesso deve effettuare nuovamente l'accesso.</value>
   </data>
   <data name="WebViewerWindow_NoDevices.Text" xml:space="preserve">
-    <value>Nessun dispositivo per il momento.</value>
+    <value>Nessun dispositivo si è ancora connesso.</value>
   </data>
   <data name="WebViewerWindow_DisconnectButton.Content" xml:space="preserve">
     <value>Disconnetti</value>
