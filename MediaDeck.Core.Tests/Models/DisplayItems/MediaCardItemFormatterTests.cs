@@ -6,6 +6,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.DisplayItems;
 using Moq;
 using Shouldly;
@@ -169,34 +170,68 @@ public sealed class MediaCardItemFormatterTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 初期状態のカードのツールチップが、パスの全体と「日時  解像度」になることを検証します。
+	/// ツールチップが 1 項目 1 行になり、見ただけでは分からない項目には名前を添え、説明は全文を、値のない項目は除いて示すことを検証します。
 	/// </summary>
 	[Fact]
-	public void FormatToolTip_DefaultRows_ShowFullText() {
-		var file = CreateFile().Object;
-
-		this._sut.FormatToolTip([DisplayItemIds.FileName], file).ShouldBe("/media/clip.mp4");
-		this._sut.FormatToolTip([DisplayItemIds.DisplayTime, DisplayItemIds.Resolution], file).ShouldBe("11/02/2026 09:12  1920×1080");
-	}
-
-	/// <summary>
-	/// 見ただけでは分からない項目には名前を添えて行を分け、説明は全文を、値のない項目は除いて示すことを検証します。
-	/// </summary>
-	[Fact]
-	public void FormatToolTip_NamesAmbiguousItems() {
-		var file = CreateFile();
+	public void FormatToolTip_ShowsOneItemPerLine() {
+		var file = CreateFile(isFavorite: true);
 		file.SetupGet(x => x.LensModel).Returns(string.Empty);
 
 		this._sut.FormatToolTip(
-			[DisplayItemIds.FileSize, DisplayItemIds.Favorite, DisplayItemIds.ModifiedTime, DisplayItemIds.Lens, DisplayItemIds.Duration, DisplayItemIds.Resolution, DisplayItemIds.Description],
+			[DisplayItemIds.FileName, DisplayItemIds.FilePath, DisplayItemIds.Favorite, DisplayItemIds.ModifiedTime, DisplayItemIds.Lens, DisplayItemIds.Duration, DisplayItemIds.Resolution, DisplayItemIds.Description],
 			file.Object)
 			.ShouldBe(string.Join(
 				'\n',
-				"2.00 KB",
+				"clip.mp4",
+				"/media/clip.mp4",
+				"SearchProperty_IsFavorite",
 				"Details_Property_ModifiedTime: 11/04/2026 09:12",
-				"1:23  1920×1080",
+				"1:23",
+				"1920×1080",
 				"SearchProperty_Description: \n 1 行目 \n2 行目"));
+	}
+
+	/// <summary>
+	/// 値のある項目が 1 つもないときは、ツールチップを出さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void FormatToolTip_WithoutValues_ReturnsNull() {
+		var file = CreateFile();
+		file.SetupGet(x => x.LensModel).Returns(string.Empty);
+
 		this._sut.FormatToolTip([DisplayItemIds.Lens, DisplayItemIds.Favorite], file.Object).ShouldBeNull();
+		this._sut.FormatToolTip([], file.Object).ShouldBeNull();
+	}
+
+	/// <summary>
+	/// ツールチップに表示できるすべての項目を、値があれば文字列にできることを検証します。
+	/// </summary>
+	[Fact]
+	public void FormatToolTip_CoversAllToolTipItems() {
+		var file = CreateFile(isFavorite: true);
+		file.SetupGet(x => x.FileCount).Returns(12);
+
+		foreach (var itemId in DisplayItemCatalog.ToolTipItems) {
+			this._sut.FormatToolTip([itemId], file.Object).ShouldNotBeNullOrWhiteSpace(itemId);
+		}
+	}
+
+	/// <summary>
+	/// 変えた設定が、次にツールチップを出すときから反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void ToolTipProvider_UsesCurrentSettings() {
+		var config = new DisplayItemsConfigModel();
+		var provider = new MediaItemToolTipProvider(config, this._sut);
+		var file = CreateFile().Object;
+
+		provider.GetText(file).ShouldBe("/media/clip.mp4\n11/02/2026 09:12\n1920×1080");
+
+		config.ToolTipItems.Value = [new(DisplayItemIds.FileSize), new(DisplayItemIds.FileName)];
+		provider.GetText(file).ShouldBe("2.00 KB\nclip.mp4");
+
+		config.ToolTipItems.Value = [];
+		provider.GetText(file).ShouldBeNull();
 	}
 
 	/// <summary>

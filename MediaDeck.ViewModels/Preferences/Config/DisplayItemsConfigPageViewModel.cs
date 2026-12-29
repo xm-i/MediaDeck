@@ -6,7 +6,7 @@ using MediaDeck.ViewModels.Preferences.Config.DisplayItems;
 namespace MediaDeck.ViewModels.Preferences.Config;
 
 /// <summary>
-/// 詳細ペインとグリッドのカードに表示する項目の設定ページの ViewModel。
+/// 詳細ペイン・グリッドのカード・ファイルのツールチップに表示する項目の設定ページの ViewModel。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class DisplayItemsConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
@@ -64,6 +64,7 @@ public class DisplayItemsConfigPageViewModel : ViewModelBase, IConfigPageViewMod
 			new DetailPanePlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
 			new OverlayPlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
 			new InfoPlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
+			new ToolTipPlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
 		];
 		this.SelectedPlace = new BindableReactiveProperty<DisplayItemPlaceViewModel?>(this.Places[0]).AddTo(this.CompositeDisposable);
 		this.CurrentPlace = this.SelectedPlace

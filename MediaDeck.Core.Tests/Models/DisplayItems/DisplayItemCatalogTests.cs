@@ -53,6 +53,7 @@ public sealed class DisplayItemCatalogTests {
 		DisplayItemCatalog.ResolveDetailPaneItems(ToEntries(DisplayItemCatalog.DefaultDetailPaneItems)).ShouldBe(DisplayItemCatalog.DefaultDetailPaneItems);
 		DisplayItemCatalog.ResolveOverlayItems(DisplayItemCatalog.DefaultOverlayItems).ShouldBe(DisplayItemCatalog.DefaultOverlayItems);
 		ToText(DisplayItemCatalog.ResolveInfoRows([.. DisplayItemCatalog.DefaultInfoRows.Select(ToEntries)])).ShouldBe("FileName,Favorite/DisplayTime,Resolution");
+		DisplayItemCatalog.ResolveToolTipItems(ToEntries(DisplayItemCatalog.DefaultToolTipItems)).ShouldBe([DisplayItemIds.FilePath, DisplayItemIds.DisplayTime, DisplayItemIds.Resolution]);
 	}
 
 	/// <summary>
@@ -63,10 +64,12 @@ public sealed class DisplayItemCatalogTests {
 		DisplayItemCatalog.ResolveDetailPaneItems(null).ShouldBe(DisplayItemCatalog.DefaultDetailPaneItems);
 		DisplayItemCatalog.ResolveOverlayItems(null).ShouldBe(DisplayItemCatalog.DefaultOverlayItems);
 		DisplayItemCatalog.ResolveInfoRows(null).ShouldBe(DisplayItemCatalog.DefaultInfoRows);
+		DisplayItemCatalog.ResolveToolTipItems(null).ShouldBe(DisplayItemCatalog.DefaultToolTipItems);
 
 		DisplayItemCatalog.ResolveDetailPaneItems([]).ShouldBeEmpty();
 		DisplayItemCatalog.ResolveOverlayItems([]).ShouldBeEmpty();
 		DisplayItemCatalog.ResolveInfoRows([]).ShouldBeEmpty();
+		DisplayItemCatalog.ResolveToolTipItems([]).ShouldBeEmpty();
 	}
 
 	/// <summary>
@@ -109,6 +112,16 @@ public sealed class DisplayItemCatalogTests {
 			ToEntries([DisplayItemIds.FileName, DisplayItemIds.Metadata]),
 			[null, .. ToEntries([null, DisplayItemIds.Tags, DisplayItemIds.FileSize])],
 		])).ShouldBe("FileName,FileSize/Tags");
+	}
+
+	/// <summary>
+	/// ツールチップでは、知らない項目・表示できない項目・重複を除き、保存した順に並べることを検証します。
+	/// </summary>
+	[Fact]
+	public void ResolveToolTipItems_RemovesInvalidItems() {
+		DisplayItemCatalog
+			.ResolveToolTipItems([null, .. ToEntries([DisplayItemIds.Tags, "Unknown", null, DisplayItemIds.Metadata, DisplayItemIds.Favorite, DisplayItemIds.Tags, DisplayItemIds.FileName])])
+			.ShouldBe([DisplayItemIds.Tags, DisplayItemIds.Favorite, DisplayItemIds.FileName]);
 	}
 
 	/// <summary>

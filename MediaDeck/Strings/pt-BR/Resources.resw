@@ -5108,6 +5108,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>Todos os cartões têm a mesma altura, conforme o número de linhas. Nos arquivos sem valor, o lugar fica vazio. Enquanto “Informações detalhadas” estiver desativada em “Exibir”, na parte inferior da janela, os itens escolhidos aqui não são exibidos.</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>Dica de ferramenta</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>Arraste ou use as setas para reordenar. Cada item ocupa uma linha</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>Aparece ao passar o ponteiro sobre um arquivo e é comum a “Grade”, “Lista”, “Detalhes” e “Mapa”. Em “Grade”, aponte para a área abaixo da miniatura; em “Detalhes”, para as miniaturas na parte inferior; em “Mapa”, para um marcador com um único arquivo. Itens sem valor não são exibidos.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Superior esq.</value>
   </data>
@@ -5169,6 +5178,6 @@ Switch display language.</value>
     <value>Escolher itens exibidos...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Abre as configurações para escolher os itens exibidos sobre e abaixo das miniaturas e no painel de detalhes, e a ordem deles.</value>
+    <value>Abre as configurações para escolher os itens exibidos sobre e abaixo das miniaturas, no painel de detalhes e na dica de ferramenta, e a ordem deles.</value>
   </data>
 </root>

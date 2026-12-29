@@ -4973,6 +4973,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>所有卡片的高度相同，由行数决定。没有相应值的文件会留空。窗口底部“显示”中的“详细信息”关闭时，此处选择的项目不会显示。</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>工具提示</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>拖动或用箭头调整顺序。每个项目占一行</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>将鼠标指针停留在文件上时显示，“网格”、“列表”、“详细信息”和“地图”通用。在“网格”中停留在缩略图下方，在“详细信息”中停留在底部的缩略图上，在“地图”中停留在只有一个文件的图钉上时显示。没有值的项目不会显示。</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>左上</value>
   </data>
@@ -5034,6 +5043,6 @@ Switch display language.</value>
     <value>选择显示的项目...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>打开设置，选择在缩略图上、缩略图下方和详细信息窗格中显示的项目及其顺序。</value>
+    <value>打开设置，选择在缩略图上、缩略图下方、详细信息窗格和工具提示中显示的项目及其顺序。</value>
   </data>
 </root>

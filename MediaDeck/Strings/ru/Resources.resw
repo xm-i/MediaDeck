@@ -5378,6 +5378,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>Высота всех карточек одинакова и зависит от числа строк. Если у файла нет значения, это место остается пустым. Пока «Подробные сведения» выключены в меню «Вид» внизу окна, выбранные здесь элементы не показываются.</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>Подсказка</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>Перетаскивайте или используйте стрелки, чтобы изменить порядок. Каждый элемент занимает одну строку</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>Появляется при наведении указателя на файл и используется в режимах «Сетка», «Список», «Подробно» и «Карта». В режиме «Сетка» наведите указатель под эскиз, в режиме «Подробно» — на эскизы внизу, в режиме «Карта» — на метку с одним файлом. Элементы без значения не показываются.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Слева вверху</value>
   </data>
@@ -5439,6 +5448,6 @@ Switch display language.</value>
     <value>Выбрать отображаемые элементы...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Открывает параметры, где можно выбрать элементы на эскизах, под ними и в области сведений, а также их порядок.</value>
+    <value>Открывает параметры, где можно выбрать элементы на эскизах, под ними, в области сведений и в подсказке, а также их порядок.</value>
   </data>
 </root>

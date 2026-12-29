@@ -510,10 +510,12 @@ public sealed class ConfigStoreTests : IDisposable {
 			config.DetailPaneItems.Value.ShouldBeNull();
 			config.OverlayItems.Value.ShouldBeNull();
 			config.InfoRows.Value.ShouldBeNull();
+			config.ToolTipItems.Value.ShouldBeNull();
 
 			config.DetailPaneItems.Value = [new(DisplayItemIds.FileSize), new(DisplayItemIds.FileName)];
 			config.OverlayItems.Value = [new(DisplayItemIds.Rate, OverlayCorner.BottomLeft)];
 			config.InfoRows.Value = [[new(DisplayItemIds.FileName), new(DisplayItemIds.FileSize)], [new(DisplayItemIds.Tags)]];
+			config.ToolTipItems.Value = [new(DisplayItemIds.FilePath), new(DisplayItemIds.Rate)];
 			store.Save();
 		}
 
@@ -525,9 +527,11 @@ public sealed class ConfigStoreTests : IDisposable {
 			rows.Length.ShouldBe(2);
 			rows[0].ShouldBe([new(DisplayItemIds.FileName), new(DisplayItemIds.FileSize)]);
 			rows[1].ShouldBe([new(DisplayItemIds.Tags)]);
+			config.ToolTipItems.Value.ShouldBe([new(DisplayItemIds.FilePath), new(DisplayItemIds.Rate)]);
 
 			config.DetailPaneItems.Value = null;
 			config.OverlayItems.Value = [];
+			config.ToolTipItems.Value = [];
 			store.Save();
 		}
 
@@ -535,6 +539,7 @@ public sealed class ConfigStoreTests : IDisposable {
 		reloadedStore.Config.DisplayItemsConfig.DetailPaneItems.Value.ShouldBeNull();
 		reloadedStore.Config.DisplayItemsConfig.OverlayItems.Value.ShouldNotBeNull().ShouldBeEmpty();
 		reloadedStore.Config.DisplayItemsConfig.InfoRows.Value.ShouldNotBeNull().Length.ShouldBe(2);
+		reloadedStore.Config.DisplayItemsConfig.ToolTipItems.Value.ShouldNotBeNull().ShouldBeEmpty();
 	}
 
 	/// <summary>
@@ -550,7 +555,8 @@ public sealed class ConfigStoreTests : IDisposable {
 			  "DisplayItemsConfig": {
 			    "DetailPaneItems": [{ "Item": "FileName" }, { "Item": "FutureItem", "Size": 1 }, null, {}],
 			    "OverlayItems": [{ "Item": "FutureItem", "Corner": 9 }, null, { "Item": "Rate", "Corner": 2 }],
-			    "InfoRows": [null, [{ "Item": "FutureItem" }], [{ "Item": "Rate" }, null]]
+			    "InfoRows": [null, [{ "Item": "FutureItem" }], [{ "Item": "Rate" }, null]],
+			    "ToolTipItems": [null, { "Item": "FutureItem" }, { "Item": "Tags" }]
 			  }
 			}
 			""");
@@ -563,5 +569,6 @@ public sealed class ConfigStoreTests : IDisposable {
 		DisplayItemCatalog.ResolveDetailPaneItems(config.DetailPaneItems.Value).ShouldBe([DisplayItemIds.FileName]);
 		DisplayItemCatalog.ResolveOverlayItems(config.OverlayItems.Value).ShouldBe([new(DisplayItemIds.Rate, OverlayCorner.BottomLeft)]);
 		DisplayItemCatalog.ResolveInfoRows(config.InfoRows.Value).ShouldHaveSingleItem().ShouldBe([DisplayItemIds.Rate]);
+		DisplayItemCatalog.ResolveToolTipItems(config.ToolTipItems.Value).ShouldBe([DisplayItemIds.Tags]);
 	}
 }

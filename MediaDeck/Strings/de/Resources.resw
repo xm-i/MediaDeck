@@ -5108,6 +5108,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>Alle Karten sind gleich hoch; die Höhe richtet sich nach der Anzahl der Zeilen. Bei Dateien ohne Wert bleibt die Stelle leer. Solange „Informationen“ unten im Fenster unter „Ansicht“ ausgeschaltet ist, werden die hier ausgewählten Elemente nicht angezeigt.</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>QuickInfo</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>Zum Umordnen ziehen oder die Pfeile verwenden. Jedes Element steht in einer eigenen Zeile</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>Erscheint, wenn Sie auf eine Datei zeigen, und gilt für „Raster“, „Liste“, „Details“ und „Karte“ gemeinsam. Zeigen Sie in „Raster“ auf den Bereich unter der Miniaturansicht, in „Details“ auf die Miniaturansichten am unteren Rand und in „Karte“ auf eine Markierung mit nur einer Datei. Elemente ohne Wert werden nicht angezeigt.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Oben links</value>
   </data>
@@ -5169,6 +5178,6 @@ Switch display language.</value>
     <value>Angezeigte Elemente auswählen...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Öffnet die Einstellungen, in denen Sie die Elemente auf und unter den Miniaturansichten sowie im Detailbereich und deren Reihenfolge auswählen.</value>
+    <value>Öffnet die Einstellungen, in denen Sie die Elemente auf und unter den Miniaturansichten, im Detailbereich und in der QuickInfo sowie deren Reihenfolge auswählen.</value>
   </data>
 </root>

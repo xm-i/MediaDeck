@@ -5108,6 +5108,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>Todas las tarjetas tienen la misma altura, según el número de líneas. En los archivos sin valor, ese lugar queda vacío. Mientras «Información detallada» esté desactivada en «Ver», en la parte inferior de la ventana, los elementos elegidos aquí no se muestran.</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>Información emergente</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>Arrastre o use las flechas para ordenar. Cada elemento ocupa una línea</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>Aparece al pasar el puntero sobre un archivo y es común a «Cuadrícula», «Lista», «Detalles» y «Mapa». En «Cuadrícula», pase el puntero por debajo de la miniatura; en «Detalles», por las miniaturas de la parte inferior; en «Mapa», por un marcador con un solo archivo. Los elementos sin valor no se muestran.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Arriba izq.</value>
   </data>
@@ -5169,6 +5178,6 @@ Switch display language.</value>
     <value>Elegir elementos mostrados...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Abre la configuración para elegir los elementos que se muestran sobre y debajo de las miniaturas y en el panel de detalles, y su orden.</value>
+    <value>Abre la configuración para elegir los elementos que se muestran sobre y debajo de las miniaturas, en el panel de detalles y en la información emergente, y su orden.</value>
   </data>
 </root>

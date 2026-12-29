@@ -144,7 +144,8 @@
 				</ListView.ItemContainerStyle>
 				<ListView.ItemTemplate>
 					<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
-						<Grid DoubleTapped="File_DoubleTapped"
+						<Grid helpers:MediaItemToolTip.MediaItem="{x:Bind}"
+							DoubleTapped="File_DoubleTapped"
 							Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 							Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 							CornerRadius="{StaticResource ControlCornerRadius}"

@@ -4973,6 +4973,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>所有卡片的高度相同，由列數決定。沒有對應值的檔案會留空。視窗底部 [檢視] 中的「詳細資訊」關閉時，此處選擇的項目不會顯示。</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>工具提示</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>拖曳或用箭頭調整順序。每個項目占一列</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>將滑鼠指標停留在檔案上時顯示，「網格」、「清單」、「詳細資料」和「地圖」共用。在「網格」中停留在縮圖下方，在「詳細資料」中停留在底部的縮圖上，在「地圖」中停留在只有一個檔案的圖釘上時顯示。沒有值的項目不會顯示。</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>左上</value>
   </data>
@@ -5034,6 +5043,6 @@ Switch display language.</value>
     <value>選擇顯示的項目...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>開啟設定，選擇在縮圖上、縮圖下方和詳細資料窗格中顯示的項目及其順序。</value>
+    <value>開啟設定，選擇在縮圖上、縮圖下方、詳細資料窗格和工具提示中顯示的項目及其順序。</value>
   </data>
 </root>

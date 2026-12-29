@@ -5108,6 +5108,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>Tutte le schede hanno la stessa altezza, che dipende dal numero di righe. Nei file senza valore, lo spazio resta vuoto. Finché “Informazioni dettagliate” è disattivata in “Visualizza”, nella parte inferiore della finestra, gli elementi scelti qui non vengono visualizzati.</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>Tooltip</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>Trascina o usa le frecce per riordinare. Ogni elemento occupa una riga</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>Compare quando si posiziona il puntatore su un file ed è comune a “Griglia”, “Elenco”, “Dettagli” e “Mappa”. In “Griglia” posiziona il puntatore sotto la miniatura, in “Dettagli” sulle miniature in basso, in “Mappa” su un segnaposto con un solo file. Gli elementi senza valore non vengono visualizzati.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>In alto a sx</value>
   </data>
@@ -5169,6 +5178,6 @@ Switch display language.</value>
     <value>Scegli gli elementi visualizzati...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Apre le impostazioni per scegliere gli elementi visualizzati sopra e sotto le miniature e nel riquadro dei dettagli, e il loro ordine.</value>
+    <value>Apre le impostazioni per scegliere gli elementi visualizzati sopra e sotto le miniature, nel riquadro dei dettagli e nel tooltip, e il loro ordine.</value>
   </data>
 </root>

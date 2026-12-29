@@ -31,6 +31,14 @@ public sealed partial class MediaCardInfo : MediaCardPart {
 	/// </summary>
 	public event RoutedEventHandler? FavoriteClick;
 
+	/// <summary>
+	/// <see cref="MediaCardInfo"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public MediaCardInfo() {
+		// 文字の無いところでもツールチップが出るように、透明の背景を付けておく
+		this.Background = new SolidColorBrush(Colors.Transparent);
+	}
+
 	/// <inheritdoc />
 	protected override void BuildElements(MediaCardLayout layout) {
 		this._rows.Clear();
@@ -59,11 +67,11 @@ public sealed partial class MediaCardInfo : MediaCardPart {
 	/// <inheritdoc />
 	protected override void UpdateElements(IMediaItemViewModel item, MediaCardLayout layout) {
 		var file = item.FileModel;
+		MediaItemToolTip.SetMediaItem(this, item);
 		foreach (var row in this._rows) {
 			foreach (var element in row.Items) {
 				element.Update(layout.Formatter.Format(element.ItemId, file));
 			}
-			ToolTipService.SetToolTip(row.Panel, layout.Formatter.FormatToolTip(row.ItemIds, file));
 			if (row.Favorite is { } favorite) {
 				var actionText = FavoriteTextHelper.ActionText(file.IsFavorite);
 				favorite.IsFavorite = file.IsFavorite;
@@ -81,11 +89,9 @@ public sealed partial class MediaCardInfo : MediaCardPart {
 	private InfoRow CreateRow(IReadOnlyList<string> itemIds) {
 		var textItemIds = itemIds.Where(x => x != DisplayItemIds.Favorite).ToArray();
 		var hasFavorite = textItemIds.Length < itemIds.Count;
-		// 文字の無いところでもツールチップが出るように、透明の背景を付けておく
 		var panel = new TrailingPriorityPanel {
 			Spacing = 8,
 			VerticalAlignment = VerticalAlignment.Center,
-			Background = new SolidColorBrush(Colors.Transparent),
 		};
 		if (!hasFavorite && !textItemIds.Any(MediaCardItemFormatter.AlwaysHasText)) {
 			// 値のないファイルでも行の高さを保つための、幅のない文字
@@ -107,7 +113,7 @@ public sealed partial class MediaCardInfo : MediaCardPart {
 			items.Add(item);
 		}
 		if (!hasFavorite) {
-			return new InfoRow(textItemIds, panel, panel, items, null);
+			return new InfoRow(panel, items, null);
 		}
 
 		// サムネイルに重ねると動画のプレビューに隠れるため、押せるボタンはサムネイルの下にだけ置く。
@@ -126,16 +132,14 @@ public sealed partial class MediaCardInfo : MediaCardPart {
 			},
 			Children = { panel, favorite },
 		};
-		return new InfoRow(textItemIds, grid, panel, items, favorite);
+		return new InfoRow(grid, items, favorite);
 	}
 
 	/// <summary>
 	/// 1 行分の部品。
 	/// </summary>
-	/// <param name="ItemIds">お気に入りを除く、行の項目の ID。</param>
 	/// <param name="Element">行全体の要素。</param>
-	/// <param name="Panel">文字を並べるパネル。</param>
 	/// <param name="Items">お気に入りを除く、行の項目。</param>
 	/// <param name="Favorite">お気に入りのボタン（置かない行では <c>null</c>）。</param>
-	private sealed record InfoRow(IReadOnlyList<string> ItemIds, FrameworkElement Element, TrailingPriorityPanel Panel, IReadOnlyList<MediaCardItemElement> Items, FavoriteButton? Favorite);
+	private sealed record InfoRow(FrameworkElement Element, IReadOnlyList<MediaCardItemElement> Items, FavoriteButton? Favorite);
 }

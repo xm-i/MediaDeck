@@ -153,7 +153,7 @@ public abstract partial class MediaCardPart : Grid {
 	/// </summary>
 	/// <param name="item">メディアアイテム ViewModel。</param>
 	/// <returns>破棄されている場合は <c>true</c>。</returns>
-	private static bool IsDisposed(IMediaItemViewModel item) {
+	internal static bool IsDisposed(IMediaItemViewModel item) {
 		return item is IDisposableBase { DisposeState: not DisposeState.NotDisposed };
 	}
 }

@@ -5106,6 +5106,15 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>All cards have the same height, which depends on the number of lines. Files without a value leave that place empty. While "Details" is off under "View" at the bottom of the window, the items chosen here are not shown.</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>Tooltip</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>Drag or use the arrows to reorder. Each item is shown on its own line</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>Appears when you point to a file and is shared by "Grid", "List", "Detail", and "Map". Point below the thumbnail in "Grid", to the thumbnails at the bottom in "Detail", and to a pin with a single file in "Map". Items without a value are not shown.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Top left</value>
   </data>
@@ -5167,6 +5176,6 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Choose displayed items...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Opens the settings where you choose the items shown on and below thumbnails and in the detail pane, and their order.</value>
+    <value>Opens the settings where you choose the items shown on and below thumbnails, in the detail pane, and in tooltips, and their order.</value>
   </data>
 </root>
