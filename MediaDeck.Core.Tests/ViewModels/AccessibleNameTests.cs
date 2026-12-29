@@ -1,7 +1,9 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.ViewModels.CustomProperties;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
@@ -52,7 +54,7 @@ public class AccessibleNameTests {
 	public void SortCondition_ReturnsNameOrUntitled() {
 		using var services = new ServiceCollection().BuildServiceProvider();
 		var sort = new SortObject(services);
-		using var vm = new SortConditionViewModel(sort, this._strings);
+		using var vm = new SortConditionViewModel(sort, this._strings, TestCustomProperties.CreateManager());
 
 		vm.ToString().ShouldBe("SortManager_Untitled");
 
@@ -69,6 +71,22 @@ public class AccessibleNameTests {
 
 		using var group = new MediaItemGroupViewModel("5", "2026年12月");
 		group.ToString().ShouldBe("2026年12月");
+	}
+
+	/// <summary>
+	/// カスタムプロパティの画面の一覧と選択肢は、表示している名前になることを検証します。
+	/// </summary>
+	[Fact]
+	public void CustomProperty_ReturnsDisplayedName() {
+		var choice = new CustomPropertyChoiceDefinition(1, "壁紙");
+		var definition = new CustomPropertyDefinition(1, "用途", CustomPropertyValueType.Choice, false, null, null, [choice]);
+		var typeOptions = CustomPropertyTypeOption.CreateAll(this._strings);
+		using var vm = new CustomPropertyEditorViewModel(definition, typeOptions, TestCustomProperties.CreateManager(), this._strings, (_, _) => { });
+
+		choice.ToString().ShouldBe("壁紙");
+		typeOptions[0].ToString().ShouldBe(typeOptions[0].DisplayName);
+		vm.ToString().ShouldBe("用途");
+		vm.Choices.Select(x => x.ToString()).ShouldBe(["壁紙"]);
 	}
 
 	/// <summary>

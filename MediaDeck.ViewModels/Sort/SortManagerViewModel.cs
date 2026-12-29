@@ -3,6 +3,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Sort;
 
 namespace MediaDeck.ViewModels.Sort;
@@ -20,7 +21,8 @@ public class SortManagerViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="sortManager">ソートマネージャー。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	public SortManagerViewModel(SortManager sortManager, IStringProvider stringProvider) {
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	public SortManagerViewModel(SortManager sortManager, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		this._sortManager = sortManager;
 
 		this.CurrentCondition = new BindableReactiveProperty<SortConditionEditorViewModel?>().AddTo(this.CompositeDisposable);
@@ -28,11 +30,15 @@ public class SortManagerViewModel : ViewModelBase {
 		this.RemoveSortConditionCommand = new ReactiveCommand<SortConditionEditorViewModel>().AddTo(this.CompositeDisposable);
 		this.LoadCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 
-		var candidateSortKeys = SortConditionEditorViewModel.CreateCandidateSortKeys(stringProvider);
+		var candidateSortKeys = customProperties.Definitions
+			.Skip(1)
+			.Select(x => SortConditionEditorViewModel.CreateCandidateSortKeys(stringProvider, x))
+			.ToBindableReactiveProperty(SortConditionEditorViewModel.CreateCandidateSortKeys(stringProvider, customProperties.Definitions.CurrentValue))
+			.AddTo(this.CompositeDisposable);
 		var directionOptions = SortConditionEditorViewModel.CreateDirectionOptions(stringProvider);
 
 		this._sortConditionsView = this._sortManager.SortConditions
-			.CreateViewWithDisposal(x => new SortConditionEditorViewModel(x, stringProvider, candidateSortKeys, directionOptions, this.MoveConditionUp, this.MoveConditionDown))
+			.CreateViewWithDisposal(x => new SortConditionEditorViewModel(x, stringProvider, customProperties, candidateSortKeys, directionOptions, this.MoveConditionUp, this.MoveConditionDown))
 			.AddTo(this.CompositeDisposable);
 
 		this.SortConditions = this._sortConditionsView

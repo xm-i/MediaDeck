@@ -48,11 +48,13 @@ public class SortObject(IServiceProvider serviceProvider) {
 	/// </summary>
 	/// <param name="sortItemKey">ソートキー。</param>
 	/// <param name="direction">ソート方向。</param>
+	/// <param name="customPropertyId">カスタムプロパティで並べ替える場合の、カスタムプロパティの ID。</param>
 	/// <returns>追加されたソート項目オブジェクト。</returns>
-	public SortItemObject AddSortItemObject(SortItemKey sortItemKey, ListSortDirection direction) {
+	public SortItemObject AddSortItemObject(SortItemKey sortItemKey, ListSortDirection direction, int? customPropertyId = null) {
 		var sio = serviceProvider.GetRequiredService<SortItemObject>();
 		sio.SortItemKey = sortItemKey;
 		sio.Direction = direction;
+		sio.CustomPropertyId = customPropertyId;
 		this.SortItemObjects.Add(sio);
 		return sio;
 	}
@@ -77,14 +79,16 @@ public class SortObject(IServiceProvider serviceProvider) {
 	/// <param name="index">置換対象のインデックス。</param>
 	/// <param name="sortItemKey">新しいソートキー。</param>
 	/// <param name="direction">新しいソート方向。</param>
+	/// <param name="customPropertyId">カスタムプロパティで並べ替える場合の、カスタムプロパティの ID。</param>
 	/// <returns>置換後のソート項目オブジェクト。範囲外の場合は <see langword="null"/>。</returns>
-	public SortItemObject? ReplaceSortItemObject(int index, SortItemKey sortItemKey, ListSortDirection direction) {
+	public SortItemObject? ReplaceSortItemObject(int index, SortItemKey sortItemKey, ListSortDirection direction, int? customPropertyId = null) {
 		if (index < 0 || index >= this.SortItemObjects.Count) {
 			return null;
 		}
 		var sio = serviceProvider.GetRequiredService<SortItemObject>();
 		sio.SortItemKey = sortItemKey;
 		sio.Direction = direction;
+		sio.CustomPropertyId = customPropertyId;
 		this.SortItemObjects[index] = sio;
 		return sio;
 	}

@@ -1,7 +1,9 @@
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.Core.Models.DisplayItems;
 
@@ -25,6 +27,7 @@ public static class DisplayItemCatalog {
 		DisplayItemIds.FileName,
 		DisplayItemIds.Rate,
 		DisplayItemIds.FilePath,
+		DisplayItemIds.CustomProperties,
 		DisplayItemIds.TakenTime,
 		DisplayItemIds.Camera,
 		DisplayItemIds.Lens,
@@ -109,6 +112,7 @@ public static class DisplayItemCatalog {
 		DisplayItemIds.FileName,
 		DisplayItemIds.Rate,
 		DisplayItemIds.FilePath,
+		DisplayItemIds.CustomProperties,
 		DisplayItemIds.TakenTime,
 		DisplayItemIds.Camera,
 		DisplayItemIds.Lens,
@@ -166,7 +170,7 @@ public static class DisplayItemCatalog {
 		if (saved is null) {
 			return DefaultDetailPaneItems;
 		}
-		var items = SelectKnownItems(saved.Select(x => x?.Item), DetailPaneItems, []).ToArray();
+		var items = SelectKnownItems(saved.Select(x => x?.Item), DetailPaneItems, [], allowsCustomProperty: false).ToArray();
 		return [
 			.. items.Where(x => x != DisplayItemIds.Tags),
 			.. items.Where(x => x == DisplayItemIds.Tags),
@@ -186,7 +190,7 @@ public static class DisplayItemCatalog {
 		return [
 			.. saved
 				.OfType<OverlayItemPlacement>()
-				.Where(x => SelectKnownItems([x.Item], OverlayItems, usedItems).Any())
+				.Where(x => SelectKnownItems([x.Item], OverlayItems, usedItems, allowsCustomProperty: true).Any())
 				.Select(x => Enum.IsDefined(x.Corner) ? x : x with { Corner = OverlayCorner.TopRight }),
 		];
 	}
@@ -203,7 +207,7 @@ public static class DisplayItemCatalog {
 		var usedItems = new HashSet<string>(StringComparer.Ordinal);
 		return [
 			.. saved
-				.Select(x => SelectKnownItems((x ?? []).Select(y => y?.Item), InfoItems, usedItems).ToArray())
+				.Select(x => SelectKnownItems((x ?? []).Select(y => y?.Item), InfoItems, usedItems, allowsCustomProperty: true).ToArray())
 				.Where(x => x.Length > 0),
 		];
 	}
@@ -214,7 +218,7 @@ public static class DisplayItemCatalog {
 	/// <param name="saved">保存した設定（初期状態の場合は <see langword="null"/>）</param>
 	/// <returns>表示する項目の ID（上から表示する順）</returns>
 	public static IReadOnlyList<string> ResolveToolTipItems(IReadOnlyList<DisplayItemEntry?>? saved) {
-		return saved is null ? DefaultToolTipItems : [.. SelectKnownItems(saved.Select(x => x?.Item), ToolTipItems, [])];
+		return saved is null ? DefaultToolTipItems : [.. SelectKnownItems(saved.Select(x => x?.Item), ToolTipItems, [], allowsCustomProperty: true)];
 	}
 
 	/// <summary>
@@ -247,8 +251,49 @@ public static class DisplayItemCatalog {
 			DisplayItemIds.Metadata => "SearchToken_Kind_Metadata",
 			DisplayItemIds.Description => "SearchProperty_Description",
 			DisplayItemIds.Tags => "SearchToken_Kind_Tag",
+			DisplayItemIds.CustomProperties => "DisplayItem_CustomProperties",
 			_ => throw new ArgumentOutOfRangeException(nameof(itemId), itemId, "Unknown display item."),
 		});
+	}
+
+	/// <summary>
+	/// 項目の表示名を取得します。カスタムプロパティの項目の場合は、付けた名前になります。
+	/// </summary>
+	/// <param name="itemId">項目の ID</param>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	/// <returns>表示名</returns>
+	public static string GetName(string itemId, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
+		return DisplayItemIds.GetCustomPropertyId(itemId) is { } customPropertyId
+			? customProperties.Find(customPropertyId)?.Name ?? GetName(DisplayItemIds.CustomProperties, stringProvider)
+			: GetName(itemId, stringProvider);
+	}
+
+	/// <summary>
+	/// 項目に対応する Segoe Fluent Icons のグリフを取得します。カスタムプロパティの項目の場合は、値の種類を表すアイコンになります。
+	/// </summary>
+	/// <param name="itemId">項目の ID</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	/// <returns>グリフ</returns>
+	public static string GetIconGlyph(string itemId, CustomPropertiesManager customProperties) {
+		if (DisplayItemIds.GetCustomPropertyId(itemId) is not { } customPropertyId) {
+			return GetIconGlyph(itemId);
+		}
+		return customProperties.Find(customPropertyId) is { } definition
+			? CustomPropertyTypeDisplay.GetIconGlyph(definition.ValueType)
+			: GetIconGlyph(DisplayItemIds.CustomProperties);
+	}
+
+	/// <summary>
+	/// 一覧のカードかツールチップに、カスタムプロパティを表示する設定かどうかを判定します。
+	/// </summary>
+	/// <param name="config">表示する項目の設定</param>
+	/// <returns>1 つでも表示する場合は <see langword="true"/></returns>
+	public static bool UsesCustomProperties(DisplayItemsConfigModel config) {
+		ArgumentNullException.ThrowIfNull(config);
+		return ResolveOverlayItems(config.OverlayItems.Value).Any(x => DisplayItemIds.GetCustomPropertyId(x.Item) is not null)
+			|| ResolveInfoRows(config.InfoRows.Value).Any(row => row.Any(x => DisplayItemIds.GetCustomPropertyId(x) is not null))
+			|| ResolveToolTipItems(config.ToolTipItems.Value).Any(x => DisplayItemIds.GetCustomPropertyId(x) is not null);
 	}
 
 	/// <summary>
@@ -280,6 +325,7 @@ public static class DisplayItemCatalog {
 			DisplayItemIds.Metadata => "\uEA37",
 			DisplayItemIds.Description => "\uE8E4",
 			DisplayItemIds.Tags => "\uE8EC",
+			DisplayItemIds.CustomProperties => "\uE9E9",
 			_ => throw new ArgumentOutOfRangeException(nameof(itemId), itemId, "Unknown display item."),
 		};
 	}
@@ -290,10 +336,13 @@ public static class DisplayItemCatalog {
 	/// <param name="saved">保存した項目の ID</param>
 	/// <param name="knownItems">表示できる項目の ID</param>
 	/// <param name="usedItems">すでに使った項目の ID。取り出した項目を加える</param>
+	/// <param name="allowsCustomProperty">1 つのカスタムプロパティを表す項目も表示できる場所かどうか</param>
 	/// <returns>表示できる項目の ID</returns>
-	private static IEnumerable<string> SelectKnownItems(IEnumerable<string?> saved, IReadOnlyList<string> knownItems, HashSet<string> usedItems) {
+	private static IEnumerable<string> SelectKnownItems(IEnumerable<string?> saved, IReadOnlyList<string> knownItems, HashSet<string> usedItems, bool allowsCustomProperty) {
 		foreach (var item in saved) {
-			if (item is not null && knownItems.Contains(item) && usedItems.Add(item)) {
+			if (item is not null
+				&& (knownItems.Contains(item) || (allowsCustomProperty && DisplayItemIds.GetCustomPropertyId(item) is not null))
+				&& usedItems.Add(item)) {
 				yield return item;
 			}
 		}

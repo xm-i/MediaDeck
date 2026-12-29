@@ -4,6 +4,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Sort;
 
 namespace MediaDeck.ViewModels.Sort;
@@ -17,6 +18,7 @@ public class SortItemEditorViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="model">ソート項目モデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
 	/// <param name="toggleDirection">方向切り替えコールバック。</param>
 	/// <param name="moveUp">上へ移動コールバック。</param>
 	/// <param name="moveDown">下へ移動コールバック。</param>
@@ -24,6 +26,7 @@ public class SortItemEditorViewModel : ViewModelBase {
 	public SortItemEditorViewModel(
 		SortItemObject model,
 		IStringProvider stringProvider,
+		CustomPropertiesManager customProperties,
 		Action<SortItemObject> toggleDirection,
 		Action<SortItemObject> moveUp,
 		Action<SortItemObject> moveDown,
@@ -31,8 +34,11 @@ public class SortItemEditorViewModel : ViewModelBase {
 		this.Model = model;
 		this.SortItemKey = model.SortItemKey;
 		this.Direction = model.Direction;
-		this.KeyDisplayName = SortDisplayHelper.GetKeyDisplayName(model.SortItemKey, stringProvider);
-		this.KeyIconGlyph = SortDisplayHelper.GetKeyIconGlyph(model.SortItemKey);
+		this.KeyDisplayName = customProperties.Definitions
+			.Select(_ => SortDisplayHelper.GetItemDisplayName(model, stringProvider, customProperties))
+			.ToBindableReactiveProperty(SortDisplayHelper.GetItemDisplayName(model, stringProvider, customProperties))
+			.AddTo(this.CompositeDisposable);
+		this.KeyIconGlyph = SortDisplayHelper.GetItemIconGlyph(model, customProperties);
 		this.DirectionDisplayName = SortDisplayHelper.GetDirectionDisplayName(model.Direction, stringProvider);
 		this.DirectionIconGlyph = SortDisplayHelper.GetDirectionIconGlyph(model.Direction);
 		this.IsAscending = model.Direction == ListSortDirection.Ascending;
@@ -86,7 +92,7 @@ public class SortItemEditorViewModel : ViewModelBase {
 	/// <summary>
 	/// ソートキーの表示名を取得します。
 	/// </summary>
-	public string KeyDisplayName {
+	public BindableReactiveProperty<string> KeyDisplayName {
 		get;
 	}
 

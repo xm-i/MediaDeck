@@ -23,6 +23,14 @@ public class SortItemObject {
 		set;
 	}
 
+	/// <summary>
+	/// 並べ替えに使うカスタムプロパティの ID。<see cref="SortItemKey"/> が <see cref="SortItemKey.CustomProperty"/> のときだけ使う
+	/// </summary>
+	public int? CustomPropertyId {
+		get;
+		set;
+	}
+
 	public bool Equals(SortItemObject? other) {
 		if (other is null) {
 			return false;
@@ -32,7 +40,7 @@ public class SortItemObject {
 			return true;
 		}
 
-		return this.SortItemKey == other.SortItemKey && this.Direction == other.Direction;
+		return this.SortItemKey == other.SortItemKey && this.Direction == other.Direction && this.CustomPropertyId == other.CustomPropertyId;
 	}
 
 	public override bool Equals(object? obj) {
@@ -48,8 +56,6 @@ public class SortItemObject {
 	}
 
 	public override int GetHashCode() {
-		unchecked {
-			return ((int)this.SortItemKey * 397) ^ (int)this.Direction;
-		}
+		return HashCode.Combine(this.SortItemKey, this.Direction, this.CustomPropertyId);
 	}
 }

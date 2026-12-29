@@ -78,6 +78,9 @@ public static class SearchConditionSuggestionRanker {
 			// 削除されたタグ
 			return null;
 		}
+		if (CustomPropertySearchCondition.IsUnavailable(condition)) {
+			return null;
+		}
 		var strength = GetNames(condition, text, stringProvider)
 			.Select(name => Compare(name, text))
 			.Min();
@@ -107,6 +110,11 @@ public static class SearchConditionSuggestionRanker {
 				return SearchTextNormalizer.StartsWith(text, PropertySearchCondition.Prefix)
 					? [$"{PropertySearchCondition.Prefix}{property.PropertyName}"]
 					: [SearchConditionDisplayHelper.GetPropertyDisplayName(property.PropertyName, stringProvider), property.PropertyName];
+			case CustomPropertySearchCondition customProperty:
+				var name = customProperty.FindDefinition()?.Name;
+				return SearchTextNormalizer.StartsWith(text, PropertySearchCondition.Prefix)
+					? [$"{PropertySearchCondition.Prefix}{name}"]
+					: [name];
 			case MetadataSearchCondition:
 				return [stringProvider.GetString("SearchToken_Kind_Metadata")];
 			default:
@@ -151,11 +159,12 @@ public static class SearchConditionSuggestionRanker {
 	private static int GetKindOrder(ISearchCondition condition) {
 		return condition switch {
 			TagSearchCondition => 0,
-			PropertySearchCondition => 1,
-			MetadataSearchCondition => 2,
-			AlbumSearchCondition => 3,
-			FolderSearchCondition => 4,
-			_ => 5,
+			CustomPropertySearchCondition => 1,
+			PropertySearchCondition => 2,
+			MetadataSearchCondition => 3,
+			AlbumSearchCondition => 4,
+			FolderSearchCondition => 5,
+			_ => 6,
 		};
 	}
 
@@ -182,7 +191,7 @@ public static class SearchConditionSuggestionRanker {
 	private static int GetLimit(ISearchCondition condition, bool listsAllProperties) {
 		return condition switch {
 			TagSearchCondition => MaxTags,
-			PropertySearchCondition => listsAllProperties ? int.MaxValue : MaxProperties,
+			PropertySearchCondition or CustomPropertySearchCondition => listsAllProperties ? int.MaxValue : MaxProperties,
 			AlbumSearchCondition => MaxAlbums,
 			_ => MaxFolders,
 		};

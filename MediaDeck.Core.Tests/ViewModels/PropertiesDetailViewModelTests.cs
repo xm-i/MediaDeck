@@ -6,6 +6,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Services.Database;
@@ -246,7 +247,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 初期状態では、見出し・プロパティ・メタデータ・説明の順に並べ、値のあるプロパティだけを表示することを検証します。
+	/// 初期状態では、見出し・カスタムプロパティ・プロパティ・メタデータ・説明の順に並べ、値のあるプロパティだけを表示することを検証します。
 	/// </summary>
 	[Fact]
 	public void Sections_Default_ShowsAllKindsInOrder() {
@@ -255,11 +256,12 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 
 		sut.Sections.Value.Select(x => x.Kind).ShouldBe([
 			DetailPaneSectionKind.Heading,
+			DetailPaneSectionKind.CustomProperties,
 			DetailPaneSectionKind.Properties,
 			DetailPaneSectionKind.Metadata,
 			DetailPaneSectionKind.Description,
 		]);
-		sut.Sections.Value[1].Properties.Value.Select(x => x.Id).ShouldBe([
+		sut.Sections.Value[2].Properties.Value.Select(x => x.Id).ShouldBe([
 			DisplayItemIds.CreationTime,
 			DisplayItemIds.ModifiedTime,
 			DisplayItemIds.LastAccessTime,
@@ -279,7 +281,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		using var sut = this.CreateViewModel(displayItemsConfig: config);
 		sut.TargetFiles.Value = [CreateFile(-1), CreateFile(-1)];
 
-		sut.Sections.Value[1].Properties.Value.Select(x => x.Id).Take(3).ShouldBe([
+		sut.Sections.Value[2].Properties.Value.Select(x => x.Id).Take(3).ShouldBe([
 			DisplayItemIds.FileSize,
 			DisplayItemIds.UsageCount,
 			DisplayItemIds.CreationTime,
@@ -356,10 +358,20 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 			Mock.Of<IAppNotificationService>(),
 			stringProvider.Object,
 			NullLogger<FavoriteToggleViewModel>.Instance);
-		var viewModel = new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object, favoriteToggle, displayItemsConfig ?? new DisplayItemsConfigModel());
+		var viewModel = new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object, favoriteToggle, displayItemsConfig ?? new DisplayItemsConfigModel(), this.CreateCustomProperties(stringProvider.Object));
 		// アプリではタブの DI スコープが破棄する。破棄しないと、保存待ちの処理が残ってテストが終わらない
 		viewModel.OnDisposed.Subscribe(_ => favoriteToggle.Dispose());
 		return viewModel;
+	}
+
+	private CustomPropertiesDetailViewModel CreateCustomProperties(IStringProvider stringProvider) {
+		var manager = TestCustomProperties.CreateManager(this._dbFactory);
+		var editor = TestCustomProperties.CreateEditor(this._dbFactory);
+		return new CustomPropertiesDetailViewModel(
+			new CustomPropertiesDetailModel(manager, editor, NullLogger<CustomPropertiesDetailModel>.Instance),
+			manager,
+			editor,
+			stringProvider);
 	}
 
 	private static IMediaItemModel CreateFile(int rate, MediaType mediaType = MediaType.Image, string description = "", bool isFavorite = false) {

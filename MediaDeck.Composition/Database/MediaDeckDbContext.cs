@@ -185,6 +185,30 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	} = null!;
 
 	/// <summary>
+	/// カスタムプロパティテーブル
+	/// </summary>
+	public DbSet<CustomProperty> CustomProperties {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
+	/// カスタムプロパティの選択肢テーブル
+	/// </summary>
+	public DbSet<CustomPropertyChoice> CustomPropertyChoices {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
+	/// メディアアイテムに入れたカスタムプロパティの値のテーブル
+	/// </summary>
+	public DbSet<MediaItemCustomProperty> MediaItemCustomProperties {
+		get;
+		set;
+	} = null!;
+
+	/// <summary>
 	/// データベースバージョン
 	/// </summary>
 	public DbSet<DbVersion> DbVersions {
@@ -214,6 +238,9 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<Album>().HasKey(a => a.AlbumId);
 		modelBuilder.Entity<MediaItemAlbum>().HasKey(mia => new { mia.MediaItemId, mia.AlbumId });
 		modelBuilder.Entity<MediaItemViewHistory>().HasKey(h => h.MediaItemViewHistoryId);
+		modelBuilder.Entity<CustomProperty>().HasKey(x => x.CustomPropertyId);
+		modelBuilder.Entity<CustomPropertyChoice>().HasKey(x => x.CustomPropertyChoiceId);
+		modelBuilder.Entity<MediaItemCustomProperty>().HasKey(x => new { x.MediaItemId, x.CustomPropertyId, x.Seq });
 		modelBuilder.Entity<DbVersion>().HasKey(x => x.Id);
 
 		// Index
@@ -247,6 +274,21 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<Tag>()
 			.HasIndex(x => x.TagName)
 			.IsUnique();
+
+		modelBuilder.Entity<CustomProperty>()
+			.HasIndex(x => x.PropertyName)
+			.IsUnique();
+
+		modelBuilder.Entity<CustomPropertyChoice>()
+			.HasIndex(x => new { x.CustomPropertyId, x.ChoiceName })
+			.IsUnique();
+
+		// 選択肢やプロパティだけのインデックスにすると、ファイルごとの検索でその値を持つ全行をたどる計画が選ばれ、件数が多いと終わらなくなるため、ファイルの ID も含める
+		modelBuilder.Entity<MediaItemCustomProperty>()
+			.HasIndex(x => new { x.CustomPropertyId, x.MediaItemId });
+
+		modelBuilder.Entity<MediaItemCustomProperty>()
+			.HasIndex(x => new { x.CustomPropertyChoiceId, x.MediaItemId });
 
 		// Relation
 		modelBuilder.Entity<ImageFile>()
@@ -351,6 +393,31 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<MediaItemViewHistory>()
 			.HasOne(h => h.MediaItem)
 			.WithMany(m => m.ViewHistories)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<CustomPropertyChoice>()
+			.HasOne(x => x.CustomProperty)
+			.WithMany(x => x.Choices)
+			.HasForeignKey(x => x.CustomPropertyId)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<MediaItemCustomProperty>()
+			.HasOne(x => x.MediaItem)
+			.WithMany(x => x.MediaItemCustomProperties)
+			.HasForeignKey(x => x.MediaItemId)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<MediaItemCustomProperty>()
+			.HasOne(x => x.CustomProperty)
+			.WithMany(x => x.MediaItemCustomProperties)
+			.HasForeignKey(x => x.CustomPropertyId)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		modelBuilder.Entity<MediaItemCustomProperty>()
+			.HasOne(x => x.CustomPropertyChoice)
+			.WithMany()
+			.HasForeignKey(x => x.CustomPropertyChoiceId)
+			.IsRequired(false)
 			.OnDelete(DeleteBehavior.Cascade);
 
 		var getFileExtensionMethod = typeof(MediaDeckDbContext).GetMethod(

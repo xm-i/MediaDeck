@@ -80,6 +80,15 @@ REPOSITORIES = {"folder": 0, "album": 1, "tag": 2, "history": 3}
 # 左ペインを狭くすると、フォルダ・アルバムなどを切り替えるタブが 2 段に折り返す
 NARROW_PANE = 180
 GROUP_BY_MEDIA_TYPE = 5
+# カスタムプロパティの名前 →（値の種類, 複数の値を入れるか, 最小, 最大, 選択肢, ファイルごとの値）。種類の番号は CustomPropertyValueType と同じ
+TEXT, NUMBER, DATE, BOOLEAN, CHOICE = range(5)
+CUSTOM_PROPERTIES = {
+    "作者": (TEXT, True, None, None, [], {"図形/フラクタル（縦長）.png": ["見本の作者 A", "見本の作者 B"], "図形/三角形.png": ["見本の作者 A"]}),
+    "価格": (NUMBER, False, 0, 10000, [], {"図形/フラクタル（縦長）.png": [1200], "図形/三角形.png": [800], "風景/海.png": [500]}),
+    "購入日": (DATE, False, None, None, [], {"図形/フラクタル（縦長）.png": ["2026-01-10"]}),
+    "用途": (CHOICE, True, None, None, ["壁紙", "印刷", "SNS"], {"図形/フラクタル（縦長）.png": ["壁紙", "印刷"], "図形/三角形.png": ["壁紙"]}),
+    "整理済み": (BOOLEAN, False, None, None, [], {"図形/フラクタル（縦長）.png": [1]}),
+}
 TABS = {
     "グリッド": {},
     "グループ": {"group": GROUP_BY_MEDIA_TYPE},
@@ -193,6 +202,13 @@ def seed_database(work: pathlib.Path) -> None:
         db.executemany("UPDATE MediaItems SET LastViewedTime = ? WHERE MediaItemId = ?", [(time, ids[name]) for name, time in VIEWED_TIMES.items()])
         # 「履歴」は記録した順（ID の降順）に並ぶため、古いものから入れる
         db.executemany("INSERT INTO MediaItemViewHistories (MediaItemId, ViewedTime, ViewSource) VALUES (?, ?, 1)", [(ids[name], time) for name, time in reversed(VIEWED_TIMES.items())])
+        for order, (name, (value_type, is_array, minimum, maximum, choices, files)) in enumerate(CUSTOM_PROPERTIES.items()):
+            property_id = db.execute("INSERT INTO CustomProperties (PropertyName, ValueType, IsArray, MinValue, MaxValue, SortOrder) VALUES (?, ?, ?, ?, ?, ?)", (name, value_type, is_array, minimum, maximum, order)).lastrowid
+            choice_ids = {choice: db.execute("INSERT INTO CustomPropertyChoices (CustomPropertyId, ChoiceName, SortOrder) VALUES (?, ?, ?)", (property_id, choice, i)).lastrowid for i, choice in enumerate(choices)}
+            for file, values in files.items():
+                for seq, value in enumerate(values):
+                    columns = (value, None, None) if value_type in (TEXT, DATE) else (None, None, choice_ids[value]) if value_type == CHOICE else (None, value, None)
+                    db.execute("INSERT INTO MediaItemCustomProperties (MediaItemId, CustomPropertyId, Seq, Value, NumberValue, CustomPropertyChoiceId) VALUES (?, ?, ?, ?, ?, ?)", (ids[file], property_id, seq, *columns))
         for album, names in ALBUMS.items():
             album_id = db.execute("INSERT INTO Albums (Path, CreatedTime, LastAccessedTime) VALUES (?, ?, ?)", (album, now, now)).lastrowid
             db.executemany("INSERT INTO MediaItemAlbums (MediaItemId, AlbumId, AddedTime) VALUES (?, ?, ?)", [(ids[name], album_id, now) for name in names])

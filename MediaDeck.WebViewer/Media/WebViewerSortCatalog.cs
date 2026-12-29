@@ -1,3 +1,4 @@
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 
@@ -23,6 +24,7 @@ internal sealed class WebViewerSortCatalog {
 
 	/// <summary>
 	/// 画面で選べる並べ替えの条件を取得します。キーが 1 つもない条件は除きます。
+	/// カスタムプロパティを使う条件も、Web ビューアでは並べ替えられないため除きます。
 	/// </summary>
 	/// <returns>並べ替えの条件の一覧（アプリ本体での並び順）</returns>
 	public IReadOnlyList<WebViewerSortOption> GetOptions() {
@@ -33,7 +35,7 @@ internal sealed class WebViewerSortCatalog {
 				x.Id,
 				x.DisplayName.Value ?? string.Empty,
 				CreateKeys(x)))
-			.Where(x => x.Keys.Count > 0)];
+			.Where(x => x.Keys.Count > 0 && x.Keys.All(k => k.Key != SortItemKey.CustomProperty))];
 	}
 
 	/// <summary>

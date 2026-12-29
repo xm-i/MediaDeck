@@ -4,6 +4,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Sort;
 using MediaDeck.Core.Stores.State;
 
@@ -22,10 +23,11 @@ public class SortSelectorViewModel : ViewModelBase {
 	/// <param name="model">ソートセレクターモデル。</param>
 	/// <param name="stateStore">状態ストア。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	public SortSelectorViewModel(SortSelector model, IStateStore stateStore, IStringProvider stringProvider) {
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	public SortSelectorViewModel(SortSelector model, IStateStore stateStore, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		this._stateStore = stateStore;
 		this.SortConditions = model.SortConditions
-			.CreateViewWithDisposal(x => new SortConditionViewModel(x, stringProvider))
+			.CreateViewWithDisposal(x => new SortConditionViewModel(x, stringProvider, customProperties))
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 		this.CurrentCondition = model.CurrentSortCondition.ToTwoWayBindableReactiveProperty(

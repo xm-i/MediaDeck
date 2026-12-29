@@ -30,6 +30,16 @@ public class SortItemObjectTests {
 		a.Equals(b).ShouldBeFalse();
 	}
 
+	/// <summary>
+	/// カスタムプロパティで並べ替える項目は、プロパティが違えば別の項目とみなすことを検証します。
+	/// </summary>
+	[Fact]
+	public void Equals_DifferentCustomProperty_ReturnsFalse() {
+		var a = new SortItemObject { SortItemKey = SortItemKey.CustomProperty, CustomPropertyId = 1 };
+		var b = new SortItemObject { SortItemKey = SortItemKey.CustomProperty, CustomPropertyId = 2 };
+		a.Equals(b).ShouldBeFalse();
+	}
+
 	[Fact]
 	public void Equals_Null_ReturnsFalse() {
 		var a = new SortItemObject { SortItemKey = SortItemKey.Rate, Direction = ListSortDirection.Ascending };

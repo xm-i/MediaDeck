@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Sort;
 
 namespace MediaDeck.ViewModels.Panes.SortPanes;
@@ -10,15 +11,18 @@ namespace MediaDeck.ViewModels.Panes.SortPanes;
 /// </summary>
 public class SortConditionViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
+	private readonly CustomPropertiesManager _customProperties;
 
 	/// <summary>
 	/// <see cref="SortConditionViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="model">ソート条件モデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	public SortConditionViewModel(SortObject model, IStringProvider stringProvider) {
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	public SortConditionViewModel(SortObject model, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		this.Model = model;
 		this._stringProvider = stringProvider;
+		this._customProperties = customProperties;
 		this.DisplayName = this.Model.DisplayName
 			.ToBindableReactiveProperty(this.Model.DisplayName.Value ?? string.Empty)
 			.AddTo(this.CompositeDisposable);
@@ -30,6 +34,11 @@ public class SortConditionViewModel : ViewModelBase {
 			.Subscribe(_ => {
 				this.UpdateSummary();
 			})
+			.AddTo(this.CompositeDisposable);
+		// カスタムプロパティの名前を変えたときに、要約の名前も合わせる
+		customProperties.Definitions
+			.Skip(1)
+			.Subscribe(_ => this.UpdateSummary())
 			.AddTo(this.CompositeDisposable);
 
 		this.UpdateSummary();
@@ -73,6 +82,6 @@ public class SortConditionViewModel : ViewModelBase {
 
 	private void UpdateSummary() {
 		this.ItemCount.Value = this.Model.SortItemObjects.Count;
-		this.SummaryText.Value = SortDisplayHelper.FormatSummary(this.Model.SortItemObjects, this._stringProvider);
+		this.SummaryText.Value = SortDisplayHelper.FormatSummary(this.Model.SortItemObjects, this._stringProvider, this._customProperties);
 	}
 }

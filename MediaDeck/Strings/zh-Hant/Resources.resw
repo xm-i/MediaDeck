@@ -5045,4 +5045,221 @@ Switch display language.</value>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>開啟設定，選擇在縮圖上、縮圖下方、詳細資料窗格和工具提示中顯示的項目及其順序。</value>
   </data>
+  <!-- カスタムプロパティ -->
+  <data name="CustomPropertyValueType_Text" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="CustomPropertyValueType_Number" xml:space="preserve">
+    <value>數字</value>
+  </data>
+  <data name="CustomPropertyValueType_Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="CustomPropertyValueType_Boolean" xml:space="preserve">
+    <value>是/否</value>
+  </data>
+  <data name="CustomPropertyValueType_Choice" xml:space="preserve">
+    <value>選項</value>
+  </data>
+  <data name="CustomProperties_MultipleSummaryFormat" xml:space="preserve">
+    <value>{0}，多個</value>
+  </data>
+  <data name="SearchToken_Kind_CustomProperty" xml:space="preserve">
+    <value>自訂</value>
+  </data>
+  <data name="SearchToken_HasValue" xml:space="preserve">
+    <value>有值</value>
+  </data>
+  <data name="SearchToken_HasNoValue" xml:space="preserve">
+    <value>沒有值</value>
+  </data>
+  <data name="SortItemKey_CustomProperty" xml:space="preserve">
+    <value>自訂屬性</value>
+  </data>
+  <data name="DisplayItem_CustomProperties" xml:space="preserve">
+    <value>自訂屬性</value>
+  </data>
+  <data name="Details_CustomProperties.Text" xml:space="preserve">
+    <value>自訂屬性</value>
+  </data>
+  <data name="NavMenu_CustomPropertyManager.Text" xml:space="preserve">
+    <value>自訂屬性管理</value>
+  </data>
+  <data name="NavMenu_CustomPropertyManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>建立作者、價格等自己的屬性，並為檔案填入值。</value>
+  </data>
+  <data name="CustomPropertyManager_WindowTitle" xml:space="preserve">
+    <value>自訂屬性管理</value>
+  </data>
+  <data name="CustomPropertyManager_ListTitle.Text" xml:space="preserve">
+    <value>屬性</value>
+  </data>
+  <data name="CustomPropertyManager_AddButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>新增屬性</value>
+  </data>
+  <data name="CustomPropertyManager_FooterHint.Text" xml:space="preserve">
+    <value>變更會立即套用並儲存</value>
+  </data>
+  <data name="CustomPropertyManager_EmptyTitle.Text" xml:space="preserve">
+    <value>沒有自訂屬性</value>
+  </data>
+  <data name="CustomPropertyManager_EmptyDescription.Text" xml:space="preserve">
+    <value>可以自由建立作者、價格、用途等要附加到檔案的項目。值在詳細資料窗格中輸入。</value>
+  </data>
+  <data name="CustomPropertyManager_CreateFirst.Text" xml:space="preserve">
+    <value>建立新屬性</value>
+  </data>
+  <data name="CustomPropertyManager_SelectMessage.Text" xml:space="preserve">
+    <value>請從左側清單選取屬性</value>
+  </data>
+  <data name="CustomPropertyManager_SettingsHeader.Text" xml:space="preserve">
+    <value>屬性設定</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>刪除此屬性</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteButtonText.Text" xml:space="preserve">
+    <value>刪除屬性</value>
+  </data>
+  <data name="CustomPropertyManager_NameLabel.Text" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="CustomPropertyManager_NameTextBox.PlaceholderText" xml:space="preserve">
+    <value>輸入屬性名稱</value>
+  </data>
+  <data name="CustomPropertyManager_TypeLabel.Text" xml:space="preserve">
+    <value>值的類型</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayLabel.Text" xml:space="preserve">
+    <value>允許一個檔案有多個值</value>
+  </data>
+  <data name="CustomPropertyManager_MinLabel.Text" xml:space="preserve">
+    <value>最小值</value>
+  </data>
+  <data name="CustomPropertyManager_MaxLabel.Text" xml:space="preserve">
+    <value>最大值</value>
+  </data>
+  <data name="CustomPropertyManager_LimitTextBox.PlaceholderText" xml:space="preserve">
+    <value>無限制</value>
+  </data>
+  <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
+    <value>選項</value>
+  </data>
+  <data name="CustomPropertyManager_ChoicesHint.Text" xml:space="preserve">
+    <value>變更名稱後，使用該選項的檔案也會立即更新。</value>
+  </data>
+  <data name="CustomPropertyManager_ChoiceTextBox.PlaceholderText" xml:space="preserve">
+    <value>輸入選項名稱</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoice.ToolTipService.ToolTip" xml:space="preserve">
+    <value>刪除此選項</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>刪除此選項</value>
+  </data>
+  <data name="CustomPropertyManager_AddChoice.Text" xml:space="preserve">
+    <value>新增選項</value>
+  </data>
+  <data name="CustomPropertyManager_NewPropertyName" xml:space="preserve">
+    <value>新屬性</value>
+  </data>
+  <data name="CustomPropertyManager_NewChoiceName" xml:space="preserve">
+    <value>新選項</value>
+  </data>
+  <data name="CustomPropertyManager_NameEmptyError" xml:space="preserve">
+    <value>名稱為空，因此尚未儲存</value>
+  </data>
+  <data name="CustomPropertyManager_NameDuplicateError" xml:space="preserve">
+    <value>已有相同名稱，因此尚未儲存</value>
+  </data>
+  <data name="CustomPropertyManager_RangeNotNumberError" xml:space="preserve">
+    <value>輸入的不是數字，因此範圍尚未儲存</value>
+  </data>
+  <data name="CustomPropertyManager_RangeReversedError" xml:space="preserve">
+    <value>最小值大於最大值，因此範圍尚未儲存</value>
+  </data>
+  <data name="CustomPropertyManager_TypeNote" xml:space="preserve">
+    <value>為檔案填入值後，便無法變更類型。</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayNote" xml:space="preserve">
+    <value>例如，一個檔案可以同時有「桌布」和「列印」。</value>
+  </data>
+  <data name="CustomPropertyManager_NoUsage" xml:space="preserve">
+    <value>還沒有填入值的檔案。</value>
+  </data>
+  <data name="CustomPropertyManager_DeletePropertyConfirmation_Title" xml:space="preserve">
+    <value>要刪除「{0}」嗎？</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoiceConfirmation_Title" xml:space="preserve">
+    <value>要刪除選項「{0}」嗎？</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
+    <value>此動作無法復原。</value>
+  </data>
+  <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
+    <value>新增屬性</value>
+  </data>
+  <data name="Details_CustomProperty_CreateNew" xml:space="preserve">
+    <value>建立新屬性...</value>
+  </data>
+  <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
+    <value>從選取的檔案移除值。屬性本身會保留。</value>
+  </data>
+  <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>移除值</value>
+  </data>
+  <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
+    <value>新增{0}...</value>
+  </data>
+  <data name="Details_CustomProperty_MixedPlaceholder" xml:space="preserve">
+    <value>多個值</value>
+  </data>
+  <data name="Details_CustomProperty_DatePlaceholder" xml:space="preserve">
+    <value>選取日期</value>
+  </data>
+  <data name="Details_CustomProperty_SelectPlaceholderFormat" xml:space="preserve">
+    <value>選取{0}...</value>
+  </data>
+  <data name="Details_CustomProperty_InputPlaceholderFormat" xml:space="preserve">
+    <value>輸入{0}...</value>
+  </data>
+  <data name="Details_CustomProperty_NoValue" xml:space="preserve">
+    <value>無值</value>
+  </data>
+  <data name="Details_CustomProperty_NotNumberError" xml:space="preserve">
+    <value>輸入的不是數字，因此尚未儲存。</value>
+  </data>
+  <data name="Details_CustomProperty_RangeError" xml:space="preserve">
+    <value>超出允許範圍（{0}），因此尚未儲存。</value>
+  </data>
+  <data name="Details_CustomProperty_OutOfRangeWarning" xml:space="preserve">
+    <value>超出允許範圍（{0}）。值已保留。</value>
+  </data>
+  <data name="Details_CustomProperty_MinOnlyFormat" xml:space="preserve">
+    <value>{0} 以上</value>
+  </data>
+  <data name="Details_CustomProperty_MaxOnlyFormat" xml:space="preserve">
+    <value>{0} 以下</value>
+  </data>
+  <data name="CustomPropertyManager_TypeLockedNote_Other" xml:space="preserve">
+    <value>有 {0} 個檔案填入了值，因此無法變更類型。</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayLockedNote_Other" xml:space="preserve">
+    <value>有 {0} 個檔案填入了兩個以上的值，因此無法關閉。</value>
+  </data>
+  <data name="CustomPropertyManager_UsageFormat_Other" xml:space="preserve">
+    <value>有 {0} 個檔案填入了值。</value>
+  </data>
+  <data name="CustomPropertyManager_DeletePropertyConfirmation_Content_Other" xml:space="preserve">
+    <value>{0} 個檔案中填入的值也會被刪除。此動作無法復原。</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoiceConfirmation_Content_Other" xml:space="preserve">
+    <value>將從 {0} 個檔案移除「{1}」。其他選項會保留。此動作無法復原。</value>
+  </data>
+  <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
+    <value>新增至 {0} 個檔案...</value>
+  </data>
 </root>

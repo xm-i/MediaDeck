@@ -18,6 +18,7 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Startup;
 using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Utils;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.AutoSave;
@@ -908,6 +909,8 @@ public partial class App {
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_InitializingTags"));
 			var tagsManager = Ioc.Default.GetRequiredService<ITagsManager>();
 			await tagsManager.InitializeAsync();
+			// 一覧に出す項目や並べ替えの設定で使うため、画面を表示する前に読んでおく
+			await Ioc.Default.GetRequiredService<CustomPropertiesManager>().InitializeAsync();
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_PreparingBackgroundTasks"));
 			var backgroundTasksModel = Ioc.Default.GetRequiredService<BackgroundTasksModel>();

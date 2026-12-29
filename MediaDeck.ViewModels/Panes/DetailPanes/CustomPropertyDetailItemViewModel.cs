@@ -1,0 +1,540 @@
+using System.Globalization;
+using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Objects;
+using MediaDeck.Core.Models.CustomProperties;
+using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Primitives;
+
+namespace MediaDeck.ViewModels.Panes.DetailPanes;
+
+/// <summary>
+/// 詳細ペインの、カスタムプロパティ 1 つの入力欄の ViewModel。
+/// </summary>
+public class CustomPropertyDetailItemViewModel : ViewModelBase {
+	private readonly CustomPropertyValueEditor _editor;
+	private readonly IStringProvider _stringProvider;
+	private readonly Action<int, bool> _setKeepsVisible;
+	private CustomPropertyDetail _detail;
+	private IReadOnlyList<long> _mediaItemIds;
+
+	/// <summary>
+	/// 最後に表示した入力欄の内容（<see cref="Text"/> がこれと違えば、保存していない入力がある）
+	/// </summary>
+	private string _shownText = string.Empty;
+
+	/// <summary>
+	/// 値に合わせて入力欄を書き換えている途中かどうか（利用者の操作と区別するため）
+	/// </summary>
+	private bool _isShowing;
+
+	/// <summary>
+	/// <see cref="CustomPropertyDetailItemViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="detail">選択中のファイルの値</param>
+	/// <param name="mediaItemIds">選択中のファイルの ID</param>
+	/// <param name="editor">値を読み書きするクラス</param>
+	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <param name="setKeepsVisible">値がなくなっても入力欄を残すかどうかを、カスタムプロパティID とともに伝える処理</param>
+	public CustomPropertyDetailItemViewModel(
+		CustomPropertyDetail detail,
+		IReadOnlyList<long> mediaItemIds,
+		CustomPropertyValueEditor editor,
+		IStringProvider stringProvider,
+		Action<int, bool> setKeepsVisible) {
+		ArgumentNullException.ThrowIfNull(detail);
+		this._detail = detail;
+		this._mediaItemIds = mediaItemIds;
+		this._editor = editor;
+		this._stringProvider = stringProvider;
+		this._setKeepsVisible = setKeepsVisible;
+		this.Id = detail.Definition.Id;
+		this.ValueType = detail.Definition.ValueType;
+		this.IsArray = detail.Definition.IsArray;
+
+		this.Name = new BindableReactiveProperty<string>(detail.Definition.Name).AddTo(this.CompositeDisposable);
+		this.PlaceholderText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.Text = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.SelectedDate = new BindableReactiveProperty<DateTimeOffset?>().AddTo(this.CompositeDisposable);
+		this.IsYes = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.IsNo = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.Choices = new BindableReactiveProperty<IReadOnlyList<CustomPropertyChoiceDefinition>>([]).AddTo(this.CompositeDisposable);
+		this.SelectedChoice = new BindableReactiveProperty<CustomPropertyChoiceDefinition?>().AddTo(this.CompositeDisposable);
+		var chipDisposable = new SerialDisposable().AddTo(this.CompositeDisposable);
+		this.Chips = new BindableReactiveProperty<CustomPropertyChipViewModel[]>([]).AddTo(this.CompositeDisposable);
+		this.Chips.Subscribe(x => chipDisposable.Disposable = new CompositeDisposable(x)).AddTo(this.CompositeDisposable);
+		this.HasChips = this.Chips.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.Breakdown = new BindableReactiveProperty<IReadOnlyList<FilePropertyBreakdownItem>>([]).AddTo(this.CompositeDisposable);
+		this.Message = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.HasMessage = this.Message.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.ClearCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.ClearCommand.Subscribe(_ => this.Clear()).AddTo(this.CompositeDisposable);
+
+		this.Update(detail, mediaItemIds);
+
+		this.SelectedDate.Skip(1)
+			.Where(_ => !this._isShowing)
+			.Subscribe(this.SaveDate)
+			.AddTo(this.CompositeDisposable);
+		// 候補の一覧が入れ替わると、コンボボックスは選択なしを通知する。値を外す操作は × だけにして、選択なしは無視する
+		this.SelectedChoice.Skip(1)
+			.Where(x => x is not null && !this._isShowing)
+			.Subscribe(x => this.Save(CustomPropertyValue.FromChoice(x!.Id)))
+			.AddTo(this.CompositeDisposable);
+		this.IsYes.Skip(1)
+			.Where(_ => !this._isShowing)
+			.Subscribe(x => this.SaveBoolean(true, x))
+			.AddTo(this.CompositeDisposable);
+		this.IsNo.Skip(1)
+			.Where(_ => !this._isShowing)
+			.Subscribe(x => this.SaveBoolean(false, x))
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// カスタムプロパティIDを取得します。
+	/// </summary>
+	public int Id {
+		get;
+	}
+
+	/// <summary>
+	/// 値の種類を取得します。
+	/// </summary>
+	public CustomPropertyValueType ValueType {
+		get;
+	}
+
+	/// <summary>
+	/// 1 つのファイルに複数の値を入れられるかどうかを取得します。
+	/// </summary>
+	public bool IsArray {
+		get;
+	}
+
+	/// <summary>
+	/// 文字と数値の入力欄を表示するかどうかを取得します。
+	/// </summary>
+	public bool ShowsTextInput {
+		get {
+			return this.ValueType is CustomPropertyValueType.Text or CustomPropertyValueType.Number;
+		}
+	}
+
+	/// <summary>
+	/// 日付の入力欄を表示するかどうかを取得します。
+	/// </summary>
+	public bool ShowsDateInput {
+		get {
+			return this.ValueType == CustomPropertyValueType.Date;
+		}
+	}
+
+	/// <summary>
+	/// はい・いいえのボタンを表示するかどうかを取得します。
+	/// </summary>
+	public bool ShowsBooleanInput {
+		get {
+			return this.ValueType == CustomPropertyValueType.Boolean;
+		}
+	}
+
+	/// <summary>
+	/// 選択肢の一覧を表示するかどうかを取得します。
+	/// </summary>
+	public bool ShowsChoiceInput {
+		get {
+			return this.ValueType == CustomPropertyValueType.Choice;
+		}
+	}
+
+	/// <summary>
+	/// 名前を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> Name {
+		get;
+	}
+
+	/// <summary>
+	/// 入力欄が空のときに出す案内を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> PlaceholderText {
+		get;
+	}
+
+	/// <summary>
+	/// 文字と数値の入力欄の内容を取得します。入力のたびに書き換わり、<see cref="Commit"/> で保存します。
+	/// </summary>
+	public BindableReactiveProperty<string> Text {
+		get;
+	}
+
+	/// <summary>
+	/// 選んだ日付を取得します。
+	/// </summary>
+	public BindableReactiveProperty<DateTimeOffset?> SelectedDate {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中のファイルがすべて「はい」かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsYes {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中のファイルがすべて「いいえ」かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsNo {
+		get;
+	}
+
+	/// <summary>
+	/// 「はい」のボタンの文字を取得します。
+	/// </summary>
+	public string YesText {
+		get {
+			return SearchConditionDisplayHelper.GetBooleanValueDisplayName(true, this._stringProvider);
+		}
+	}
+
+	/// <summary>
+	/// 「いいえ」のボタンの文字を取得します。
+	/// </summary>
+	public string NoText {
+		get {
+			return SearchConditionDisplayHelper.GetBooleanValueDisplayName(false, this._stringProvider);
+		}
+	}
+
+	/// <summary>
+	/// 選べる選択肢を取得します。複数の値を入れられる場合は、すべてのファイルに入っている選択肢を除きます。
+	/// </summary>
+	public BindableReactiveProperty<IReadOnlyList<CustomPropertyChoiceDefinition>> Choices {
+		get;
+	}
+
+	/// <summary>
+	/// 選んだ選択肢を取得します。
+	/// </summary>
+	public BindableReactiveProperty<CustomPropertyChoiceDefinition?> SelectedChoice {
+		get;
+	}
+
+	/// <summary>
+	/// 入っている値を取得します。複数の値を入れられないカスタムプロパティでは空です。
+	/// </summary>
+	public BindableReactiveProperty<CustomPropertyChipViewModel[]> Chips {
+		get;
+	}
+
+	/// <summary>
+	/// 入っている値の一覧を表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasChips {
+		get;
+	}
+
+	/// <summary>
+	/// ファイルによって値が違うときの、値ごとの件数を取得します。
+	/// </summary>
+	public BindableReactiveProperty<IReadOnlyList<FilePropertyBreakdownItem>> Breakdown {
+		get;
+	}
+
+	/// <summary>
+	/// 入力を保存できない理由や、値が範囲の外にあることの説明を取得します。なければ空文字です。
+	/// </summary>
+	public BindableReactiveProperty<string> Message {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="Message"/> を表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasMessage {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中のファイルから、このカスタムプロパティの値をすべて外すコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand ClearCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 「プロパティを追加」で追加したばかりで、入力欄にフォーカスを移して表示するかどうかを取得または設定します。
+	/// </summary>
+	public bool IsNew {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 選択中のファイルの値に表示を合わせます。同じファイルを表示している間は、保存していない入力を残します。
+	/// </summary>
+	/// <param name="detail">選択中のファイルの値</param>
+	/// <param name="mediaItemIds">選択中のファイルの ID</param>
+	public void Update(CustomPropertyDetail detail, IReadOnlyList<long> mediaItemIds) {
+		ArgumentNullException.ThrowIfNull(detail);
+		ArgumentNullException.ThrowIfNull(mediaItemIds);
+		var keepsInput = this.HasUnsavedText() && mediaItemIds.SequenceEqual(this._mediaItemIds);
+		this._detail = detail;
+		this._mediaItemIds = mediaItemIds;
+
+		this._isShowing = true;
+		try {
+			this.Name.Value = detail.Definition.Name;
+			this.PlaceholderText.Value = this.CreatePlaceholderText();
+			this.ShowInput(keepsInput);
+			this.Chips.Value = this.IsArray ? [.. detail.Values.Select(this.CreateChip)] : [];
+			this.Breakdown.Value = this.CreateBreakdown();
+			if (!keepsInput) {
+				this.Message.Value = this.CreateRangeWarning();
+			}
+		} finally {
+			this._isShowing = false;
+		}
+	}
+
+	/// <summary>
+	/// 文字と数値の入力を確定します。保存していない入力があれば、表示しているファイルに保存します。
+	/// 保存できない入力の場合は、直せるように入力を残して理由を表示します。
+	/// </summary>
+	/// <remarks>
+	/// 保存は呼び出しから戻る前に受け付けられる。タブやアプリを閉じるときは、このあとで書き込みの完了を待てば残る。
+	/// </remarks>
+	public void Commit() {
+		if (this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		if (!this.HasUnsavedText()) {
+			this.Message.Value = this.CreateRangeWarning();
+			return;
+		}
+		var text = this.Text.Value.Trim();
+		if (text.Length == 0) {
+			if (!this.IsArray) {
+				this.Clear();
+			}
+			return;
+		}
+		if (this.CreateValue(text) is not { } value) {
+			return;
+		}
+		// 保存したあとにもう一度確定しても、二重に保存しないようにする
+		if (this.IsArray) {
+			this.Text.Value = string.Empty;
+		}
+		this._shownText = this.Text.Value;
+		this.Message.Value = string.Empty;
+		this.Save(value);
+	}
+
+	/// <summary>
+	/// 保存していない入力があるかどうかを返します。前後の空白の違いは無視します。
+	/// </summary>
+	/// <returns>保存していない入力がある場合は <c>true</c></returns>
+	private bool HasUnsavedText() {
+		return this.ShowsTextInput && (this.Text.Value ?? string.Empty).Trim() != this._shownText.Trim();
+	}
+
+	/// <summary>
+	/// 入力された文字を値にします。値にできない場合は理由を表示します。
+	/// </summary>
+	/// <param name="text">入力された文字</param>
+	/// <returns>値。値にできない場合は <c>null</c></returns>
+	private CustomPropertyValue? CreateValue(string text) {
+		if (this.ValueType == CustomPropertyValueType.Text) {
+			return CustomPropertyValue.FromText(text);
+		}
+		if (!CustomPropertyValueText.TryParseNumber(text, out var number)) {
+			this.Message.Value = this._stringProvider.GetString("Details_CustomProperty_NotNumberError");
+			return null;
+		}
+		if (!this._detail.Definition.IsInRange(number)) {
+			this.Message.Value = this._stringProvider.GetString("Details_CustomProperty_RangeError", this.CreateRangeText());
+			return null;
+		}
+		return CustomPropertyValue.FromNumber(number);
+	}
+
+	/// <summary>
+	/// 値を保存します。複数の値を入れられる場合は足し、そうでない場合は置き換えます。
+	/// </summary>
+	/// <param name="value">保存する値</param>
+	private void Save(CustomPropertyValue value) {
+		var task = this.IsArray
+			? this._editor.AddAsync(this._mediaItemIds, this.Id, value)
+			: this._editor.SetAsync(this._mediaItemIds, this.Id, value);
+		task.ReportFailure();
+	}
+
+	/// <summary>
+	/// 選んだ日付を保存します。日付の選択を解除した場合は、値を外します。
+	/// </summary>
+	/// <param name="date">選んだ日付</param>
+	private void SaveDate(DateTimeOffset? date) {
+		if (date is { } selected) {
+			this.Save(CustomPropertyValue.FromDate(DateOnly.FromDateTime(selected.DateTime)));
+		} else if (!this.IsArray) {
+			this.Clear();
+		}
+	}
+
+	/// <summary>
+	/// 押したはい・いいえのボタンを保存します。押してあるボタンをもう一度押した場合は、値を外します。
+	/// </summary>
+	/// <param name="value">押したボタンの値</param>
+	/// <param name="isChecked">押した状態になったかどうか</param>
+	private void SaveBoolean(bool value, bool isChecked) {
+		if (isChecked) {
+			this.Save(CustomPropertyValue.FromBoolean(value));
+		} else {
+			this._setKeepsVisible(this.Id, true);
+			this._editor.ClearAsync(this._mediaItemIds, this.Id).ReportFailure();
+		}
+	}
+
+	/// <summary>
+	/// 選択中のファイルから値をすべて外し、入力欄を隠します。
+	/// </summary>
+	private void Clear() {
+		this._setKeepsVisible(this.Id, false);
+		this._editor.ClearAsync(this._mediaItemIds, this.Id).ReportFailure();
+	}
+
+	/// <summary>
+	/// 入力欄を、選択中のファイルの値に合わせます。複数の値を入れられる場合は、次の値を入れられるよう空にします。
+	/// </summary>
+	/// <param name="keepsInput">保存していない入力を残すかどうか</param>
+	private void ShowInput(bool keepsInput) {
+		var value = !this.IsArray && this._detail is { IsMixed: false, Values: [var single] } ? single.Value : null;
+		if (this.ShowsTextInput && !keepsInput) {
+			this._shownText = value is null ? string.Empty : CustomPropertyValueText.Format(this._detail.Definition, value, this._stringProvider);
+			this.Text.Value = this._shownText;
+		}
+		if (this.ShowsDateInput) {
+			// 保存した日付と別の日にならないよう、この PC のその日の時差で渡す
+			this.SelectedDate.Value = value?.Date is { } date ? new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Local)) : null;
+		}
+		if (this.ShowsBooleanInput) {
+			this.IsYes.Value = value?.Boolean == true;
+			this.IsNo.Value = value?.Boolean == false;
+		}
+		if (this.ShowsChoiceInput) {
+			IReadOnlyList<CustomPropertyChoiceDefinition> choices = this.IsArray
+				? [.. this._detail.Definition.Choices.Where(x => !this._detail.Values.Any(y => y.Value.ChoiceId == x.Id && y.Count == this._detail.FileCount))]
+				: this._detail.Definition.Choices;
+			if (!choices.SequenceEqual(this.Choices.Value)) {
+				this.Choices.Value = choices;
+			}
+			this.SelectedChoice.Value = value is null ? null : this.Choices.Value.FirstOrDefault(x => x.Id == value.ChoiceId);
+		}
+	}
+
+	/// <summary>
+	/// 入力欄が空のときに出す案内を作ります。
+	/// </summary>
+	/// <returns>案内</returns>
+	private string CreatePlaceholderText() {
+		if (this.IsArray) {
+			return this._detail.FileCount > 1
+				? this._stringProvider.GetPluralString(
+					"Details_CustomProperty_AddToFilesPlaceholder",
+					this._detail.FileCount,
+					this._detail.FileCount.ToString("N0", CultureInfo.CurrentCulture))
+				: this._stringProvider.GetString("Details_CustomProperty_AddPlaceholderFormat", this._detail.Definition.Name);
+		}
+		if (this._detail.IsMixed) {
+			return this._stringProvider.GetString("Details_CustomProperty_MixedPlaceholder");
+		}
+		return this.ValueType switch {
+			CustomPropertyValueType.Date => this._stringProvider.GetString("Details_CustomProperty_DatePlaceholder"),
+			CustomPropertyValueType.Choice => this._stringProvider.GetString("Details_CustomProperty_SelectPlaceholderFormat", this._detail.Definition.Name),
+			_ => this._stringProvider.GetString("Details_CustomProperty_InputPlaceholderFormat", this._detail.Definition.Name),
+		};
+	}
+
+	/// <summary>
+	/// 入っている値 1 つの ViewModel を作ります。
+	/// </summary>
+	/// <param name="value">値と、その値が入ったファイルの件数</param>
+	/// <returns>値の ViewModel</returns>
+	private CustomPropertyChipViewModel CreateChip(ValueCountPair<CustomPropertyValue> value) {
+		return new CustomPropertyChipViewModel(
+			CustomPropertyValueText.Format(this._detail.Definition, value.Value, this._stringProvider),
+			value.Count,
+			this._detail.FileCount,
+			this._stringProvider,
+			() => {
+				// 最後の値を外しても、続けて別の値を入れられるように入力欄を残す
+				this._setKeepsVisible(this.Id, true);
+				this._editor.RemoveAsync(this._mediaItemIds, this.Id, value.Value).ReportFailure();
+			});
+	}
+
+	/// <summary>
+	/// ファイルによって値が違うときの、値ごとの件数を作ります。値の種類が多い場合は、件数の多いものだけを並べます。
+	/// </summary>
+	/// <returns>値ごとの件数。複数の値を入れられる場合や、値がそろっている場合は空</returns>
+	private IReadOnlyList<FilePropertyBreakdownItem> CreateBreakdown() {
+		if (this.IsArray || !this._detail.IsMixed) {
+			return [];
+		}
+		var values = this._detail.Values;
+		var shownValues = values.Count <= FilePropertyListBuilder.MaxBreakdownKinds + 1
+			? values
+			: [.. values.OrderByDescending(x => x.Count).Take(FilePropertyListBuilder.MaxBreakdownKinds)];
+		var rows = shownValues
+			.Select(x => this.CreateBreakdownItem(CustomPropertyValueText.Format(this._detail.Definition, x.Value, this._stringProvider), x.Count))
+			.ToList();
+		if (shownValues.Count < values.Count) {
+			rows.Add(this.CreateBreakdownItem(
+				this._stringProvider.GetString("Details_Summary_OtherKindsFormat", (values.Count - shownValues.Count).ToString("N0", CultureInfo.CurrentCulture)),
+				values.Sum(x => x.Count) - shownValues.Sum(x => x.Count)));
+		}
+		if (this._detail.EmptyFileCount > 0) {
+			rows.Add(this.CreateBreakdownItem(this._stringProvider.GetString("Details_CustomProperty_NoValue"), this._detail.EmptyFileCount));
+		}
+		return rows;
+	}
+
+	/// <summary>
+	/// 値ごとの件数の 1 行を作ります。
+	/// </summary>
+	/// <param name="label">値または見出し</param>
+	/// <param name="count">件数</param>
+	/// <returns>1 行分の表示</returns>
+	private FilePropertyBreakdownItem CreateBreakdownItem(string label, int count) {
+		return new(label, this._stringProvider.GetPluralString("Common_ItemCountFormat", count, count.ToString("N0", CultureInfo.CurrentCulture)));
+	}
+
+	/// <summary>
+	/// 範囲をあとから狭めたために範囲の外になった値があるときの説明を作ります。
+	/// </summary>
+	/// <returns>説明。範囲の外の値がなければ空文字</returns>
+	private string CreateRangeWarning() {
+		return this.ValueType == CustomPropertyValueType.Number && this._detail.Values.Any(x => x.Value.Number is { } number && !this._detail.Definition.IsInRange(number))
+			? this._stringProvider.GetString("Details_CustomProperty_OutOfRangeWarning", this.CreateRangeText())
+			: string.Empty;
+	}
+
+	/// <summary>
+	/// 入れられる数値の範囲の表示を作ります。
+	/// </summary>
+	/// <returns>範囲の表示</returns>
+	private string CreateRangeText() {
+		return this._detail.Definition switch {
+			{ MinValue: { } min, MaxValue: { } max } => this._stringProvider.GetString("Details_Summary_RangeFormat", CustomPropertyValueText.FormatNumber(min), CustomPropertyValueText.FormatNumber(max)),
+			{ MinValue: { } min } => this._stringProvider.GetString("Details_CustomProperty_MinOnlyFormat", CustomPropertyValueText.FormatNumber(min)),
+			{ MaxValue: { } max } => this._stringProvider.GetString("Details_CustomProperty_MaxOnlyFormat", CustomPropertyValueText.FormatNumber(max)),
+			_ => string.Empty,
+		};
+	}
+}

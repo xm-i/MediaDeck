@@ -62,11 +62,25 @@
 								Glyph="{x:Bind IconGlyph}"
 								FontSize="{StaticResource IconSizeSmall}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-							<TextBlock Grid.Column="1"
-								Text="{x:Bind Name}"
-								VerticalAlignment="Center"
-								TextTrimming="CharacterEllipsis"
-								ToolTipService.ToolTip="{x:Bind Name}" />
+							<Grid Grid.Column="1"
+								ColumnSpacing="8"
+								VerticalAlignment="Center" >
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<TextBlock Grid.Column="0"
+									Text="{x:Bind Name}"
+									TextTrimming="CharacterEllipsis"
+									ToolTipService.ToolTip="{x:Bind Name}" />
+								<!-- カスタムプロパティは、作り付けの項目と同じ名前を付けられるため、印を付けて見分ける -->
+								<TextBlock Grid.Column="1"
+									Text="{x:Bind Caption}"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center"
+									TextTrimming="CharacterEllipsis" />
+							</Grid>
 							<Button Grid.Column="2"
 								Padding="8,4"
 								Command="{x:Bind AddCommand}"

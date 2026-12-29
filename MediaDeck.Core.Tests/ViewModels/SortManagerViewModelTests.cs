@@ -206,7 +206,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 		var condition = vm.CurrentCondition.Value!;
 		var sortItems = (IList<SortItemEditorViewModel>)condition.SortItems;
 
-		condition.SelectedSortKey.Value = condition.CandidateSortKeys.First(x => x.Key == SortItemKey.Rate);
+		condition.SelectedSortKey.Value = condition.CandidateSortKeys.Value.First(x => x.Key == SortItemKey.Rate);
 		condition.SelectedDirectionOption.Value = condition.DirectionOptions.First(x => x.Direction == ListSortDirection.Descending);
 		condition.Direction.Value.ShouldBe(ListSortDirection.Descending);
 
@@ -233,7 +233,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 		using var vm = env.CreateViewModel();
 		vm.Add();
 		var condition = vm.CurrentCondition.Value!;
-		condition.SelectedSortKey.Value = condition.CandidateSortKeys.First(x => x.Key == SortItemKey.Rate);
+		condition.SelectedSortKey.Value = condition.CandidateSortKeys.Value.First(x => x.Key == SortItemKey.Rate);
 
 		((ICommand)condition.AddSortItemCommand).CanExecute(null).ShouldBeTrue();
 		((ICommand)condition.AddSortItemCommand).Execute(null);
@@ -433,7 +433,7 @@ public sealed class SortManagerViewModelTests : IDisposable {
 		}
 
 		public SortManagerViewModel CreateViewModel() {
-			return new SortManagerViewModel(this.SortManager, this.StringProvider);
+			return new SortManagerViewModel(this.SortManager, this.StringProvider, TestCustomProperties.CreateManager());
 		}
 
 		public void Dispose() {

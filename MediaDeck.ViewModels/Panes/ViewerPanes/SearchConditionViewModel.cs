@@ -25,7 +25,7 @@ public class SearchConditionViewModel : ViewModelBase {
 		this.CountText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this._stringProvider = stringProvider;
 		var display = SearchConditionDisplayHelper.Format(searchCondition, stringProvider);
-		this.KindName = display.KindName;
+		this.KindName = new BindableReactiveProperty<string>(display.KindName).AddTo(this.CompositeDisposable);
 		this.IncludesChildren = display.IncludesChildren;
 		this.Value = new BindableReactiveProperty<string>(display.Value).AddTo(this.CompositeDisposable);
 		this.IsExcluded = searchCondition is IExcludableSearchCondition { IsExcluded: true };
@@ -39,7 +39,7 @@ public class SearchConditionViewModel : ViewModelBase {
 	/// <summary>
 	/// トークンの前に薄く表示する種類名を取得します（例: 「タグ」「フォルダ」、プロパティならプロパティ名）。
 	/// </summary>
-	public string KindName {
+	public BindableReactiveProperty<string> KindName {
 		get;
 	}
 
@@ -125,6 +125,7 @@ public class SearchConditionViewModel : ViewModelBase {
 	/// </summary>
 	public void RefreshDisplayText() {
 		var display = SearchConditionDisplayHelper.Format(this.SearchCondition, this._stringProvider);
+		SetIfChanged(this.KindName, display.KindName);
 		SetIfChanged(this.Value, display.Value);
 		SetIfChanged(this.ToolTip, this.DecorateToolTip(display.ToolTip));
 		SetIfChanged(this.Detail, display.Detail);

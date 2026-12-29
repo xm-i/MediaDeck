@@ -282,7 +282,7 @@
 								<ComboBox Grid.Column="0"
 									HorizontalAlignment="Stretch"
 									x:Uid="SortManager_SortItemComboBox"
-									ItemsSource="{x:Bind ViewModel.CurrentCondition.Value.CandidateSortKeys, Mode=OneWay}"
+									ItemsSource="{x:Bind ViewModel.CurrentCondition.Value.CandidateSortKeys.Value, Mode=OneWay}"
 									SelectedItem="{x:Bind ViewModel.CurrentCondition.Value.SelectedSortKey.Value, Mode=TwoWay}" >
 									<ComboBox.ItemTemplate>
 										<DataTemplate x:DataType="sortVm:SortKeyOption" >
@@ -292,6 +292,11 @@
 													FontSize="{StaticResource IconSizeSmall}"
 													Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 												<TextBlock Text="{x:Bind DisplayName}"
+													VerticalAlignment="Center" />
+												<!-- カスタムプロパティは、作り付けの項目と同じ名前を付けられるため、印を付けて見分ける -->
+												<TextBlock Text="{x:Bind Caption}"
+													Style="{StaticResource CaptionTextBlockStyle}"
+													Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 													VerticalAlignment="Center" />
 											</StackPanel>
 										</DataTemplate>
@@ -441,7 +446,7 @@
 
 												<!-- キー名 -->
 												<TextBlock Grid.Column="2"
-													Text="{x:Bind KeyDisplayName}"
+													Text="{x:Bind KeyDisplayName.Value, Mode=OneWay}"
 													FontWeight="SemiBold"
 													VerticalAlignment="Center"
 													TextTrimming="CharacterEllipsis" />

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
+using MediaDeck.Views.CustomProperties;
 using MediaDeck.Views.FolderManager;
 using MediaDeck.Views.Help;
 using MediaDeck.Views.Preferences;
@@ -53,6 +54,9 @@ public sealed partial class NavigationMenu {
 		switch (tag) {
 			case "TagManager":
 				this._windowService.ActivateCentered<TagManagerWindow>(this);
+				break;
+			case "CustomPropertyManager":
+				this._windowService.ActivateCentered<CustomPropertyManagerWindow>(this);
 				break;
 			case "FolderManager":
 				this._windowService.ActivateCentered<FolderManagerWindow>(this);

@@ -1,5 +1,7 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.ViewModels.Preferences.Config.DisplayItems;
 
@@ -8,7 +10,8 @@ namespace MediaDeck.ViewModels.Preferences.Config.DisplayItems;
 /// 変更は、操作するたびに設定へ反映します。
 /// </summary>
 public abstract class DisplayItemPlaceViewModel : ViewModelBase {
-	private readonly IReadOnlyList<string> _allItems;
+	private readonly IReadOnlyList<string> _builtInItems;
+	private readonly bool _allowsCustomProperties;
 	private readonly ObservableList<DisplayItemRowViewModel> _items = [];
 	private readonly ObservableList<AvailableDisplayItemViewModel> _availableItems = [];
 
@@ -23,11 +26,22 @@ public abstract class DisplayItemPlaceViewModel : ViewModelBase {
 	/// <param name="name">場所の名前</param>
 	/// <param name="hint">並べ方の説明</param>
 	/// <param name="note">項目を選んでも変わらない表示などの補足</param>
-	/// <param name="allItems">この場所に表示できる項目の ID</param>
+	/// <param name="builtInItems">この場所に表示できる、作り付けの項目の ID</param>
+	/// <param name="allowsCustomProperties">カスタムプロパティも 1 つずつ表示できる場所かどうか</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	protected DisplayItemPlaceViewModel(string name, string hint, string note, IReadOnlyList<string> allItems, IStringProvider stringProvider) {
-		this._allItems = allItems;
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	protected DisplayItemPlaceViewModel(
+		string name,
+		string hint,
+		string note,
+		IReadOnlyList<string> builtInItems,
+		bool allowsCustomProperties,
+		IStringProvider stringProvider,
+		CustomPropertiesManager customProperties) {
+		this._builtInItems = builtInItems;
+		this._allowsCustomProperties = allowsCustomProperties;
 		this.StringProvider = stringProvider;
+		this.CustomProperties = customProperties;
 		this.Name = name;
 		this.Hint = hint;
 		this.Note = note;
@@ -38,6 +52,12 @@ public abstract class DisplayItemPlaceViewModel : ViewModelBase {
 		this.ResetCommand = this.CanReset.ToReactiveCommand(false).AddTo(this.CompositeDisposable);
 		this.ResetCommand.Subscribe(_ => this.Reset()).AddTo(this.CompositeDisposable);
 		Disposable.Create(this.DisposeRows).AddTo(this.CompositeDisposable);
+
+		// 設定画面を開いたままカスタムプロパティを変えたときに、選べる項目と名前を合わせる
+		customProperties.Definitions
+			.Skip(1)
+			.Subscribe(_ => this.Load())
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -100,6 +120,13 @@ public abstract class DisplayItemPlaceViewModel : ViewModelBase {
 	/// 文字列プロバイダーを取得します。
 	/// </summary>
 	protected IStringProvider StringProvider {
+		get;
+	}
+
+	/// <summary>
+	/// カスタムプロパティの設定を取得します。
+	/// </summary>
+	protected CustomPropertiesManager CustomProperties {
 		get;
 	}
 
@@ -194,7 +221,7 @@ public abstract class DisplayItemPlaceViewModel : ViewModelBase {
 				this._items.Add(row);
 			}
 			var usedItems = this._items.Select(x => x.ItemId).ToHashSet(StringComparer.Ordinal);
-			this._availableItems.AddRange(this._allItems.Where(x => !usedItems.Contains(x)).Select(this.CreateAvailableItem));
+			this._availableItems.AddRange(this.GetAllItems().Where(x => !usedItems.Contains(x)).Select(this.CreateAvailableItem));
 			this.OnRowsUpdated(this._items);
 			this.RefreshRows();
 		} finally {
@@ -252,10 +279,13 @@ public abstract class DisplayItemPlaceViewModel : ViewModelBase {
 		}
 		this.Update(() => {
 			this.RemoveCore(this._items, index);
-			var order = this._allItems.Index().ToDictionary(x => x.Item, x => x.Index, StringComparer.Ordinal);
-			this._availableItems.Insert(
-				this._availableItems.Count(x => order[x.ItemId] < order[row.ItemId]),
-				this.CreateAvailableItem(row.ItemId));
+			var order = this.GetAllItems().Index().ToDictionary(x => x.Item, x => x.Index, StringComparer.Ordinal);
+			// 設定に残っていた、もうないカスタムプロパティは、外すと選べなくなる
+			if (order.TryGetValue(row.ItemId, out var rowOrder)) {
+				this._availableItems.Insert(
+					this._availableItems.Count(x => order[x.ItemId] < rowOrder),
+					this.CreateAvailableItem(row.ItemId));
+			}
 		});
 		row.Dispose();
 	}
@@ -290,7 +320,17 @@ public abstract class DisplayItemPlaceViewModel : ViewModelBase {
 	/// <param name="itemId">項目の ID</param>
 	/// <returns>追加できる項目の行</returns>
 	private AvailableDisplayItemViewModel CreateAvailableItem(string itemId) {
-		return new AvailableDisplayItemViewModel(itemId, this.StringProvider, this.Add);
+		return new AvailableDisplayItemViewModel(itemId, this.StringProvider, this.CustomProperties, this.Add);
+	}
+
+	/// <summary>
+	/// この場所に表示できる項目を取得します。カスタムプロパティは、作り付けの項目の下に並べます。
+	/// </summary>
+	/// <returns>項目の ID</returns>
+	private IReadOnlyList<string> GetAllItems() {
+		return this._allowsCustomProperties
+			? [.. this._builtInItems, .. this.CustomProperties.Definitions.CurrentValue.Select(x => DisplayItemIds.CreateCustomPropertyItemId(x.Id))]
+			: this._builtInItems;
 	}
 
 	/// <summary>

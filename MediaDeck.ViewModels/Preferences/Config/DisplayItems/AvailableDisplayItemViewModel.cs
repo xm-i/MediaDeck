@@ -1,5 +1,7 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 
 namespace MediaDeck.ViewModels.Preferences.Config.DisplayItems;
@@ -13,11 +15,13 @@ public class AvailableDisplayItemViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="itemId">項目の ID</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
 	/// <param name="add">「表示する項目」に追加する処理</param>
-	public AvailableDisplayItemViewModel(string itemId, IStringProvider stringProvider, Action<AvailableDisplayItemViewModel> add) {
+	public AvailableDisplayItemViewModel(string itemId, IStringProvider stringProvider, CustomPropertiesManager customProperties, Action<AvailableDisplayItemViewModel> add) {
 		this.ItemId = itemId;
-		this.Name = DisplayItemCatalog.GetName(itemId, stringProvider);
-		this.IconGlyph = DisplayItemCatalog.GetIconGlyph(itemId);
+		this.Name = DisplayItemCatalog.GetName(itemId, stringProvider, customProperties);
+		this.IconGlyph = DisplayItemCatalog.GetIconGlyph(itemId, customProperties);
+		this.Caption = DisplayItemIds.GetCustomPropertyId(itemId) is null ? string.Empty : DisplayItemCatalog.GetName(DisplayItemIds.CustomProperties, stringProvider);
 		this.AddToolTip = stringProvider.GetString("DisplayItems_AddFormat", this.Name);
 		this.AddCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.AddCommand.Subscribe(_ => add(this)).AddTo(this.CompositeDisposable);
@@ -34,6 +38,13 @@ public class AvailableDisplayItemViewModel : ViewModelBase {
 	/// 表示名を取得します。
 	/// </summary>
 	public string Name {
+		get;
+	}
+
+	/// <summary>
+	/// 名前の横に小さく出す説明を取得します。作り付けの項目と同じ名前のカスタムプロパティを見分けるために使います。
+	/// </summary>
+	public string Caption {
 		get;
 	}
 

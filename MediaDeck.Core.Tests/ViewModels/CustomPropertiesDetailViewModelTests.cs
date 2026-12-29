@@ -1,0 +1,408 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Objects;
+using MediaDeck.Core.Models.CustomProperties;
+using MediaDeck.ViewModels.Panes.DetailPanes;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using R3;
+using Shouldly;
+
+namespace MediaDeck.Core.Tests.ViewModels;
+
+/// <summary>
+/// <see cref="CustomPropertiesDetailViewModel"/> と、プロパティごとの <see cref="CustomPropertyDetailItemViewModel"/> の単体テスト。
+/// </summary>
+[Collection(FileNotificationsCollection.Name)]
+public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
+	private readonly SqliteTestDbFactory _dbFactory = new();
+	private readonly UiThreadSynchronizationContext _uiThread = new();
+	private readonly CustomPropertiesManager _manager;
+	private readonly CustomPropertyValueEditor _editor;
+	private readonly CustomPropertiesDetailModel _model;
+	private readonly CustomPropertiesDetailViewModel _sut;
+
+	/// <summary>
+	/// <see cref="CustomPropertiesDetailViewModelTests"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public CustomPropertiesDetailViewModelTests() {
+		this._manager = TestCustomProperties.CreateManager(this._dbFactory);
+		this._editor = TestCustomProperties.CreateEditor(this._dbFactory);
+		this._model = new CustomPropertiesDetailModel(this._manager, this._editor, NullLogger<CustomPropertiesDetailModel>.Instance);
+		this._sut = new CustomPropertiesDetailViewModel(this._model, this._manager, this._editor, new StubStringProvider());
+	}
+
+	/// <summary>
+	/// テストで使ったリソースを破棄します。
+	/// </summary>
+	public void Dispose() {
+		this._sut.Dispose();
+		this._manager.Dispose();
+		this._uiThread.Dispose();
+		this._dbFactory.Dispose();
+	}
+
+	/// <summary>
+	/// 表示中のプロパティの欄
+	/// </summary>
+	private IReadOnlyList<CustomPropertyDetailItemViewModel> Items {
+		get {
+			// 表示用の一覧は CopyTo に対応していないため、1 件ずつ取り出す
+			return [.. this._sut.Items.Select(x => x)];
+		}
+	}
+
+	/// <summary>
+	/// 値の入っているプロパティだけを並べ、残りは「追加」の候補に出すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SetTargetFiles_ShowsOnlyPropertiesWithValue() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		this._sut.IsVisible.Value.ShouldBeFalse();
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1], author.Id, CustomPropertyValue.FromText("山田"));
+
+		await this.SelectAsync(1);
+
+		this._sut.IsVisible.Value.ShouldBeTrue();
+		var item = this.Items.ShouldHaveSingleItem();
+		(item.Name.Value, item.Text.Value, item.IsNew).ShouldBe(("作者", "山田", false));
+		this._sut.Candidates.Value.Select(x => x.Id).ShouldBe([price.Id]);
+	}
+
+	/// <summary>
+	/// 「追加」で選んだプロパティは値がなくても入力欄を出し、別のファイルを選ぶと消えることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AddProperty_KeepsEmptyItemUntilSelectionChanges() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this.SelectAsync(1);
+
+		this._sut.AddProperty(author.Id);
+		var item = this.Items.ShouldHaveSingleItem();
+		item.IsNew.ShouldBeTrue();
+		this._sut.Candidates.Value.ShouldBeEmpty();
+
+		await this.SelectAsync(2);
+		this.Items.ShouldBeEmpty();
+		this._sut.Candidates.Value.ShouldHaveSingleItem();
+	}
+
+	/// <summary>
+	/// 入力したまま別のファイルを選ぶと、入力した内容を元のファイルだけに保存することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SetTargetFiles_SavesUnsavedInputToPreviousFile() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this.SelectAsync(1);
+		this._sut.AddProperty(author.Id);
+		this.Items[0].Text.Value = "  山田 ";
+
+		await this.SelectAsync(2);
+
+		await this.WaitForValuesAsync(1, author.Id, CustomPropertyValue.FromText("山田"));
+		(await this.ReadAsync(2, author.Id)).ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 入力の途中で同じファイルが選び直されたり、ほかの値が変わったりしても、入力中の内容が残ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Reload_KeepsUnsavedInput() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1], author.Id, CustomPropertyValue.FromText("山田"));
+		await this.SelectAsync(1);
+		this.Items[0].Text.Value = "佐藤";
+
+		await this.SelectAsync(1);
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(800));
+		await WaitUntilAsync(() => this.Items.Count == 2);
+
+		this.Items[0].Text.Value.ShouldBe("佐藤");
+		this._sut.CommitEdits();
+		await this.WaitForValuesAsync(1, author.Id, CustomPropertyValue.FromText("佐藤"));
+	}
+
+	/// <summary>
+	/// 数値に直せない入力と範囲の外の入力は保存せず、理由を表示することを検証します。
+	/// </summary>
+	/// <param name="text">入力</param>
+	/// <param name="message">表示する理由</param>
+	[Theory]
+	[InlineData("abc", "Details_CustomProperty_NotNumberError")]
+	[InlineData("1001", "Details_CustomProperty_RangeError")]
+	public async Task Commit_InvalidNumber_ShowsReasonWithoutSaving(string text, string message) {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._manager.SetRangeAsync(price.Id, 0, 1000);
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(500));
+		await this.SelectAsync(1);
+		var item = this.Items[0];
+
+		item.Text.Value = text;
+		item.Commit();
+
+		(item.Message.Value, item.HasMessage.Value, item.Text.Value).ShouldBe((message, true, text));
+		(await this.ReadAsync(1, price.Id)).ShouldBe([CustomPropertyValue.FromNumber(500)]);
+
+		// 元の値に戻すと、直すものがなくなるため理由も消える
+		item.Text.Value = "500";
+		item.Commit();
+		item.HasMessage.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 値を入れたあとに範囲を狭めた場合、値は残したまま範囲の外であることを知らせることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExistingValueOutOfRange_ShowsWarning() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(120));
+		await this.SelectAsync(1);
+		var item = this.Items[0];
+		item.HasMessage.Value.ShouldBeFalse();
+
+		await this._manager.SetRangeAsync(price.Id, null, 100);
+
+		await WaitUntilAsync(() => item.HasMessage.Value);
+		item.Message.Value.ShouldBe("Details_CustomProperty_OutOfRangeWarning");
+		item.Text.Value.ShouldBe("120");
+	}
+
+	/// <summary>
+	/// 複数選択で値が違う場合は、入力欄を空にして内訳を件数付きで示し、入力した値に全ファイルをそろえることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MixedValues_ShowBreakdownAndAreUnifiedByInput() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2, 3);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(900));
+		await this._editor.SetAsync([2], price.Id, CustomPropertyValue.FromNumber(800));
+
+		await this.SelectAsync(1, 2, 3);
+
+		var item = this.Items.ShouldHaveSingleItem();
+		(item.Text.Value, item.PlaceholderText.Value).ShouldBe((string.Empty, "Details_CustomProperty_MixedPlaceholder"));
+		item.Breakdown.Value.Select(x => x.Label).ShouldBe(["800", "900", "Details_CustomProperty_NoValue"]);
+
+		item.Text.Value = "500";
+		item.Commit();
+		await WaitUntilAsync(() => item.Breakdown.Value.Count == 0);
+
+		item.Text.Value.ShouldBe("500");
+		foreach (var id in new long[] { 1, 2, 3 }) {
+			(await this.ReadAsync(id, price.Id)).ShouldBe([CustomPropertyValue.FromNumber(500)]);
+		}
+	}
+
+	/// <summary>
+	/// 日付・選択肢・はい／いいえは、選んだ時点で保存し、選んだものを表示することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SelectableTypes_AreSavedWhenSelected() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var date = await TestCustomProperties.AddPropertyAsync(this._manager, "購入日", CustomPropertyValueType.Date);
+		var purpose = await TestCustomProperties.AddPropertyAsync(this._manager, "用途", CustomPropertyValueType.Choice, false, "壁紙", "印刷");
+		var done = await TestCustomProperties.AddPropertyAsync(this._manager, "整理済み", CustomPropertyValueType.Boolean);
+		await this.SelectAsync(1);
+		foreach (var property in new[] { date, purpose, done }) {
+			this._sut.AddProperty(property.Id);
+		}
+		var (dateItem, purposeItem, doneItem) = (this.Items[0], this.Items[1], this.Items[2]);
+
+		dateItem.SelectedDate.Value = new DateTimeOffset(new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Local));
+		purposeItem.SelectedChoice.Value = purposeItem.Choices.Value[1];
+		doneItem.IsNo.Value = true;
+
+		await this.WaitForValuesAsync(1, date.Id, CustomPropertyValue.FromDate(new DateOnly(2026, 11, 2)));
+		await this.WaitForValuesAsync(1, purpose.Id, CustomPropertyValue.FromChoice(purpose.Choices[1].Id));
+		await this.WaitForValuesAsync(1, done.Id, CustomPropertyValue.FromBoolean(false));
+
+		// もう一方を押すと入れ替わり、押してあるほうをもう一度押すと値がなくなる。続けて選べるように欄は残す
+		doneItem.IsYes.Value = true;
+		await WaitUntilAsync(() => !doneItem.IsNo.Value && doneItem.IsYes.Value);
+		await this.WaitForValuesAsync(1, done.Id, CustomPropertyValue.FromBoolean(true));
+		doneItem.IsYes.Value = false;
+		await this.WaitForValuesAsync(1, done.Id);
+		await this.SelectAsync(1);
+		this.Items.Count.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// × を押すと値を消し、欄をなくして「追加」の候補に戻すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ClearCommand_RemovesValueAndItem() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this.SelectAsync(1);
+		this._sut.AddProperty(author.Id);
+		this.Items[0].Text.Value = "山田";
+		this.Items[0].Commit();
+		await this.WaitForValuesAsync(1, author.Id, CustomPropertyValue.FromText("山田"));
+
+		this.Items[0].ClearCommand.Execute(Unit.Default);
+
+		await this.WaitForValuesAsync(1, author.Id);
+		await WaitUntilAsync(() => this.Items.Count == 0 && this._sut.Candidates.Value.Count == 1);
+	}
+
+	/// <summary>
+	/// 複数の値を入れられるプロパティは、入力するたびに値を足し、一部のファイルだけにある値は件数を示し、× で選択した全ファイルから外すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ArrayProperty_AddsAndRemovesChips() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text, isArray: true);
+		await this._editor.AddAsync([1], author.Id, CustomPropertyValue.FromText("山田"));
+		await this.SelectAsync(1, 2);
+		var item = this.Items.ShouldHaveSingleItem();
+		var chip = item.Chips.Value.ShouldHaveSingleItem();
+		(chip.Text, chip.IsPartial, chip.PartialCountText).ShouldBe(("山田", true, "1"));
+
+		item.Text.Value = "佐藤";
+		item.Commit();
+		item.Text.Value.ShouldBeEmpty();
+		await WaitUntilAsync(() => item.Chips.Value.Length == 2);
+		item.Chips.Value.Select(x => (x.Text, x.IsPartial)).ShouldBe([("山田", true), ("佐藤", false)]);
+
+		item.Chips.Value[0].RemoveCommand.Execute(Unit.Default);
+		await WaitUntilAsync(() => item.Chips.Value.Length == 1);
+		item.Chips.Value[0].RemoveCommand.Execute(Unit.Default);
+		await WaitUntilAsync(() => !item.HasChips.Value);
+
+		// 最後の値を外しても、続けて別の値を入れられるように欄は残す
+		this.Items.ShouldBe([item]);
+		(await this.ReadAsync(1, author.Id)).ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 複数の値を入れられる選択肢のプロパティは、全ファイルに入っている選択肢を候補に出さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ArrayChoiceProperty_HidesChoicesOnAllFiles() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var purpose = await TestCustomProperties.AddPropertyAsync(this._manager, "用途", CustomPropertyValueType.Choice, true, "壁紙", "印刷", "SNS");
+		await this._editor.AddAsync([1, 2], purpose.Id, CustomPropertyValue.FromChoice(purpose.Choices[0].Id));
+		await this._editor.AddAsync([1], purpose.Id, CustomPropertyValue.FromChoice(purpose.Choices[1].Id));
+		await this.SelectAsync(1, 2);
+		var item = this.Items.ShouldHaveSingleItem();
+		item.Choices.Value.Select(x => x.Name).ShouldBe(["印刷", "SNS"]);
+
+		item.SelectedChoice.Value = item.Choices.Value[0];
+
+		await WaitUntilAsync(() => item.Choices.Value.Count == 1);
+		item.Choices.Value[0].Name.ShouldBe("SNS");
+		item.SelectedChoice.Value.ShouldBeNull();
+		(await this.ReadAsync(2, purpose.Id)).Count.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 名前の変更は表示中の欄にも反映し、プロパティを削除すると欄がなくなることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DefinitionChanges_AreReflected() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this._editor.SetAsync([1], author.Id, CustomPropertyValue.FromText("山田"));
+		await this.SelectAsync(1);
+		var item = this.Items[0];
+
+		await this._manager.RenameAsync(author.Id, "撮影者");
+		await WaitUntilAsync(() => item.Name.Value == "撮影者");
+
+		await this._manager.DeleteAsync(author.Id);
+		await WaitUntilAsync(() => this.Items.Count == 0);
+		this._sut.IsVisible.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 画面を閉じるときに、入力中の内容を保存することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Dispose_SavesUnsavedInput() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this.SelectAsync(1);
+		this._sut.AddProperty(author.Id);
+		this.Items[0].Text.Value = "山田";
+
+		this._sut.Dispose();
+
+		await this.WaitForValuesAsync(1, author.Id, CustomPropertyValue.FromText("山田"));
+	}
+
+	/// <summary>
+	/// 条件が成り立つまで待ちます。
+	/// </summary>
+	/// <param name="condition">条件</param>
+	private static async Task WaitUntilAsync(Func<bool> condition) {
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
+		while (!condition()) {
+			(DateTime.UtcNow < deadline).ShouldBeTrue("時間内に条件が成り立ちませんでした。");
+			await Task.Delay(5);
+		}
+	}
+
+	/// <summary>
+	/// ファイルをデータベースに登録します。
+	/// </summary>
+	/// <param name="ids">ファイルの ID</param>
+	private Task SeedFilesAsync(params long[] ids) {
+		return TestMediaItems.SeedAsync(this._dbFactory, [.. ids.Select(x => TestMediaItems.Create(x))]);
+	}
+
+	/// <summary>
+	/// ファイルを選び、値を読み込み終わるまで待ちます。
+	/// </summary>
+	/// <param name="ids">選ぶファイルの ID</param>
+	private async Task SelectAsync(params long[] ids) {
+		var loaded = this._model.Detail.Skip(1).FirstAsync(x => x.MediaItemIds.SequenceEqual(ids)).WaitAsync(TestTimeouts.Wait);
+		this._sut.SetTargetFiles([.. ids.Select(x => Mock.Of<IMediaItemModel>(y => y.Id == x))]);
+		await loaded;
+	}
+
+	/// <summary>
+	/// ファイルに入っている値を読みます。
+	/// </summary>
+	/// <param name="mediaItemId">ファイルの ID</param>
+	/// <param name="customPropertyId">カスタムプロパティの ID</param>
+	/// <returns>値</returns>
+	private async Task<IReadOnlyList<CustomPropertyValue>> ReadAsync(long mediaItemId, int customPropertyId) {
+		return (await this._editor.ReadAsync([mediaItemId]))[mediaItemId].Get(customPropertyId);
+	}
+
+	/// <summary>
+	/// ファイルに入っている値が、期待した値になるまで待ちます。
+	/// </summary>
+	/// <param name="mediaItemId">ファイルの ID</param>
+	/// <param name="customPropertyId">カスタムプロパティの ID</param>
+	/// <param name="expected">期待する値</param>
+	private async Task WaitForValuesAsync(long mediaItemId, int customPropertyId, params CustomPropertyValue[] expected) {
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
+		IReadOnlyList<CustomPropertyValue> actual;
+		while (!(actual = await this.ReadAsync(mediaItemId, customPropertyId)).SequenceEqual(expected) && DateTime.UtcNow < deadline) {
+			await Task.Delay(5);
+		}
+		actual.ShouldBe(expected);
+	}
+}

@@ -231,9 +231,7 @@ public static class SearchConditionRows {
 	/// <param name="condition">判定対象の検索条件。</param>
 	/// <returns>保存できる条件であれば <see langword="true"/>。</returns>
 	public static bool IsSaveableCondition(ISearchCondition condition) {
-		return condition is not OrSeparatorSearchCondition
-			and not PropertySearchCondition { IsConfigured: false }
-			and not MetadataSearchCondition { IsConfigured: false };
+		return condition is not OrSeparatorSearchCondition && !condition.IsUnconfiguredStub();
 	}
 
 	/// <summary>
@@ -254,8 +252,7 @@ public static class SearchConditionRows {
 	public static List<ISearchCondition> CreateSaveableSnapshot(IEnumerable<ISearchCondition> conditions) {
 		ArgumentNullException.ThrowIfNull(conditions);
 		var snapshot = conditions
-			.Where(x => x is not PropertySearchCondition { IsConfigured: false }
-				and not MetadataSearchCondition { IsConfigured: false })
+			.Where(x => !x.IsUnconfiguredStub())
 			.ToList();
 		Normalize(snapshot);
 		return snapshot;

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace MediaDeck.Composition.Constants;
 
 /// <summary>
@@ -70,4 +72,36 @@ public static class DisplayItemIds {
 
 	/// <summary>タグの ID。</summary>
 	public const string Tags = "Tags";
+
+	/// <summary>
+	/// カスタムプロパティのまとまり（詳細ペインだけで使う）
+	/// </summary>
+	public const string CustomProperties = "CustomProperties";
+
+	/// <summary>
+	/// 1 つのカスタムプロパティを表す項目の先頭に付ける文字。うしろにカスタムプロパティの ID が続く
+	/// </summary>
+	private const string CustomPropertyPrefix = "CustomProperty:";
+
+	/// <summary>
+	/// 1 つのカスタムプロパティを表す項目の ID を作成します。
+	/// </summary>
+	/// <param name="customPropertyId">カスタムプロパティID</param>
+	/// <returns>項目の ID</returns>
+	public static string CreateCustomPropertyItemId(int customPropertyId) {
+		return string.Create(CultureInfo.InvariantCulture, $"{CustomPropertyPrefix}{customPropertyId}");
+	}
+
+	/// <summary>
+	/// 項目の ID から、カスタムプロパティの ID を取り出します。
+	/// </summary>
+	/// <param name="itemId">項目の ID</param>
+	/// <returns>カスタムプロパティID。1 つのカスタムプロパティを表す項目でない場合は <c>null</c></returns>
+	public static int? GetCustomPropertyId(string itemId) {
+		ArgumentNullException.ThrowIfNull(itemId);
+		return itemId.StartsWith(CustomPropertyPrefix, StringComparison.Ordinal)
+			&& int.TryParse(itemId.AsSpan(CustomPropertyPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var customPropertyId)
+				? customPropertyId
+				: null;
+	}
 }

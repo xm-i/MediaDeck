@@ -19,7 +19,25 @@ public static class ConfirmationDialogHelper {
 	/// <param name="createContent">文字列プロバイダーから本文を作る関数。</param>
 	/// <param name="primaryButtonKey">実行するボタンのリソースキー。</param>
 	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
-	public static async Task<bool> ConfirmAsync(XamlRoot? xamlRoot, string titleKey, Func<IStringProvider, string> createContent, string primaryButtonKey) {
+	public static Task<bool> ConfirmAsync(XamlRoot? xamlRoot, string titleKey, Func<IStringProvider, string> createContent, string primaryButtonKey) {
+		return ConfirmAsync(xamlRoot, titleKey, [], createContent, primaryButtonKey);
+	}
+
+	/// <summary>
+	/// タイトルに名前などを入れて、確認ダイアログを表示します。Enter で誤って実行しないよう、既定のボタンはキャンセルにします。
+	/// </summary>
+	/// <param name="xamlRoot">表示先の XamlRoot。画面に表示されていない場合は <c>null</c>。</param>
+	/// <param name="titleKey">タイトルのリソースキー。</param>
+	/// <param name="titleArguments">タイトルに入れる値。</param>
+	/// <param name="createContent">文字列プロバイダーから本文を作る関数。</param>
+	/// <param name="primaryButtonKey">実行するボタンのリソースキー。</param>
+	/// <returns>実行が選ばれた場合は <c>true</c>。</returns>
+	public static async Task<bool> ConfirmAsync(
+		XamlRoot? xamlRoot,
+		string titleKey,
+		object[] titleArguments,
+		Func<IStringProvider, string> createContent,
+		string primaryButtonKey) {
 		if (xamlRoot is null) {
 			return false;
 		}
@@ -27,7 +45,7 @@ public static class ConfirmationDialogHelper {
 		var dialog = new ContentDialog {
 			XamlRoot = xamlRoot,
 			Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
-			Title = stringProvider.GetString(titleKey),
+			Title = titleArguments.Length == 0 ? stringProvider.GetString(titleKey) : stringProvider.GetString(titleKey, titleArguments),
 			Content = createContent(stringProvider),
 			PrimaryButtonText = stringProvider.GetString(primaryButtonKey),
 			CloseButtonText = stringProvider.GetString("DialogButton_Cancel"),

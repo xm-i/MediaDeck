@@ -6,6 +6,7 @@ using CommunityToolkit.WinUI.Controls;
 
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Dialogs;
@@ -393,6 +394,8 @@ public sealed partial class SearchConditionManagerView {
 			}
 		}
 		viewModel.RefreshSearchTokenCandidates(sender.Text, row);
+		// 候補は前の一覧に足し引きして更新しているため、上に足された候補が隠れないように先頭へ戻す
+		SuggestionListHelper.ScrollToTop(sender);
 	}
 
 	private void TokenizingTextBox_TokenItemAdded(TokenizingTextBox sender, object args) {
@@ -401,6 +404,10 @@ public sealed partial class SearchConditionManagerView {
 		// 比較ダイアログを表示し、確定された PropertySearchCondition を追加する。
 		if (this.ViewModel?.TryGetUnconfiguredPropertyDescriptor(args, out var stub, out var descriptor) == true) {
 			_ = this.ShowPropertyComparisonDialogAsync(stub, descriptor);
+			return;
+		}
+		if (this.ViewModel?.TryGetUnconfiguredCustomPropertyStub(args, out var customPropertyStub, out var definition) == true) {
+			_ = this.ShowCustomPropertyComparisonDialogAsync(customPropertyStub, definition);
 			return;
 		}
 		if (this.ViewModel?.TryGetUnconfiguredMetadataStub(args, out var metadataStub) == true) {
@@ -428,6 +435,27 @@ public sealed partial class SearchConditionManagerView {
 			this.ViewModel?.ConfigurePropertyCondition(stub, descriptor.Name, dialog.SelectedOperator, dialog.SelectedValue);
 		} catch (Exception ex) {
 			Log.Error(ex, "プロパティ比較ダイアログの表示中にエラーが発生しました。");
+		}
+	}
+
+	/// <summary>
+	/// カスタムプロパティ検索条件の比較ダイアログを非同期に表示し、ユーザーの確定内容で条件を更新します。
+	/// </summary>
+	/// <param name="stub">サジェストから追加された未確定条件スタブ。</param>
+	/// <param name="definition">対象のカスタムプロパティの設定。</param>
+	private async Task ShowCustomPropertyComparisonDialogAsync(CustomPropertySearchCondition stub, CustomPropertyDefinition definition) {
+		try {
+			var dialog = Ioc.Default.GetRequiredService<CustomPropertyComparisonDialog>();
+			dialog.XamlRoot = this.XamlRoot;
+			dialog.Initialize(definition);
+			var result = await ContentDialogGuard.ShowAsync(dialog);
+			if (result != ContentDialogResult.Primary) {
+				this.ViewModel?.RemoveCondition(stub);
+				return;
+			}
+			this.ViewModel?.ConfigureCustomPropertyCondition(stub, dialog.SelectedOperator, dialog.SelectedValue);
+		} catch (Exception ex) {
+			Log.Error(ex, "カスタムプロパティの比較ダイアログの表示中にエラーが発生しました。");
 		}
 	}
 

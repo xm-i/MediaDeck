@@ -21,6 +21,12 @@ public sealed class TestFileModel : MediaItem, IMediaItemModel {
 
 	public Observable<Unit> Changed { get; } = Observable.Empty<Unit>();
 
+	/// <summary>カスタムプロパティの値。</summary>
+	public CustomPropertyValueSet? CustomPropertyValues {
+		get;
+		set;
+	}
+
 	/// <summary>サムネイルのみの変更通知。</summary>
 	public Observable<Unit> ThumbnailChanged { get; } = Observable.Empty<Unit>();
 

@@ -504,6 +504,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public CustomPropertyValueSet? CustomPropertyValues {
+			get;
+			set;
+		}
+
 		public int UsageCount {
 			get;
 			set;

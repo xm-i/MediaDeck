@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
@@ -11,6 +12,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Maps;
 using MediaDeck.Store.SerializerContext;
 using MediaDeck.Store.State;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -55,6 +57,7 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 		MediaDeck.Core.DIRegistration.AddGeneratedServices(services);
 		services.AddSingleton(new Mock<ITagsManager>().Object);
 		services.AddSingleton<IStringProvider, StubStringProvider>();
+		services.AddSingleton(Mock.Of<IDbContextFactory<MediaDeckDbContext>>());
 		this._serviceProvider = services.BuildServiceProvider();
 		this._serializer = new SearchConditionSerializer(this._serviceProvider.GetRequiredService<IServiceScopeFactory>(), NullLogger<SearchConditionSerializer>.Instance);
 	}

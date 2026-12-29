@@ -195,7 +195,7 @@ public sealed partial class MediaItemListQueryTests : IDisposable {
 	/// <returns>読み込んだメディアアイテム</returns>
 	private static async Task<List<MediaItem>> ReadAsync(MediaDeckDbContext db, IQueryable<MediaItem> query) {
 		var result = new List<MediaItem>();
-		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, CancellationToken.None)) {
+		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, includesCustomProperties: false, CancellationToken.None)) {
 			result.Add(item);
 		}
 		return result;

@@ -2,7 +2,6 @@ using CommunityToolkit.WinUI;
 using MediaDeck.Common.Utilities;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
@@ -174,14 +173,12 @@ public static class ScrollEdgeShadow {
 	/// 候補の出る入力欄の <see cref="IsEnabledProperty"/> を、候補の一覧に反映します。
 	/// </summary>
 	/// <remarks>
-	/// 候補の一覧は、入力欄のテンプレートにあるポップアップの中にあり、XAML から指定できない。入力欄からたどっても
-	/// ポップアップの中身は見つからないため、ポップアップを探してからその中を探す。まだ表示されていない入力欄には
-	/// テンプレートがなく見つからないため、候補が開く前に必ず起きる、フォーカスの移動でも呼ぶ
+	/// まだ表示されていない入力欄には候補の一覧がなく見つからないため、候補が開く前に必ず起きる、フォーカスの移動でも呼ぶ
 	/// （反映済みの一覧に呼んでも何も起きない）。
 	/// </remarks>
 	/// <param name="suggestBox">候補の出る入力欄。</param>
 	private static void ApplyToSuggestionList(AutoSuggestBox suggestBox) {
-		if (suggestBox.FindDescendant<Popup>()?.Child?.FindDescendantOrSelf<ListView>() is { } list) {
+		if (SuggestionListHelper.FindList(suggestBox) is { } list) {
 			SetIsEnabled(list, GetIsEnabled(suggestBox));
 		}
 	}

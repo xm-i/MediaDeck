@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 
 namespace MediaDeck.ViewModels.Preferences.Config.DisplayItems;
@@ -16,12 +17,15 @@ public class ToolTipPlaceViewModel : DisplayItemPlaceViewModel {
 	/// </summary>
 	/// <param name="config">表示する項目の設定モデル</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public ToolTipPlaceViewModel(DisplayItemsConfigModel config, IStringProvider stringProvider) : base(
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	public ToolTipPlaceViewModel(DisplayItemsConfigModel config, IStringProvider stringProvider, CustomPropertiesManager customProperties) : base(
 		stringProvider.GetString("DisplayItems_ToolTip_Name"),
 		stringProvider.GetString("DisplayItems_ToolTip_Hint"),
 		stringProvider.GetString("DisplayItems_ToolTip_Note"),
 		DisplayItemCatalog.ToolTipItems,
-		stringProvider) {
+		allowsCustomProperties: true,
+		stringProvider,
+		customProperties) {
 		this._config = config;
 		this.Load();
 	}
@@ -40,7 +44,7 @@ public class ToolTipPlaceViewModel : DisplayItemPlaceViewModel {
 
 	/// <inheritdoc />
 	protected override DisplayItemRowViewModel CreateAddedRow(string itemId) {
-		return new DisplayItemRowViewModel(itemId, this.StringProvider);
+		return new DisplayItemRowViewModel(itemId, this.StringProvider, this.CustomProperties);
 	}
 
 	/// <inheritdoc />

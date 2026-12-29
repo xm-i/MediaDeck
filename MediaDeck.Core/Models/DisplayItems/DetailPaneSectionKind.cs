@@ -23,4 +23,9 @@ public enum DetailPaneSectionKind {
 	/// 説明
 	/// </summary>
 	Description,
+
+	/// <summary>
+	/// カスタムプロパティ
+	/// </summary>
+	CustomProperties,
 }

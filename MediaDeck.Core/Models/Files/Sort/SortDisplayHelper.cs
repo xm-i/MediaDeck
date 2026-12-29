@@ -3,6 +3,7 @@ using System.ComponentModel;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.Core.Models.Files.Sort;
 
@@ -46,6 +47,39 @@ public static class SortDisplayHelper {
 	}
 
 	/// <summary>
+	/// ソート項目の表示名を取得します。カスタムプロパティの場合は、付けた名前になります。
+	/// </summary>
+	/// <param name="item">ソート項目。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	/// <returns>ソート項目の表示名。</returns>
+	public static string GetItemDisplayName(SortItemObject item, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
+		return FindCustomProperty(item, customProperties)?.Name ?? GetKeyDisplayName(item.SortItemKey, stringProvider);
+	}
+
+	/// <summary>
+	/// ソート項目の Segoe Fluent Icons グリフを取得します。カスタムプロパティの場合は、値の種類を表すアイコンになります。
+	/// </summary>
+	/// <param name="item">ソート項目。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	/// <returns>アイコングリフ文字列。</returns>
+	public static string GetItemIconGlyph(SortItemObject item, CustomPropertiesManager customProperties) {
+		return FindCustomProperty(item, customProperties) is { } definition
+			? CustomPropertyTypeDisplay.GetIconGlyph(definition.ValueType)
+			: GetKeyIconGlyph(item.SortItemKey);
+	}
+
+	/// <summary>
+	/// ソート項目が使うカスタムプロパティを探します。
+	/// </summary>
+	/// <param name="item">ソート項目。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	/// <returns>カスタムプロパティ。使わない場合と、見つからない場合は <see langword="null"/>。</returns>
+	private static CustomPropertyDefinition? FindCustomProperty(SortItemObject item, CustomPropertiesManager customProperties) {
+		return item.SortItemKey == SortItemKey.CustomProperty ? customProperties.Find(item.CustomPropertyId) : null;
+	}
+
+	/// <summary>
 	/// 指定されたソート方向に対応する多言語表示名を取得します。
 	/// </summary>
 	/// <param name="direction">ソート方向。</param>
@@ -71,8 +105,9 @@ public static class SortDisplayHelper {
 	/// </summary>
 	/// <param name="items">ソート項目一覧。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
 	/// <returns>要約テキスト。</returns>
-	public static string FormatSummary(IReadOnlyList<SortItemObject> items, IStringProvider stringProvider) {
+	public static string FormatSummary(IReadOnlyList<SortItemObject> items, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		if (items.Count == 0) {
 			return stringProvider.GetString("SortManager_NoSortItemsSummary");
 		}
@@ -80,7 +115,7 @@ public static class SortDisplayHelper {
 		var head = items
 			.Take(2)
 			.Select(item => stringProvider.FormatParenthesized(
-				GetKeyDisplayName(item.SortItemKey, stringProvider),
+				GetItemDisplayName(item, stringProvider, customProperties),
 				GetDirectionDisplayName(item.Direction, stringProvider)));
 		// 矢印は優先順位を表す記号で、言語によらず同じものを使う
 		var text = string.Join(" → ", head);

@@ -368,6 +368,9 @@ $selectTag = {
   Invoke-Element (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
 }
 
+# カスタムプロパティ管理で、プロパティを選ぶ
+$selectProperty = { param([string]$Name) Invoke-Element (Get-Owner (Get-Element $Name -Root $window -Type $types::Text) $types::ListItem) }
+
 $openFilterManager = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text); Invoke-Element (Get-Element $texts['Filter_OpenSettingsMenu.Text']) }
 
 # ウィンドウを開いて撮るもの。Prepare には、開いたあとに撮る前の操作を書く
@@ -381,6 +384,9 @@ $windows = [ordered]@{
       Set-SuggestFocus 'ParentTagSuggestBox' $window
       $null = Get-Element 'SuggestionsList'
     } }
+  'custom-property-manager' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' } }
+  'custom-property-manager-number' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '価格' } }
+  'custom-property-manager-choice' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '用途' } }
   'folder-manager' = @{ Open = { Invoke-Menu 'NavMenu_FolderManager' } }
   'duplicates' = @{ Open = { Invoke-Menu 'NavMenu_DuplicateDetector' }; Prepare = {
       Invoke-Element (Get-Element $texts['Duplicate_StartDetection.Content'] -Root $window -Type $types::Button)
@@ -409,6 +415,18 @@ $windows = [ordered]@{
       $null = Get-Element $texts['Maintenance_FindUnusedThumbnailsButton.Content'] -Root $window -Type $types::Button
     } }
   'sort-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Sort_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Sort_OpenSettingsMenu'] -Type $types::MenuItem) } }
+  # カスタムプロパティは、並べ替え項目の候補の最後に並ぶ
+  'sort-manager-custom-property' = @{ Open = { Invoke-Element (Get-Element $texts['Sort_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Sort_OpenSettingsMenu'] -Type $types::MenuItem) }; Prepare = {
+      $root = $automation::FromHandle($window)
+      $combo = Wait-For '並べ替え項目の候補' { $root.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ComboBox)) }
+      $combo.SetFocus()
+      [System.Windows.Forms.SendKeys]::SendWait('{END}')
+      # 「追加」は左の一覧の上にもあるため、後ろにあるほうを押す
+      $addText = $root.FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['SortManager_AddSortItemButton_Text.Text'])) | Where-Object { $_.Current.ControlType -eq $types::Text } | Select-Object -Last 1
+      Invoke-Element (Get-Owner $addText $types::Button)
+      $combo.SetFocus()
+      [System.Windows.Forms.SendKeys]::SendWait(' ')
+    } }
   'group-manager' = @{ Open = { Invoke-Element (Get-Element $texts['Group_CompactLabel.Text'] -Root $main); Invoke-Element (Get-Element $texts['Group_OpenSettingsMenu'] -Type $types::MenuItem) } }
   'filter-manager' = @{ Open = $openFilterManager }
   'filter-manager-tag-suggestions' = @{ Open = $openFilterManager; Prepare = {
@@ -569,6 +587,64 @@ foreach ($theme in $Themes) {
     Set-FileFocus
   }
 
+  # 詳細の「カスタムプロパティ」。値のないプロパティを足して入力し、保存できない入力では理由を出す。次のテーマでも同じ画面になるように、最後に元へ戻す
+  Step 'main-custom-properties' {
+    Invoke-Element (Get-Element '三角形.png' -Root $main -Type $types::ListItem)
+    # 入力欄にフォーカスを移すと、見えるところまでスクロールする
+    $price = Get-Element '価格' -Root $main -Type $types::Edit
+    $price.SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait('^aabc{ENTER}')
+    $null = Get-Element $texts['Details_CustomProperty_NotNumberError'] -Root $main
+    Save-Picture 'main-custom-properties-error' $main
+    [System.Windows.Forms.SendKeys]::SendWait('^a800{ENTER}')
+    $null = Wait-For '理由が消えること' { -not (Find-Element $texts['Details_CustomProperty_NotNumberError'] -Root $main) }
+
+    # 「追加」のボタンは下にあって見えないことがある（Get-Element は見えている部品だけを返すため使えない）
+    $addButton = $automation::FromHandle($main).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
+      [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Details_CustomProperty_Add.Text']),
+      [System.Windows.Automation.PropertyCondition]::new($automation::IsKeyboardFocusableProperty, $true)))
+    $addButton.SetFocus()
+    Start-Sleep -Milliseconds 500
+    Invoke-Click $addButton
+    $menuItem = Get-Element '整理済み' -Type $types::MenuItem
+    Save-Picture 'main-custom-properties-add' $main
+    Invoke-Element $menuItem
+    # 足した欄にはフォーカスが移る。続けて「はい」を選ぶ
+    Start-Sleep -Milliseconds 500
+    [System.Windows.Forms.SendKeys]::SendWait(' ')
+    Save-Picture 'main-custom-properties-added' $main
+    [System.Windows.Forms.SendKeys]::SendWait(' ')
+
+    # 値の違うファイルを一緒に選ぶと、値ごとの件数が出る
+    Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
+    (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+    (Get-Element '価格' -Root $main -Type $types::Edit).SetFocus()
+    $null = Get-Element '1,200' -Root $main -Type $types::Text
+    Save-Picture 'main-custom-properties-mixed' $main
+    Set-FileFocus
+  }
+
+  # 検索欄の候補からカスタムプロパティを選び、比べる値を入れて検索する
+  Step 'main-custom-property-search' {
+    [System.Windows.Forms.SendKeys]::SendWait('^f')
+    $list = Enter-SuggestText 'prop.'
+    Invoke-Click ($list.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, '価格')))
+    $null = Get-Element $texts['PropertyComparisonDialog.PrimaryButtonText'] -Root $main -Type $types::Button
+    (Get-Element 'ValueTextBox' -Root $main).SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait('900')
+    Save-Picture 'main-custom-property-dialog' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    $null = Wait-For '価格が 900 より大きいファイルだけの一覧' { (Find-Element $image -Root $main -Type $types::ListItem) -and -not (Find-Element '三角形.png' -Root $main -Type $types::ListItem) }
+    Save-Picture 'main-custom-property-searched' $main
+    [System.Windows.Forms.SendKeys]::SendWait('^f')
+    $null = Wait-For '元の一覧' {
+      [System.Windows.Forms.SendKeys]::SendWait('{BACKSPACE}')
+      Start-Sleep -Milliseconds 500
+      Find-Element '三角形.png' -Root $main -Type $types::ListItem
+    }
+    Set-FileFocus
+  }
+
   # メタデータの条件を選ぶと開くダイアログの、キーの候補
   Step 'main-metadata-key-suggestions' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')
@@ -592,6 +668,23 @@ foreach ($theme in $Themes) {
       if ($windows[$scene].Prepare) { & $windows[$scene].Prepare }
       Save-Picture $scene $window
     }
+  }
+
+  # カスタムプロパティの追加・名前の重複・削除。次のテーマでも同じ画面になるように、足したものは最後に削除する
+  Step 'custom-property-manager-new' {
+    $window = Open-Window { Invoke-Menu 'NavMenu_CustomPropertyManager' }
+    Invoke-Element (Get-Element 'AddButton' -Root $window -Type $types::Button)
+    $null = Get-Element $texts['CustomPropertyManager_NewPropertyName'] -Root $window -Type $types::Text
+    Save-Picture 'custom-property-manager-new' $window
+    # 名前の入力欄が選ばれた状態なので、そのまま打ち込める
+    [System.Windows.Forms.SendKeys]::SendWait('価格')
+    $null = Get-Element $texts['CustomPropertyManager_NameDuplicateError'] -Root $window
+    Save-Picture 'custom-property-manager-duplicate' $window
+    Invoke-Element (Get-Element 'DeletePropertyButton' -Root $window -Type $types::Button)
+    $deleteButton = Get-Element $texts['DialogButton_Delete'] -Root $window -Type $types::Button
+    Save-Picture 'custom-property-manager-delete' $window
+    Invoke-Element $deleteButton
+    $null = Wait-For '削除' { -not (Find-Element $texts['CustomPropertyManager_NewPropertyName'] -Root $window -Type $types::Text) }
   }
 
   # 値をドロップダウンから選ぶプロパティの条件を、キーボードだけで足して検索する
@@ -705,6 +798,16 @@ foreach ($theme in $Themes) {
     $window = Open-Window { Invoke-Element $menuItem }
     $addItem = { param([string]$Key) Invoke-Element (Get-Element ($texts['DisplayItems_AddFormat'] -f $texts[$Key]) -Root $window -Type $types::Button) }
     $removeItem = { param([string]$Key) Invoke-Element (Get-Element ($texts['DisplayItems_RemoveFormat'] -f $texts[$Key]) -Root $window -Type $types::Button) }
+    # カスタムプロパティは「追加できる項目」の最後に並ぶため、いちばん下までスクロールしてから足し、先頭に戻す
+    $addProperty = {
+      param([string]$Name, [string]$VisibleKey)
+      $scroll = (Get-Owner (Get-Element ($texts['DisplayItems_AddFormat'] -f $texts[$VisibleKey]) -Root $window -Type $types::Button) $types::List).GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+      Invoke-Element (Wait-For $Name {
+        $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
+        Find-Element ($texts['DisplayItems_AddFormat'] -f $Name) -Root $window -Type $types::Button
+      })
+      $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 0)
+    }
     # 項目の行にある部品。足した直後の行はまだ画面にないことがあるため、その行の「外す」ボタンが出るのを待ってから探す
     $getPart = {
       param([string]$Key, [string]$Name)
@@ -725,6 +828,7 @@ foreach ($theme in $Themes) {
     & $addItem 'SearchProperty_Duration'
     (& $getPart 'SearchProperty_Duration' $texts['DisplayItems_JoinPreviousButton.Content']).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     & $addItem 'SearchToken_Kind_Tag'
+    & $addProperty '価格' 'Details_Property_UsageCount'
     Save-Picture 'config-display-items-info' $window
 
     Invoke-Element (Get-Element $texts['DisplayItems_DetailPane_Name'] -Root $window -Type $types::ListItem)
@@ -748,6 +852,8 @@ foreach ($theme in $Themes) {
     & $addItem 'Details_Property_FileSize'
     & $addItem 'SearchToken_Kind_Tag'
     Invoke-Element (& $getPart 'SearchProperty_Rate' $texts["DisplayItems_MoveUp.$name"])
+    & $addProperty '価格' 'Details_Property_UsageCount'
+    & $addProperty '用途' 'Details_Property_UsageCount'
     Save-Picture 'config-display-items-tooltip' $window
     Close-Window $window
 
@@ -798,6 +904,19 @@ Step 'main-history-more' {
     $list.FindAll($descendants, $listItem) | Where-Object { $_.Current.Name -like '海.png *' -and -not $_.Current.IsOffscreen } | Select-Object -First 1
   }
   Save-Picture 'main-history-more' $main
+}
+# 値の入ったプロパティを削除するときは、値の入ったファイルの件数を示して確認する。すべて削除すると、最初の 1 つを作る案内に変わる
+Step 'custom-property-manager-empty' {
+  $window = Open-Window { Invoke-Menu 'NavMenu_CustomPropertyManager' }
+  foreach ($number in 1..5) {
+    Invoke-Element (Get-Element 'DeletePropertyButton' -Root $window -Type $types::Button)
+    $deleteButton = Get-Element $texts['DialogButton_Delete'] -Root $window -Type $types::Button
+    if ($number -eq 1) { Save-Picture 'custom-property-manager-delete-used' $window }
+    Invoke-Element $deleteButton
+    $null = Wait-For '確認のダイアログが閉じること' { -not (Find-Element $texts['DialogButton_Delete'] -Root $window -Type $types::Button) }
+  }
+  $null = Get-Element $texts['CustomPropertyManager_EmptyTitle.Text'] -Root $window
+  Save-Picture 'custom-property-manager-empty' $window
 }
 Stop-App
 

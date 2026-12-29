@@ -12,6 +12,8 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
+using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files.Group;
 using MediaDeck.Core.Models.Files.Loaders;
 using MediaDeck.Core.Models.Files.SearchConditions;
@@ -28,6 +30,7 @@ public class MediaContentLibrary : ModelBase {
 	private readonly IUiDispatcher _uiDispatcher;
 	private readonly GroupSelector? _groupSelector;
 	private readonly IMediaItemTypeService? _mediaItemTypeService;
+	private readonly CustomPropertyValueEditor? _customPropertyValues;
 	private readonly SerialDisposable _searchDisposables = new();
 	private readonly Lock _searchingGate = new();
 
@@ -57,13 +60,16 @@ public class MediaContentLibrary : ModelBase {
 		ISearchConditionNotificationDispatcher dispatcher,
 		IUiDispatcher uiDispatcher,
 		GroupSelector? groupSelector = null,
-		IMediaItemTypeService? mediaItemTypeService = null) {
+		IMediaItemTypeService? mediaItemTypeService = null,
+		CustomPropertyValueEditor? customPropertyValues = null,
+		DisplayItemsConfigModel? displayItemsConfig = null) {
 		this._filesLoader = filesLoader;
 		this._searchConfig = searchConfig;
 		this._searchConditionManager = searchConditionManager;
 		this._uiDispatcher = uiDispatcher;
 		this._groupSelector = groupSelector;
 		this._mediaItemTypeService = mediaItemTypeService;
+		this._customPropertyValues = customPropertyValues;
 		this._searchDisposables.AddTo(this.CompositeDisposable);
 		this._batchUpdated.AddTo(this.CompositeDisposable);
 		this.SearchElapsedMilliseconds.AddTo(this.CompositeDisposable);
@@ -110,6 +116,29 @@ public class MediaContentLibrary : ModelBase {
 				await this.ClearLastViewedTimesAsync(ct).ConfigureAwait(false);
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
+
+		// カスタムプロパティの値の変更も同じく、読み込み済みモデルをインプレース更新する。
+		FileNotifications.CustomPropertiesUpdated
+			.SubscribeAwait(async (values, ct) => {
+				await this.ApplyCustomPropertyValuesAsync(values, ct).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+
+		// カスタムプロパティの値は、カードやツールチップに出す設定のときだけ一覧と一緒に読む。
+		// 出す設定に変わったら、読み込み済みのファイルの値を足りない分だけ読む。
+		if (displayItemsConfig is not null) {
+			Observable.Merge(
+					displayItemsConfig.OverlayItems.AsUnitObservable(),
+					displayItemsConfig.InfoRows.AsUnitObservable(),
+					displayItemsConfig.ToolTipItems.AsUnitObservable())
+				.Select(_ => DisplayItemCatalog.UsesCustomProperties(displayItemsConfig))
+				.DistinctUntilChanged()
+				.Where(x => x)
+				.SubscribeAwait(async (_, ct) => {
+					await this.LoadCustomPropertyValuesAsync(ct).ConfigureAwait(false);
+				}, AwaitOperation.Sequential, false)
+				.AddTo(this.CompositeDisposable);
+		}
 	}
 
 	/// <summary>検索結果ファイルリスト</summary>
@@ -353,6 +382,49 @@ public class MediaContentLibrary : ModelBase {
 				thumbnail.ApplyTo(target);
 			}
 		}).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 変わったカスタムプロパティの値を、値を読み込んでいるモデルに反映します。
+	/// </summary>
+	/// <param name="values">変わったファイルの ID と、新しい値すべて。</param>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task ApplyCustomPropertyValuesAsync(IReadOnlyDictionary<long, CustomPropertyValueSet> values, CancellationToken token) {
+		// 検索の読み込み中は、変わる前の値で読み込んだファイルがまだ一覧に加わっていないことがある
+		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		await this.UpdateCustomPropertyValuesAsync(values, x => x.CustomPropertyValues is not null).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// カスタムプロパティの値をまだ読み込んでいないモデルの値を読み込みます。
+	/// </summary>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task LoadCustomPropertyValuesAsync(CancellationToken token) {
+		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		if (this._customPropertyValues is not { } customPropertyValues || this._loadedIds.Count == 0) {
+			return;
+		}
+		var values = await customPropertyValues.ReadAsync([.. this._loadedIds], token).ConfigureAwait(false);
+		await this.UpdateCustomPropertyValuesAsync(values, x => x.CustomPropertyValues is null).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 読み込み済みモデルのカスタムプロパティの値を書き換えて、変更を通知します。
+	/// </summary>
+	/// <param name="values">ファイルの ID と値。</param>
+	/// <param name="predicate">書き換えるモデルの条件。</param>
+	private Task UpdateCustomPropertyValuesAsync(IReadOnlyDictionary<long, CustomPropertyValueSet> values, Func<IMediaItemModel, bool> predicate) {
+		return this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			foreach (var (id, value) in values) {
+				if (this._loadedFilesById.TryGetValue(id, out var file) && predicate(file)) {
+					file.CustomPropertyValues = value;
+					file.NotifyChanged();
+				}
+			}
+		});
 	}
 
 	/// <summary>

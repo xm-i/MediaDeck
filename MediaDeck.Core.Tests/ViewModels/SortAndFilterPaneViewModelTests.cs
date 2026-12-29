@@ -65,7 +65,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		env.TabState.SearchState.SortDirection.Value = ListSortDirection.Ascending;
 
 		using var selector = new SortSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
-		using var vm = new SortSelectorViewModel(selector, new Mock<IStateStore>().Object, env.StringProvider);
+		using var vm = new SortSelectorViewModel(selector, new Mock<IStateStore>().Object, env.StringProvider, TestCustomProperties.CreateManager());
 
 		vm.CurrentConditionName.Value.ShouldBe("Custom 1");
 		vm.DirectionDisplayName.Value.ShouldBe("Sort_Direction_Ascending");
@@ -170,7 +170,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 
 		var dispatcher = new SearchConditionNotificationDispatcher();
 		using var sortSelector = new SortSelector(env.TabState, env.SearchDefinitions, dispatcher);
-		using var sortVm = new SortSelectorViewModel(sortSelector, new Mock<IStateStore>().Object, env.StringProvider);
+		using var sortVm = new SortSelectorViewModel(sortSelector, new Mock<IStateStore>().Object, env.StringProvider, TestCustomProperties.CreateManager());
 
 		using var filterSelector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
 		using var filterVm = new FilterSelectorViewModel(filterSelector, env.StringProvider);

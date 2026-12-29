@@ -170,6 +170,11 @@
 				</Button>
 			</Grid>
 
+			<!-- カスタムプロパティ: 1 つも作っていない間は表示しない -->
+			<local:CustomPropertiesDetail x:Name="CustomPropertiesBlock"
+				ViewModel="{x:Bind ViewModel.CustomProperties, Mode=OneWay}"
+				Visibility="{x:Bind ViewModel.CustomProperties.IsVisible.Value, Mode=OneWay, FallbackValue=Collapsed}" />
+
 			<!-- Metadata Section -->
 			<Expander x:Name="MetadataBlock"
 				x:Uid="Details_Metadata"

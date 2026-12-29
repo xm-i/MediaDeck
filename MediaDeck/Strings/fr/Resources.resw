@@ -5180,4 +5180,239 @@ Switch display language.</value>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ouvre les paramètres pour choisir les éléments affichés sur et sous les miniatures, dans le volet de détails et dans l’info-bulle, ainsi que leur ordre.</value>
   </data>
+  <!-- カスタムプロパティ -->
+  <data name="CustomPropertyValueType_Text" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="CustomPropertyValueType_Number" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="CustomPropertyValueType_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="CustomPropertyValueType_Boolean" xml:space="preserve">
+    <value>Oui/Non</value>
+  </data>
+  <data name="CustomPropertyValueType_Choice" xml:space="preserve">
+    <value>Choix</value>
+  </data>
+  <data name="CustomProperties_MultipleSummaryFormat" xml:space="preserve">
+    <value>{0}, plusieurs</value>
+  </data>
+  <data name="SearchToken_Kind_CustomProperty" xml:space="preserve">
+    <value>Personnalisée</value>
+  </data>
+  <data name="SearchToken_HasValue" xml:space="preserve">
+    <value>Avec une valeur</value>
+  </data>
+  <data name="SearchToken_HasNoValue" xml:space="preserve">
+    <value>Sans valeur</value>
+  </data>
+  <data name="SortItemKey_CustomProperty" xml:space="preserve">
+    <value>Propriété personnalisée</value>
+  </data>
+  <data name="DisplayItem_CustomProperties" xml:space="preserve">
+    <value>Propriétés personnalisées</value>
+  </data>
+  <data name="Details_CustomProperties.Text" xml:space="preserve">
+    <value>Propriétés personnalisées</value>
+  </data>
+  <data name="NavMenu_CustomPropertyManager.Text" xml:space="preserve">
+    <value>Gestion des propriétés personnalisées</value>
+  </data>
+  <data name="NavMenu_CustomPropertyManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Créer vos propres propriétés, comme l’auteur ou le prix, pour attribuer des valeurs aux fichiers.</value>
+  </data>
+  <data name="CustomPropertyManager_WindowTitle" xml:space="preserve">
+    <value>Gestion des propriétés personnalisées</value>
+  </data>
+  <data name="CustomPropertyManager_ListTitle.Text" xml:space="preserve">
+    <value>Propriétés</value>
+  </data>
+  <data name="CustomPropertyManager_AddButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ajouter une nouvelle propriété</value>
+  </data>
+  <data name="CustomPropertyManager_FooterHint.Text" xml:space="preserve">
+    <value>Les modifications s’appliquent et sont enregistrées immédiatement.</value>
+  </data>
+  <data name="CustomPropertyManager_EmptyTitle.Text" xml:space="preserve">
+    <value>Aucune propriété personnalisée</value>
+  </data>
+  <data name="CustomPropertyManager_EmptyDescription.Text" xml:space="preserve">
+    <value>Créez les informations que vous voulez associer aux fichiers, comme l’auteur, le prix ou l’usage. Les valeurs se saisissent dans le volet de détails.</value>
+  </data>
+  <data name="CustomPropertyManager_CreateFirst.Text" xml:space="preserve">
+    <value>Créer une propriété</value>
+  </data>
+  <data name="CustomPropertyManager_SelectMessage.Text" xml:space="preserve">
+    <value>Sélectionnez une propriété dans la liste de gauche</value>
+  </data>
+  <data name="CustomPropertyManager_SettingsHeader.Text" xml:space="preserve">
+    <value>Paramètres de la propriété</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Supprimer cette propriété</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteButtonText.Text" xml:space="preserve">
+    <value>Supprimer la propriété</value>
+  </data>
+  <data name="CustomPropertyManager_NameLabel.Text" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="CustomPropertyManager_NameTextBox.PlaceholderText" xml:space="preserve">
+    <value>Entrez le nom de la propriété</value>
+  </data>
+  <data name="CustomPropertyManager_TypeLabel.Text" xml:space="preserve">
+    <value>Type de valeur</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayLabel.Text" xml:space="preserve">
+    <value>Autoriser plusieurs valeurs par fichier</value>
+  </data>
+  <data name="CustomPropertyManager_MinLabel.Text" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="CustomPropertyManager_MaxLabel.Text" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="CustomPropertyManager_LimitTextBox.PlaceholderText" xml:space="preserve">
+    <value>Aucune limite</value>
+  </data>
+  <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
+    <value>Choix</value>
+  </data>
+  <data name="CustomPropertyManager_ChoicesHint.Text" xml:space="preserve">
+    <value>Si vous renommez un choix, les fichiers qui l’utilisent sont aussi mis à jour.</value>
+  </data>
+  <data name="CustomPropertyManager_ChoiceTextBox.PlaceholderText" xml:space="preserve">
+    <value>Entrez le nom du choix</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoice.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Supprimer ce choix</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Supprimer ce choix</value>
+  </data>
+  <data name="CustomPropertyManager_AddChoice.Text" xml:space="preserve">
+    <value>Ajouter un choix</value>
+  </data>
+  <data name="CustomPropertyManager_NewPropertyName" xml:space="preserve">
+    <value>Nouvelle propriété</value>
+  </data>
+  <data name="CustomPropertyManager_NewChoiceName" xml:space="preserve">
+    <value>Nouveau choix</value>
+  </data>
+  <data name="CustomPropertyManager_NameEmptyError" xml:space="preserve">
+    <value>Le nom est vide et n’a donc pas été enregistré</value>
+  </data>
+  <data name="CustomPropertyManager_NameDuplicateError" xml:space="preserve">
+    <value>Ce nom existe déjà et n’a donc pas été enregistré</value>
+  </data>
+  <data name="CustomPropertyManager_RangeNotNumberError" xml:space="preserve">
+    <value>Ce n’est pas un nombre, la plage n’a donc pas été enregistrée</value>
+  </data>
+  <data name="CustomPropertyManager_RangeReversedError" xml:space="preserve">
+    <value>Le minimum est supérieur au maximum, la plage n’a donc pas été enregistrée</value>
+  </data>
+  <data name="CustomPropertyManager_TypeNote" xml:space="preserve">
+    <value>Une fois des valeurs saisies, le type ne peut plus être modifié.</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayNote" xml:space="preserve">
+    <value>Par exemple, un fichier peut avoir à la fois « Fond d’écran » et « Impression ».</value>
+  </data>
+  <data name="CustomPropertyManager_NoUsage" xml:space="preserve">
+    <value>Aucun fichier n’a encore de valeur.</value>
+  </data>
+  <data name="CustomPropertyManager_DeletePropertyConfirmation_Title" xml:space="preserve">
+    <value>Supprimer « {0} » ?</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoiceConfirmation_Title" xml:space="preserve">
+    <value>Supprimer le choix « {0} » ?</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
+    <value>Cette action est irréversible.</value>
+  </data>
+  <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
+    <value>Ajouter une propriété</value>
+  </data>
+  <data name="Details_CustomProperty_CreateNew" xml:space="preserve">
+    <value>Créer une propriété...</value>
+  </data>
+  <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Retire la valeur des fichiers sélectionnés. La propriété elle-même est conservée.</value>
+  </data>
+  <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Retirer la valeur</value>
+  </data>
+  <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
+    <value>Ajouter : {0}...</value>
+  </data>
+  <data name="Details_CustomProperty_MixedPlaceholder" xml:space="preserve">
+    <value>Plusieurs valeurs</value>
+  </data>
+  <data name="Details_CustomProperty_DatePlaceholder" xml:space="preserve">
+    <value>Sélectionnez une date</value>
+  </data>
+  <data name="Details_CustomProperty_SelectPlaceholderFormat" xml:space="preserve">
+    <value>Sélectionner : {0}...</value>
+  </data>
+  <data name="Details_CustomProperty_InputPlaceholderFormat" xml:space="preserve">
+    <value>Saisir : {0}...</value>
+  </data>
+  <data name="Details_CustomProperty_NoValue" xml:space="preserve">
+    <value>Aucune valeur</value>
+  </data>
+  <data name="Details_CustomProperty_NotNumberError" xml:space="preserve">
+    <value>Ce n’est pas un nombre, la valeur n’a donc pas été enregistrée.</value>
+  </data>
+  <data name="Details_CustomProperty_RangeError" xml:space="preserve">
+    <value>En dehors de la plage autorisée ({0}), la valeur n’a donc pas été enregistrée.</value>
+  </data>
+  <data name="Details_CustomProperty_OutOfRangeWarning" xml:space="preserve">
+    <value>En dehors de la plage autorisée ({0}). La valeur est conservée.</value>
+  </data>
+  <data name="Details_CustomProperty_MinOnlyFormat" xml:space="preserve">
+    <value>{0} ou plus</value>
+  </data>
+  <data name="Details_CustomProperty_MaxOnlyFormat" xml:space="preserve">
+    <value>{0} ou moins</value>
+  </data>
+  <data name="CustomPropertyManager_TypeLockedNote_One" xml:space="preserve">
+    <value>{0} fichier a une valeur, le type ne peut donc pas être modifié.</value>
+  </data>
+  <data name="CustomPropertyManager_TypeLockedNote_Other" xml:space="preserve">
+    <value>{0} fichiers ont une valeur, le type ne peut donc pas être modifié.</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayLockedNote_One" xml:space="preserve">
+    <value>{0} fichier a deux valeurs ou plus, cette option ne peut donc pas être désactivée.</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayLockedNote_Other" xml:space="preserve">
+    <value>{0} fichiers ont deux valeurs ou plus, cette option ne peut donc pas être désactivée.</value>
+  </data>
+  <data name="CustomPropertyManager_UsageFormat_One" xml:space="preserve">
+    <value>{0} fichier a une valeur.</value>
+  </data>
+  <data name="CustomPropertyManager_UsageFormat_Other" xml:space="preserve">
+    <value>{0} fichiers ont une valeur.</value>
+  </data>
+  <data name="CustomPropertyManager_DeletePropertyConfirmation_Content_One" xml:space="preserve">
+    <value>La valeur saisie pour {0} fichier sera aussi supprimée. Cette action est irréversible.</value>
+  </data>
+  <data name="CustomPropertyManager_DeletePropertyConfirmation_Content_Other" xml:space="preserve">
+    <value>Les valeurs saisies pour {0} fichiers seront aussi supprimées. Cette action est irréversible.</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoiceConfirmation_Content_One" xml:space="preserve">
+    <value>« {1} » sera retiré de {0} fichier. Les autres choix sont conservés. Cette action est irréversible.</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoiceConfirmation_Content_Other" xml:space="preserve">
+    <value>« {1} » sera retiré de {0} fichiers. Les autres choix sont conservés. Cette action est irréversible.</value>
+  </data>
+  <data name="Details_CustomProperty_AddToFilesPlaceholder_One" xml:space="preserve">
+    <value>Ajouter à {0} fichier...</value>
+  </data>
+  <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
+    <value>Ajouter à {0} fichiers...</value>
+  </data>
 </root>

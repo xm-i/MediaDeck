@@ -150,7 +150,7 @@ flowchart TD
 | `GET /api/folders` | 要認証 | `?path=` 直下フォルダー一覧（単一子フォルダー連続階層の圧縮あり、30 秒キャッシュ） |
 | `GET /api/albums` | 要認証 | 全アルバム一覧（`path`, `count`, `isSmart`） |
 | `GET /api/filters` | 要認証 | 本体保存済みフィルター一覧（`id`, `name`） |
-| `GET /api/sorts` | 要認証 | 本体保存済みソート条件一覧（`id`, `name`、再起動なしで反映） |
+| `GET /api/sorts` | 要認証 | 本体保存済みソート条件一覧（`id`, `name`、再起動なしで反映）。カスタムプロパティを使う条件は、Web ビューアがまだ対応していないため出さない |
 | `GET /api/items/{id}/thumbnail` | 要認証 | `?large=bool`。`image/webp`（以前のバージョンや、WebP を表示できない PC で作ったサムネイルは `image/jpeg`）, `private, max-age=600`, `Last-Modified`（大サイズ未作成時は小サイズへフォールバック） |
 | `GET /api/items/{id}/info` | 要認証 | 詳細情報（`folderPath`, `takenTime`, `modifiedTime`, `camera`, `lens`, `rate`, `tags`） |
 | `GET /api/items/{id}/playback` | 要認証 | 動画の続き再生位置 `{ position }`（`IVideoResumePositionService` 経由で本体と共有） |

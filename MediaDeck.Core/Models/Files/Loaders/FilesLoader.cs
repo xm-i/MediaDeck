@@ -5,7 +5,10 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
+using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files.Calendar;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.Group;
@@ -21,6 +24,7 @@ namespace MediaDeck.Core.Models.Files.Loaders;
 public class FilesLoader : DisposableBase {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
+	private readonly DisplayItemsConfigModel? _displayItemsConfig;
 	protected FilterSelector? FilterSetter {
 		get;
 	}
@@ -59,13 +63,15 @@ public class FilesLoader : DisposableBase {
 		FilterSelector? filterSetter,
 		IMediaItemTypeService mediaItemTypeService,
 		GroupSelector? groupSelector,
-		FolderGroupContentsSelector? folderGroupContentsSelector = null) {
+		FolderGroupContentsSelector? folderGroupContentsSelector = null,
+		DisplayItemsConfigModel? displayItemsConfig = null) {
 		this._dbFactory = dbFactory;
 		this.SortSelector = sortSelector;
 		this.FilterSetter = filterSetter;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this.GroupSelector = groupSelector;
 		this.FolderGroupContentsSelector = folderGroupContentsSelector;
+		this._displayItemsConfig = displayItemsConfig;
 	}
 
 	/// <summary>
@@ -95,11 +101,12 @@ public class FilesLoader : DisposableBase {
 		var conditions = searchConditions.ToArray();
 		var hideFolderGroupContents = await this.ShouldHideFolderGroupContentsAsync(db, conditions, cancellationToken).ConfigureAwait(false);
 		var query = this.BuildQuery(db, conditions, maxMediaItemId, hideFolderGroupContents);
+		var includesCustomProperties = this.ShouldLoadCustomProperties();
 
 		if (loadedIds is { Count: > 0 }) {
 			var ids = await ReadUnloadedIdsAsync(query, loadedIds, take, cancellationToken).ConfigureAwait(false);
-			await foreach (var item in MediaItemListQuery.StreamListItemsByIdAsync(db, ids, cancellationToken).ConfigureAwait(false)) {
-				yield return this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
+			await foreach (var item in MediaItemListQuery.StreamListItemsByIdAsync(db, ids, includesCustomProperties, cancellationToken).ConfigureAwait(false)) {
+				yield return this.CreateModel(item, includesCustomProperties);
 			}
 			yield break;
 		}
@@ -107,8 +114,8 @@ public class FilesLoader : DisposableBase {
 			query = query.Take(take.Value);
 		}
 
-		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, cancellationToken).ConfigureAwait(false)) {
-			yield return this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
+		await foreach (var item in MediaItemListQuery.StreamListItemsAsync(db, query, includesCustomProperties, cancellationToken).ConfigureAwait(false)) {
+			yield return this.CreateModel(item, includesCustomProperties);
 		}
 	}
 
@@ -142,8 +149,9 @@ public class FilesLoader : DisposableBase {
 	public virtual async Task<IMediaItemModel?> GetFileAsync(long mediaItemId, CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 		var query = db.MediaItems.AsNoTracking().Where(x => x.MediaItemId == mediaItemId);
-		var item = await MediaItemListQuery.StreamListItemsAsync(db, query, cancellationToken).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-		return item is null ? null : this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
+		var includesCustomProperties = this.ShouldLoadCustomProperties();
+		var item = await MediaItemListQuery.StreamListItemsAsync(db, query, includesCustomProperties, cancellationToken).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+		return item is null ? null : this.CreateModel(item, includesCustomProperties);
 	}
 
 	/// <summary>
@@ -194,6 +202,28 @@ public class FilesLoader : DisposableBase {
 	public virtual async Task<long?> GetMaxMediaItemIdAsync(CancellationToken cancellationToken = default) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 		return await db.MediaItems.AsNoTracking().MaxAsync(x => (long?)x.MediaItemId, cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// カスタムプロパティの値も読み込むかどうかを判定します。カードやツールチップに出さない設定なら、読み込みを増やさないよう読みません。
+	/// </summary>
+	/// <returns>読み込む場合は <c>true</c></returns>
+	private bool ShouldLoadCustomProperties() {
+		return this._displayItemsConfig is { } config && DisplayItemCatalog.UsesCustomProperties(config);
+	}
+
+	/// <summary>
+	/// 読み込んだレコードから、一覧に出すファイルのモデルを作成します。
+	/// </summary>
+	/// <param name="item">読み込んだレコード</param>
+	/// <param name="includesCustomProperties">カスタムプロパティの値も読み込んだかどうか</param>
+	/// <returns>ファイルのモデル</returns>
+	private IMediaItemModel CreateModel(MediaItem item, bool includesCustomProperties) {
+		var model = this._mediaItemTypeService.CreateMediaItemModelFromRecord(item);
+		if (includesCustomProperties) {
+			model.CustomPropertyValues = CustomPropertyValueQuery.CreateSet(item.MediaItemCustomProperties);
+		}
+		return model;
 	}
 
 	/// <summary>
