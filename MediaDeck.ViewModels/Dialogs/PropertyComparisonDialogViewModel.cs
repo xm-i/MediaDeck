@@ -96,8 +96,10 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 	/// <returns>選択肢の一覧。値を入力するプロパティの場合は空。</returns>
 	private IReadOnlyList<DisplayObject<object>> CreateChoiceItems(MediaItemPropertyDescriptor descriptor) {
 		if (descriptor.InputKind == MediaItemPropertyInputKind.Boolean) {
-			return [.. new[] { true, false }
-				.Select(v => new DisplayObject<object>(SearchConditionDisplayHelper.GetBooleanValueDisplayName(v, this._stringProvider), v))];
+			return [
+				new DisplayObject<object>(SearchConditionDisplayHelper.GetBooleanValueDisplayName(true, this._stringProvider), true),
+				new DisplayObject<object>(SearchConditionDisplayHelper.GetBooleanValueDisplayName(false, this._stringProvider), false),
+			];
 		}
 		if (descriptor.InputKind != MediaItemPropertyInputKind.Enum || !descriptor.ValueType.IsEnum) {
 			return [];
