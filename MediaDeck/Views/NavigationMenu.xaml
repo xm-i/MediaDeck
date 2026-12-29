@@ -107,6 +107,13 @@
 								<FontIcon Glyph="&#xE8EC;" />
 							</MenuFlyoutItem.Icon>
 						</MenuFlyoutItem>
+						<MenuFlyoutItem x:Uid="NavMenu_CustomPropertyManager"
+							Click="NavigationItem_Click"
+							Tag="CustomPropertyManager" >
+							<MenuFlyoutItem.Icon>
+								<FontIcon Glyph="&#xE9E9;" />
+							</MenuFlyoutItem.Icon>
+						</MenuFlyoutItem>
 						<MenuFlyoutItem x:Uid="NavMenu_FolderManager"
 							Click="NavigationItem_Click"
 							Tag="FolderManager" >

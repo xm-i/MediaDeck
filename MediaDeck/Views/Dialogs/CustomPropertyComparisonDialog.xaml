@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+	x:Class="MediaDeck.Views.Dialogs.CustomPropertyComparisonDialog"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
+	mc:Ignorable="d"
+	x:Uid="PropertyComparisonDialog"
+	DefaultButton="Primary">
+
+	<StackPanel Margin="0,8" Spacing="8" MinWidth="320">
+		<TextBlock Text="{x:Bind ViewModel.PropertyNameText}"
+				   FontWeight="SemiBold"
+				   TextWrapping="Wrap" />
+		<ComboBox x:Name="OperatorComboBox"
+				  x:Uid="PropertyComparisonDialog_Operator"
+				  HorizontalAlignment="Stretch"
+				  ItemsSource="{x:Bind ViewModel.OperatorItems}"
+				  SelectedItem="{x:Bind ViewModel.SelectedOperator.Value, Mode=TwoWay}"
+				  DisplayMemberPath="DisplayString"
+				  PreviewKeyDown="ComboBox_PreviewKeyDown" />
+
+		<!-- 比べる値。「値が入っている」などの演算子では使わないため隠す -->
+		<Grid Visibility="{x:Bind ViewModel.NeedsValue.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+			<TextBox x:Name="ValueTextBox"
+					 x:Uid="PropertyComparisonDialog_Value"
+					 IsSpellCheckEnabled="False"
+					 Visibility="{x:Bind ViewModel.IsTextInput, Converter={StaticResource BoolToVisibilityConverter}}"
+					 Text="{x:Bind ViewModel.InputText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+			<CalendarDatePicker x:Name="ValueDatePicker"
+								x:Uid="PropertyComparisonDialog_Date"
+								Visibility="{x:Bind ViewModel.IsDateInput, Converter={StaticResource BoolToVisibilityConverter}}"
+								Date="{x:Bind ViewModel.SelectedDate.Value, Mode=TwoWay}"
+								DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
+								FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}" />
+			<ComboBox x:Name="ValueComboBox"
+					  x:Uid="PropertyComparisonDialog_Value"
+					  HorizontalAlignment="Stretch"
+					  Visibility="{x:Bind ViewModel.IsChoiceInput, Converter={StaticResource BoolToVisibilityConverter}}"
+					  ItemsSource="{x:Bind ViewModel.ChoiceItems}"
+					  SelectedItem="{x:Bind ViewModel.SelectedChoice.Value, Mode=TwoWay}"
+					  DisplayMemberPath="DisplayString"
+					  PreviewKeyDown="ComboBox_PreviewKeyDown" />
+		</Grid>
+
+		<TextBlock x:Name="ErrorText"
+				   Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+				   TextWrapping="Wrap"
+				   Visibility="Collapsed" />
+	</StackPanel>
+</ContentDialog>

@@ -23,5 +23,9 @@ public enum SortItemKey {
 	/// <summary>
 	/// 最終閲覧日時（MediaDeck で最後に開いた日時）
 	/// </summary>
-	LastViewedTime
+	LastViewedTime,
+	/// <summary>
+	/// カスタムプロパティ。どのプロパティかは、並べ替え項目の <c>CustomPropertyId</c> で決める
+	/// </summary>
+	CustomProperty
 }

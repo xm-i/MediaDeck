@@ -38,6 +38,7 @@ public sealed record DetailPaneSection(DetailPaneSectionKind Kind, IReadOnlyList
 			DisplayItemIds.FileName or DisplayItemIds.Rate or DisplayItemIds.FilePath => DetailPaneSectionKind.Heading,
 			DisplayItemIds.Metadata => DetailPaneSectionKind.Metadata,
 			DisplayItemIds.Description => DetailPaneSectionKind.Description,
+			DisplayItemIds.CustomProperties => DetailPaneSectionKind.CustomProperties,
 			_ => DetailPaneSectionKind.Properties,
 		};
 	}

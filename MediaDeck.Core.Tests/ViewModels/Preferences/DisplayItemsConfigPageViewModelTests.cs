@@ -2,6 +2,7 @@ using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.ViewModels.Preferences.Config;
 using MediaDeck.ViewModels.Preferences.Config.DisplayItems;
@@ -15,13 +16,14 @@ namespace MediaDeck.Core.Tests.ViewModels.Preferences;
 /// </summary>
 public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 	private readonly DisplayItemsConfigModel _config = new();
+	private readonly CustomPropertiesManager _customProperties = TestCustomProperties.CreateManager();
 	private readonly DisplayItemsConfigPageViewModel _sut;
 
 	/// <summary>
 	/// <see cref="DisplayItemsConfigPageViewModelTests"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public DisplayItemsConfigPageViewModelTests() {
-		this._sut = new DisplayItemsConfigPageViewModel(this._config, new StubStringProvider());
+		this._sut = new DisplayItemsConfigPageViewModel(this._config, new StubStringProvider(), this._customProperties);
 	}
 
 	/// <summary>

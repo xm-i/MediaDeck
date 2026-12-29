@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 
@@ -36,7 +37,12 @@ public class SearchNavigationHistory : ModelBase {
 	/// <param name="searchConditionManager">このタブの検索条件マネージャー。</param>
 	/// <param name="dispatcher">このタブの検索条件通知ディスパッチャ。</param>
 	/// <param name="tagsManager">タグの削除を知るためのタグマネージャー。</param>
-	public SearchNavigationHistory(SearchConditionManager searchConditionManager, ISearchConditionNotificationDispatcher dispatcher, ITagsManager tagsManager) {
+	/// <param name="customProperties">カスタムプロパティと選択肢の削除を知るための設定。</param>
+	public SearchNavigationHistory(
+		SearchConditionManager searchConditionManager,
+		ISearchConditionNotificationDispatcher dispatcher,
+		ITagsManager tagsManager,
+		CustomPropertiesManager? customProperties = null) {
 		this._searchConditionManager = searchConditionManager;
 		this._dispatcher = dispatcher;
 		this._canGoBack.AddTo(this.CompositeDisposable);
@@ -59,6 +65,11 @@ public class SearchNavigationHistory : ModelBase {
 		// 削除されたタグを指す履歴も書き換える（現在の条件は SearchConditionManager が書き換える）
 		tagsManager.Tags.ObserveRemove()
 			.Subscribe(x => this.RewriteEntries(conditions => TagSearchCondition.RemoveDeletedTag(conditions, x.Value.TagId)))
+			.AddTo(this.CompositeDisposable);
+		// 削除されたカスタムプロパティや選択肢を指す履歴も書き換える（現在の条件は SearchConditionManager が書き換える）
+		customProperties?.Definitions
+			.Skip(1)
+			.Subscribe(_ => this.RewriteEntries(CustomPropertySearchCondition.RemoveUnavailable))
 			.AddTo(this.CompositeDisposable);
 	}
 

@@ -28,7 +28,7 @@
   - `CreateSaveableSnapshot`: 未確定スタブ（`IsConfigured == false`）を除いて正規化します（スマートアルバム保存用）。
 - 入力時（`SearchConditionManagerViewModel`）: 先頭が `-` / `－`（`\uFF0D`）/ `−`（`\u2212`）かつ 2 文字以上の単語は除外条件になります。区切り文字は `,` のほか IME の `、` `､` `，` も受け付けます。
 
-### 1.3 全 10 種の `ISearchCondition` 実装
+### 1.3 全 11 種の `ISearchCondition` 実装
 
 配置: `MediaDeck.Core/Models/Files/SearchConditions/`
 
@@ -43,15 +43,16 @@
 | `CalendarPeriodSearchCondition` | `"calendarperiod"` | 可 | 日付の基準（`CalendarDateBasis`: `TakenTime`, `CreationTime`, `ModifiedTime`, `RegisteredTime`, `LastAccessTime`, `ViewedTime`）と年・月・日で、始まりを含み終わりを含まない範囲を絞り込む。`ViewedTime` は `MediaItemViewHistories` を見て、その期間に 1 回でも開いたファイルを探す。年がない場合は撮影日時のないファイル（`ViewedTime` では開いた記録のないファイル）を探す。カレンダーの「一覧表示」から全 OR 行に追加され、カレンダーに戻ると外れる |
 | `PropertySearchCondition` | `"property"` | 可 | `IsConfigured` 時のみ `MediaItemPropertyCatalog.Find(PropertyName)?.Build(...)` へ委譲 |
 | `MetadataSearchCondition` | `"metadata"` | 可 | `meta.` 条件（2.3 節参照） |
+| `CustomPropertySearchCondition` | `"customProperty"` | 可 | 利用者が作ったプロパティの値で絞り込む（2.4 節参照）。プロパティや選択肢を削除すると `RemoveUnavailable` で現在の条件・履歴・開いていないタブから取り除く。スマートアルバムには残し、何も一致しない条件にする |
 | `OrSeparatorSearchCondition` | `"or"` | 不可 | 行区切りマーカー（`WherePredicate => null`） |
 
 ### 1.4 通知ディスパッチャと履歴
 
 - **`SearchConditionNotificationDispatcher`**（Scoped）: 条件変更・並べ替え・グループ化・フィルター・手動リロードを `SearchRequested` へ統合し、`ThrottleLast(200ms)` でデバウンスします。
 - **`SearchConditionManager`**（Scoped）: `SearchConditions`（`TabStateModel.SearchState.SearchCondition` と同期）と候補一覧を管理。利用者操作は `Committed`、リネーム追従・履歴復元は `Rewritten` を発行します。
-- **`SearchConditionSuggestionRanker`**: 検索欄の候補を、完全一致 → 前方一致 → 途中で一致 → その他（親フォルダのパスや内部名だけの一致）の順に、種類をまたいで並べます。同じ強さの中はタグ → プロパティ → メタデータ → アルバム → フォルダの順、さらに件数の多い順です。出す数はタグ 8 件、アルバム・フォルダ・プロパティは 5 件ずつまで（`prop.` から入力したときはプロパティをすべて出す）。スマートアルバムは、アルバムの条件ではファイルが見つからないため候補にしません。
+- **`SearchConditionSuggestionRanker`**: 検索欄の候補を、完全一致 → 前方一致 → 途中で一致 → その他（親フォルダのパスや内部名だけの一致）の順に、種類をまたいで並べます。同じ強さの中はタグ → カスタムプロパティ → プロパティ → メタデータ → アルバム → フォルダの順、さらに件数の多い順です。出す数はタグ 8 件、アルバム・フォルダ・プロパティは 5 件ずつまで（`prop.` から入力したときはプロパティをすべて出す）。スマートアルバムは、アルバムの条件ではファイルが見つからないため候補にしません。
 - **`RecentSearchConditionHistory`**（Singleton）: 検索欄で使った条件（入力したワードと、候補から選んだ条件）を新しい順に 20 件まで `AppStateModel.RecentSearchConditions` に保存し、すべてのタブで共有します。検索欄に何も入力していないときに、入力先の行にまだない条件を 8 件まで候補に出します。左ペインや詳細ペインから適用した条件は記録しません。
-- **`SearchNavigationHistory`**（Scoped）: タブごとのメモリ内履歴（`MaxEntries = 50`、永続化なし）。ソート・グループ・フィルターは対象外。未確定スタブ含有時や直前と同一条件時は積まず、アルバムパスの変更とタグの削除には追従します。
+- **`SearchNavigationHistory`**（Scoped）: タブごとのメモリ内履歴（`MaxEntries = 50`、永続化なし）。ソート・グループ・フィルターは対象外。未確定スタブ含有時や直前と同一条件時は積まず、アルバムパスの変更と、タグ・カスタムプロパティの削除には追従します。
 
 ---
 
@@ -94,6 +95,24 @@
   2. キー指定＋`Contains` または `Text` 型: `Like(e.Key, ...) && Like(e.Value, ...)`。
   3. キー指定＋数値型: `MetadataValueParser.TryParseNumber` と SQLite カスタム関数 `PARSE_METADATA_NUMBER` で比較（`Equal` は `±1e-9` 許容）。
   4. キー指定＋日時型: `MetadataValueParser.TryParseDate` と `PARSE_METADATA_DATE_TICKS` で比較（時刻なし日付入力は 1 日幅 `[dayStart, nextDayStart)`）。
+
+### 2.4 カスタムプロパティ（利用者が作るプロパティ）
+
+作者や価格のように、利用者が名前と値の種類を決めて、ファイルごとに値を入れるプロパティです。名前は `prop.` のプロパティと重なってもかまいません（ID で区別し、検索の候補では「カスタム」と表示します）。
+
+| テーブル | 主な列 | 内容 |
+| --- | --- | --- |
+| `CustomProperties` | `CustomPropertyId`, `PropertyName`（重複不可）, `ValueType`, `IsArray`, `MinValue`, `MaxValue`, `SortOrder` | プロパティの設定。`ValueType` は `Text` / `Number` / `Date` / `Boolean` / `Choice`。範囲は数値だけで使う |
+| `CustomPropertyChoices` | `CustomPropertyChoiceId`, `CustomPropertyId`, `ChoiceName`, `SortOrder` | 選択肢。ファイルの値は ID で持つため、名前を変えても付け直さなくてよい |
+| `MediaItemCustomProperties` | 主キー（`MediaItemId`, `CustomPropertyId`, `Seq`）, `Value`, `NumberValue`, `CustomPropertyChoiceId` | ファイルごとの値。複数の値を入れるプロパティは `Seq`（入れた順）で行を分ける |
+
+- **値を入れる列**: 文字と日付（`yyyy-MM-dd`）は `Value`、数値と、はい・いいえ（`1` / `0`）は `NumberValue`、選択肢は `CustomPropertyChoiceId` に入れます。数値を文字の列に入れないのは、`10` が `9` より前に並んだり、比較のたびに変換が必要になったりするためです。
+- **`CustomPropertiesManager`**（Singleton）: 設定をメモリに持ち、追加・変更・削除をデータベースへ保存してから `Definitions` に流します。検索の候補・並べ替え・表示する項目の画面は、この通知で更新します。値の種類は値の入ったファイルがある間、`IsArray` のオフは 2 つ以上の値が入ったファイルがある間、変えられません。プロパティを削除すると、値のほかに、並べ替えの条件と表示する項目の設定からも取り除きます。
+- **`CustomPropertyValueEditor`**（Singleton）: 値の読み書きをまとめ、変わったファイルの新しい値を `FileNotifications.CustomPropertiesUpdated` で知らせます。範囲の確認は入力欄で行い、範囲を狭める前に入れた値は残します。
+- **検索（`CustomPropertySearch`）**: 相関サブクエリの `EXISTS` に変換します。複数の値のうち 1 つでも一致すれば一致です。比較方法は、文字が「含む」「等しい」、数値と日付が大小の比較、はい・いいえと選択肢が「等しい」で、どの種類でも「値がある」「値がない」を選べます。索引は（`CustomPropertyId`, `MediaItemId`）と（`CustomPropertyChoiceId`, `MediaItemId`）です。
+- **並べ替え（`CustomPropertySortItem`）**: 複数の値は最初の値、選択肢は設定した並び順で並べます。値のないファイルは、昇順でも降順でも最後になります。
+- **一覧での読み込み**: カードやツールチップに出す設定（`DisplayItemCatalog.UsesCustomProperties`）のときだけ、タグと同じく 500 件ごとに 1 回の別クエリで読みます。出す設定に変えたときは、`MediaContentLibrary` が読み込み済みのファイルの分を読み足します。詳細ペインは選択のたびに `CustomPropertiesDetailModel` が読みます。
+- **まだ対応していない場所**: フィルター、グループ化、統計、LAN 内 Web ビューア。
 
 ---
 
@@ -163,7 +182,7 @@ flowchart LR
 
 - **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 9 種の `IFilterItemObject`（`exists`, `filePath`, `location`, `mediaType`, `rate`, `resolution`, `duration`, `tagFilter`, `folderGroupFilter`）。`TagFilterItemObject` はタグを ID（`TagId`）で持ち、実行時に子孫タグを再展開します。名前（`TagName`）は表示用で、起動時とタグの作成・変更時に `TagsManager` が今のタグの名前に合わせます。
   - **名前だけの設定からの移行（移行期間中）**: v2.0.0 以前はタグを名前だけで保存していたため、`TagId` の無いフィルターには、`TagsManager` が名前からタグを探して ID を付けます。同じ名前のタグが無いものは `TagId` が無いまま残り、`FilterItemFactory` が名前で絞り込みます。名前で読む処理は、移行期間のあとに削除します（[#608](https://github.com/xm-i/MediaDeck/issues/608)）。
-- **ソート（`SortConditions`: `ObservableList<SortObject>`）**: 既定 6 件（`FilePath`, `ModifiedTime`, `Rate`, `UsageCount`, `FileSize`, `Random`）。全 14 種の `SortItemKey`（`FilePath`, `CreationTime`, `ModifiedTime`, `LastAccessTime`, `RegisteredTime`, `FileSize`, `Location`, `Rate`, `Resolution`, `UsageCount`, `Duration`, `Random`, `TakenTime`, `LastViewedTime`）。
+- **ソート（`SortConditions`: `ObservableList<SortObject>`）**: 既定 6 件（`FilePath`, `ModifiedTime`, `Rate`, `UsageCount`, `FileSize`, `Random`）。作り付けの 14 種の `SortItemKey`（`FilePath`, `CreationTime`, `ModifiedTime`, `LastAccessTime`, `RegisteredTime`, `FileSize`, `Location`, `Rate`, `Resolution`, `UsageCount`, `Duration`, `Random`, `TakenTime`, `LastViewedTime`）。カスタムプロパティで並べる項目は `CustomProperty` と `CustomPropertyId` の組で持ちます。
 - **グルーピング（`GroupKeyOrder`: `ObservableList<GroupKey>`）**: 全 12 種（`None`, `CreationTime`, `ModifiedTime`, `RegisteredTime`, `Folder`, `MediaType`, `Rate`, `FileSize`, `Resolution`, `Extension`, `Duration`, `TakenTime`）。`GroupKeyHelper` が SQL の `ApplyGroupOrder` とメモリ上グループ見出し構築のバケット規則を共有します（日付は `CurrentCulture.DateTimeFormat.FirstDayOfWeek` 準拠で今週/先週を分類、ファイルサイズは 100KB～50GB+ の 14 段階、解像度は ～8K+ の 7 段階、再生時間は 1m～24h+ の 13 段階）。
 
 ---
@@ -177,6 +196,7 @@ flowchart LR
 | メタデータキー | `MediaDeck.Core/Services/MetadataKeys/*` |
 | ローダー・クエリ | `MediaDeck.Core/Models/Files/MediaContentLibrary.cs`、`MediaDeck.Core/Models/Files/Loaders/*` |
 | リポジトリ | `MediaDeck.Core/Models/Repositories/*` |
+| カスタムプロパティ | `MediaDeck.Core/Models/CustomProperties/*`、`MediaDeck.ViewModels/CustomProperties/*`、`MediaDeck.ViewModels/Panes/DetailPanes/CustomPropert*.cs` |
 | フィルター・ソート・グループ | `MediaDeck.Core/Models/Files/{Filter,Sort,Group}/*` |
 | DB 規約・UDF・LIKE | `MediaDeck.Composition/Database/{MediaDeckDbContext.cs,SqliteLikePattern.cs,DatabaseQueryLimits.cs}` |
 | パーサー・比較器 | `MediaDeck.Common/Utilities/{DecimalSeparatorNormalizer,DurationText,FileSizeText,SearchTextNormalizer,SqliteNoCaseComparer}.cs` |

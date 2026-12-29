@@ -36,7 +36,9 @@ public static class SearchConditionExtensions {
 	/// <param name="condition">判定する検索条件。</param>
 	/// <returns>設定する前の場合は <see langword="true"/>。</returns>
 	public static bool IsUnconfiguredStub(this ISearchCondition condition) {
-		return condition is PropertySearchCondition { IsConfigured: false } or MetadataSearchCondition { IsConfigured: false };
+		return condition is PropertySearchCondition { IsConfigured: false }
+			or CustomPropertySearchCondition { IsConfigured: false }
+			or MetadataSearchCondition { IsConfigured: false };
 	}
 
 	/// <summary>

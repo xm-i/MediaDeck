@@ -7,15 +7,23 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.Core.Models.Files.Sort;
 
 [Inject(InjectServiceLifetime.Scoped)]
 public class SortSelector : ModelBase {
+	private readonly CustomPropertiesManager? _customProperties;
+
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	public SortSelector(TabStateModel tabState, SearchDefinitionsConfigModel searchDefinitions, ISearchConditionNotificationDispatcher dispatcher) {
+	/// <param name="tabState">タブの状態</param>
+	/// <param name="searchDefinitions">ソート条件の設定</param>
+	/// <param name="dispatcher">検索条件の通知</param>
+	/// <param name="customProperties">カスタムプロパティの設定。省略した場合、カスタムプロパティでの並べ替えは行わない</param>
+	public SortSelector(TabStateModel tabState, SearchDefinitionsConfigModel searchDefinitions, ISearchConditionNotificationDispatcher dispatcher, CustomPropertiesManager? customProperties = null) {
+		this._customProperties = customProperties;
 		this.RegenerateRandomSeed();
 
 		// 設定値初回値読み込み
@@ -129,7 +137,7 @@ public class SortSelector : ModelBase {
 			return reverse ? query.OrderByDescending(x => x.MediaItemId) : query.OrderBy(x => x.MediaItemId);
 		}
 		IOrderedQueryable<MediaItem>? sortedQuery = null;
-		foreach (var si in cond.SortItemObjects.Select(sio => SortItemFactory.Create(sio, this.RandomSeed))) {
+		foreach (var si in this.CreateSortItems(cond)) {
 			if (sortedQuery == null) {
 				sortedQuery = si.ApplySort(query, reverse);
 				continue;
@@ -151,7 +159,7 @@ public class SortSelector : ModelBase {
 			return reverse ? orderedQuery.ThenByDescending(x => x.MediaItemId) : orderedQuery.ThenBy(x => x.MediaItemId);
 		}
 		var sortedQuery = orderedQuery;
-		foreach (var si in cond.SortItemObjects.Select(sio => SortItemFactory.Create(sio, this.RandomSeed))) {
+		foreach (var si in this.CreateSortItems(cond)) {
 			sortedQuery = si.ApplyThenBySort(sortedQuery, reverse);
 		}
 		return sortedQuery;
@@ -171,5 +179,20 @@ public class SortSelector : ModelBase {
 			}
 		}
 		return cond;
+	}
+
+	/// <summary>
+	/// ソート条件から、クエリに適用するソート項目を作成します。見つからないカスタムプロパティの項目は飛ばします。
+	/// </summary>
+	/// <param name="condition">ソート条件</param>
+	/// <returns>ソート項目（優先順位の高い順）</returns>
+	private IEnumerable<ISortItem> CreateSortItems(SortObject condition) {
+		foreach (var item in condition.SortItemObjects) {
+			if (item.SortItemKey != SortItemKey.CustomProperty) {
+				yield return SortItemFactory.Create(item, this.RandomSeed);
+			} else if (this._customProperties?.Find(item.CustomPropertyId) is { } definition) {
+				yield return new CustomPropertySortItem(definition, item.Direction);
+			}
+		}
 	}
 }

@@ -51,6 +51,13 @@ public static class FileNotifications {
 	} = new();
 
 	/// <summary>
+	/// ファイルに入れたカスタムプロパティの値がデータベースへ反映された際の通知ストリーム。変えたファイルの ID と、新しい値すべてを渡す
+	/// </summary>
+	public static Subject<IReadOnlyDictionary<long, CustomPropertyValueSet>> CustomPropertiesUpdated {
+		get;
+	} = new();
+
+	/// <summary>
 	/// バックグラウンドで作り直したサムネイルがデータベースへ反映された際の通知ストリーム
 	/// </summary>
 	public static Subject<MediaItemThumbnail> ThumbnailRegenerated {

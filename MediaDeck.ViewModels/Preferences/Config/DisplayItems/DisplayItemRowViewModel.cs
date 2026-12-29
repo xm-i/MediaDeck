@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Primitives;
 
@@ -15,11 +16,12 @@ public class DisplayItemRowViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="itemId">項目の ID</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
 	/// <param name="isPinned">位置が決まっていて、並べ替えられないかどうか</param>
-	public DisplayItemRowViewModel(string itemId, IStringProvider stringProvider, bool isPinned = false) {
+	public DisplayItemRowViewModel(string itemId, IStringProvider stringProvider, CustomPropertiesManager customProperties, bool isPinned = false) {
 		this.ItemId = itemId;
-		this.Name = DisplayItemCatalog.GetName(itemId, stringProvider);
-		this.IconGlyph = DisplayItemCatalog.GetIconGlyph(itemId);
+		this.Name = DisplayItemCatalog.GetName(itemId, stringProvider, customProperties);
+		this.IconGlyph = DisplayItemCatalog.GetIconGlyph(itemId, customProperties);
 		this.IsPinned = isPinned;
 		this.RemoveToolTip = stringProvider.GetString("DisplayItems_RemoveFormat", this.Name);
 		this.CanMoveUp = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);

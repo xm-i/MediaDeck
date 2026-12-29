@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.ViewModels.ImageComparison;
@@ -35,6 +36,7 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="displayItemsConfig">カードに表示する項目の設定モデル</param>
 	/// <param name="cardItemFormatter">カードに表示する項目の文字列を作るクラス</param>
 	/// <param name="tagsManager">タグマネージャー</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
 	public WrapViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -50,7 +52,8 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 		ThumbnailConfigModel thumbnailConfig,
 		DisplayItemsConfigModel displayItemsConfig,
 		MediaCardItemFormatter cardItemFormatter,
-		ITagsManager tagsManager)
+		ITagsManager tagsManager,
+		CustomPropertiesManager customProperties)
 		: base(ViewerType.Wrap, "Wrap", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
 		this._uiConfig = uiConfig;
 		this._thumbnailConfig = thumbnailConfig;
@@ -58,7 +61,7 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 			.CombineLatest(thumbnailConfig.FitMode, CalculateCardContentWidth)
 			.ToBindableReactiveProperty(CalculateCardContentWidth(this.ItemSize.Value, thumbnailConfig.FitMode.Value))
 			.AddTo(this.CompositeDisposable);
-		this.CardLayout = CreateCardLayoutSource(displayItemsConfig, cardItemFormatter, tagsManager)
+		this.CardLayout = CreateCardLayoutSource(displayItemsConfig, cardItemFormatter, tagsManager, customProperties)
 			.ToBindableReactiveProperty(CreateCardLayout(displayItemsConfig, cardItemFormatter))
 			.AddTo(this.CompositeDisposable);
 	}
@@ -109,13 +112,18 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 	/// </summary>
 	/// <remarks>
 	/// タグは、名前の変更や付け外しをしてもファイルの変更としては通知されない。カードにタグを表示しているときは、
-	/// 並び順が同じでも新しいインスタンスを流し、表示中のカードを更新する。
+	/// 並び順が同じでも新しいインスタンスを流し、表示中のカードを更新する。カスタムプロパティや選択肢の名前の変更も同じ。
 	/// </remarks>
 	/// <param name="displayItemsConfig">カードに表示する項目の設定モデル</param>
 	/// <param name="formatter">項目の文字列を作るクラス</param>
 	/// <param name="tagsManager">タグマネージャー</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
 	/// <returns>カードに表示する項目と並び順</returns>
-	internal static Observable<MediaCardLayout> CreateCardLayoutSource(DisplayItemsConfigModel displayItemsConfig, MediaCardItemFormatter formatter, ITagsManager tagsManager) {
+	internal static Observable<MediaCardLayout> CreateCardLayoutSource(
+		DisplayItemsConfigModel displayItemsConfig,
+		MediaCardItemFormatter formatter,
+		ITagsManager tagsManager,
+		CustomPropertiesManager customProperties) {
 		var settingsChanged = Observable
 			.Merge(
 				displayItemsConfig.OverlayItems.AsUnitObservable(),
@@ -128,7 +136,11 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 				tagsManager.Tags.ObserveRemove().AsUnitObservable())
 			.Select(_ => CreateCardLayout(displayItemsConfig, formatter))
 			.Where(x => x.ShowsTags);
-		return settingsChanged.Merge(tagsChanged);
+		var customPropertiesChanged = customProperties.Definitions
+			.Skip(1)
+			.Select(_ => CreateCardLayout(displayItemsConfig, formatter))
+			.Where(x => x.ShowsCustomProperties);
+		return settingsChanged.Merge(tagsChanged).Merge(customPropertiesChanged);
 	}
 
 	/// <summary>

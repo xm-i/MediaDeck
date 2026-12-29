@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 
@@ -26,15 +27,20 @@ public class RecentSearchConditionHistory : ModelBase {
 	/// </summary>
 	/// <param name="appState">履歴を保存する、アプリ全体の状態。</param>
 	/// <param name="tagsManager">タグの削除を知るためのタグマネージャー。</param>
-	public RecentSearchConditionHistory(AppStateModel appState, ITagsManager tagsManager) {
+	/// <param name="customProperties">カスタムプロパティと選択肢の削除を知るための設定。</param>
+	public RecentSearchConditionHistory(AppStateModel appState, ITagsManager tagsManager, CustomPropertiesManager? customProperties = null) {
 		this._entries = appState.RecentSearchConditions;
 
-		// リネーム・削除されたアルバムと、削除されたタグを指す条件も書き換える
+		// リネーム・削除されたアルバムと、削除されたタグ・カスタムプロパティを指す条件も書き換える
 		AlbumNotifications.AlbumPathChanged
 			.Subscribe(change => AlbumSearchCondition.ApplyAlbumPathChange(this._entries, change.OldPath, change.NewPath))
 			.AddTo(this.CompositeDisposable);
 		tagsManager.Tags.ObserveRemove()
 			.Subscribe(x => TagSearchCondition.RemoveDeletedTag(this._entries, x.Value.TagId))
+			.AddTo(this.CompositeDisposable);
+		customProperties?.Definitions
+			.Skip(1)
+			.Subscribe(_ => CustomPropertySearchCondition.RemoveUnavailable(this._entries))
 			.AddTo(this.CompositeDisposable);
 	}
 

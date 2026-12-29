@@ -5045,4 +5045,221 @@ Switch display language.</value>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>설정을 열어 썸네일 위와 아래, 세부 정보 창, 도구 설명에 표시할 항목과 순서를 고릅니다.</value>
   </data>
+  <!-- カスタムプロパティ -->
+  <data name="CustomPropertyValueType_Text" xml:space="preserve">
+    <value>텍스트</value>
+  </data>
+  <data name="CustomPropertyValueType_Number" xml:space="preserve">
+    <value>숫자</value>
+  </data>
+  <data name="CustomPropertyValueType_Date" xml:space="preserve">
+    <value>날짜</value>
+  </data>
+  <data name="CustomPropertyValueType_Boolean" xml:space="preserve">
+    <value>예/아니요</value>
+  </data>
+  <data name="CustomPropertyValueType_Choice" xml:space="preserve">
+    <value>선택 항목</value>
+  </data>
+  <data name="CustomProperties_MultipleSummaryFormat" xml:space="preserve">
+    <value>{0}, 여러 개</value>
+  </data>
+  <data name="SearchToken_Kind_CustomProperty" xml:space="preserve">
+    <value>사용자 지정</value>
+  </data>
+  <data name="SearchToken_HasValue" xml:space="preserve">
+    <value>값 있음</value>
+  </data>
+  <data name="SearchToken_HasNoValue" xml:space="preserve">
+    <value>값 없음</value>
+  </data>
+  <data name="SortItemKey_CustomProperty" xml:space="preserve">
+    <value>사용자 지정 속성</value>
+  </data>
+  <data name="DisplayItem_CustomProperties" xml:space="preserve">
+    <value>사용자 지정 속성</value>
+  </data>
+  <data name="Details_CustomProperties.Text" xml:space="preserve">
+    <value>사용자 지정 속성</value>
+  </data>
+  <data name="NavMenu_CustomPropertyManager.Text" xml:space="preserve">
+    <value>사용자 지정 속성 관리</value>
+  </data>
+  <data name="NavMenu_CustomPropertyManager.ToolTipService.ToolTip" xml:space="preserve">
+    <value>작성자나 가격처럼 파일에 값을 넣을 수 있는 나만의 속성을 만듭니다.</value>
+  </data>
+  <data name="CustomPropertyManager_WindowTitle" xml:space="preserve">
+    <value>사용자 지정 속성 관리</value>
+  </data>
+  <data name="CustomPropertyManager_ListTitle.Text" xml:space="preserve">
+    <value>속성</value>
+  </data>
+  <data name="CustomPropertyManager_AddButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>새 속성 추가</value>
+  </data>
+  <data name="CustomPropertyManager_FooterHint.Text" xml:space="preserve">
+    <value>변경 내용은 즉시 반영되고 저장됩니다</value>
+  </data>
+  <data name="CustomPropertyManager_EmptyTitle.Text" xml:space="preserve">
+    <value>사용자 지정 속성이 없습니다</value>
+  </data>
+  <data name="CustomPropertyManager_EmptyDescription.Text" xml:space="preserve">
+    <value>작성자, 가격, 용도 등 파일에 붙이고 싶은 항목을 자유롭게 만들 수 있습니다. 값은 세부 정보 창에서 입력합니다.</value>
+  </data>
+  <data name="CustomPropertyManager_CreateFirst.Text" xml:space="preserve">
+    <value>새 속성 만들기</value>
+  </data>
+  <data name="CustomPropertyManager_SelectMessage.Text" xml:space="preserve">
+    <value>왼쪽 목록에서 속성을 선택하세요</value>
+  </data>
+  <data name="CustomPropertyManager_SettingsHeader.Text" xml:space="preserve">
+    <value>속성 설정</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 속성 삭제</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteButtonText.Text" xml:space="preserve">
+    <value>속성 삭제</value>
+  </data>
+  <data name="CustomPropertyManager_NameLabel.Text" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="CustomPropertyManager_NameTextBox.PlaceholderText" xml:space="preserve">
+    <value>속성 이름 입력</value>
+  </data>
+  <data name="CustomPropertyManager_TypeLabel.Text" xml:space="preserve">
+    <value>값 유형</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayLabel.Text" xml:space="preserve">
+    <value>파일 하나에 여러 값 넣기</value>
+  </data>
+  <data name="CustomPropertyManager_MinLabel.Text" xml:space="preserve">
+    <value>최솟값</value>
+  </data>
+  <data name="CustomPropertyManager_MaxLabel.Text" xml:space="preserve">
+    <value>최댓값</value>
+  </data>
+  <data name="CustomPropertyManager_LimitTextBox.PlaceholderText" xml:space="preserve">
+    <value>제한 없음</value>
+  </data>
+  <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
+    <value>~</value>
+  </data>
+  <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
+    <value>선택 항목</value>
+  </data>
+  <data name="CustomPropertyManager_ChoicesHint.Text" xml:space="preserve">
+    <value>이름을 바꾸면 이 항목을 사용하는 파일에도 바로 반영됩니다.</value>
+  </data>
+  <data name="CustomPropertyManager_ChoiceTextBox.PlaceholderText" xml:space="preserve">
+    <value>선택 항목 이름 입력</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoice.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 선택 항목 삭제</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoice.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>이 선택 항목 삭제</value>
+  </data>
+  <data name="CustomPropertyManager_AddChoice.Text" xml:space="preserve">
+    <value>선택 항목 추가</value>
+  </data>
+  <data name="CustomPropertyManager_NewPropertyName" xml:space="preserve">
+    <value>새 속성</value>
+  </data>
+  <data name="CustomPropertyManager_NewChoiceName" xml:space="preserve">
+    <value>새 선택 항목</value>
+  </data>
+  <data name="CustomPropertyManager_NameEmptyError" xml:space="preserve">
+    <value>이름이 비어 있어 저장되지 않았습니다</value>
+  </data>
+  <data name="CustomPropertyManager_NameDuplicateError" xml:space="preserve">
+    <value>같은 이름이 이미 있어 저장되지 않았습니다</value>
+  </data>
+  <data name="CustomPropertyManager_RangeNotNumberError" xml:space="preserve">
+    <value>숫자가 아니어서 범위가 저장되지 않았습니다</value>
+  </data>
+  <data name="CustomPropertyManager_RangeReversedError" xml:space="preserve">
+    <value>최솟값이 최댓값보다 커서 범위가 저장되지 않았습니다</value>
+  </data>
+  <data name="CustomPropertyManager_TypeNote" xml:space="preserve">
+    <value>값을 넣은 후에는 유형을 바꿀 수 없습니다.</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayNote" xml:space="preserve">
+    <value>예를 들어 '배경 화면'과 '인쇄'를 함께 붙일 수 있습니다.</value>
+  </data>
+  <data name="CustomPropertyManager_NoUsage" xml:space="preserve">
+    <value>값이 있는 파일이 아직 없습니다.</value>
+  </data>
+  <data name="CustomPropertyManager_DeletePropertyConfirmation_Title" xml:space="preserve">
+    <value>'{0}'을(를) 삭제할까요?</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoiceConfirmation_Title" xml:space="preserve">
+    <value>선택 항목 '{0}'을(를) 삭제할까요?</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
+    <value>이 작업은 되돌릴 수 없습니다.</value>
+  </data>
+  <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
+    <value>속성 추가</value>
+  </data>
+  <data name="Details_CustomProperty_CreateNew" xml:space="preserve">
+    <value>새 속성 만들기...</value>
+  </data>
+  <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
+    <value>선택한 파일에서 값을 제거합니다. 속성 자체는 남습니다.</value>
+  </data>
+  <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>값 제거</value>
+  </data>
+  <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
+    <value>{0} 추가...</value>
+  </data>
+  <data name="Details_CustomProperty_MixedPlaceholder" xml:space="preserve">
+    <value>여러 값</value>
+  </data>
+  <data name="Details_CustomProperty_DatePlaceholder" xml:space="preserve">
+    <value>날짜 선택</value>
+  </data>
+  <data name="Details_CustomProperty_SelectPlaceholderFormat" xml:space="preserve">
+    <value>{0} 선택...</value>
+  </data>
+  <data name="Details_CustomProperty_InputPlaceholderFormat" xml:space="preserve">
+    <value>{0} 입력...</value>
+  </data>
+  <data name="Details_CustomProperty_NoValue" xml:space="preserve">
+    <value>값 없음</value>
+  </data>
+  <data name="Details_CustomProperty_NotNumberError" xml:space="preserve">
+    <value>숫자가 아니어서 저장되지 않았습니다.</value>
+  </data>
+  <data name="Details_CustomProperty_RangeError" xml:space="preserve">
+    <value>허용 범위({0})를 벗어나 저장되지 않았습니다.</value>
+  </data>
+  <data name="Details_CustomProperty_OutOfRangeWarning" xml:space="preserve">
+    <value>허용 범위({0})를 벗어났습니다. 값은 남아 있습니다.</value>
+  </data>
+  <data name="Details_CustomProperty_MinOnlyFormat" xml:space="preserve">
+    <value>{0} 이상</value>
+  </data>
+  <data name="Details_CustomProperty_MaxOnlyFormat" xml:space="preserve">
+    <value>{0} 이하</value>
+  </data>
+  <data name="CustomPropertyManager_TypeLockedNote_Other" xml:space="preserve">
+    <value>파일 {0}개에 값이 있어 유형을 바꿀 수 없습니다.</value>
+  </data>
+  <data name="CustomPropertyManager_IsArrayLockedNote_Other" xml:space="preserve">
+    <value>값이 두 개 이상인 파일이 {0}개 있어 끌 수 없습니다.</value>
+  </data>
+  <data name="CustomPropertyManager_UsageFormat_Other" xml:space="preserve">
+    <value>파일 {0}개에 값이 있습니다.</value>
+  </data>
+  <data name="CustomPropertyManager_DeletePropertyConfirmation_Content_Other" xml:space="preserve">
+    <value>파일 {0}개에 넣은 값도 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</value>
+  </data>
+  <data name="CustomPropertyManager_DeleteChoiceConfirmation_Content_Other" xml:space="preserve">
+    <value>파일 {0}개에서 '{1}'이(가) 제거됩니다. 다른 선택 항목은 남습니다. 이 작업은 되돌릴 수 없습니다.</value>
+  </data>
+  <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
+    <value>파일 {0}개에 추가...</value>
+  </data>
 </root>

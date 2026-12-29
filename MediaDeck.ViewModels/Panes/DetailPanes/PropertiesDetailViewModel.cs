@@ -34,6 +34,13 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	private string _savedDescription = string.Empty;
 
 	/// <summary>
+	/// カスタムプロパティの欄
+	/// </summary>
+	public CustomPropertiesDetailViewModel CustomProperties {
+		get;
+	}
+
+	/// <summary>
 	/// 対象ファイル群
 	/// </summary>
 	public BindableReactiveProperty<IMediaItemModel[]?> TargetFiles {
@@ -209,14 +216,17 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="favoriteToggle">お気に入りを切り替える操作の ViewModel</param>
 	/// <param name="displayItemsConfig">表示する項目の設定モデル</param>
+	/// <param name="customProperties">カスタムプロパティの欄の ViewModel</param>
 	public PropertiesDetailViewModel(
 		PropertiesDetailModel model,
 		IClipboardService clipboardService,
 		FileReanalyzer fileReanalyzer,
 		IStringProvider stringProvider,
 		FavoriteToggleViewModel favoriteToggle,
-		DisplayItemsConfigModel displayItemsConfig) {
+		DisplayItemsConfigModel displayItemsConfig,
+		CustomPropertiesDetailViewModel customProperties) {
 		this._model = model.AddTo(this.CompositeDisposable);
+		this.CustomProperties = customProperties.AddTo(this.CompositeDisposable);
 		this._fileReanalyzer = fileReanalyzer;
 		this._stringProvider = stringProvider;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
@@ -425,6 +435,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			this.CommitDescriptionEdit();
 		}
 		this._descriptionTarget = target;
+		this.CustomProperties.SetTargetFiles(files);
 		this._model.Refresh(files);
 		// 説明文が前のファイルと同じ場合は変更が通知されないため、通知を待たずに表示する
 		this.ShowDescription();
@@ -448,6 +459,14 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	private bool HasUnsavedDescription() {
 		return this._descriptionTarget is not null
 			&& (this.Description.Value ?? string.Empty).ReplaceLineEndings() != this._savedDescription.ReplaceLineEndings();
+	}
+
+	/// <summary>
+	/// 入力欄の編集をすべて確定します。保存していない入力があれば、表示しているファイルに保存します。
+	/// </summary>
+	public void CommitEdits() {
+		this.CommitDescriptionEdit();
+		this.CustomProperties.CommitEdits();
 	}
 
 	/// <summary>

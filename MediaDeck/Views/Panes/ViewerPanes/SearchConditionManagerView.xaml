@@ -73,7 +73,7 @@
 											Foreground="{ThemeResource SystemFillColorCriticalBrush}"
 											VerticalAlignment="Center"
 											Visibility="{x:Bind IsExcluded}" />
-										<TextBlock Text="{x:Bind KindName}"
+										<TextBlock Text="{x:Bind KindName.Value, Mode=OneWay}"
 											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 											VerticalAlignment="Center" />
 										<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
@@ -110,7 +110,7 @@
 												Foreground="{ThemeResource SystemFillColorCriticalBrush}"
 												VerticalAlignment="Center"
 												Visibility="{x:Bind IsExcluded}" />
-											<TextBlock Text="{x:Bind KindName}"
+											<TextBlock Text="{x:Bind KindName.Value, Mode=OneWay}"
 												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 												VerticalAlignment="Center" />
 										</StackPanel>

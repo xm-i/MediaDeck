@@ -34,7 +34,7 @@ public sealed class MediaCardItemFormatterTests : IDisposable {
 			.Returns((string key, object?[] args) => key == "SearchToken_ToolTipFormat" ? $"{args[0]}: {args[1]}" : $"{key}({string.Join('|', args)})");
 		stringProvider.Setup(x => x.GetPluralString(It.IsAny<string>(), It.IsAny<long>(), It.IsAny<object?[]>()))
 			.Returns((string key, long count, object?[] _) => $"{key}({count})");
-		this._sut = new MediaCardItemFormatter(stringProvider.Object);
+		this._sut = new MediaCardItemFormatter(stringProvider.Object, TestCustomProperties.CreateManager());
 	}
 
 	/// <summary>

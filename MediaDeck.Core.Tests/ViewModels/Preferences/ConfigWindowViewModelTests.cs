@@ -136,7 +136,8 @@ public sealed class ConfigWindowViewModelTests : IDisposable {
 			Increment(creationCounts, ConfigPageKind.DisplayItems);
 			return new DisplayItemsConfigPageViewModel(
 				sp.GetRequiredService<DisplayItemsConfigModel>(),
-				sp.GetRequiredService<IStringProvider>());
+				sp.GetRequiredService<IStringProvider>(),
+				TestCustomProperties.CreateManager());
 		});
 		services.AddTransient(sp => {
 			Increment(creationCounts, ConfigPageKind.Language);

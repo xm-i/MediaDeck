@@ -30,7 +30,8 @@ public sealed class SortQueryTests : IDisposable {
 	/// </summary>
 	public static TheoryData<SortItemKey> SortKeys {
 		get {
-			return [.. Enum.GetValues<SortItemKey>().Where(x => x != SortItemKey.Random)];
+			// カスタムプロパティは、どのプロパティで並べるかも指定するため、CustomPropertySortTests で確かめる
+			return [.. Enum.GetValues<SortItemKey>().Where(x => x is not (SortItemKey.Random or SortItemKey.CustomProperty))];
 		}
 	}
 

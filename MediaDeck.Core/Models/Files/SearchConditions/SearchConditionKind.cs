@@ -20,6 +20,8 @@ public enum SearchConditionKind {
 	CalendarPeriod,
 	/// <summary>プロパティ比較</summary>
 	Property,
+	/// <summary>カスタムプロパティ</summary>
+	CustomProperty,
 	/// <summary>メタデータ</summary>
 	Metadata,
 	/// <summary>その他</summary>

@@ -3,6 +3,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Composition.Tables.Metadata;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.Core.Models.Files.Loaders;
 
@@ -35,9 +36,14 @@ internal static class MediaItemListQuery {
 	/// </summary>
 	/// <param name="db">クエリを作ったデータベースコンテキスト</param>
 	/// <param name="query">絞り込みと並び替えを適用したクエリ</param>
+	/// <param name="includesCustomProperties">カスタムプロパティの値も読み込むかどうか。読み込まない場合、<see cref="MediaItem.MediaItemCustomProperties"/> は使えない</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>一覧用のメディアアイテム</returns>
-	public static async IAsyncEnumerable<MediaItem> StreamListItemsAsync(MediaDeckDbContext db, IQueryable<MediaItem> query, [EnumeratorCancellation] CancellationToken cancellationToken) {
+	public static async IAsyncEnumerable<MediaItem> StreamListItemsAsync(
+		MediaDeckDbContext db,
+		IQueryable<MediaItem> query,
+		bool includesCustomProperties,
+		[EnumeratorCancellation] CancellationToken cancellationToken) {
 		var rows = query
 			.Select(m => new {
 				Item = new MediaItem {
@@ -89,9 +95,16 @@ internal static class MediaItemListQuery {
 
 		// タグまで同じクエリで読むと、絞り込みと並び替えがタグのぶんも繰り返されるため、読み込んだファイルの ID で別に読む
 		await foreach (var batch in rows.AsAsyncEnumerable().Chunk(TagBatchSize).WithCancellation(cancellationToken).ConfigureAwait(false)) {
-			var tags = await ReadTagsAsync(db, [.. batch.Select(x => x.Item.MediaItemId)], cancellationToken).ConfigureAwait(false);
+			var ids = batch.Select(x => x.Item.MediaItemId).ToArray();
+			var tags = await ReadTagsAsync(db, ids, cancellationToken).ConfigureAwait(false);
+			var customProperties = includesCustomProperties
+				? await CustomPropertyValueQuery.ReadRowsAsync(db, ids, cancellationToken).ConfigureAwait(false)
+				: null;
 			foreach (var row in batch) {
 				row.Item.MediaItemTags = [.. tags[row.Item.MediaItemId]];
+				if (customProperties is not null) {
+					row.Item.MediaItemCustomProperties = [.. customProperties[row.Item.MediaItemId]];
+				}
 				if (row.PageCount is { } pageCount) {
 					row.Item.Metadata = new MediaMetadata { Entries = [new() { Key = PageCountKey, Value = pageCount }] };
 				}
@@ -105,13 +118,18 @@ internal static class MediaItemListQuery {
 	/// </summary>
 	/// <param name="db">DB コンテキスト</param>
 	/// <param name="mediaItemIds">メディアアイテムの ID</param>
+	/// <param name="includesCustomProperties">カスタムプロパティの値も読み込むかどうか</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>一覧の表示に必要な列だけを持つエンティティの列</returns>
-	public static async IAsyncEnumerable<MediaItem> StreamListItemsByIdAsync(MediaDeckDbContext db, IReadOnlyList<long> mediaItemIds, [EnumeratorCancellation] CancellationToken cancellationToken) {
+	public static async IAsyncEnumerable<MediaItem> StreamListItemsByIdAsync(
+		MediaDeckDbContext db,
+		IReadOnlyList<long> mediaItemIds,
+		bool includesCustomProperties,
+		[EnumeratorCancellation] CancellationToken cancellationToken) {
 		foreach (var chunk in mediaItemIds.Chunk(DatabaseQueryLimits.IdChunkSize)) {
 			var items = new Dictionary<long, MediaItem>(chunk.Length);
 			var query = db.MediaItems.AsNoTracking().Where(x => chunk.Contains(x.MediaItemId));
-			await foreach (var item in StreamListItemsAsync(db, query, cancellationToken).ConfigureAwait(false)) {
+			await foreach (var item in StreamListItemsAsync(db, query, includesCustomProperties, cancellationToken).ConfigureAwait(false)) {
 				items.Add(item.MediaItemId, item);
 			}
 			foreach (var id in chunk) {

@@ -258,10 +258,10 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// まだ保存していない入力（説明文）の保存を始めます。
+	/// まだ保存していない入力（説明文とカスタムプロパティ）の保存を始めます。
 	/// </summary>
 	public void SavePendingEdits() {
-		this.DetailSelectorViewModel.PropertiesViewModel.CommitDescriptionEdit();
+		this.DetailSelectorViewModel.PropertiesViewModel.CommitEdits();
 	}
 
 	/// <summary>

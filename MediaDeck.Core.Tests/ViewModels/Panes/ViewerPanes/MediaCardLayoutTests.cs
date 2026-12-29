@@ -2,6 +2,7 @@ using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Moq;
@@ -22,6 +23,8 @@ public sealed class MediaCardLayoutTests : IDisposable {
 	private readonly List<MediaCardLayout> _layouts = [];
 	private readonly IDisposable _subscription;
 
+	private readonly CustomPropertiesManager _customProperties = TestCustomProperties.CreateManager();
+
 	/// <summary>
 	/// <see cref="MediaCardLayoutTests"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -31,7 +34,7 @@ public sealed class MediaCardLayoutTests : IDisposable {
 		tagsManager.SetupGet(x => x.TagChanged).Returns(this._tagChanged);
 		tagsManager.SetupGet(x => x.UsageCountChanged).Returns(this._usageCountChanged);
 		this._subscription = WrapViewerViewModel
-			.CreateCardLayoutSource(this._config, new MediaCardItemFormatter(new StubStringProvider()), tagsManager.Object)
+			.CreateCardLayoutSource(this._config, new MediaCardItemFormatter(new StubStringProvider(), this._customProperties), tagsManager.Object, this._customProperties)
 			.Subscribe(this._layouts.Add);
 		this._layouts.Clear();
 	}

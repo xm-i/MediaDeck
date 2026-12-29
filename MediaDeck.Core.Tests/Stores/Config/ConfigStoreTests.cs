@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
@@ -437,6 +438,31 @@ public sealed class ConfigStoreTests : IDisposable {
 		var durationItem = reloadedFilter.FilterItemObjects.ShouldHaveSingleItem().ShouldBeOfType<DurationFilterItemObject>();
 		durationItem.MinSeconds.ShouldBe(60d);
 		durationItem.MaxSeconds.ShouldBe(600d);
+	}
+
+	/// <summary>
+	/// カスタムプロパティを使うソート条件と表示する項目が JSON へ保存・復元でき、使っていない条件の ID は空のままになることを検証します。
+	/// </summary>
+	[Fact]
+	public void SaveAndLoad_WithCustomProperty_RoundTripsCorrectly() {
+		using var serviceProvider = CreateConfigStoreTestServices().BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+		Guid conditionId;
+
+		using (var store = new TestableConfigStore(serviceProvider, pathProvider)) {
+			var sort = store.Config.SearchDefinitions.AddSortCondition();
+			sort.AddSortItemObject(SortItemKey.CustomProperty, ListSortDirection.Descending, 12);
+			sort.AddSortItemObject(SortItemKey.Rate, ListSortDirection.Ascending);
+			conditionId = sort.Id;
+			store.Config.DisplayItemsConfig.ToolTipItems.Value = [new(DisplayItemIds.CreateCustomPropertyItemId(12))];
+			store.Save();
+		}
+
+		using var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider);
+		reloadedStore.Config.SearchDefinitions.SortConditions.Single(x => x.Id == conditionId).SortItemObjects
+			.Select(x => (x.SortItemKey, x.Direction, x.CustomPropertyId))
+			.ShouldBe([(SortItemKey.CustomProperty, ListSortDirection.Descending, 12), (SortItemKey.Rate, ListSortDirection.Ascending, null)]);
+		reloadedStore.Config.DisplayItemsConfig.ToolTipItems.Value.ShouldNotBeNull().ShouldHaveSingleItem().Item.ShouldBe("CustomProperty:12");
 	}
 
 	/// <summary>

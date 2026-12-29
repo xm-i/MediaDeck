@@ -313,6 +313,16 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// カスタムプロパティの値リスト
+	/// </summary>
+	public virtual ICollection<MediaItemCustomProperty> MediaItemCustomProperties {
+		get {
+			return field ?? throw new InvalidOperationException();
+		}
+		set;
+	}
+
+	/// <summary>
 	/// 閲覧履歴リスト
 	/// </summary>
 	public virtual ICollection<MediaItemViewHistory> ViewHistories {

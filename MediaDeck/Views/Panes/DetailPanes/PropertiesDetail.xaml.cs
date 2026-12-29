@@ -106,6 +106,9 @@ public sealed partial class PropertiesDetail {
 						.AddTo(disposables);
 					this.SectionsPanel.Children.Add(tiles);
 					break;
+				case DetailPaneSectionKind.CustomProperties:
+					this.SectionsPanel.Children.Add(this.CustomPropertiesBlock);
+					break;
 				case DetailPaneSectionKind.Metadata:
 					this.SectionsPanel.Children.Add(this.MetadataBlock);
 					break;
@@ -180,7 +183,7 @@ public sealed partial class PropertiesDetail {
 	protected override void OnViewModelChanged(PropertiesDetailViewModel? oldViewModel, PropertiesDetailViewModel? newViewModel) {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
 		// 入力したまま別のタブへ切り替わった場合は、切り替わる前のタブのファイルに保存する
-		oldViewModel?.CommitDescriptionEdit();
+		oldViewModel?.CommitEdits();
 		if (this.IsLoaded) {
 			this.SubscribeSections(newViewModel);
 		}

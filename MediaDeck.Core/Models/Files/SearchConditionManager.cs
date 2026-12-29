@@ -4,6 +4,7 @@ using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Repositories;
 
@@ -15,6 +16,7 @@ public class SearchConditionManager : ModelBase {
 	private readonly FolderRepository _folderRepository;
 	private readonly AlbumRepository _albumRepository;
 	private readonly RecentSearchConditionHistory _recentConditions;
+	private readonly CustomPropertiesManager? _customProperties;
 
 	/// <summary>
 	/// 最近使った条件を候補に出す数の上限
@@ -42,17 +44,20 @@ public class SearchConditionManager : ModelBase {
 	/// <param name="albumRepository">アルバムの候補の取得元。</param>
 	/// <param name="recentConditions">検索欄で最近使った条件の履歴。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
+	/// <param name="customProperties">カスタムプロパティの候補の取得元。省略した場合、カスタムプロパティは候補に出さない。</param>
 	public SearchConditionManager(
 		ISearchConditionNotificationDispatcher dispatcher,
 		ITagsManager tagsManager,
 		FolderRepository folderRepository,
 		AlbumRepository albumRepository,
 		RecentSearchConditionHistory recentConditions,
-		TabStateModel tabState) {
+		TabStateModel tabState,
+		CustomPropertiesManager? customProperties = null) {
 		this._tagsManager = tagsManager;
 		this._folderRepository = folderRepository;
 		this._albumRepository = albumRepository;
 		this._recentConditions = recentConditions;
+		this._customProperties = customProperties;
 
 		this._committed.AddTo(this.CompositeDisposable);
 		this._rewritten.AddTo(this.CompositeDisposable);
@@ -71,8 +76,10 @@ public class SearchConditionManager : ModelBase {
 			this._rewritten.OnNext(Unit.Default);
 		}).AddTo(this.CompositeDisposable);
 
-		// タブ状態の初期値を SearchConditions に復元する。タブを開いていない間に削除されたタグの条件は含めない
-		this.SearchConditions.AddRange(tabState.SearchState.SearchCondition.Where(x => x is not TagSearchCondition { TagName: null }).ToArray());
+		// タブ状態の初期値を SearchConditions に復元する。タブを開いていない間に削除されたタグやカスタムプロパティの条件は含めない
+		this.SearchConditions.AddRange(tabState.SearchState.SearchCondition
+			.Where(x => x is not TagSearchCondition { TagName: null } && !CustomPropertySearchCondition.IsUnavailable(x))
+			.ToArray());
 		SearchConditionRows.Normalize(this.SearchConditions);
 
 		// SearchConditions の変更をタブ状態に同期する
@@ -94,6 +101,17 @@ public class SearchConditionManager : ModelBase {
 		this._tagsManager.Tags.ObserveRemove()
 			.Where(x => this.SearchConditions.OfType<TagSearchCondition>().Any(c => c.TagId == x.Value.TagId))
 			.Subscribe(x => dispatcher.RewriteRequest.OnNext(list => TagSearchCondition.RemoveDeletedTag(list, x.Value.TagId)))
+			.AddTo(this.CompositeDisposable);
+
+		// カスタムプロパティの変更を候補に反映し、削除されたカスタムプロパティや選択肢の条件を取り除いて検索し直す
+		this._customProperties?.Definitions
+			.Skip(1)
+			.Subscribe(_ => {
+				this.UpdateCandidates();
+				if (this.SearchConditions.Any(CustomPropertySearchCondition.IsUnavailable)) {
+					dispatcher.RewriteRequest.OnNext(CustomPropertySearchCondition.RemoveUnavailable);
+				}
+			})
 			.AddTo(this.CompositeDisposable);
 
 		this._folderRepository.RootFolder
@@ -189,6 +207,7 @@ public class SearchConditionManager : ModelBase {
 	private bool IsAvailable(ISearchCondition condition) {
 		return condition switch {
 			TagSearchCondition tag => tag.TagName != null,
+			CustomPropertySearchCondition customProperty => customProperty.IsAvailable(),
 			FolderSearchCondition folder => this._folderFileCounts.Count == 0 || this._folderFileCounts.ContainsKey(folder.FolderPath),
 			_ => true,
 		};
@@ -244,6 +263,11 @@ public class SearchConditionManager : ModelBase {
 		foreach (var album in this._albumRepository.GetAllAlbums().Where(x => x.IsNotSmart)) {
 			this._albumFileCounts[album.AlbumPath] = album.FileCount;
 			candidates.Add(new AlbumSearchCondition { AlbumPath = album.AlbumPath, IncludeSubAlbums = true });
+		}
+
+		// カスタムプロパティの prop. サジェストスタブを登録する
+		if (this._customProperties is { } customProperties) {
+			candidates.AddRange(customProperties.Definitions.CurrentValue.Select(x => new CustomPropertySearchCondition(customProperties) { CustomPropertyId = x.Id }));
 		}
 
 		// MediaItem の各プロパティに対する prop. サジェストスタブを登録する

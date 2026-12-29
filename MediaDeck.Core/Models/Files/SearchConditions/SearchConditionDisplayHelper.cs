@@ -5,6 +5,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables.Metadata;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Calendar;
 using MediaDeck.Core.Models.Maps;
 
@@ -33,6 +34,7 @@ public static class SearchConditionDisplayHelper {
 			GeoBoundsSearchCondition bounds => FormatGeoBounds(bounds, stringProvider),
 			CalendarPeriodSearchCondition period => FormatCalendarPeriod(period, stringProvider),
 			PropertySearchCondition property => FormatProperty(property, stringProvider),
+			CustomPropertySearchCondition customProperty => FormatCustomProperty(customProperty, stringProvider),
 			MetadataSearchCondition metadata => FormatMetadata(metadata, stringProvider),
 			_ => new(SearchConditionKind.Other, string.Empty, condition.DisplayText, condition.DisplayText, string.Empty, false),
 		};
@@ -230,6 +232,49 @@ public static class SearchConditionDisplayHelper {
 			? stringProvider.GetString("SearchToken_ContainsFormat", value)
 			: $"{OperatorToSymbol(property.Operator)} {value}";
 		return new(SearchConditionKind.Property, name, comparison, $"{name} {comparison}", string.Empty, false);
+	}
+
+	/// <summary>
+	/// カスタムプロパティ検索条件の表示情報を生成します。
+	/// </summary>
+	/// <param name="condition">カスタムプロパティ検索条件。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示情報。</returns>
+	private static SearchConditionDisplay FormatCustomProperty(CustomPropertySearchCondition condition, IStringProvider stringProvider) {
+		var definition = condition.FindDefinition();
+		var name = definition?.Name ?? $"#{condition.CustomPropertyId}";
+		if (!condition.IsConfigured) {
+			// サジェストに出す未確定のスタブ: 「カスタム」＋プロパティ名。作り付けのプロパティと同じ名前でも見分けられる
+			var kind = stringProvider.GetString("SearchToken_Kind_CustomProperty");
+			return new(SearchConditionKind.CustomProperty, kind, name, Join(stringProvider, kind, name), string.Empty, false);
+		}
+		var comparison = condition.Operator switch {
+			CustomPropertySearchOperator.HasValue => stringProvider.GetString("SearchToken_HasValue"),
+			CustomPropertySearchOperator.HasNoValue => stringProvider.GetString("SearchToken_HasNoValue"),
+			_ => FormatCustomPropertyComparison(condition, definition, stringProvider),
+		};
+		return new(SearchConditionKind.CustomProperty, name, comparison, $"{name} {comparison}", string.Empty, false);
+	}
+
+	/// <summary>
+	/// カスタムプロパティの演算子と比べる値の表示文字列を生成します。
+	/// </summary>
+	/// <param name="condition">カスタムプロパティ検索条件。</param>
+	/// <param name="definition">カスタムプロパティの設定。削除されている場合は <see langword="null"/>。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示文字列。</returns>
+	private static string FormatCustomPropertyComparison(CustomPropertySearchCondition condition, CustomPropertyDefinition? definition, IStringProvider stringProvider) {
+		var value = definition is not null && CustomPropertySearch.Deserialize(definition, condition.Value) is { } parsed
+			? CustomPropertyValueText.Format(definition, parsed, stringProvider)
+			: condition.Value;
+		return condition.Operator switch {
+			CustomPropertySearchOperator.Contains => stringProvider.GetString("SearchToken_ContainsFormat", value),
+			CustomPropertySearchOperator.GreaterThan => $"> {value}",
+			CustomPropertySearchOperator.GreaterThanOrEqual => $"≥ {value}",
+			CustomPropertySearchOperator.LessThanOrEqual => $"≤ {value}",
+			CustomPropertySearchOperator.LessThan => $"< {value}",
+			_ => $"= {value}",
+		};
 	}
 
 	/// <summary>

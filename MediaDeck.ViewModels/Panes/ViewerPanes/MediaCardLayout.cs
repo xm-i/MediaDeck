@@ -38,4 +38,11 @@ public sealed class MediaCardLayout(IReadOnlyList<OverlayItemPlacement> overlayI
 	public bool ShowsTags {
 		get;
 	} = infoRows.Any(x => x.Contains(DisplayItemIds.Tags));
+
+	/// <summary>
+	/// カスタムプロパティを表示するかどうか
+	/// </summary>
+	public bool ShowsCustomProperties {
+		get;
+	} = overlayItems.Select(x => x.Item).Concat(infoRows.SelectMany(x => x)).Any(x => DisplayItemIds.GetCustomPropertyId(x) is not null);
 }

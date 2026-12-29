@@ -2,6 +2,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Primitives;
 
@@ -19,12 +20,15 @@ public class OverlayPlaceViewModel : DisplayItemPlaceViewModel {
 	/// </summary>
 	/// <param name="config">表示する項目の設定モデル</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public OverlayPlaceViewModel(DisplayItemsConfigModel config, IStringProvider stringProvider) : base(
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	public OverlayPlaceViewModel(DisplayItemsConfigModel config, IStringProvider stringProvider, CustomPropertiesManager customProperties) : base(
 		stringProvider.GetString("DisplayItems_Overlay_Name"),
 		stringProvider.GetString("DisplayItems_Overlay_Hint"),
 		stringProvider.GetString("DisplayItems_Overlay_Note"),
 		DisplayItemCatalog.OverlayItems,
-		stringProvider) {
+		allowsCustomProperties: true,
+		stringProvider,
+		customProperties) {
 		this._config = config;
 		this._cornerOptions = [
 			new(stringProvider.GetString("DisplayItems_Corner_TopLeft"), OverlayCorner.TopLeft),
@@ -76,7 +80,7 @@ public class OverlayPlaceViewModel : DisplayItemPlaceViewModel {
 	/// <param name="placement">重ねる項目と位置</param>
 	/// <returns>重ねる項目の行</returns>
 	private DisplayItemRowViewModel CreateRow(OverlayItemPlacement placement) {
-		var row = new DisplayItemRowViewModel(placement.Item, this.StringProvider) { CornerOptions = this._cornerOptions };
+		var row = new DisplayItemRowViewModel(placement.Item, this.StringProvider, this.CustomProperties) { CornerOptions = this._cornerOptions };
 		row.SelectedCorner.Value = this._cornerOptions.First(x => x.Value == placement.Corner);
 		row.SelectedCorner
 			.Skip(1)

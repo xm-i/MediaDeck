@@ -26,9 +26,9 @@ public sealed class DisplayItemCatalogTests {
 	/// </summary>
 	[Fact]
 	public void AllItems_HaveNameAndIconAndPlace() {
-		_allItemIds.Length.ShouldBe(22);
-		_allItemIds.Distinct().Count().ShouldBe(22);
-		_allItemIds.Select(x => DisplayItemCatalog.GetName(x, new StubStringProvider())).Distinct().Count().ShouldBe(22);
+		_allItemIds.Length.ShouldBe(23);
+		_allItemIds.Distinct().Count().ShouldBe(23);
+		_allItemIds.Select(x => DisplayItemCatalog.GetName(x, new StubStringProvider())).Distinct().Count().ShouldBe(23);
 		_allItemIds.ShouldAllBe(x => DisplayItemCatalog.GetIconGlyph(x).Length == 1);
 		DisplayItemCatalog.DetailPaneItems
 			.Union(DisplayItemCatalog.OverlayItems)

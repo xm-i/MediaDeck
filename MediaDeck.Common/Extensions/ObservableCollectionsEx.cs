@@ -85,4 +85,45 @@ public static class ObservableCollectionsEx {
 		ArgumentNullException.ThrowIfNull(source);
 		return new ResetOnRangeNotifyCollectionChangedList<T>(source);
 	}
+
+	/// <summary>
+	/// リストを、別の一覧と同じ内容・同じ順に合わせます。すでにある要素は作り直さず、追加・削除・移動だけを行います。
+	/// </summary>
+	/// <typeparam name="TItem">リストの要素の型。</typeparam>
+	/// <typeparam name="TSource">合わせる一覧の要素の型。</typeparam>
+	/// <param name="list">合わせるリスト。</param>
+	/// <param name="sources">元になる一覧。</param>
+	/// <param name="matches">リストの要素と、一覧の要素が同じものかどうかを判定する関数。</param>
+	/// <param name="create">一覧にだけある要素から、リストの要素を作る関数。</param>
+	/// <param name="update">両方にある要素を、一覧の内容に合わせる処理。</param>
+	/// <returns>一覧にないため、リストから取り除いた要素。</returns>
+	public static IReadOnlyList<TItem> SyncWith<TItem, TSource>(
+		this ObservableList<TItem> list,
+		IReadOnlyList<TSource> sources,
+		Func<TItem, TSource, bool> matches,
+		Func<TSource, TItem> create,
+		Action<TItem, TSource> update) {
+		ArgumentNullException.ThrowIfNull(list);
+		ArgumentNullException.ThrowIfNull(sources);
+		var removedItems = list.Where(item => !sources.Any(source => matches(item, source))).ToArray();
+		foreach (var item in removedItems) {
+			list.Remove(item);
+		}
+		for (var i = 0; i < sources.Count; i++) {
+			var source = sources[i];
+			var index = i;
+			while (index < list.Count && !matches(list[index], source)) {
+				index++;
+			}
+			if (index == list.Count) {
+				list.Insert(i, create(source));
+				continue;
+			}
+			if (index != i) {
+				list.Move(index, i);
+			}
+			update(list[i], source);
+		}
+		return removedItems;
+	}
 }

@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.ViewModels.Preferences.Config.DisplayItems;
 
 namespace MediaDeck.ViewModels.Preferences.Config;
@@ -56,15 +57,16 @@ public class DisplayItemsConfigPageViewModel : ViewModelBase, IConfigPageViewMod
 	/// <see cref="DisplayItemsConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="displayItemsConfig">表示する項目の設定モデル</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public DisplayItemsConfigPageViewModel(DisplayItemsConfigModel displayItemsConfig, IStringProvider stringProvider) {
+	public DisplayItemsConfigPageViewModel(DisplayItemsConfigModel displayItemsConfig, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		this.PageName = stringProvider.GetString("Config_DisplayItems_Name");
 		this.PageDescription = stringProvider.GetString("Config_DisplayItems_Description");
 		this.Places = [
-			new DetailPanePlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
-			new OverlayPlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
-			new InfoPlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
-			new ToolTipPlaceViewModel(displayItemsConfig, stringProvider).AddTo(this.CompositeDisposable),
+			new DetailPanePlaceViewModel(displayItemsConfig, stringProvider, customProperties).AddTo(this.CompositeDisposable),
+			new OverlayPlaceViewModel(displayItemsConfig, stringProvider, customProperties).AddTo(this.CompositeDisposable),
+			new InfoPlaceViewModel(displayItemsConfig, stringProvider, customProperties).AddTo(this.CompositeDisposable),
+			new ToolTipPlaceViewModel(displayItemsConfig, stringProvider, customProperties).AddTo(this.CompositeDisposable),
 		];
 		this.SelectedPlace = new BindableReactiveProperty<DisplayItemPlaceViewModel?>(this.Places[0]).AddTo(this.CompositeDisposable);
 		this.CurrentPlace = this.SelectedPlace

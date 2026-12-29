@@ -6,6 +6,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.Core.Models.DisplayItems;
 
@@ -25,13 +26,16 @@ public class MediaCardItemFormatter {
 	private const string FavoriteGlyph = "\uEB52";
 
 	private readonly IStringProvider _stringProvider;
+	private readonly CustomPropertiesManager _customProperties;
 
 	/// <summary>
 	/// <see cref="MediaCardItemFormatter"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public MediaCardItemFormatter(IStringProvider stringProvider) {
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	public MediaCardItemFormatter(IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		this._stringProvider = stringProvider;
+		this._customProperties = customProperties;
 	}
 
 	/// <summary>
@@ -101,7 +105,7 @@ public class MediaCardItemFormatter {
 	}
 
 	/// <summary>
-	/// 名前を添えなくても何の値か分かる項目かどうかを返します。
+	/// 名前を添えなくても何の値か分かる項目かどうかを返します。カスタムプロパティは、値の文字列に名前も入っています。
 	/// </summary>
 	/// <param name="itemId">項目の ID</param>
 	/// <returns>名前を添えなくてよい場合は <see langword="true"/></returns>
@@ -115,7 +119,8 @@ public class MediaCardItemFormatter {
 			or DisplayItemIds.FileSize
 			or DisplayItemIds.Resolution
 			or DisplayItemIds.Duration
-			or DisplayItemIds.FileCount;
+			or DisplayItemIds.FileCount
+			|| DisplayItemIds.GetCustomPropertyId(itemId) is not null;
 	}
 
 	/// <summary>
@@ -142,6 +147,9 @@ public class MediaCardItemFormatter {
 	/// <param name="file">対象ファイル</param>
 	/// <returns>文字列（値がない場合は空文字列）</returns>
 	private string GetText(string itemId, IMediaItemModel file) {
+		if (DisplayItemIds.GetCustomPropertyId(itemId) is { } customPropertyId) {
+			return this.GetCustomPropertyText(customPropertyId, file);
+		}
 		return itemId switch {
 			DisplayItemIds.FileName => GetDisplayName(file.FilePath),
 			DisplayItemIds.FilePath => file.FilePath,
@@ -162,6 +170,20 @@ public class MediaCardItemFormatter {
 			DisplayItemIds.Tags => this.GetTagsText(file.Tags),
 			_ => throw new ArgumentOutOfRangeException(nameof(itemId), itemId, "Unsupported card item."),
 		};
+	}
+
+	/// <summary>
+	/// カスタムプロパティの値を取得します。何の値か分かるよう、付けた名前を添えます。
+	/// </summary>
+	/// <param name="customPropertyId">カスタムプロパティID</param>
+	/// <param name="file">ファイル</param>
+	/// <returns>名前と値。値がない場合は空文字</returns>
+	private string GetCustomPropertyText(int customPropertyId, IMediaItemModel file) {
+		if (this._customProperties.Find(customPropertyId) is not { } definition || file.CustomPropertyValues is not { } values) {
+			return string.Empty;
+		}
+		var text = CustomPropertyValueText.Format(definition, values.Get(customPropertyId), this._stringProvider);
+		return text.Length == 0 ? string.Empty : this._stringProvider.GetString("SearchToken_ToolTipFormat", definition.Name, text);
 	}
 
 	/// <summary>

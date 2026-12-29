@@ -1,6 +1,7 @@
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 
 namespace MediaDeck.ViewModels.Preferences.Config.DisplayItems;
@@ -19,12 +20,15 @@ public class InfoPlaceViewModel : DisplayItemPlaceViewModel {
 	/// </summary>
 	/// <param name="config">表示する項目の設定モデル</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	public InfoPlaceViewModel(DisplayItemsConfigModel config, IStringProvider stringProvider) : base(
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	public InfoPlaceViewModel(DisplayItemsConfigModel config, IStringProvider stringProvider, CustomPropertiesManager customProperties) : base(
 		stringProvider.GetString("DisplayItems_Info_Name"),
 		stringProvider.GetString("DisplayItems_Info_Hint"),
 		stringProvider.GetString("DisplayItems_Info_Note"),
 		DisplayItemCatalog.InfoItems,
-		stringProvider) {
+		allowsCustomProperties: true,
+		stringProvider,
+		customProperties) {
 		this._config = config;
 		this.Load();
 	}
@@ -147,7 +151,7 @@ public class InfoPlaceViewModel : DisplayItemPlaceViewModel {
 	/// <param name="joinsPrevious">すぐ上の項目と同じ行に置くかどうか</param>
 	/// <returns>表示する項目の行</returns>
 	private DisplayItemRowViewModel CreateRow(string itemId, bool joinsPrevious) {
-		var row = new DisplayItemRowViewModel(itemId, this.StringProvider);
+		var row = new DisplayItemRowViewModel(itemId, this.StringProvider, this.CustomProperties);
 		row.JoinsPrevious.Value = joinsPrevious;
 		row.JoinsPrevious
 			.Skip(1)

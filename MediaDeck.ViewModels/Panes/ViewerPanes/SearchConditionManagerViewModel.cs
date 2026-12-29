@@ -10,6 +10,7 @@ using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Repositories;
@@ -65,6 +66,7 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	/// <param name="albumRepository">アルバムリポジトリ。</param>
 	/// <param name="appNotificationService">アプリケーション通知サービス。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
 	public SearchConditionManagerViewModel(
 		MediaContentLibrary mediaContentLibrary,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
@@ -72,7 +74,8 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		SearchNavigationHistory navigationHistory,
 		IStringProvider stringProvider,
 		AlbumRepository albumRepository,
-		IAppNotificationService appNotificationService) {
+		IAppNotificationService appNotificationService,
+		CustomPropertiesManager customProperties) {
 		this._stringProvider = stringProvider;
 		this._albumRepository = albumRepository;
 		this._appNotificationService = appNotificationService;
@@ -170,6 +173,17 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		tagsManager.Tags.ObserveChanged()
 			.ObserveOnCurrentSynchronizationContext()
 			.Subscribe(_ => RefreshTagDisplayTexts(this.SearchConditions))
+			.AddTo(this.CompositeDisposable);
+
+		// カスタムプロパティや選択肢の名前を変えたときに、表示中の条件の名前も合わせる
+		customProperties.Definitions
+			.Skip(1)
+			.ObserveOnCurrentSynchronizationContext()
+			.Subscribe(_ => {
+				foreach (var vm in this.SearchConditions.Concat(this.FilteredSearchConditionCandidates).Where(x => x.SearchCondition is CustomPropertySearchCondition)) {
+					vm.RefreshDisplayText();
+				}
+			})
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -712,6 +726,47 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 未確定のカスタムプロパティ検索条件スタブを、演算子と値を決めた検索条件に置換します。
+	/// </summary>
+	/// <param name="stub">置換対象の未確定スタブ。</param>
+	/// <param name="searchOperator">演算子。</param>
+	/// <param name="value">比べる値。</param>
+	public void ConfigureCustomPropertyCondition(CustomPropertySearchCondition stub, CustomPropertySearchOperator searchOperator, string value) {
+		var condition = stub.Configure(searchOperator, value);
+		this.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
+			var index = list.IndexOf(stub);
+			if (index >= 0) {
+				list[index] = condition;
+			}
+		});
+		this._mediaContentLibrary.RecordRecentSearchCondition(condition);
+	}
+
+	/// <summary>
+	/// 指定されたアイテムが未確定のカスタムプロパティ検索条件スタブである場合、そのスタブとカスタムプロパティの設定を取得します。
+	/// </summary>
+	/// <param name="item">判定対象のアイテム。</param>
+	/// <param name="stub">未確定のカスタムプロパティ検索条件スタブ。</param>
+	/// <param name="definition">カスタムプロパティの設定。</param>
+	/// <returns>未確定のカスタムプロパティ検索条件スタブである場合は <c>true</c>。</returns>
+	public bool TryGetUnconfiguredCustomPropertyStub(
+		object? item,
+		[NotNullWhen(true)] out CustomPropertySearchCondition? stub,
+		[NotNullWhen(true)] out CustomPropertyDefinition? definition) {
+		if (item is SearchConditionViewModel { SearchCondition: CustomPropertySearchCondition { IsConfigured: false } customPropertyStub }) {
+			definition = customPropertyStub.FindDefinition();
+			if (definition != null) {
+				stub = customPropertyStub;
+				return true;
+			}
+			this.RemoveCondition(customPropertyStub);
+		}
+		stub = null;
+		definition = null;
+		return false;
+	}
+
+	/// <summary>
 	/// 検索条件の変更を通知します。
 	/// </summary>
 	public void NotifySearchConditionChanged() {
@@ -844,9 +899,9 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 		var parts = new List<string>(Math.Min(items.Count, maxTokens));
 		for (var i = 0; i < items.Count && i < maxTokens; i++) {
 			var vm = items[i];
-			var token = vm.SearchCondition is PropertySearchCondition or MetadataSearchCondition
-				? $"{vm.KindName} {vm.Value.Value}"
-				: !string.IsNullOrEmpty(vm.Value.Value) ? vm.Value.Value : vm.KindName;
+			var token = vm.SearchCondition is PropertySearchCondition or CustomPropertySearchCondition or MetadataSearchCondition
+				? $"{vm.KindName.Value} {vm.Value.Value}"
+				: !string.IsNullOrEmpty(vm.Value.Value) ? vm.Value.Value : vm.KindName.Value;
 			if (vm.IsExcluded) {
 				token = $"-{token}";
 			}

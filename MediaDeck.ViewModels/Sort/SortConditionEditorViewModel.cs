@@ -5,6 +5,7 @@ using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Sort;
 
 namespace MediaDeck.ViewModels.Sort;
@@ -14,6 +15,7 @@ namespace MediaDeck.ViewModels.Sort;
 /// </summary>
 public class SortConditionEditorViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
+	private readonly CustomPropertiesManager _customProperties;
 	private readonly ISynchronizedView<SortItemObject, SortItemEditorViewModel> _sortItemsView;
 
 	/// <summary>
@@ -21,25 +23,33 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="model">ソート設定オブジェクト。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	/// <param name="candidateSortKeys">共有するソートキー選択候補一覧（省略時は新規生成）。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	/// <param name="candidateSortKeys">共有するソートキー選択候補一覧。カスタムプロパティを変えると、新しい一覧に置き換わる。</param>
 	/// <param name="directionOptions">共有するソート方向選択候補一覧（省略時は新規生成）。</param>
 	/// <param name="moveUp">上へ移動コールバック。</param>
 	/// <param name="moveDown">下へ移動コールバック。</param>
 	public SortConditionEditorViewModel(
 		SortObject model,
 		IStringProvider stringProvider,
-		IReadOnlyList<SortKeyOption>? candidateSortKeys = null,
+		CustomPropertiesManager customProperties,
+		BindableReactiveProperty<IReadOnlyList<SortKeyOption>> candidateSortKeys,
 		IReadOnlyList<SortDirectionOption>? directionOptions = null,
 		Action<SortConditionEditorViewModel>? moveUp = null,
 		Action<SortConditionEditorViewModel>? moveDown = null) {
 		this.Model = model;
 		this._stringProvider = stringProvider;
+		this._customProperties = customProperties;
 
 		this.DisplayName = this.Model.DisplayName
 			.ToTwoWayBindableReactiveProperty(this.Model.DisplayName.Value ?? string.Empty, this.CompositeDisposable);
 
-		this.CandidateSortKeys = candidateSortKeys ?? CreateCandidateSortKeys(stringProvider);
-		this.SelectedSortKey = new BindableReactiveProperty<SortKeyOption?>(this.CandidateSortKeys.FirstOrDefault())
+		this.CandidateSortKeys = candidateSortKeys;
+		this.SelectedSortKey = new BindableReactiveProperty<SortKeyOption?>(this.CandidateSortKeys.Value.FirstOrDefault())
+			.AddTo(this.CompositeDisposable);
+		// 一覧が置き換わると画面の選択は外れるため、選び直す
+		this.CandidateSortKeys
+			.Skip(1)
+			.Subscribe(options => this.SelectedSortKey.Value = options.FirstOrDefault())
 			.AddTo(this.CompositeDisposable);
 
 		this.DirectionOptions = directionOptions ?? CreateDirectionOptions(stringProvider);
@@ -65,6 +75,7 @@ public class SortConditionEditorViewModel : ViewModelBase {
 			.CreateViewWithDisposal(x => new SortItemEditorViewModel(
 				x,
 				this._stringProvider,
+				this._customProperties,
 				this.ToggleSortItemDirection,
 				this.MoveSortItemUp,
 				this.MoveSortItemDown,
@@ -96,14 +107,14 @@ public class SortConditionEditorViewModel : ViewModelBase {
 		this.AddSortItemCommand = this.SelectedSortKey
 			.CombineLatest(
 				this.Model.SortItemObjects.ObserveChanged().Select(_ => Unit.Default).Prepend(Unit.Default),
-				(key, _) => key is not null && !this.ContainsSortKey(key.Key))
+				(key, _) => key is not null && !this.ContainsSortKey(key.Key, key.CustomPropertyId))
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.AddSortItemCommand.Subscribe(_ => {
 			if (this.SelectedSortKey.Value is not { } selectedKey) {
 				return;
 			}
-			this.AddSortItemIfNotExists(selectedKey.Key);
+			this.AddSortItemIfNotExists(selectedKey.Key, selectedKey.CustomPropertyId);
 		}).AddTo(this.CompositeDisposable);
 
 		this.AddSortItemByKeyCommand = new ReactiveCommand<SortItemKey?>().AddTo(this.CompositeDisposable);
@@ -111,7 +122,7 @@ public class SortConditionEditorViewModel : ViewModelBase {
 			if (x is not { } sortItemKey) {
 				return;
 			}
-			this.AddSortItemIfNotExists(sortItemKey);
+			this.AddSortItemIfNotExists(sortItemKey, null);
 		}).AddTo(this.CompositeDisposable);
 
 		this.RemoveSortItemCommand = new ReactiveCommand<SortItemObject>().AddTo(this.CompositeDisposable);
@@ -121,6 +132,12 @@ public class SortConditionEditorViewModel : ViewModelBase {
 			.Subscribe(_ => {
 				this.UpdateSortItemStates();
 			})
+			.AddTo(this.CompositeDisposable);
+
+		// カスタムプロパティの名前を変えたときに、要約の名前も合わせる
+		customProperties.Definitions
+			.Skip(1)
+			.Subscribe(_ => this.UpdateSortItemStates())
 			.AddTo(this.CompositeDisposable);
 
 		this.UpdateSortItemStates();
@@ -150,7 +167,7 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	/// <summary>
 	/// ソートキー選択候補一覧を取得します。
 	/// </summary>
-	public IReadOnlyList<SortKeyOption> CandidateSortKeys {
+	public BindableReactiveProperty<IReadOnlyList<SortKeyOption>> CandidateSortKeys {
 		get;
 	}
 
@@ -281,7 +298,7 @@ public class SortConditionEditorViewModel : ViewModelBase {
 		var reversed = item.Direction == ListSortDirection.Ascending
 			? ListSortDirection.Descending
 			: ListSortDirection.Ascending;
-		this.Model.ReplaceSortItemObject(index, item.SortItemKey, reversed);
+		this.Model.ReplaceSortItemObject(index, item.SortItemKey, reversed, item.CustomPropertyId);
 	}
 
 	/// <summary>
@@ -320,19 +337,28 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// ソートキー選択候補一覧を生成します。
+	/// ソートキー選択候補一覧を生成します。カスタムプロパティは、作り付けの項目の下に並べます。
 	/// </summary>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定（並び順）。</param>
 	/// <returns>ソートキー選択候補一覧。</returns>
-	public static IReadOnlyList<SortKeyOption> CreateCandidateSortKeys(IStringProvider stringProvider) {
-		// ランダムは常に最後に並べる（列挙値は保存済みの設定のため末尾追加している）
-		return Enum.GetValues<SortItemKey>()
-			.OrderBy(k => k == SortItemKey.Random)
-			.Select(k => new SortKeyOption(
-				k,
-				SortDisplayHelper.GetKeyDisplayName(k, stringProvider),
-				SortDisplayHelper.GetKeyIconGlyph(k)))
-			.ToArray();
+	public static IReadOnlyList<SortKeyOption> CreateCandidateSortKeys(IStringProvider stringProvider, IReadOnlyList<CustomPropertyDefinition> customProperties) {
+		return [
+			// ランダムは、作り付けの項目の最後に並べる（列挙値は保存済みの設定のため末尾追加している）
+			.. Enum.GetValues<SortItemKey>()
+				.Where(k => k != SortItemKey.CustomProperty)
+				.OrderBy(k => k == SortItemKey.Random)
+				.Select(k => new SortKeyOption(
+					k,
+					SortDisplayHelper.GetKeyDisplayName(k, stringProvider),
+					SortDisplayHelper.GetKeyIconGlyph(k))),
+			.. customProperties.Select(x => new SortKeyOption(
+				SortItemKey.CustomProperty,
+				x.Name,
+				CustomPropertyTypeDisplay.GetIconGlyph(x.ValueType),
+				x.Id,
+				SortDisplayHelper.GetKeyDisplayName(SortItemKey.CustomProperty, stringProvider))),
+		];
 	}
 
 	/// <summary>
@@ -366,20 +392,22 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	/// 指定したキーのソート項目がすでにあるかどうかを判定します。
 	/// </summary>
 	/// <param name="sortItemKey">ソートキー</param>
+	/// <param name="customPropertyId">カスタムプロパティの ID</param>
 	/// <returns>すでにある場合は <c>true</c></returns>
-	private bool ContainsSortKey(SortItemKey sortItemKey) {
-		return this.Model.SortItemObjects.Any(x => x.SortItemKey == sortItemKey);
+	private bool ContainsSortKey(SortItemKey sortItemKey, int? customPropertyId) {
+		return this.Model.SortItemObjects.Any(x => x.SortItemKey == sortItemKey && x.CustomPropertyId == customPropertyId);
 	}
 
 	/// <summary>
 	/// 指定したキーのソート項目がまだなければ、現在の方向で追加します。
 	/// </summary>
 	/// <param name="sortItemKey">ソートキー</param>
-	private void AddSortItemIfNotExists(SortItemKey sortItemKey) {
-		if (this.ContainsSortKey(sortItemKey)) {
+	/// <param name="customPropertyId">カスタムプロパティの ID</param>
+	private void AddSortItemIfNotExists(SortItemKey sortItemKey, int? customPropertyId) {
+		if (this.ContainsSortKey(sortItemKey, customPropertyId)) {
 			return;
 		}
-		this.Model.AddSortItemObject(sortItemKey, this.Direction.Value);
+		this.Model.AddSortItemObject(sortItemKey, this.Direction.Value, customPropertyId);
 	}
 
 	private void UpdateSortItemStates() {
@@ -394,6 +422,6 @@ public class SortConditionEditorViewModel : ViewModelBase {
 		this.SortItemCount.Value = totalCount;
 		this.HasSortItems.Value = totalCount > 0;
 		this.IsEmpty.Value = totalCount == 0;
-		this.SummaryText.Value = SortDisplayHelper.FormatSummary(this.Model.SortItemObjects, this._stringProvider);
+		this.SummaryText.Value = SortDisplayHelper.FormatSummary(this.Model.SortItemObjects, this._stringProvider, this._customProperties);
 	}
 }

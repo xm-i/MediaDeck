@@ -18,7 +18,7 @@ public class FilePropertyListBuilder {
 	/// <summary>
 	/// 内訳に表示する値の最大の種類数。超えた分は「ほか N 種類」にまとめる
 	/// </summary>
-	private const int MaxBreakdownKinds = 3;
+	public const int MaxBreakdownKinds = 3;
 
 	private readonly IStringProvider _stringProvider;
 
