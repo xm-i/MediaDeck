@@ -66,6 +66,11 @@ public static class Native {
   // 影を除いた、見えているウィンドウの範囲
   public static Rect Bounds(IntPtr window) { DwmGetWindowAttribute(window, 9, out var rect, Marshal.SizeOf<Rect>()); return rect; }
   public static void Click(int x, int y, bool right) { SetCursorPos(x, y); mouse_event(right ? 8u : 2u, 0, 0, 0, UIntPtr.Zero); mouse_event(right ? 16u : 4u, 0, 0, 0, UIntPtr.Zero); }
+  // カーソルを少しずつ動かして乗せる。位置を変えるだけでは、アプリに動きが伝わらない
+  public static void Hover(int x, int y) {
+    SetCursorPos(x - 5, y);
+    for (var i = 0; i < 5; i++) { System.Threading.Thread.Sleep(50); mouse_event(1u, 1, 0, 0, UIntPtr.Zero); }
+  }
   // 1 で上、-1 で下へ 1 ノッチ回す
   public static void Wheel(int x, int y, int notches) { SetCursorPos(x, y); mouse_event(0x800u, 0, 0, unchecked((uint)(notches * 120)), UIntPtr.Zero); }
   public static int SetResolution(int width, int height) {
@@ -194,8 +199,8 @@ function Get-Pixel([System.Drawing.Bitmap]$Picture) {
 }
 
 # 読み込みや動きが落ち着くのを待って保存する。スクロールできることを示す矢印は動き続けるため、ごくわずかな違いは無視する
-function Save-Picture([string]$Name, [IntPtr]$Window) {
-  $null = [Native]::SetCursorPos(0, 0)
+function Save-Picture([string]$Name, [IntPtr]$Window, [switch]$KeepCursor) {
+  if (-not $KeepCursor) { $null = [Native]::SetCursorPos(0, 0) }
   $watch = [Diagnostics.Stopwatch]::StartNew()
   $previous = $null
   $same = 0
@@ -210,6 +215,20 @@ function Save-Picture([string]$Name, [IntPtr]$Window) {
   $picture.Save((Join-Path $Output "$script:theme-$Name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   $picture.Dispose()
   Write-Host "撮影: $script:theme-$Name$(if ($same -lt 2) { '（動きが落ち着かないまま撮影）' })"
+}
+
+# メインウィンドウの指定した位置にマウスカーソルを乗せ、ツールチップが出てから撮る
+function Save-ToolTip([string]$Name, [double]$X, [double]$Y) {
+  $find = {
+    $automation::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.PropertyCondition]::new($automation::ProcessIdProperty, $script:app.Id)) |
+      ForEach-Object { $_.FindFirst([System.Windows.Automation.TreeScope]::Subtree, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ToolTip)) } |
+      Where-Object { $_ -and -not $_.Current.IsOffscreen }
+  }
+  $null = [Native]::SetCursorPos(0, 0)
+  $null = Wait-For '前のツールチップが閉じること' { -not (& $find) }
+  [Native]::Hover($X, $Y)
+  $null = Wait-For 'ツールチップ' $find
+  Save-Picture $Name $script:main -KeepCursor
 }
 
 # 1 画面分の操作と撮影。失敗しても次の画面に進めるように、開いたままのウィンドウとメニューを最後に閉じる
@@ -675,7 +694,7 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-narrow-calendar-today' $main
   }
 
-  # 表示メニューから「表示する項目」の設定を開き、3 つの場所を変えて、画面にすぐ反映されることを確かめる。設定は、次に起動する前に書き直される
+  # 表示メニューから「表示する項目」の設定を開き、場所ごとに項目を変えて、画面にすぐ反映されることを確かめる。設定は、次に起動する前に書き直される
   Step 'main-display-items' {
     $name = '[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'
     $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)
@@ -716,14 +735,48 @@ foreach ($theme in $Themes) {
     & $removeItem 'Details_Property_CreationTime'
     # いちばん下に固定したタグを外すと、右の詳細ペインの下の欄がなくなる
     $list = Get-Owner (Get-Element ($texts['DisplayItems_RemoveFormat'] -f $texts['DisplayItem_FileName']) -Root $window -Type $types::Button) $types::List
-    $list.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
-    $null = Get-Element ($texts['DisplayItems_RemoveFormat'] -f $texts['SearchToken_Kind_Tag']) -Root $window -Type $types::Button
+    # 外した直後は一覧の長さがまだ変わっていて、いちばん下まで届かないことがあるため、見えるまで送り直す
+    $null = Wait-For '一覧のいちばん下のタグ' {
+      $list.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, 100)
+      Find-Element ($texts['DisplayItems_RemoveFormat'] -f $texts['SearchToken_Kind_Tag']) -Root $window -Type $types::Button
+    }
     Save-Picture 'config-display-items-detail' $window
     & $removeItem 'SearchToken_Kind_Tag'
+
+    Invoke-Element (Get-Element $texts['DisplayItems_ToolTip_Name'] -Root $window -Type $types::ListItem)
+    & $addItem 'SearchProperty_Rate'
+    & $addItem 'Details_Property_FileSize'
+    & $addItem 'SearchToken_Kind_Tag'
+    Invoke-Element (& $getPart 'SearchProperty_Rate' $texts["DisplayItems_MoveUp.$name"])
+    Save-Picture 'config-display-items-tooltip' $window
     Close-Window $window
 
     Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
     Save-Picture 'main-display-items' $main
+  }
+
+  # ツールチップの項目は、どの表示でも同じ。上で選んだものが、グリッド・リスト・詳細に出ることを確かめる
+  Step 'main-tooltip' {
+    Select-Tab 'グリッド'
+    # 部品の操作だけで進めてきたウィンドウは、マウスの動きを受け取らないことがあるため、先に 1 回クリックする
+    $item = Get-Element $image -Root $main -Type $types::ListItem
+    Invoke-Click $item
+    $box = $item.Current.BoundingRectangle
+    Save-ToolTip 'main-tooltip-grid' ($box.X + $box.Width / 2) ($box.Bottom - 16)
+
+    # 文字のない行の上端でも出る。お気に入りのボタンの上では、ボタンの説明に変わる
+    Select-Tab 'リスト'
+    $row = Get-Element $image -Root $main -Type $types::ListItem
+    $box = $row.Current.BoundingRectangle
+    Save-ToolTip 'main-tooltip-list' ($box.X + $box.Width / 2) ($box.Y + 4)
+    $box = $row.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Favorite_Remove'])).Current.BoundingRectangle
+    Save-ToolTip 'main-tooltip-list-favorite' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
+
+    Select-Tab '詳細'
+    $item = Get-Element $image -Root $main -Type $types::ListItem
+    Invoke-Element $item
+    $box = $item.Current.BoundingRectangle
+    Save-ToolTip 'main-tooltip-detail' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
   }
 
   Stop-App

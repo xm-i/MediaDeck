@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using MapControl;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Objects.Maps;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Helpers;
@@ -39,6 +40,16 @@ public sealed partial class MapViewer {
 					return new System.Drawing.Point((int)viewPoint.X, (int)viewPoint.Y);
 				}, 100);
 			}).AddTo(this._disposables);
+	}
+
+	/// <summary>
+	/// 1 件だけのピンの、そのファイルを返します。複数のファイルをまとめたピンは 1 つのファイルに決まらないため、ツールチップを出しません。
+	/// </summary>
+	/// <param name="core">ピンの代表のファイル。</param>
+	/// <param name="count">ピンにまとめた件数。</param>
+	/// <returns>1 件だけのピンのファイル。複数の場合は <c>null</c>。</returns>
+	public static IMediaItemViewModel? ToSingleItem(IMediaItemViewModel core, int count) {
+		return count == 1 ? core : null;
 	}
 
 	/// <summary>

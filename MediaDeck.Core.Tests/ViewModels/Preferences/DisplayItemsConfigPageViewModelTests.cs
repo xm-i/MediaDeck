@@ -59,6 +59,15 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ツールチップの設定
+	/// </summary>
+	private DisplayItemPlaceViewModel ToolTip {
+		get {
+			return this._sut.Places[3];
+		}
+	}
+
+	/// <summary>
 	/// 開いただけでは設定を変えず、初期状態の項目と、残りの追加できる項目を並べることを検証します。
 	/// </summary>
 	[Fact]
@@ -71,6 +80,8 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 			(DisplayItemIds.FileCount, OverlayCorner.BottomRight),
 		]);
 		this.InfoText.ShouldBe("FileName+Favorite/DisplayTime+Resolution");
+		this.ToolTip.Items.Select(x => x.ItemId).ShouldBe(DisplayItemCatalog.DefaultToolTipItems);
+		this.ToolTip.AvailableItems.Count.ShouldBe(DisplayItemCatalog.ToolTipItems.Count - DisplayItemCatalog.DefaultToolTipItems.Count);
 
 		foreach (var place in this._sut.Places) {
 			place.CanReset.Value.ShouldBeFalse();
@@ -83,6 +94,7 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 		this._config.DetailPaneItems.Value.ShouldBeNull();
 		this._config.OverlayItems.Value.ShouldBeNull();
 		this._config.InfoRows.Value.ShouldBeNull();
+		this._config.ToolTipItems.Value.ShouldBeNull();
 	}
 
 	/// <summary>
@@ -244,6 +256,23 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 		Remove(this.Info, DisplayItemIds.Resolution);
 		this._config.InfoRows.Value.ShouldNotBeNull().ShouldBeEmpty();
 		this.Info.IsEmpty.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// ツールチップの項目の追加・並べ替え・取り外しが設定に反映され、角や行の指定は出ないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ToolTip_Operations_UpdateConfig() {
+		Add(this.ToolTip, DisplayItemIds.Tags);
+		this.ToolTip.MoveItem(3, 0);
+		Remove(this.ToolTip, DisplayItemIds.DisplayTime);
+
+		this._config.ToolTipItems.Value.ShouldNotBeNull().Select(x => x.Item).ShouldBe([DisplayItemIds.Tags, DisplayItemIds.FilePath, DisplayItemIds.Resolution]);
+		this.ToolTip.Items.ShouldAllBe(x => !x.IsPinned && !x.CanSelectCorner && !x.CanJoinPrevious.Value);
+
+		this.ToolTip.ResetCommand.Execute(Unit.Default);
+		this._config.ToolTipItems.Value.ShouldBeNull();
+		this.ToolTip.Items.Select(x => x.ItemId).ShouldBe(DisplayItemCatalog.DefaultToolTipItems);
 	}
 
 	/// <summary>

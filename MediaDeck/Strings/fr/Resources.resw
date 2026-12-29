@@ -5108,6 +5108,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>Toutes les cartes ont la même hauteur, qui dépend du nombre de lignes. Pour les fichiers sans valeur, l’emplacement reste vide. Tant que « Informations » est désactivé dans « Affichage », en bas de la fenêtre, les éléments choisis ici ne sont pas affichés.</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>Info-bulle</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>Faites glisser ou utilisez les flèches pour réordonner. Chaque élément occupe une ligne</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>S’affiche lorsque vous pointez sur un fichier, de la même façon dans « Grille », « Liste », « Visionneuse » et « Carte ». Pointez sous la miniature dans « Grille », sur les miniatures du bas dans « Visionneuse » et sur un repère ne contenant qu’un fichier dans « Carte ». Les éléments sans valeur ne sont pas affichés.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Haut gauche</value>
   </data>
@@ -5169,6 +5178,6 @@ Switch display language.</value>
     <value>Choisir les éléments affichés...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Ouvre les paramètres pour choisir les éléments affichés sur et sous les miniatures et dans le volet de détails, ainsi que leur ordre.</value>
+    <value>Ouvre les paramètres pour choisir les éléments affichés sur et sous les miniatures, dans le volet de détails et dans l’info-bulle, ainsi que leur ordre.</value>
   </data>
 </root>

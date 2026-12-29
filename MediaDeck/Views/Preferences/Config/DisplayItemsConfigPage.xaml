@@ -23,21 +23,30 @@
 			<ColumnDefinition Width="Auto" />
 		</Grid.ColumnDefinitions>
 
-		<!-- 項目を表示する場所を切り替えるタブ -->
-		<toolkit:Segmented Grid.Row="0"
-			AutomationProperties.Name="{x:Bind ViewModel.PageName, Mode=OneWay}"
-			HorizontalAlignment="Stretch"
-			SelectionMode="Single"
-			ItemsSource="{x:Bind ViewModel.Places, Mode=OneWay}"
-			SelectedItem="{x:Bind ViewModel.SelectedPlace.Value, Mode=TwoWay}" >
-			<toolkit:Segmented.ItemTemplate>
-				<DataTemplate x:DataType="displayItemsVm:DisplayItemPlaceViewModel" >
-					<TextBlock Text="{x:Bind Name}"
-						TextTrimming="CharacterEllipsis"
-						ToolTipService.ToolTip="{x:Bind Name}" />
-				</DataTemplate>
-			</toolkit:Segmented.ItemTemplate>
-		</toolkit:Segmented>
+		<!-- 項目を表示する場所を切り替えるタブ。既定のパネルは、すべてのタブをいちばん長い名前の幅にそろえて右へはみ出すため、名前ごとの幅で並べる。ウィンドウが狭いときは横にスクロールする -->
+		<ScrollViewer Grid.Row="0"
+			HorizontalScrollMode="Auto"
+			HorizontalScrollBarVisibility="Auto"
+			VerticalScrollMode="Disabled"
+			VerticalScrollBarVisibility="Disabled" >
+			<toolkit:Segmented AutomationProperties.Name="{x:Bind ViewModel.PageName, Mode=OneWay}"
+				HorizontalAlignment="Left"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.Places, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.SelectedPlace.Value, Mode=TwoWay}" >
+				<toolkit:Segmented.ItemsPanel>
+					<ItemsPanelTemplate>
+						<StackPanel Orientation="Horizontal"
+							Spacing="1" />
+					</ItemsPanelTemplate>
+				</toolkit:Segmented.ItemsPanel>
+				<toolkit:Segmented.ItemTemplate>
+					<DataTemplate x:DataType="displayItemsVm:DisplayItemPlaceViewModel" >
+						<TextBlock Text="{x:Bind Name}" />
+					</DataTemplate>
+				</toolkit:Segmented.ItemTemplate>
+			</toolkit:Segmented>
+		</ScrollViewer>
 
 		<local:DisplayItemPlaceView Grid.Row="1"
 			ViewModel="{x:Bind ViewModel.CurrentPlace.Value, Mode=OneWay}" />

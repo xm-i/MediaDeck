@@ -2,6 +2,7 @@
 <local:MapViewerUserControl x:Class="MediaDeck.Views.Panes.ViewerPanes.MapViewer"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -27,7 +28,8 @@
 				LocationMemberPath="Location" >
 				<map:MapItemsControl.ItemTemplate>
 					<DataTemplate x:DataType="vm:MapPinViewModel" >
-						<Grid RenderTransformOrigin="0,0"
+						<Grid helpers:MediaItemToolTip.MediaItem="{x:Bind local:MapViewer.ToSingleItem(Core, Count.Value), Mode=OneWay}"
+							RenderTransformOrigin="0,0"
 							Tapped="Pin_Tapped" >
 							<Grid.RenderTransform>
 								<TranslateTransform X="-50"

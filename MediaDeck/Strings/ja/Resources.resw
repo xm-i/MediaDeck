@@ -4973,6 +4973,15 @@ Switch display language.</value>
   <data name="DisplayItems_Info_Note" xml:space="preserve">
     <value>カードの高さは、選んだ行の数でそろいます。値がないファイルでは、その場所が空きます。画面の下の「表示」で「詳細情報」がオフの間は、ここで選んだ項目は出ません。</value>
   </data>
+  <data name="DisplayItems_ToolTip_Name" xml:space="preserve">
+    <value>ツールチップ</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Hint" xml:space="preserve">
+    <value>ドラッグか矢印で並べ替えます。1 行に 1 項目ずつ出ます</value>
+  </data>
+  <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
+    <value>ファイルにマウスを乗せると出ます。「グリッド」「リスト」「詳細」「地図」で共通です。「グリッド」ではサムネイルの下、「詳細」では下に並ぶサムネイル、「地図」では 1 件だけのピンに乗せたときに出ます。値がない項目は出ません。</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>左上</value>
   </data>
@@ -5034,6 +5043,6 @@ Switch display language.</value>
     <value>表示する項目を選ぶ...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>サムネイルの上や下、詳細ペインに出す項目と並び順を、設定で選びます。</value>
+    <value>サムネイルの上や下、詳細ペイン、ツールチップに出す項目と並び順を、設定で選びます。</value>
   </data>
 </root>

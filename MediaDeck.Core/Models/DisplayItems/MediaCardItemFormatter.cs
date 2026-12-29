@@ -10,7 +10,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 namespace MediaDeck.Core.Models.DisplayItems;
 
 /// <summary>
-/// グリッドのカードに表示する項目の文字列を作るクラス。
+/// グリッドのカードとファイルのツールチップに表示する項目の文字列を作るクラス。
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton)]
 public class MediaCardItemFormatter {
@@ -53,29 +53,19 @@ public class MediaCardItemFormatter {
 	}
 
 	/// <summary>
-	/// カードの 1 行に付けるツールチップを作ります。省略された文字の全体と、見ただけでは何の値か分からない項目の名前を確かめられるようにします。
+	/// ツールチップの文字列を、1 項目 1 行で作ります。見ただけでは何の値か分からない項目には、名前を添えます。
 	/// </summary>
-	/// <param name="itemIds">行の項目の ID（左から表示する順）</param>
+	/// <param name="itemIds">項目の ID（上から表示する順）</param>
 	/// <param name="file">対象ファイル</param>
 	/// <returns>ツールチップ。値が 1 つもない場合は <see langword="null"/></returns>
 	public string? FormatToolTip(IReadOnlyList<string> itemIds, IMediaItemModel file) {
 		var lines = new List<string>();
-		var canAppend = false;
 		foreach (var itemId in itemIds) {
 			var text = this.GetToolTipText(itemId, file);
-			if (text.Length == 0) {
-				continue;
-			}
-			if (IsSelfExplanatory(itemId)) {
-				if (canAppend) {
-					lines[^1] = $"{lines[^1]}  {text}";
-				} else {
-					lines.Add(text);
-				}
-				canAppend = true;
-			} else {
-				lines.Add(this._stringProvider.GetString("SearchToken_ToolTipFormat", DisplayItemCatalog.GetName(itemId, this._stringProvider), text));
-				canAppend = false;
+			if (text.Length > 0) {
+				lines.Add(IsSelfExplanatory(itemId)
+					? text
+					: this._stringProvider.GetString("SearchToken_ToolTipFormat", DisplayItemCatalog.GetName(itemId, this._stringProvider), text));
 			}
 		}
 		return lines.Count == 0 ? null : string.Join("\n", lines);
@@ -118,6 +108,7 @@ public class MediaCardItemFormatter {
 	private static bool IsSelfExplanatory(string itemId) {
 		return itemId is DisplayItemIds.FileName
 			or DisplayItemIds.FilePath
+			or DisplayItemIds.Favorite
 			or DisplayItemIds.Rate
 			or DisplayItemIds.MediaType
 			or DisplayItemIds.DisplayTime
@@ -135,9 +126,7 @@ public class MediaCardItemFormatter {
 	/// <returns>値（値がない場合は空文字列）</returns>
 	private string GetToolTipText(string itemId, IMediaItemModel file) {
 		return itemId switch {
-			// お気に入りは、ハートのボタンが押したときの動作をツールチップに出す
-			DisplayItemIds.Favorite => string.Empty,
-			DisplayItemIds.FileName => file.FilePath,
+			DisplayItemIds.Favorite => file.IsFavorite ? DisplayItemCatalog.GetName(itemId, this._stringProvider) : string.Empty,
 			DisplayItemIds.Rate => RateDisplayUtility.IsUnrated(file.Rate) ? string.Empty : RateDisplayUtility.ToStarsText(file.Rate),
 			DisplayItemIds.MediaType => this.GetTypeText(file),
 			DisplayItemIds.UsageCount => FormatNumber(file.UsageCount),

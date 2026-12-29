@@ -6,7 +6,7 @@ using MediaDeck.Composition.Stores.Config.Model.Objects;
 namespace MediaDeck.Core.Models.DisplayItems;
 
 /// <summary>
-/// 詳細ペインとグリッドのカードに表示できる項目の一覧と初期状態を持ち、保存した設定を表示できる形に整えるクラス。
+/// 詳細ペイン・グリッドのカード・ファイルのツールチップに表示できる項目の一覧と初期状態を持ち、保存した設定を表示できる形に整えるクラス。
 /// </summary>
 /// <remarks>
 /// 設定ファイルには、別のバージョンのアプリが保存した知らない項目や、手で書き換えた値が入っていることがあるため、
@@ -91,6 +91,16 @@ public static class DisplayItemCatalog {
 	];
 
 	/// <summary>
+	/// ファイルのツールチップに表示できる項目の ID（設定画面の「追加できる項目」に並べる順）
+	/// </summary>
+	/// <remarks>
+	/// 一覧の読み込みで取得済みの値だけで作れるように、サムネイルの下と同じ項目にする。
+	/// </remarks>
+	public static IReadOnlyList<string> ToolTipItems {
+		get;
+	} = InfoItems;
+
+	/// <summary>
 	/// 詳細ペインに初期状態で表示する項目の ID（上から表示する順）
 	/// </summary>
 	public static IReadOnlyList<string> DefaultDetailPaneItems {
@@ -134,6 +144,17 @@ public static class DisplayItemCatalog {
 	} = [
 		[DisplayItemIds.FileName, DisplayItemIds.Favorite],
 		[DisplayItemIds.DisplayTime, DisplayItemIds.Resolution],
+	];
+
+	/// <summary>
+	/// ファイルのツールチップに初期状態で表示する項目の ID（上から表示する順）
+	/// </summary>
+	public static IReadOnlyList<string> DefaultToolTipItems {
+		get;
+	} = [
+		DisplayItemIds.FilePath,
+		DisplayItemIds.DisplayTime,
+		DisplayItemIds.Resolution,
 	];
 
 	/// <summary>
@@ -185,6 +206,15 @@ public static class DisplayItemCatalog {
 				.Select(x => SelectKnownItems((x ?? []).Select(y => y?.Item), InfoItems, usedItems).ToArray())
 				.Where(x => x.Length > 0),
 		];
+	}
+
+	/// <summary>
+	/// 保存した設定から、ファイルのツールチップに表示する項目を決めます。
+	/// </summary>
+	/// <param name="saved">保存した設定（初期状態の場合は <see langword="null"/>）</param>
+	/// <returns>表示する項目の ID（上から表示する順）</returns>
+	public static IReadOnlyList<string> ResolveToolTipItems(IReadOnlyList<DisplayItemEntry?>? saved) {
+		return saved is null ? DefaultToolTipItems : [.. SelectKnownItems(saved.Select(x => x?.Item), ToolTipItems, [])];
 	}
 
 	/// <summary>
