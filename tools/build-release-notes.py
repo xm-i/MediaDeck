@@ -7,7 +7,7 @@
 
 - package: 更新パッケージ（Velopack）に入れる更新内容。英語と日本語を併記する。
   v2.0.0 以前のアプリは日本語の更新内容をここからしか読めないため、日本語も残す。
-- github: GitHub Releases の本文。英語の更新内容と、他の言語の CHANGELOG へのリンクだけを載せる。
+- github: GitHub Releases の本文。ダウンロードのリンク、英語の更新内容、他の言語の CHANGELOG へのリンクの順に載せる。
 
 「### English」「### 日本語」の見出しは、アプリ（ReleaseNotesLocalizer）とサイト（fetch-releases.mjs）が言語を分けるために使う。
 リンクも「###」の見出しの下に置き、英語の更新内容に混ざらないようにする。
@@ -21,6 +21,13 @@ ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY_URL = "https://github.com/xm-i/MediaDeck"
 ENGLISH_CHANGELOG = "CHANGELOG.md"
 JAPANESE_CHANGELOG = "docs/changelog/CHANGELOG.ja.md"
+
+# ダウンロードのリンクに載せるファイル。名前は Velopack が packId とチャンネル（tools/installer/pack.ps1）から付ける
+DOWNLOAD_FILES = {
+    "Installer": "MediaDeck-win-{}-Setup.exe",
+    "Portable (zip)": "MediaDeck-win-{}-Portable.zip",
+}
+ARCHITECTURES = {"x64": "x64", "ARM64": "arm64"}
 
 
 def read_version_note(path: str, tag: str) -> str:
@@ -42,6 +49,18 @@ def build_language_section(heading: str, path: str, tag: str) -> str:
     """1 言語分の更新内容を、言語の見出しを付けて返す。その版が載っていなければ空文字を返す。"""
     note = read_version_note(path, tag)
     return f"### {heading}\n{note}" if note else ""
+
+
+def build_download_links(tag: str) -> str:
+    """その版のインストーラーとポータブル版を、直接ダウンロードするリンクを作る。"""
+    lines = []
+    for label, file_name in DOWNLOAD_FILES.items():
+        links = [
+            f"[{name}]({REPOSITORY_URL}/releases/download/{tag}/{file_name.format(architecture)})"
+            for name, architecture in ARCHITECTURES.items()
+        ]
+        lines.append(f"- **{label}**: {' ・ '.join(links)}")
+    return "\n".join(lines)
 
 
 def build_changelog_links(tag: str) -> str:
@@ -70,6 +89,10 @@ def main() -> None:
     if not note:
         print(f"No changelog entry found for {tag}, using default note.")
         note = f"Release {tag}"
+    if kind == "github":
+        # 言語の見出しがない本文は、アプリとサイトが全文を更新内容として表示する。リンクが混ざらないように見出しを付ける
+        body = note if english else f"### English\n{note}"
+        note = f"### Download\n{build_download_links(tag)}\n\n{body}"
     Path(output).write_text(note, encoding="utf-8", newline="\n")
 
 

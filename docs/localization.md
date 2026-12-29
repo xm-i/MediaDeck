@@ -198,5 +198,5 @@ AI で翻訳や差分更新を行った後は、`dotnet test` とは別に次を
   - **対象の版**: 11 言語を揃えるのは v1.2.0 以降。それより前の版は日本語（v1.1.1 は英語も）だけに載せ、他の言語からはリンクする。
   - **表示のしくみ**: アプリの更新通知は、表示言語がリリースノートに載っていればその部分を、載っていなければ更新先の版のタグの CHANGELOG（`raw.githubusercontent.com`）を読む。取得できない場合は英語を表示する（`ReleaseNotesLocalizer`）。サイトの更新履歴は、ビルド時に既定ブランチの CHANGELOG を読む。
   - ファイルの過不足、版・見出し・箇条書きの数の食い違い、切り替えリンクの漏れは `RepositoryConsistencyTests` が CI で検出する。
-- **GitHub Releases**: 本文は英語だけにし、他の言語は CHANGELOG へのリンクを載せる。更新パッケージのリリースノートは、v2.0.0 以前のアプリが日本語をここから読むため、英語と日本語を併記する。どちらも `release.yml` が `tools/build-release-notes.py` で作る。
+- **GitHub Releases**: 本文は先頭にダウンロードのリンクを置き、更新内容は英語だけにして、他の言語は CHANGELOG へのリンクを載せる。更新パッケージのリリースノートは、v2.0.0 以前のアプリが日本語をここから読むため、英語と日本語を併記する。どちらも `release.yml` が `tools/build-release-notes.py` で作る。
 - **Microsoft Store**: アプリ本体の多言語化とストア掲載言語（Store Listing）は分けて扱い、まずは英語・日本語のみ維持する。必要に応じて Partner Center の CSV 一括インポートや `msstore` CLI で拡張し、スクリーンショットは英語 UI を流用する。
