@@ -728,9 +728,9 @@ public class AppUpdateServiceTests {
 	private const string BilingualBody = @"### English\n- Added\n\n### 日本語\n- 追加しました";
 
 	/// <summary>
-	/// 英語の更新内容と、他の言語の CHANGELOG へのリンクだけのリリースの本文（JSON の文字列の中身）
+	/// ダウンロードのリンク、英語の更新内容、他の言語の CHANGELOG へのリンクの順に並ぶリリースの本文（JSON の文字列の中身）
 	/// </summary>
-	private const string EnglishOnlyBody = @"### English\n- Added\n\n### Other languages\n[日本語](https://github.com/xm-i/MediaDeck/blob/v1.3.0/docs/changelog/CHANGELOG.ja.md#v130)";
+	private const string EnglishOnlyBody = @"### Download\n- **Installer**: [x64](https://github.com/xm-i/MediaDeck/releases/download/v1.3.0/MediaDeck-win-x64-Setup.exe)\n\n### English\n- Added\n\n### Other languages\n[日本語](https://github.com/xm-i/MediaDeck/blob/v1.3.0/docs/changelog/CHANGELOG.ja.md#v130)";
 
 	/// <summary>
 	/// 表示言語がリリースノートに載っているときは、CHANGELOG を取得せずにリリースノートからその言語の部分だけを使うことを確認します。

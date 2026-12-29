@@ -127,7 +127,7 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 | `.github/workflows/format-check.yml` | push / PR | `ubuntu-latest` | `dotnet restore -p:EnableWindowsTargeting=true` → `dotnet format --verify-no-changes --no-restore` |
 | `.github/workflows/flaky-tests.yml` | 毎晩（日本時間 3:23）、手動 | `ubuntu-latest` | まれに失敗するテストを見つけるため、標準・日本語の環境・CPU 1 つの 3 条件で `MediaDeck.Core.Tests` を 5 回ずつ実行（`tools/repeat-tests.sh`）。FFmpeg は `test.yml` と同じ。失敗したテストと回数を Summary に出す |
 | `.github/workflows/build-windows.yml` | push / PR | `windows-latest` | `Debug-Unpackaged/x64` で `-warnaserror:MD0001` ビルドし、番号の付いたコンパイラ・アナライザーの警告（`CS` / `CA` / `MD` / `WMC` など）が 1 件でもあれば失敗させる（NuGet の `NU` とリソースの `PRI263` は対象外）。出力 `Licenses/` の必須 6 ファイル（`LICENSE.txt`, `THIRD-PARTY-NOTICES.md`, `FFmpeg-components.txt`, `Magick.NET-Q16-AnyCPU/Notice.txt`, `Microsoft.WindowsAppSDK/NOTICE.txt`, `Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt`）の存在を検証 |
-| `.github/workflows/release.yml` | タグ `v*` | `windows-latest` + `ubuntu-latest` | ポータブル版とインストーラー（`Release-Unpackaged`, `win-x64` / `win-arm64`）を Velopack `1.2.161` でパックし、GitHub へ**ドラフトリリース**作成＋本文を英語と各言語 CHANGELOG リンクへ置換 |
+| `.github/workflows/release.yml` | タグ `v*` | `windows-latest` + `ubuntu-latest` | ポータブル版とインストーラー（`Release-Unpackaged`, `win-x64` / `win-arm64`）を Velopack `1.2.161` でパックし、GitHub へ**ドラフトリリース**作成＋本文をダウンロードリンク・英語・各言語 CHANGELOG リンクへ置換 |
 | `.github/workflows/winget.yml` | リリースの公開、手動 | `windows-latest` | `tools/build-winget-manifests.py` で登録ファイルを作り、winget の公式リポジトリへ PR を提出（[winget.md](winget.md)） |
 | `.github/workflows/installer.yml` | インストーラーの作り方やデータの保存先に関わる変更 PR、手動 | `windows-latest` | `win-x64` のインストーラーを作り、`tools/installer/verify.ps1` でインストール・起動中の上書き・アンインストールとライブラリが残ること、Windows App Runtime が入っていない PC でも起動することを確認。登録ファイルの生成も確認 |
 | `.github/workflows/release-store.yml` | タグ `v*` | `windows-latest` | `ilammy/msvc-dev-cmd`（シンボル用 `mspdbcmf.exe`）後に `Release` で `*.msixupload` を生成して Artifact 化 |
@@ -147,7 +147,7 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 3. `dotnet publish -c Release-Unpackaged -r <runtime> -p:Platform=<platform> -o publish/` を実行します。
 4. `python tools/build-release-notes.py package <tag> RELEASE_NOTE.md` で英・日併記の更新パッケージ用ノートを生成します（v2.0.0 以前のアプリが日本語更新内容をパッケージから読むため）。
 5. `vpk download github` で既存リリースを取得して差分生成に備え、`tools/installer/pack.ps1`（`vpk pack`）でポータブル版の zip・インストーラー（`MediaDeck-<runtime>-Setup.exe`）・更新パッケージを作ります。
-6. `release` ジョブが `win-x64` / `win-arm64` を `--merge` で**ドラフトリリース**としてアップロードし、`python3 tools/build-release-notes.py github <tag> RELEASE_BODY.md` と `gh release edit` で本文を英語＋各言語 CHANGELOG リンクに置換します。
+6. `release` ジョブが `win-x64` / `win-arm64` を `--merge` で**ドラフトリリース**としてアップロードし、`python3 tools/build-release-notes.py github <tag> RELEASE_BODY.md` と `gh release edit` で本文をダウンロードリンク（インストーラーとポータブル版の x64 / ARM64）＋英語＋各言語 CHANGELOG リンクに置換します。ダウンロードリンクは公開後の URL のため、ドラフトの間は開けません。
 7. 資産とリリースノートを確認した後、リリース画面で手動 Publish すると既存利用者へ自動更新が届き、`winget.yml` が winget の公式リポジトリへ登録の PR を出します（[winget.md](winget.md)）。
 
 ### 4.2 Microsoft Store 版（`release-store.yml`）

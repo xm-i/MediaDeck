@@ -166,8 +166,8 @@ jobs:
             --outputDir ./artifacts/MediaDeck-win-arm64 \
             --merge
 
-      # vpk は更新パッケージの更新内容（英語と日本語）をそのまま本文にするため、英語と各言語の CHANGELOG へのリンクだけの本文に置き換える。
-      - name: Replace release body with English notes and changelog links
+      # vpk は更新パッケージの更新内容（英語と日本語）をそのまま本文にするため、ダウンロードのリンク・英語の更新内容・各言語の CHANGELOG へのリンクを載せた本文に置き換える。
+      - name: Replace release body with download links, English notes and changelog links
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
