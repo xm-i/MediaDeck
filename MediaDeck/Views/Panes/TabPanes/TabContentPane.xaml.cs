@@ -136,7 +136,7 @@ public sealed partial class TabContentPane {
 	/// <param name="layout">左ペインに出しているもの。</param>
 	private void ApplyLeftPaneLayout(LeftPaneLayout layout) {
 		// 境目を動かせないときは、上の段が、下の段の行（最後の行）を除いた残りをすべて使う
-		Grid.SetRowSpan(this.RepositorySelectorPane, layout.IsSplit ? 1 : 3);
+		Grid.SetRowSpan(this.RepositorySection, layout.IsSplit ? 1 : 3);
 		this.SortFilterPaneRow.MinHeight = layout.IsSplit ? TabContentViewModel.SortFilterPaneMinHeight : 0;
 		this.UpdateRepositoryPaneMaxHeight(this.ActualHeight, layout.IsSplit);
 	}
@@ -163,12 +163,39 @@ public sealed partial class TabContentPane {
 	}
 
 	/// <summary>
-	/// 下の段の余白を返します（x:Bind 用）。スプリッターのないときだけ、上の段との間を空けます。
+	/// 下の段の余白を返します（x:Bind 用）。左はアイコンの列との間隔で、上はスプリッターのないときだけ、上の段との間を空けます。
 	/// </summary>
 	/// <param name="layout">左ペインに出しているもの。</param>
 	/// <returns>余白。</returns>
 	private Thickness ConditionsMargin(LeftPaneLayout layout) {
-		return layout.IsRepositoryOpen && !layout.IsSplit ? new Thickness(0, DefaultRepositorySplitterHeight, 0, 0) : new Thickness(0);
+		return layout.IsRepositoryOpen && !layout.IsSplit ? new Thickness(4, DefaultRepositorySplitterHeight, 0, 0) : new Thickness(4, 0, 0, 0);
+	}
+
+	/// <summary>
+	/// グループのセクションの余白を返します（x:Bind 用）。上に並べ替えがあるときだけ、間を空けます。
+	/// </summary>
+	/// <param name="layout">左ペインに出しているもの。</param>
+	/// <returns>余白。</returns>
+	private Thickness GroupMargin(LeftPaneLayout layout) {
+		return SectionMargin(layout.IsSortOpen);
+	}
+
+	/// <summary>
+	/// フィルターのセクションの余白を返します（x:Bind 用）。上に並べ替えかグループがあるときだけ、間を空けます。
+	/// </summary>
+	/// <param name="layout">左ペインに出しているもの。</param>
+	/// <returns>余白。</returns>
+	private Thickness FilterMargin(LeftPaneLayout layout) {
+		return SectionMargin(layout.IsSortOpen || layout.IsGroupOpen);
+	}
+
+	/// <summary>
+	/// 下の段のセクションの余白を返します。間隔は、上下の段の間（スプリッターの高さ）にそろえます。
+	/// </summary>
+	/// <param name="hasSectionAbove">下の段の中で、上に別のセクションがあるかどうか。</param>
+	/// <returns>余白。</returns>
+	private static Thickness SectionMargin(bool hasSectionAbove) {
+		return new Thickness(0, hasSectionAbove ? DefaultRepositorySplitterHeight : 0, 0, 0);
 	}
 
 	/// <summary>

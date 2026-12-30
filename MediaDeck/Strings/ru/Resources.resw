@@ -688,6 +688,12 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>Показать «{0}» на левой панели</value>
   </data>
+  <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Параметры отображения</value>
+  </data>
+  <data name="Repository_Options.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Параметры отображения</value>
+  </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Управление папками</value>
   </data>

@@ -634,6 +634,12 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>「{0}」を左ペインに表示</value>
   </data>
+  <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
+    <value>表示オプション</value>
+  </data>
+  <data name="Repository_Options.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>表示オプション</value>
+  </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>フォルダ管理</value>
   </data>

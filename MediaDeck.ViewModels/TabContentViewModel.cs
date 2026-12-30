@@ -194,7 +194,7 @@ public class TabContentViewModel : ViewModelBase {
 	/// <summary>
 	/// 上下の段の境目を動かせるときの、並べ替え・グループ・フィルターの領域の最小の高さ。
 	/// </summary>
-	public const double SortFilterPaneMinHeight = 280;
+	public const double SortFilterPaneMinHeight = 300;
 
 	/// <summary>
 	/// 左右のペインを表示するときの列の最小幅。

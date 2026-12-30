@@ -26,7 +26,7 @@ public sealed class TabContentViewModelLayoutTests {
 			minRepositoryHeight,
 			minSortFilterHeight);
 
-		actual.ShouldBe(290.0);
+		actual.ShouldBe(270.0);
 		(actual + splitterHeight + minSortFilterHeight + verticalPadding).ShouldBe(containerHeight);
 	}
 

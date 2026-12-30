@@ -23,6 +23,7 @@
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 		<Grid Grid.Row="0"
+			Margin="8,0"
 			ColumnSpacing="4" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />

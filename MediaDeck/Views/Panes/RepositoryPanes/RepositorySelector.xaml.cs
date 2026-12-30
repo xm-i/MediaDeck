@@ -25,12 +25,75 @@ public sealed partial class RepositorySelector {
 	}
 
 	/// <summary>
-	/// 見出しの「フォルダ管理」ボタンの表示状態を返します（x:Bind 用）。フォルダを開いているときだけ表示します。
+	/// 特定のリポジトリでだけ使うものの表示状態を返します（x:Bind 用）。
 	/// </summary>
-	/// <param name="repositoryType">開いているリポジトリの種別。</param>
+	/// <param name="type">開いているリポジトリの種別。</param>
+	/// <param name="target">表示する対象のリポジトリの種別。</param>
+	/// <returns>対象のリポジトリを開いているときだけ <see cref="Visibility.Visible"/>。</returns>
+	private Visibility RepositoryVisibility(RepositoryType type, RepositoryType target) {
+		return type == target ? Visibility.Visible : Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// 見出しの「表示オプション」ボタンの表示状態を返します（x:Bind 用）。オプションのないリポジトリと、一覧が空のときは隠します。
+	/// </summary>
+	/// <param name="type">開いているリポジトリの種別。</param>
+	/// <param name="isFolderEmpty">フォルダの一覧が空かどうか。</param>
+	/// <param name="isAlbumEmpty">アルバムの一覧が空かどうか。</param>
+	/// <param name="isHistoryEmpty">閲覧履歴が空かどうか。</param>
 	/// <returns>ボタンの表示状態。</returns>
-	private Visibility FolderManagerButtonVisibility(RepositoryType repositoryType) {
-		return repositoryType == RepositoryType.Folder ? Visibility.Visible : Visibility.Collapsed;
+	private Visibility OptionsButtonVisibility(RepositoryType type, bool isFolderEmpty, bool isAlbumEmpty, bool isHistoryEmpty) {
+		var hasOptions = type switch {
+			RepositoryType.Folder => !isFolderEmpty,
+			RepositoryType.Album => !isAlbumEmpty,
+			RepositoryType.History => !isHistoryEmpty,
+			_ => false,
+		};
+		return hasOptions ? Visibility.Visible : Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// 「表示オプション」ボタンの、オンのオプションがあるときのアイコンの表示状態を返します（x:Bind 用）。
+	/// </summary>
+	/// <param name="type">開いているリポジトリの種別。</param>
+	/// <param name="includeSubDirectories">「サブフォルダを含める」がオンかどうか。</param>
+	/// <param name="showFolderGroupContents">「フォルダグループの中身も表示」がオンかどうか。</param>
+	/// <param name="includeSubAlbums">「サブアルバムを含める」がオンかどうか。</param>
+	/// <param name="showDuplicates">閲覧履歴の「重複を含める」がオンかどうか。</param>
+	/// <returns>アイコンの表示状態。</returns>
+	private Visibility OptionsOnIconVisibility(RepositoryType type, bool includeSubDirectories, bool showFolderGroupContents, bool includeSubAlbums, bool showDuplicates) {
+		return IsAnyOptionOn(type, includeSubDirectories, showFolderGroupContents, includeSubAlbums, showDuplicates) ? Visibility.Visible : Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// 「表示オプション」ボタンの、オンのオプションがないときのアイコンの表示状態を返します（x:Bind 用）。
+	/// </summary>
+	/// <param name="type">開いているリポジトリの種別。</param>
+	/// <param name="includeSubDirectories">「サブフォルダを含める」がオンかどうか。</param>
+	/// <param name="showFolderGroupContents">「フォルダグループの中身も表示」がオンかどうか。</param>
+	/// <param name="includeSubAlbums">「サブアルバムを含める」がオンかどうか。</param>
+	/// <param name="showDuplicates">閲覧履歴の「重複を含める」がオンかどうか。</param>
+	/// <returns>アイコンの表示状態。</returns>
+	private Visibility OptionsOffIconVisibility(RepositoryType type, bool includeSubDirectories, bool showFolderGroupContents, bool includeSubAlbums, bool showDuplicates) {
+		return IsAnyOptionOn(type, includeSubDirectories, showFolderGroupContents, includeSubAlbums, showDuplicates) ? Visibility.Collapsed : Visibility.Visible;
+	}
+
+	/// <summary>
+	/// 開いているリポジトリに、オンのオプションがあるかどうかを返します。
+	/// </summary>
+	/// <param name="type">開いているリポジトリの種別。</param>
+	/// <param name="includeSubDirectories">「サブフォルダを含める」がオンかどうか。</param>
+	/// <param name="showFolderGroupContents">「フォルダグループの中身も表示」がオンかどうか。</param>
+	/// <param name="includeSubAlbums">「サブアルバムを含める」がオンかどうか。</param>
+	/// <param name="showDuplicates">閲覧履歴の「重複を含める」がオンかどうか。</param>
+	/// <returns>1 つでもオンなら <see langword="true"/>。</returns>
+	private static bool IsAnyOptionOn(RepositoryType type, bool includeSubDirectories, bool showFolderGroupContents, bool includeSubAlbums, bool showDuplicates) {
+		return type switch {
+			RepositoryType.Folder => includeSubDirectories || showFolderGroupContents,
+			RepositoryType.Album => includeSubAlbums,
+			RepositoryType.History => showDuplicates,
+			_ => false,
+		};
 	}
 
 	/// <summary>
