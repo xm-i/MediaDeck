@@ -1,11 +1,22 @@
 name: Screenshots
+run-name: ${{ (inputs.scenes || inputs.themes != 'light,dark') && format('Screenshots（一部だけ - 画面 {0}、テーマ {1}）', inputs.scenes || 'すべて', inputs.themes) || 'Screenshots' }}
 
 # アプリを Windows で起動して各画面の画像を撮る。見た目の崩れは、ビルドとテストでは見つけられないため。
 # 時間がかかるため PR では自動で動かさず、見た目を確かめたいときにだけ、ブランチを指定して手動で実行する。
+# ふだんは変えた画面だけを scenes で指定し、共通の見た目を変えたときだけ、指定せずにすべて撮る。
 # 画像は実行結果の Artifacts からダウンロードできる。AI アシスタントは tools/screenshots/fetch.py で取り出して見る。
 on:
   workflow_dispatch:
     inputs:
+      scenes:
+        description: 撮る画面の名前（コンマ区切り。画像のファイル名から light- や dark- を除いたもの。空ならすべて）
+        type: string
+        default: ''
+      themes:
+        description: 撮るテーマ
+        type: choice
+        options: ['light,dark', light, dark]
+        default: light,dark
       webp:
         description: WebP の拡張機能を入れる（オフにすると、WebP を表示できない PC での画面を撮る）
         type: boolean
@@ -27,6 +38,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
+
+      # 名前の間違いに、ビルドを待たずに気付けるようにする
+      - name: Check scene names
+        shell: pwsh
+        env:
+          SCENES: ${{ inputs.scenes }}
+        run: ./tools/screenshots/scenes.ps1 $env:SCENES
 
       # サムネイルは WebP で保存する。Windows Server には、Windows 10 / 11 にある WebP の拡張機能が入っていないため、Microsoft Store から入れる
       - name: Install WebP Image Extensions
@@ -68,7 +86,10 @@ jobs:
 
       - name: Take screenshots
         shell: pwsh
-        run: ./tools/screenshots/take.ps1 -Exe (Resolve-Path app/MediaDeck.exe) -Work "$env:RUNNER_TEMP/work" -Output screenshots
+        env:
+          SCENES: ${{ inputs.scenes }}
+          THEMES: ${{ inputs.themes }}
+        run: ./tools/screenshots/take.ps1 -Exe (Resolve-Path app/MediaDeck.exe) -Work "$env:RUNNER_TEMP/work" -Output screenshots -Themes ($env:THEMES -split ',') -Scenes $env:SCENES
 
       - name: Upload screenshots
         if: ${{ !cancelled() }}

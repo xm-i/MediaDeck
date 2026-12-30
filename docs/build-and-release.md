@@ -176,15 +176,20 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 
 ## 5. 自動スクリーンショット撮影（`tools/screenshots/`）
 
-見た目の崩れを確かめるため、`screenshots.yml` を手動で実行すると、アプリを起動してライト／ダーク両テーマの画像を撮影します。
+見た目の崩れを確かめるため、`screenshots.yml` を手動で実行すると、アプリを起動して画面の画像を撮影します。
 
+- **撮る範囲**: 実行するときの `scenes`（画面の名前）と `themes`（`light` / `dark`）で、変えた画面だけを撮れます。指定しなければ、すべての画面を両方のテーマで撮ります。どちらを使うかは [AGENTS.md](../AGENTS.md) の「画面の変更の確認」に従います。
+  - 画面の名前は、画像のファイル名から `light-` / `dark-` と `.png` を除いたものです。コンマで区切って並べるほか、`main-calendar-*` のようにまとめても指定できます。関連する画像をまとめて撮る手順の名前（`main-tooltip` や `config` など）なら、その手順の画像をすべて撮ります。
+  - 名前が間違っていると、ビルドの前に失敗し、使える名前の一覧をログに出します。
+  - 短くなるのは撮影の時間だけです。ビルドと見本の取り込みは、毎回同じだけかかります。
 - **FFmpeg の取得元**: 二重管理を避けるため、`screenshots.yml` は `release.yml` から `win64` の `ffmpeg_url` と `ffmpeg_sha256` を正規表現で読み取ります。
 - **WebP の拡張機能**: サムネイル（WebP）の表示には、Windows 10 / 11 に入っている「WebP 画像拡張機能」を使います。CI の Windows Server には入っていないため、撮影の前に `winget` で Microsoft Store から入れます。拡張機能がない PC（LTSC や Windows Server など）では、サムネイルを JPEG で作ります。その画面を撮るには、実行するときの `webp` をオフにします（`gh api` では `-f "inputs[webp]=false"`）。
 - **見本ライブラリの準備（`tools/screenshots/prepare.py`）**: 著作物を含めず、FFmpeg（`lavfi`）・純粋 ASCII の PDF・ZIP で画像 10（うち 1 つは背景が透明）・動画 2・重複コピー 1・PDF 1・ZIP 1（最後のページは背景が透明）を生成します。サブコマンドは `media`（素材生成＋初回スキャン用設定）→ `wait`（`pix.db` のサムネイル生成完了を最大 120 秒待機）→ `seed`（登録日時固定・評価/お気に入り/タグ/別名/アルバム投入）→ `state <light|dark>`（テーマと 7 タブの `MediaDeck.states` 生成）。最後に使う `history` は「履歴」に多数のファイルを足し、`moved <light|dark>` はデータの保存先が変わった状態の設定を作ります。
-- **撮影スクリプト（`tools/screenshots/take.ps1`）**: 画面解像度を `1920x1080` に変更しアニメーション・キャレット点滅を止めたうえで、UI Automation（`Strings/ja/Resources.resw` の文言と `AutomationId`）で各タブ・オーバーレイ・サブウィンドウ・設定全ページ・狭幅（`900x700`）をライト/ダーク両方で撮影します。連続 2 フレームの画素差が 800 未満になるまで最大 6 秒待機します。
+- **撮影スクリプト（`tools/screenshots/take.ps1`）**: 画面解像度を `1920x1080` に変更しアニメーション・キャレット点滅を止めたうえで、UI Automation（`Strings/ja/Resources.resw` の文言と `AutomationId`）で各タブ・オーバーレイ・サブウィンドウ・設定全ページ・狭幅（`900x700`）を撮影します。連続 2 フレームの画素差が 800 未満になるまで最大 6 秒待機します。アプリは最初の画面を撮る直前に起動するため、撮る画面のないテーマや起動は飛ばします。
   - **注意**: 解像度や OS 設定を変更するため、**普段の開発用 PC では実行せず CI（`screenshots.yml`）上で実行**してください。
-- **画像の取得（`tools/screenshots/fetch.py`）**: `python tools/screenshots/fetch.py <PR番号 | ブランチ名> [保存先]` で、ジョブログの `SCREENSHOT ...` 行を結合・検証・Base64 デコードして PNG を取り出せます（要 Python 3.12+、ログイン済み `gh`）。
-- **新しい画面を追加したとき**: `tools/screenshots/take.ps1` に撮影手順を追加し、必要であれば `prepare.py` の `TABS` や見本データも拡張します。
+- **撮る手順の選択（`tools/screenshots/scenes.ps1`）**: `take.ps1` の構文を読んで手順と画像の名前を集め、指定された名前から、実行する手順を決めます。前の画面の続きから撮る手順では、先に済ませておく手順も実行し、その画像は残しません。選んでいるファイルなど、すべて撮ったときと違う状態で写る部分もあります。
+- **画像の取得（`tools/screenshots/fetch.py`）**: `python tools/screenshots/fetch.py <PR番号 | ブランチ名> [保存先]` で、ジョブログの `SCREENSHOT ...` 行を結合・検証・Base64 デコードして PNG を取り出せます（要 Python 3.12+、ログイン済み `gh`）。一部だけの撮影では、その範囲も表示します。
+- **新しい画面を追加したとき**: `tools/screenshots/take.ps1` に撮影手順を追加し、必要であれば `prepare.py` の `TABS` や見本データも拡張します。名前を登録する必要はありません。グリッドのタブでファイルを選んだ画面から始められず、ほかの手順の続きから撮る場合だけ、`scenes.ps1` の `$after` に前の手順を足します。
 
 ---
 
@@ -198,4 +203,4 @@ bash tools/repeat-tests.sh 5 0 'FullyQualifiedName~FileRegistrar'
 | AI アシスタント向けの設定 | `AGENTS.md`、`.agents/skills/`（手順書）、`.claude/skills/`（Claude Code 用の入り口）、`.claude/settings.json`（フックと、マイグレーション・`.csproj` の編集前の確認）、`.claude/hooks/format-csharp.sh` |
 | 整合性テスト・ライセンス | `MediaDeck.Core.Tests/Repository/RepositoryConsistencyTests*.cs`、`MediaDeck.ViewModels/Help/licenses.json`、`THIRD-PARTY-NOTICES.md`、`MediaDeck/Licenses/FFmpeg-components.txt` |
 | 更新機構 | `MediaDeck.Core/Services/Update/*`、`MediaDeck/Services/VelopackUpdatePackageInstaller.cs`、`MediaDeck/Services/StoreUpdatePackageInstaller.cs` |
-| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/setup-ffmpeg.sh`、`tools/repeat-tests.sh`、`tools/build-release-notes.py`、`tools/build-winget-manifests.py`、`tools/installer/{pack.ps1,verify.ps1}`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,take.ps1,fetch.py}` |
+| 開発・リリース用ツール | `tools/setup-dotnet.sh`、`tools/setup-ffmpeg.sh`、`tools/repeat-tests.sh`、`tools/build-release-notes.py`、`tools/build-winget-manifests.py`、`tools/installer/{pack.ps1,verify.ps1}`、`tools/update-ffmpeg-notices.py`、`tools/screenshots/{prepare.py,scenes.ps1,take.ps1,fetch.py}` |
