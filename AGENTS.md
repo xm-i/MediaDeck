@@ -112,9 +112,10 @@
   - **警告を残さない**: CI の `build-windows.yml` は、C# と XAML のコンパイラ・アナライザーの警告（`CS` / `CA` / `MD` / `WMC` など）が 1 件でもあると失敗する。
   - **ルールの自動検査**: `SubscribeAwait` の `AwaitOperation`、XAML の文字サイズと余白、手順書のリンクなどは `RepositoryConsistencyTests` が検証する。違反が見つかったら、検査に例外を加えて通さず、コードを直すこと。
   - **Claude Code のフック**: `.claude/settings.json` により、編集した `.cs` の空白と改行は自動で直る。命名や using などは直らないため、`dotnet format` の実行は必要。
-- **画面の変更の確認**: CI の `screenshots.yml` は、アプリを起動して各画面の画像をライトとダークの両方で撮る（8 分ほど）。PR では自動で動かないため、AI アシスタントが見た目の崩れを心配したときにだけ実行すること（例: 配置・サイズ・色・テーマの変更、共通スタイルの変更、文言が長くなる変更）。画面を変えるたびに実行する必要はない。
-  - **実行**: 確かめたい変更を push したあと、`gh api -X POST repos/xm-i/MediaDeck/actions/workflows/screenshots.yml/dispatches -f ref=<ブランチ名>` を実行する。
-  - **確認**: 終わったら `python tools/screenshots/fetch.py <PR の番号 | ブランチ名>` で画像を取り出す。表示されるコミットが確かめたいものであることを確認し、画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめる。見たい画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足す。
+- **画面の変更の確認**: CI の `screenshots.yml` は、アプリを起動して画面の画像を撮る。PR では自動で動かないため、AI アシスタントが見た目の崩れを心配したときにだけ実行すること（例: 配置・サイズ・色・テーマの変更、共通スタイルの変更、文言が長くなる変更）。画面を変えるたびに実行する必要はない。
+  - **撮る範囲**: **変えた画面だけ**を指定する（数画面なら 6 分ほど）。直してから撮り直すときも同じ。すべての画面（約 200 枚、15 分ほど）を撮るのは、共通のスタイル・テーマの色・共通の部品・メインウィンドウの枠など、影響する画面を挙げきれない変更のときだけにする。色に関わらない変更なら、テーマも片方だけでよい。
+  - **実行**: 確かめたい変更を push したあと、`gh api -X POST repos/xm-i/MediaDeck/actions/workflows/screenshots.yml/dispatches -f ref=<ブランチ名> -f "inputs[scenes]=main-tags,tag-manager" -f "inputs[themes]=light"` を実行する。`inputs` を付けなければ、すべての画面を両方のテーマで撮る。画面の名前は、`tools/screenshots/take.ps1` の手順（`Step`）か画像（`Save-Picture`）の名前で、`main-calendar-*` のようにまとめても指定できる。
+  - **確認**: 終わったら `python tools/screenshots/fetch.py <PR の番号 | ブランチ名>` で画像を取り出す。一部だけの撮影では、その範囲も表示される。撮っていない画面まで確かめたとは書かないこと。表示されるコミットが確かめたいものであることを確認し、画像を**実際に開いて見て**、崩れ・重なり・文字切れ・色のずれがないことを確かめる。見たい画面が撮影の対象になければ、`tools/screenshots/take.ps1` に足す。
 - **実物のファイルでの確認**: 写真・RAW・動画・PDF などの実物で動作を確かめるときや、サンプルを追加するときは、開発用 PC のサンプルライブラリ（`C:\Users\admin\MediaDeckSample`）を使うこと。構成と追加の手順は `.agents/skills/sample-library/SKILL.md` を参照すること。
 
 ## 4. CHANGELOG とバージョンアップ

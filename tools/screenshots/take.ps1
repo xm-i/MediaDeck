@@ -5,15 +5,20 @@
 .DESCRIPTION
 画面の操作には UI オートメーションを使う。メニューなどの項目は、表示中の文言（Strings/ja/Resources.resw）で探す。
 撮れなかった画面があっても残りを撮り続け、最後にまとめて報告して終了コード 1 を返す。
+撮る画面を Scenes で指定しなければ、すべて撮る。指定のしかたと、画面どうしの前後のつながりは scenes.ps1 に書く。
 マウスとキーボードを操作し、画面の解像度も変えるため、作業中のパソコンでは実行しないこと。
 #>
 param(
   [Parameter(Mandatory)] [string]$Exe,
   [Parameter(Mandatory)] [string]$Work,
   [Parameter(Mandatory)] [string]$Output,
-  [string[]]$Themes = @('light', 'dark')
+  [string[]]$Themes = @('light', 'dark'),
+  [string[]]$Scenes
 )
 $ErrorActionPreference = 'Stop'
+$plan = & (Join-Path $PSScriptRoot 'scenes.ps1') $Scenes
+# fetch.py が、一部だけの撮影をすべての画面の確認と取り違えないように知らせる
+if ($plan -or $Themes.Count -lt 2) { Write-Host "SCREENSHOT-SCOPE 画面: $(if ($plan) { $Scenes -join ', ' } else { 'すべて' })、テーマ: $($Themes -join ', ')" }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 Add-Type -TypeDefinition @'
 using System;
@@ -123,6 +128,11 @@ function Start-App([scriptblock]$OnStarting) {
 }
 
 function Stop-App {
+  # 撮る画面がなく、起動しなかったとき
+  if ($script:start) {
+    $script:start = $null
+    return
+  }
   $null = [Native]::PostMessageW($script:main, 0x10, 0, 0)
   if (-not $script:app.WaitForExit(30000)) {
     $script:app.Kill()
@@ -212,6 +222,12 @@ function Save-Picture([string]$Name, [IntPtr]$Window, [switch]$KeepCursor) {
     $same = if ([Native]::Difference($previous, $current) -lt 800) { $same + 1 } else { 0 }
     $previous = $current
   } while ($same -lt 2 -and $watch.Elapsed.TotalSeconds -lt 6)
+  # 指定されていない画像は残さない。次の操作に進めるように、落ち着くのを待つところまでは同じにする
+  if ($plan -and -not ($script:keep | Where-Object { $Name -like $_ })) {
+    $picture.Dispose()
+    return
+  }
+  $script:saved += $Name
   $picture.Save((Join-Path $Output "$script:theme-$Name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
   $picture.Dispose()
   Write-Host "撮影: $script:theme-$Name$(if ($same -lt 2) { '（動きが落ち着かないまま撮影）' })"
@@ -232,7 +248,15 @@ function Save-ToolTip([string]$Name, [double]$X, [double]$Y) {
 }
 
 # 1 画面分の操作と撮影。失敗しても次の画面に進めるように、開いたままのウィンドウとメニューを最後に閉じる
+# アプリは、$start に入れた手順で、最初の画面を撮る直前に起動する。撮る画面がなければ起動しない
 function Step([string]$Name, [scriptblock]$Action) {
+  if ($plan -and -not $plan.Contains($Name)) { return }
+  $script:keep = if ($plan) { $plan[$Name] }
+  $script:saved = @()
+  if ($script:start) {
+    $starting, $script:start = $script:start, $null
+    & $starting
+  }
   if ($script:app.HasExited) {
     $failures.Add("$script:theme-${Name}: アプリが終了しているため撮れません")
     return
@@ -245,9 +269,11 @@ function Step([string]$Name, [scriptblock]$Action) {
   }
   try {
     & $Action
+    foreach ($expected in $script:keep) { if (-not ($script:saved -like $expected)) { throw "画像がありません: $expected" } }
   } catch {
     $failures.Add("$script:theme-${Name}: $_")
     Write-Host "::error::$script:theme-${Name}: $_"
+    $script:keep = "$Name-failed"
     if (-not $script:app.HasExited) { Save-Picture "$Name-failed" $script:main }
   } finally {
     foreach ($window in [Native]::Windows($script:app.Id)) { if ($window -ne $script:main) { Close-Window $window } }
@@ -449,8 +475,10 @@ $windows = [ordered]@{
 }
 
 foreach ($theme in $Themes) {
-  Invoke-Prepare state $Work $theme
-  Start-App
+  $start = {
+    Invoke-Prepare state $Work $theme
+    Start-App
+  }
 
   foreach ($scene in $tabs.Keys) {
     Step $scene {
@@ -950,9 +978,11 @@ foreach ($theme in $Themes) {
 }
 
 # ほかの画面に写らないように、「履歴」のファイルは最後に足す。下までスクロールすると続きが読み込まれ、最も古い「海.png」まで見える
-Invoke-Prepare history $Work
-Invoke-Prepare state $Work $theme
-Start-App
+$start = {
+  Invoke-Prepare history $Work
+  Invoke-Prepare state $Work $theme
+  Start-App
+}
 Step 'main-history-more' {
   Select-Tab '履歴'
   $listItem = [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)
@@ -988,23 +1018,32 @@ $previous = [IO.Path]::GetFullPath((Join-Path $Work '前の保存先'))
 $choices = @{ light = 'PrimaryButtonText', $current; dark = 'SecondaryButtonText', $previous }
 foreach ($theme in $Themes) {
   try {
-    Invoke-Prepare moved $Work $theme
     $button, $chosen = $choices[$theme]
-    Start-App {
-      $element = Wait-For 'サムネイルの場所を選ぶボタン' { Find-Element $texts["ThumbnailFolderDialog.$button"] -Type $types::Button } 60
-      Save-Picture 'thumbnail-folder-dialog' ([Native]::Windows($script:app.Id)[0])
-      Invoke-Element $element
+    $start = {
+      # 前に撮った画面によって、開くタブが変わらないようにする
+      Invoke-Prepare state $Work $theme
+      Invoke-Prepare moved $Work $theme
+      Start-App {
+        $element = Wait-For 'サムネイルの場所を選ぶボタン' { Find-Element $texts["ThumbnailFolderDialog.$button"] -Type $types::Button } 60
+        Save-Picture 'thumbnail-folder-dialog' ([Native]::Windows($script:app.Id)[0])
+        Invoke-Element $element
+      }
     }
     # 前の保存先を選んだときは、日本語のフォルダーに置いたサムネイルが表示されることも確かめる
     Step 'main-thumbnail-folder-chosen' { Save-Picture 'main-thumbnail-folder-chosen' $main }
-    Stop-App
-    $folder = (Get-Content (Join-Path $data 'MediaDeck.config') -Raw -Encoding UTF8 | ConvertFrom-Json).PathConfig.ThumbnailFolderPath
-    if ($folder -ne (Join-Path $chosen 'thumbs')) { throw "選んだ場所になっていません: $folder" }
+    if (-not $start) {
+      Stop-App
+      $folder = (Get-Content (Join-Path $data 'MediaDeck.config') -Raw -Encoding UTF8 | ConvertFrom-Json).PathConfig.ThumbnailFolderPath
+      if ($folder -ne (Join-Path $chosen 'thumbs')) { throw "選んだ場所になっていません: $folder" }
+    }
 
     # 前の保存先にサムネイルが残っていなければ、確認せずに今の保存先に合わせて、通知だけを出す
-    Invoke-Prepare moved $Work $theme
-    Remove-Item $previous -Recurse
-    Start-App
+    $start = {
+      Invoke-Prepare state $Work $theme
+      Invoke-Prepare moved $Work $theme
+      Remove-Item $previous -Recurse
+      Start-App
+    }
     Step 'main-thumbnail-folder-followed' {
       $null = Wait-For '場所を変えたことの通知' { $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like "*$(Join-Path $current 'thumbs')*" } | Select-Object -First 1 }
       Save-Picture 'main-thumbnail-folder-followed' $main

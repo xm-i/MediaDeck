@@ -16,6 +16,8 @@ import sys
 import tempfile
 
 LINE = re.compile(r"^\S+ SCREENSHOT (\S+) (\d+) (\S+)$")
+# 画面やテーマを指定して撮ったときに、take.ps1 が書き出す
+SCOPE = re.compile(r"^\S+ SCREENSHOT-SCOPE (.+)$")
 
 
 def gh(*args: str) -> str:
@@ -48,17 +50,22 @@ def main() -> None:
     output = pathlib.Path(sys.argv[2] if len(sys.argv) == 3 else tempfile.mkdtemp(prefix="mediadeck-screenshots-"))
     output.mkdir(parents=True, exist_ok=True)
     pictures: dict[str, tuple[int, list[str]]] = {}
+    scope = None
     options = log_options()
     for job in json.loads(get(f"actions/runs/{run['id']}/jobs"))["jobs"]:
         for line in get(f"actions/jobs/{job['id']}/logs", *options).splitlines():
             if match := LINE.match(line):
                 pictures.setdefault(match[1], (int(match[2]), []))[1].append(match[3])
+            elif match := SCOPE.match(line):
+                scope = match[1]
     for name, (length, parts) in pictures.items():
         text = "".join(parts)
         if len(text) != length:
             sys.exit(f"{name} がログの途中で切れています。")
         (output / pathlib.PurePath(name).name).write_bytes(base64.b64decode(text))
     print(f"{len(pictures)} 枚を {output} に保存しました。")
+    if scope:
+        print(f"一部だけの撮影です（{scope}）。ほかの画面は、この実行では確かめていません。")
 
 
 if __name__ == "__main__":
