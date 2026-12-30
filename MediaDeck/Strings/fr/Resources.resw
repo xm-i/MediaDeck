@@ -5045,6 +5045,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>Nombre de fichiers</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>Aperçu</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>Nom du fichier</value>
   </data>
@@ -5079,7 +5082,7 @@ Switch display language.</value>
     <value>Faites glisser ou utilisez les flèches pour réordonner, et « × » pour retirer</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>Le bouton Favori apparaît à côté du classement. Le nombre de fichiers sélectionnés et les erreurs de lecture sont toujours affichés.</value>
+    <value>Le bouton Favori apparaît à côté du classement. Le nombre de fichiers sélectionnés et les erreurs de lecture sont toujours affichés. L&apos;aperçu est masqué lorsque les éléments sont déjà affichés en grand, comme dans la vue Détails ou la comparaison d&apos;images.</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>Sur la miniature</value>

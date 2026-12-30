@@ -81,12 +81,20 @@ public sealed partial class PropertiesDetail {
 			panel.Children.Clear();
 		}
 		this._createdPanels.Clear();
+		this.LeadingPreviewHost.Child = null;
 		this.LeadingHeadingPanel.Children.Clear();
 		this.SectionsPanel.Children.Clear();
 
+		var hasLeadingPreview = sections is [{ Kind: DetailPaneSectionKind.Preview }, ..];
 		foreach (var (index, section) in sections.Index()) {
 			switch (section.Kind) {
-				case DetailPaneSectionKind.Heading when index == 0:
+				case DetailPaneSectionKind.Preview when index == 0:
+					this.LeadingPreviewHost.Child = this.PreviewBlock;
+					break;
+				case DetailPaneSectionKind.Preview:
+					this.SectionsPanel.Children.Add(this.PreviewBlock);
+					break;
+				case DetailPaneSectionKind.Heading when index == 0 || (index == 1 && hasLeadingPreview):
 					this.AddHeadingItems(this.LeadingHeadingPanel, section.Items);
 					break;
 				case DetailPaneSectionKind.Heading:

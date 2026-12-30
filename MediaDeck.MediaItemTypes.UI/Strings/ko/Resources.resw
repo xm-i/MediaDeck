@@ -297,6 +297,18 @@
   <data name="VideoPlayer_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>기타 작업</value>
   </data>
+  <data name="VideoPlayer_PlayFromStartMenuItem.Text" xml:space="preserve">
+    <value>처음부터 재생</value>
+  </data>
+  <data name="VideoPlayer_SpeedSubMenu.Text" xml:space="preserve">
+    <value>재생 속도</value>
+  </data>
+  <data name="VideoPlayer_AudioButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>볼륨</value>
+  </data>
+  <data name="VideoPlayer_AudioButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>볼륨</value>
+  </data>
   <data name="VideoPlayer_Loop.Text" xml:space="preserve">
     <value>반복 재생</value>
   </data>

@@ -4910,6 +4910,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>ファイル数</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>プレビュー</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>ファイル名</value>
   </data>
@@ -4944,7 +4947,7 @@ Switch display language.</value>
     <value>ドラッグか矢印で並べ替え、「×」で外します</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>お気に入りは、評価の横に出ます。複数選んだときの件数と、読み込みエラーは、選ばなくても出ます。</value>
+    <value>お気に入りは、評価の横に出ます。複数選んだときの件数と、読み込みエラーは、選ばなくても出ます。詳細表示や画像の比較中など、すでに大きく表示しているときは、プレビューは出ません。</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>サムネイルの上（オーバーレイ）</value>

@@ -5045,6 +5045,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>Numero di file</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>Anteprima</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>Nome file</value>
   </data>
@@ -5079,7 +5082,7 @@ Switch display language.</value>
     <value>Trascina o usa le frecce per riordinare e “×” per rimuovere</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>Il pulsante Preferito compare accanto alla classificazione. Il numero di file selezionati e gli errori di lettura vengono sempre visualizzati.</value>
+    <value>Il pulsante Preferito compare accanto alla classificazione. Il numero di file selezionati e gli errori di lettura vengono sempre visualizzati. L&apos;anteprima è nascosta quando gli elementi sono già visualizzati in grande, ad esempio nella vista Dettagli o nel confronto immagini.</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>Sulla miniatura</value>

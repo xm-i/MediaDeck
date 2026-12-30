@@ -26,9 +26,9 @@ public sealed class DisplayItemCatalogTests {
 	/// </summary>
 	[Fact]
 	public void AllItems_HaveNameAndIconAndPlace() {
-		_allItemIds.Length.ShouldBe(23);
-		_allItemIds.Distinct().Count().ShouldBe(23);
-		_allItemIds.Select(x => DisplayItemCatalog.GetName(x, new StubStringProvider())).Distinct().Count().ShouldBe(23);
+		_allItemIds.Length.ShouldBe(24);
+		_allItemIds.Distinct().Count().ShouldBe(24);
+		_allItemIds.Select(x => DisplayItemCatalog.GetName(x, new StubStringProvider())).Distinct().Count().ShouldBe(24);
 		_allItemIds.ShouldAllBe(x => DisplayItemCatalog.GetIconGlyph(x).Length == 1);
 		DisplayItemCatalog.DetailPaneItems
 			.Union(DisplayItemCatalog.OverlayItems)
@@ -130,10 +130,11 @@ public sealed class DisplayItemCatalogTests {
 	[Fact]
 	public void DetailPaneSection_GroupsConsecutiveItems() {
 		var sections = DetailPaneSection.Create([
-			DisplayItemIds.FileSize,
-			DisplayItemIds.TakenTime,
+			DisplayItemIds.Preview,
 			DisplayItemIds.FileName,
 			DisplayItemIds.Rate,
+			DisplayItemIds.FileSize,
+			DisplayItemIds.TakenTime,
 			DisplayItemIds.Description,
 			DisplayItemIds.Camera,
 			DisplayItemIds.Metadata,
@@ -141,8 +142,9 @@ public sealed class DisplayItemCatalogTests {
 		]);
 
 		sections.Select(x => $"{x.Kind}:{string.Join(',', x.Items)}").ShouldBe([
-			"Properties:FileSize,TakenTime",
+			"Preview:Preview",
 			"Heading:FileName,Rate",
+			"Properties:FileSize,TakenTime",
 			"Description:Description",
 			"Properties:Camera",
 			"Metadata:Metadata",

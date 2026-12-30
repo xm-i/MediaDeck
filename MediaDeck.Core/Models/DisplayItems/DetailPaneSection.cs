@@ -35,6 +35,7 @@ public sealed record DetailPaneSection(DetailPaneSectionKind Kind, IReadOnlyList
 	/// <returns>まとまりの種類</returns>
 	private static DetailPaneSectionKind GetKind(string itemId) {
 		return itemId switch {
+			DisplayItemIds.Preview => DetailPaneSectionKind.Preview,
 			DisplayItemIds.FileName or DisplayItemIds.Rate or DisplayItemIds.FilePath => DetailPaneSectionKind.Heading,
 			DisplayItemIds.Metadata => DetailPaneSectionKind.Metadata,
 			DisplayItemIds.Description => DetailPaneSectionKind.Description,

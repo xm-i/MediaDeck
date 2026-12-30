@@ -27,6 +27,16 @@ namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 /// ビデオプレビュー詳細ビューのコントロール。
 /// </summary>
 public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailViewerPreviewControlViewUserControl, ISeekablePreview, IDeferredDetailPreview {
+	/// <summary>
+	/// 操作バーを 1 行から 2 行のコンパクト配置へ切り替える幅のしきい値。
+	/// </summary>
+	private const double CompactTransportBarThreshold = 520;
+
+	/// <summary>
+	/// コンパクト配置で 10 秒戻す・進めるボタンを表示し続ける最小幅。
+	/// </summary>
+	private const double CompactSkipButtonsMinWidth = 190;
+
 	private readonly ILogger<VideoDetailViewerPreviewControlView>? _logger = Ioc.Default.GetService<ILogger<VideoDetailViewerPreviewControlView>>();
 	private readonly IVideoResumePositionService? _resumePositionService = Ioc.Default.GetService<IVideoResumePositionService>();
 	private IMediaItemModel? _playbackFile;
@@ -35,6 +45,8 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	private long? _repeatStartTicks;
 	private long? _repeatEndTicks;
 	private int _isRepeatSeeking;
+	private bool? _isCompactTransportBar;
+	private bool? _areSkipButtonsVisible;
 
 	/// <summary>
 	/// プレイヤーインスタンスを取得します。未初期化の場合は null を返します。
@@ -54,7 +66,92 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		this.PlayerControl.CurTimeChanged += this.OnPlayerCurTimeChanged;
 		this.PlayerControl.PlaybackPositionReported += this.OnPlaybackPositionReported;
 		this.PlayerControl.OpenFailed += this.OnPlayerOpenFailed;
+		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
+	}
+
+	/// <summary>
+	/// コントロールが表示されたときに、現在の幅に合わせて操作バーの配置を更新します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OnLoaded(object sender, RoutedEventArgs e) {
+		this.UpdateTransportBarLayout(this.ActualWidth);
+	}
+
+	/// <summary>
+	/// 表示幅が変わったときに、操作バーの配置を切り替えます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">サイズ変更イベント引数。</param>
+	private void Root_SizeChanged(object sender, SizeChangedEventArgs e) {
+		this.UpdateTransportBarLayout(e.NewSize.Width);
+	}
+
+	/// <summary>
+	/// 幅に応じて、操作バーを 1 行の通常配置と 2 行のコンパクト配置に切り替えます。
+	/// </summary>
+	/// <param name="width">コントロールの幅。</param>
+	private void UpdateTransportBarLayout(double width) {
+		if (!double.IsFinite(width) || width <= 0) {
+			return;
+		}
+		var isCompact = width < CompactTransportBarThreshold;
+		var showSkipButtons = !isCompact || width >= CompactSkipButtonsMinWidth;
+		if (this._isCompactTransportBar == isCompact && this._areSkipButtonsVisible == showSkipButtons) {
+			return;
+		}
+		this._isCompactTransportBar = isCompact;
+		this._areSkipButtonsVisible = showSkipButtons;
+
+		var compactVisibility = isCompact ? Visibility.Visible : Visibility.Collapsed;
+		var wideVisibility = isCompact ? Visibility.Collapsed : Visibility.Visible;
+		var skipVisibility = showSkipButtons ? Visibility.Visible : Visibility.Collapsed;
+
+		this.TransportBar.Padding = isCompact ? new Thickness(4) : new Thickness(8);
+		this.TransportBar.ColumnSpacing = isCompact ? 4 : 12;
+		this.TransportBar.RowSpacing = isCompact ? 4 : 0;
+
+		if (isCompact) {
+			Grid.SetRow(this.SeekBar, 0);
+			Grid.SetColumn(this.SeekBar, 0);
+			Grid.SetColumnSpan(this.SeekBar, 3);
+			Grid.SetRow(this.PlaybackControls, 1);
+			Grid.SetRow(this.RightControls, 1);
+			this.SeekBar.Margin = new Thickness(4, 0, 4, 0);
+			this.SeekBar.IsCompact = true;
+			var compactPadding = new Thickness(8, 4, 8, 4);
+			this.btnPlayPause.Padding = compactPadding;
+			this.btnSkipBack.Padding = compactPadding;
+			this.btnSkipForward.Padding = compactPadding;
+			this.btnAudioFlyout.Padding = compactPadding;
+			this.btnMore.Padding = compactPadding;
+		} else {
+			Grid.SetRow(this.SeekBar, 0);
+			Grid.SetColumn(this.SeekBar, 1);
+			Grid.SetColumnSpan(this.SeekBar, 1);
+			Grid.SetRow(this.PlaybackControls, 0);
+			Grid.SetRow(this.RightControls, 0);
+			this.SeekBar.Margin = new Thickness(8, 0, 8, 0);
+			this.SeekBar.IsCompact = false;
+			this.btnPlayPause.ClearValue(Control.PaddingProperty);
+			this.btnSkipBack.ClearValue(Control.PaddingProperty);
+			this.btnSkipForward.ClearValue(Control.PaddingProperty);
+			this.btnAudioFlyout.ClearValue(Control.PaddingProperty);
+			this.btnMore.ClearValue(Control.PaddingProperty);
+		}
+
+		this.btnPlayFromStart.Visibility = wideVisibility;
+		this.btnSkipBack.Visibility = skipVisibility;
+		this.btnSkipForward.Visibility = skipVisibility;
+		this.btnSpeed.Visibility = wideVisibility;
+		this.btnMute.Visibility = wideVisibility;
+		this.sliderVolume.Visibility = wideVisibility;
+		this.btnAudioFlyout.Visibility = compactVisibility;
+
+		this.menuPlayFromStart.Visibility = compactVisibility;
+		this.menuSpeed.Visibility = compactVisibility;
+		this.menuCompactSeparator.Visibility = compactVisibility;
 	}
 
 	/// <inheritdoc />
@@ -118,7 +215,15 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void SpeedFlyout_Opening(object sender, object e) {
-		this.speedFlyout.Items.Clear();
+		this.PopulateSpeedItems(this.speedFlyout.Items);
+	}
+
+	/// <summary>
+	/// 指定したメニューへ再生速度の選択肢を並べます。
+	/// </summary>
+	/// <param name="items">追加先のメニュー項目コレクション。</param>
+	private void PopulateSpeedItems(System.Collections.Generic.IList<MenuFlyoutItemBase> items) {
+		items.Clear();
 		var current = this.PlayerControl.Speed;
 		foreach (var speed in VideoPlaybackHelper.SpeedOptions) {
 			var item = new RadioMenuFlyoutItem {
@@ -130,7 +235,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			item.Click += (_, _) => {
 				this.PlayerControl.Speed = captured;
 			};
-			this.speedFlyout.Items.Add(item);
+			items.Add(item);
 		}
 	}
 
@@ -142,6 +247,9 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	private void MoreFlyout_Opening(object sender, object e) {
 		var isOpened = this.PlayerControl.IsOpened;
 		var player = this.PlayerControl.Player;
+		if (this.menuSpeed.Visibility == Visibility.Visible) {
+			this.PopulateSpeedItems(this.menuSpeed.Items);
+		}
 		this.menuLoop.IsChecked = this.PlayerControl.LoopPlayback;
 		this.menuSetA.Text = this._repeatStartTicks is { } start
 			? GetString("VideoPlayer_SetPointAWithTime", VideoPlaybackHelper.FormatTime(start))

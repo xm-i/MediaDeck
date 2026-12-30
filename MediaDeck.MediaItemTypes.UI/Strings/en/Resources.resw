@@ -297,6 +297,18 @@
   <data name="VideoPlayer_More.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>More options</value>
   </data>
+  <data name="VideoPlayer_PlayFromStartMenuItem.Text" xml:space="preserve">
+    <value>Play from beginning</value>
+  </data>
+  <data name="VideoPlayer_SpeedSubMenu.Text" xml:space="preserve">
+    <value>Playback speed</value>
+  </data>
+  <data name="VideoPlayer_AudioButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="VideoPlayer_AudioButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Volume</value>
+  </data>
   <data name="VideoPlayer_Loop.Text" xml:space="preserve">
     <value>Loop</value>
   </data>

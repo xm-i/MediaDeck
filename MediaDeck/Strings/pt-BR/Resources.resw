@@ -5045,6 +5045,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>Número de arquivos</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>Visualização</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>Nome do arquivo</value>
   </data>
@@ -5079,7 +5082,7 @@ Switch display language.</value>
     <value>Arraste ou use as setas para reordenar e “×” para remover</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>O botão de favorito aparece ao lado da classificação. O número de arquivos selecionados e os erros de leitura são sempre exibidos.</value>
+    <value>O botão de favorito aparece ao lado da classificação. O número de arquivos selecionados e os erros de leitura são sempre exibidos. A visualização fica oculta quando os itens já são exibidos em tamanho grande, como no modo Detalhes ou na comparação de imagens.</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>Sobre a miniatura</value>

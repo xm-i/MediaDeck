@@ -57,6 +57,10 @@
 
 	<!-- 表示する項目と並び順は設定で変わる。部品はここで 1 つずつ作り、コードビハインドで設定の順に並べ直す -->
 	<StackPanel Spacing="12" >
+		<!-- プレビューを先頭に置いたときの表示場所。隠している間は余白を残さない -->
+		<Border x:Name="LeadingPreviewHost"
+			Visibility="{x:Bind ViewModel.ShowsLeadingPreview.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
 		<!-- いちばん上の見出し。複数選択時は、件数と種別の内訳を必ず表示する -->
 		<StackPanel Spacing="4"
 			Visibility="{x:Bind ViewModel.ShowsLeadingHeading.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
@@ -109,6 +113,10 @@
 			Visibility="{x:Bind ViewModel.ShowsLeadingHeading.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
 		<StackPanel x:Name="SectionsPanel" Spacing="12" >
+			<!-- プレビュー: 先頭に置いたときは上の LeadingPreviewHost へ移す -->
+			<local:DetailPanePreview x:Name="PreviewBlock"
+				ViewModel="{x:Bind ViewModel, Mode=OneWay}"
+				Visibility="{x:Bind ViewModel.IsPreviewVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 			<!-- 見出し: ファイル名は省略せず、長い場合は折り返して全体を表示する。ファイル名とパスは 1 件だけ選択しているときに表示する -->
 			<TextBlock x:Name="FileNameBlock"
 				Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"

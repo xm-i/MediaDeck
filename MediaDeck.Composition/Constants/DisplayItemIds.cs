@@ -7,6 +7,9 @@ namespace MediaDeck.Composition.Constants;
 /// 設定ファイルに保存するため、一度公開した値は変えない。
 /// </summary>
 public static class DisplayItemIds {
+	/// <summary>プレビューの ID（詳細ペインだけで使う）。</summary>
+	public const string Preview = "Preview";
+
 	/// <summary>ファイル名の ID。</summary>
 	public const string FileName = "FileName";
 

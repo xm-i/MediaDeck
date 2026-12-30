@@ -5,6 +5,11 @@ namespace MediaDeck.Core.Models.DisplayItems;
 /// </summary>
 public enum DetailPaneSectionKind {
 	/// <summary>
+	/// プレビュー
+	/// </summary>
+	Preview,
+
+	/// <summary>
 	/// 見出し（ファイル名・評価・お気に入り・パス）
 	/// </summary>
 	Heading,
