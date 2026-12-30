@@ -679,11 +679,17 @@ Restart the app for the change to take effect.</value>
     <value>Используется в календаре и для групп «На этой неделе» и «На прошлой неделе».</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Библиотека</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Левая панель</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>Скрыть панель «{0}» (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>Закрыть «{0}» (Ctrl+B скрывает всю левую панель)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>Показать «{0}» на левой панели</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>Вернуть «{0}» в кнопку рядом с полем поиска</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Управление папками</value>
@@ -4362,7 +4368,7 @@ Switch display language.</value>
     <value>Панель инструментов</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Включенные элементы отображаются на панели инструментов над результатами поиска, выключенные — на левой панели.</value>
+    <value>Включенные элементы отображаются на панели инструментов над результатами поиска, выключенные — на левой панели. Переключать их можно и значками у левого края.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>Показывать сортировку на панели инструментов</value>

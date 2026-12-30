@@ -361,6 +361,11 @@ function Clear-SearchCondition {
   Set-FileFocus
 }
 
+# 左端のアイコンを、文言のキーで探して返す。フィルターは検索欄のそばのボタンも同じ名前だが、先に見つかるのは左端のアイコン
+function Get-LeftPaneIcon([string]$Key) {
+  Get-Element $texts[$Key] -Root $main -Type $types::Button
+}
+
 # タグ管理で、カテゴリーとその先頭のタグを選ぶ
 $selectTag = {
   # 開いた直後のウィンドウは、マウスのクリックを受け付けないことがあるため、文字を囲む項目を直接選ぶ
@@ -510,24 +515,58 @@ foreach ($theme in $Themes) {
 
   # 左端のアイコンで、隠してある左ペインを開き、中身を切り替えて、もう一度押して隠す。Ctrl+B では、最後に見ていた中身が開く
   Step 'main-activity-bar' {
-    $getIcon = { param([string]$Key) Get-Element $texts[$Key] -Root $main -Type $types::Button }
     $waitHidden = { $null = Wait-For '左ペインが隠れること' { -not (Find-Element '見本のタグ 01' -Root $main) } }
     Select-Tab '左右を隠す'
-    Invoke-Click (& $getIcon 'Repository_Tab_Album')
+    Invoke-Click (Get-LeftPaneIcon 'Repository_Tab_Album')
     $null = Get-Element '旅行/2026年' -Root $main
-    $tag = & $getIcon 'Repository_Tab_Tag'
+    $tag = Get-LeftPaneIcon 'Repository_Tab_Tag'
     $tag.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $null = Get-Element '見本のタグ 01' -Root $main
     $box = $tag.Current.BoundingRectangle
     Save-ToolTip 'main-activity-bar-open' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
     Invoke-Click $tag
     & $waitHidden
-    $box = (& $getIcon 'Repository_Tab_History').Current.BoundingRectangle
+    $box = (Get-LeftPaneIcon 'Repository_Tab_History').Current.BoundingRectangle
     Save-ToolTip 'main-activity-bar-hidden' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
     [System.Windows.Forms.SendKeys]::SendWait('^b')
     $null = Get-Element '見本のタグ 01' -Root $main
     [System.Windows.Forms.SendKeys]::SendWait('^b')
     & $waitHidden
+  }
+
+  # 並べ替え・グループ・フィルターを左ペインの下の段に積む。矢印キーで区切り線をまたいで移り、Space でも開ける
+  Step 'main-left-pane-tiers' {
+    Select-Tab 'グリッド'
+    try {
+      (Get-LeftPaneIcon 'Repository_Tab_Folder').SetFocus()
+      foreach ($key in '{DOWN}', '{DOWN}', '{DOWN}', '{DOWN}', ' ') {
+        [System.Windows.Forms.SendKeys]::SendWait($key)
+        Start-Sleep -Milliseconds 200
+      }
+      $null = Wait-For '並べ替えのアイコンに印が付くこと' { (Get-LeftPaneIcon 'Sort_Header.Text').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq 'On' }
+      Save-Picture 'main-left-pane-sort' $main
+      Invoke-Click (Get-LeftPaneIcon 'Group_Header.Text')
+      Invoke-Click (Get-LeftPaneIcon 'Filter_Header.Text')
+      $null = Get-Element $texts['Filter_EmptyMessage.Text'] -Root $main
+      Save-Picture 'main-left-pane-stacked' $main
+      # 上の段だけを閉じる
+      Invoke-Click (Get-LeftPaneIcon 'Repository_Tab_Folder')
+      $null = Wait-For '上の段が閉じること' { -not (Find-Element $texts['FolderRepository_IncludeSubDirectories.Content'] -Root $main) }
+      Save-Picture 'main-left-pane-conditions' $main
+      # 左ペイン全体を隠すと、並べ替え・グループ・フィルターは検索欄のそばのボタンに戻る
+      [System.Windows.Forms.SendKeys]::SendWait('^b')
+      $null = Get-Element $texts['Sort_CompactLabel.Text'] -Root $main
+      Save-Picture 'main-left-pane-conditions-hidden' $main
+      [System.Windows.Forms.SendKeys]::SendWait('^b')
+      $null = Get-Element $texts['Filter_EmptyMessage.Text'] -Root $main
+      Invoke-Click (Get-LeftPaneIcon 'Repository_Tab_Folder')
+    } finally {
+      # 下の段に出すものはすべてのタブで共通のため、あとの画面のために、元の場所へ戻す
+      foreach ($key in 'Sort_Header.Text', 'Group_Header.Text', 'Filter_Header.Text') {
+        $pattern = (Get-LeftPaneIcon $key).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+        if ($pattern.Current.ToggleState -eq 'On') { $pattern.Toggle() }
+      }
+    }
   }
 
   Step 'main-grid-again' { Select-Tab 'グリッド' }

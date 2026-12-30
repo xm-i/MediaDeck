@@ -8,6 +8,7 @@
 	xmlns:viewerPanes="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:filterPanes="using:MediaDeck.Views.Panes.FilterPanes"
 	xmlns:groupPanes="using:MediaDeck.Views.Panes.GroupPanes"
+	xmlns:leftPanes="using:MediaDeck.Views.Panes.LeftPanes"
 	xmlns:sortPanes="using:MediaDeck.Views.Panes.SortPanes"
 	xmlns:detailPanes="using:MediaDeck.Views.Panes.DetailPanes"
 	xmlns:repositoryPanes="using:MediaDeck.Views.Panes.RepositoryPanes"
@@ -26,7 +27,7 @@
 			<ColumnDefinition Width="Auto" />
 			<!-- 左右のペインは隠すと幅 0 になる（隠す前の幅はタブの状態に残す） -->
 			<ColumnDefinition Width="{x:Bind ViewModel.LeftPaneColumnWidth.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}"
-				MinWidth="{x:Bind PaneMinWidth(ViewModel.IsLeftPaneOpen.Value), Mode=OneWay}" />
+				MinWidth="{x:Bind PaneMinWidth(ViewModel.LeftPaneViewModel.IsOpen.Value), Mode=OneWay}" />
 			<ColumnDefinition Width="Auto" />
 			<ColumnDefinition Width="*" />
 			<ColumnDefinition Width="Auto" />
@@ -36,29 +37,32 @@
 		<Grid.RowDefinitions>
 			<RowDefinition x:Name="RepositoryPaneRow" Height="{x:Bind ViewModel.RepositoryPaneHeight.Value, Mode=TwoWay, Converter={StaticResource DoubleToGridLengthConverter}}" MinHeight="100" />
 			<RowDefinition Height="Auto" />
-			<!-- MinHeight は初回レイアウト前に左ペイン項目の有無に応じてコードビハインドで設定する -->
+			<!-- MinHeight は初回レイアウト前に、上下の段の境目を動かせるかどうかに応じてコードビハインドで設定する -->
 			<RowDefinition x:Name="SortFilterPaneRow" Height="*" />
+			<!-- 並べ替えとグループだけを下の段に置くときの行。高さは中身に合わせ、残りを上の段が使う -->
+			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
-		<repositoryPanes:RepositoryActivityBar Grid.Column="0" Grid.Row="0" Grid.RowSpan="3"
-			ViewModel="{x:Bind ViewModel.RepositorySelectorViewModel, Mode=OneWay}" />
-		<!-- 並べ替え・グループ・フィルターをすべてツールバーに置いたときは、リポジトリが左ペイン全体を使う -->
+		<leftPanes:LeftPaneActivityBar Grid.Column="0" Grid.Row="0" Grid.RowSpan="4"
+			ViewModel="{x:Bind ViewModel.LeftPaneViewModel, Mode=OneWay}" />
+		<!-- 上の段。使う行の数は、下の段に置くものに応じてコードビハインドで設定する -->
 		<repositoryPanes:RepositorySelector x:Name="RepositorySelectorPane"
 			Grid.Column="1" Grid.Row="0"
-			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
+			Visibility="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsRepositoryOpen, Mode=OneWay}"
 			ViewModel="{x:Bind ViewModel.RepositorySelectorViewModel, Mode=OneWay}" />
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="RepositoryRowSplitter" Grid.Column="1" Grid.Row="1"
-			x:Load="{x:Bind HasLeftPaneItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}"
-			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
+			x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsSplit, Mode=OneWay}"
 			Height="4"
 			ResizeDirection="Rows"
 			ResizeBehavior="BasedOnAlignment"
 			HorizontalAlignment="Stretch"
 			SizeChanged="RepositoryRowSplitter_SizeChanged" />
-		<!-- 左ペインに置く並べ替え・グループ・フィルター（設定でツールバーに置いたものは読み込まない） -->
+		<!-- 下の段。左ペインに出していないもの（ツールバーに出すもの）は読み込まない -->
 		<Grid x:Name="LeftSortFilterHost"
-			Grid.Column="1" Grid.Row="2"
-			x:Load="{x:Bind HasLeftPaneItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}"
-			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}" >
+			Grid.Column="1"
+			Grid.Row="{x:Bind ConditionsRow(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
+			Grid.RowSpan="{x:Bind ConditionsRowSpan(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
+			Margin="{x:Bind ConditionsMargin(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
+			x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.HasConditions, Mode=OneWay}" >
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="Auto" />
@@ -66,23 +70,23 @@
 			</Grid.RowDefinitions>
 			<sortPanes:SortPane x:Name="LeftSortPane"
 				Grid.Row="0"
-				x:Load="{x:Bind Invert(ViewModel.ShowSortInToolbar.Value), Mode=OneWay}"
+				x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsSortOpen, Mode=OneWay}"
 				ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
 			<groupPanes:GroupPane x:Name="LeftGroupPane"
 				Grid.Row="1"
-				x:Load="{x:Bind Invert(ViewModel.ShowGroupInToolbar.Value), Mode=OneWay}"
+				x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsGroupOpen, Mode=OneWay}"
 				ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
 			<filterPanes:FilterSelector x:Name="LeftFilterSelector"
 				Grid.Row="2"
 				MinHeight="100"
-				x:Load="{x:Bind Invert(ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}"
+				x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsFilterOpen, Mode=OneWay}"
 				ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
 		</Grid>
-		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="2" Grid.Row="0" Grid.RowSpan="3"
-			Visibility="{x:Bind ViewModel.IsLeftPaneOpen.Value, Mode=OneWay}"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="2" Grid.Row="0" Grid.RowSpan="4"
+			Visibility="{x:Bind ViewModel.LeftPaneViewModel.IsOpen.Value, Mode=OneWay}"
 			Width="4"
 			ResizeBehavior="BasedOnAlignment" />
-		<Grid Grid.Column="3" Grid.Row="0" Grid.RowSpan="3"
+		<Grid Grid.Column="3" Grid.Row="0" Grid.RowSpan="4"
 			Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />
@@ -114,7 +118,7 @@
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</StackPanel>
 			</Button>
-			<!-- 検索欄と、設定でツールバーに置いた並べ替え・グループ・フィルター。
+			<!-- 検索欄と、左ペインに出していない並べ替え・グループ・フィルター。
 			     幅が狭く検索欄の幅を確保できないときは、ツールバーを検索欄の下の行に下げる（コードビハインドで切り替え） -->
 			<Grid x:Name="SearchToolbarGrid"
 				Grid.Column="0" Grid.Row="0"
@@ -140,18 +144,18 @@
 					<toolkit:WrapPanel x:Name="ResultToolbar"
 						HorizontalSpacing="8"
 						VerticalSpacing="4"
-						x:Load="{x:Bind HasToolbarItems(ViewModel.ShowSortInToolbar.Value, ViewModel.ShowGroupInToolbar.Value, ViewModel.ShowFilterInToolbar.Value), Mode=OneWay}" >
+						x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.HasToolbarItems, Mode=OneWay}" >
 						<sortPanes:SortPane x:Name="ToolbarSortPane"
 							IsCompact="True"
-							x:Load="{x:Bind ViewModel.ShowSortInToolbar.Value, Mode=OneWay}"
+							x:Load="{x:Bind Invert(ViewModel.LeftPaneViewModel.Layout.Value.IsSortOpen), Mode=OneWay}"
 							ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
 						<groupPanes:GroupPane x:Name="ToolbarGroupPane"
 							IsCompact="True"
-							x:Load="{x:Bind ViewModel.ShowGroupInToolbar.Value, Mode=OneWay}"
+							x:Load="{x:Bind Invert(ViewModel.LeftPaneViewModel.Layout.Value.IsGroupOpen), Mode=OneWay}"
 							ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
 						<filterPanes:FilterSelector x:Name="ToolbarFilterSelector"
 							IsCompact="True"
-							x:Load="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=OneWay}"
+							x:Load="{x:Bind Invert(ViewModel.LeftPaneViewModel.Layout.Value.IsFilterOpen), Mode=OneWay}"
 							ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
 					</toolkit:WrapPanel>
 				</Border>
@@ -159,11 +163,11 @@
 			<viewerPanes:ViewerSelector Grid.Column="0" Grid.Row="1"
 				ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel, Mode=OneWay}" />
 		</Grid>
-		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="4" Grid.Row="0" Grid.RowSpan="3"
+		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="4" Grid.Row="0" Grid.RowSpan="4"
 			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}"
 			Width="4"
 			ResizeBehavior="BasedOnAlignment" />
-		<detailPanes:DetailSelector Grid.Column="5" Grid.Row="0" Grid.RowSpan="3"
+		<detailPanes:DetailSelector Grid.Column="5" Grid.Row="0" Grid.RowSpan="4"
 			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}"
 			HidePaneCommand="{x:Bind ViewModel.ToggleRightPaneCommand, Mode=OneWay}"
 			ViewModel="{x:Bind ViewModel.DetailSelectorViewModel, Mode=OneWay}" />

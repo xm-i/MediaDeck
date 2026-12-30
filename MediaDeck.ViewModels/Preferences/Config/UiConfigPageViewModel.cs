@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
@@ -112,21 +113,10 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			.Subscribe(value => uiConfig.ShowTabCloseButton.Value = value)
 			.AddTo(this.CompositeDisposable);
 
-		this.ShowSortInToolbar = new BindableReactiveProperty<bool>(uiConfig.ShowSortInToolbar.Value)
-			.AddTo(this.CompositeDisposable);
-		this.ShowSortInToolbar
-			.Subscribe(value => uiConfig.ShowSortInToolbar.Value = value)
-			.AddTo(this.CompositeDisposable);
-		this.ShowGroupInToolbar = new BindableReactiveProperty<bool>(uiConfig.ShowGroupInToolbar.Value)
-			.AddTo(this.CompositeDisposable);
-		this.ShowGroupInToolbar
-			.Subscribe(value => uiConfig.ShowGroupInToolbar.Value = value)
-			.AddTo(this.CompositeDisposable);
-		this.ShowFilterInToolbar = new BindableReactiveProperty<bool>(uiConfig.ShowFilterInToolbar.Value)
-			.AddTo(this.CompositeDisposable);
-		this.ShowFilterInToolbar
-			.Subscribe(value => uiConfig.ShowFilterInToolbar.Value = value)
-			.AddTo(this.CompositeDisposable);
+		// 左端のアイコンからも切り替えられるため、設定の画面を開いている間の変更も反映する
+		this.ShowSortInToolbar = uiConfig.ShowSortInToolbar.ToTwoWayBindableReactiveProperty(uiConfig.ShowSortInToolbar.Value, this.CompositeDisposable);
+		this.ShowGroupInToolbar = uiConfig.ShowGroupInToolbar.ToTwoWayBindableReactiveProperty(uiConfig.ShowGroupInToolbar.Value, this.CompositeDisposable);
+		this.ShowFilterInToolbar = uiConfig.ShowFilterInToolbar.ToTwoWayBindableReactiveProperty(uiConfig.ShowFilterInToolbar.Value, this.CompositeDisposable);
 		this.ViewerVisibilities = Enum.GetValues<ViewerType>()
 			.Select(x => new ViewerVisibilityViewModel(x, uiConfig, stringProvider).AddTo(this.CompositeDisposable))
 			.ToArray();

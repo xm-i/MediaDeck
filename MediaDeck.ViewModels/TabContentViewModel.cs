@@ -1,10 +1,10 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
-using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
+using MediaDeck.ViewModels.Panes.LeftPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
@@ -75,9 +75,9 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 左ペインを表示するかどうかを取得します。
+	/// 左ペインの配置と、左端のアイコンの列のViewModelを取得します。
 	/// </summary>
-	public BindableReactiveProperty<bool> IsLeftPaneOpen {
+	public LeftPaneViewModel LeftPaneViewModel {
 		get;
 	}
 
@@ -105,13 +105,6 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 左ペインの表示・非表示を切り替えるコマンドを取得します。
-	/// </summary>
-	public ReactiveCommand ToggleLeftPaneCommand {
-		get;
-	}
-
-	/// <summary>
 	/// 右ペインの表示・非表示を切り替えるコマンドを取得します。
 	/// </summary>
 	public ReactiveCommand ToggleRightPaneCommand {
@@ -126,27 +119,6 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 並べ替えを結果上部のツールバーに表示するかどうか（false の場合は左ペイン）を取得します。
-	/// </summary>
-	public BindableReactiveProperty<bool> ShowSortInToolbar {
-		get;
-	}
-
-	/// <summary>
-	/// グループを結果上部のツールバーに表示するかどうか（false の場合は左ペイン）を取得します。
-	/// </summary>
-	public BindableReactiveProperty<bool> ShowGroupInToolbar {
-		get;
-	}
-
-	/// <summary>
-	/// フィルターを結果上部のツールバーに表示するかどうか（false の場合は左ペイン）を取得します。
-	/// </summary>
-	public BindableReactiveProperty<bool> ShowFilterInToolbar {
-		get;
-	}
-
-	/// <summary>
 	/// <see cref="TabContentViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tabState">タブ状態モデル。</param>
@@ -157,7 +129,7 @@ public class TabContentViewModel : ViewModelBase {
 	/// <param name="detailSelectorViewModel">詳細セレクターViewModel。</param>
 	/// <param name="repositorySelectorViewModel">リポジトリセレクターViewModel。</param>
 	/// <param name="statusBarViewModel">ステータスバーViewModel。</param>
-	/// <param name="uiConfig">UI設定モデル。</param>
+	/// <param name="leftPaneViewModel">左ペインの配置のViewModel。</param>
 	public TabContentViewModel(
 		TabStateModel tabState,
 		ViewerSelectorViewModel viewerSelectorViewModel,
@@ -167,19 +139,13 @@ public class TabContentViewModel : ViewModelBase {
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
-		UiConfigModel uiConfig) {
+		LeftPaneViewModel leftPaneViewModel) {
 		this.TabState = tabState;
 
-		this.ShowSortInToolbar = uiConfig.ShowSortInToolbar.ToBindableReactiveProperty(uiConfig.ShowSortInToolbar.Value).AddTo(this.CompositeDisposable);
-		this.ShowGroupInToolbar = uiConfig.ShowGroupInToolbar.ToBindableReactiveProperty(uiConfig.ShowGroupInToolbar.Value).AddTo(this.CompositeDisposable);
-		this.ShowFilterInToolbar = uiConfig.ShowFilterInToolbar.ToBindableReactiveProperty(uiConfig.ShowFilterInToolbar.Value).AddTo(this.CompositeDisposable);
-
-		this.IsLeftPaneOpen = this.TabState.IsLeftPaneOpen.ToTwoWayBindableReactiveProperty(this.TabState.IsLeftPaneOpen.Value, this.CompositeDisposable);
+		this.LeftPaneViewModel = leftPaneViewModel;
 		this.IsRightPaneOpen = this.TabState.IsRightPaneOpen.ToTwoWayBindableReactiveProperty(this.TabState.IsRightPaneOpen.Value, this.CompositeDisposable);
-		this.LeftPaneColumnWidth = CreatePaneColumnWidth(this.TabState.LeftPaneWidth, this.TabState.IsLeftPaneOpen, this.CompositeDisposable);
+		this.LeftPaneColumnWidth = CreatePaneColumnWidth(this.TabState.LeftPaneWidth, leftPaneViewModel.IsOpen, this.CompositeDisposable);
 		this.RightPaneColumnWidth = CreatePaneColumnWidth(this.TabState.RightPaneWidth, this.TabState.IsRightPaneOpen, this.CompositeDisposable);
-		this.ToggleLeftPaneCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.ToggleLeftPaneCommand.Subscribe(_ => this.IsLeftPaneOpen.Value = !this.IsLeftPaneOpen.Value).AddTo(this.CompositeDisposable);
 		this.ToggleRightPaneCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.ToggleRightPaneCommand.Subscribe(_ => this.IsRightPaneOpen.Value = !this.IsRightPaneOpen.Value).AddTo(this.CompositeDisposable);
 		this.RepositoryPaneHeight = this.TabState.RepositoryPaneHeight.ToTwoWayBindableReactiveProperty(this.TabState.RepositoryPaneHeight.Value, this.CompositeDisposable);
@@ -212,7 +178,7 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 並べ替え・グループ・フィルターを左ペインに置くときの、それらの領域の最小の高さ。
+	/// 上下の段の境目を動かせるときの、並べ替え・グループ・フィルターの領域の最小の高さ。
 	/// </summary>
 	public const double SortFilterPaneMinHeight = 280;
 
@@ -265,33 +231,20 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 並べ替え・グループ・フィルターのうち、左ペインに置くものがあるかどうかを返します。
-	/// </summary>
-	/// <param name="sortInToolbar">並べ替えをツールバーに置くかどうか。</param>
-	/// <param name="groupInToolbar">グループをツールバーに置くかどうか。</param>
-	/// <param name="filterInToolbar">フィルターをツールバーに置くかどうか。</param>
-	/// <returns>左ペインに置くものがある場合は <c>true</c>。</returns>
-	public static bool HasLeftPaneItems(bool sortInToolbar, bool groupInToolbar, bool filterInToolbar) {
-		return !(sortInToolbar && groupInToolbar && filterInToolbar);
-	}
-
-	/// <summary>
-	/// コンテナ高さと各制約から、上段リポジトリ領域の最大高さを算出します。
+	/// 上下の段の境目を動かせるときに、コンテナ高さと各制約から、上段リポジトリ領域の最大高さを算出します。
 	/// </summary>
 	/// <param name="containerHeight">親から割り当てられたコンテナの高さ。</param>
 	/// <param name="verticalPadding">ルートグリッドの上下パディング合計。</param>
 	/// <param name="splitterHeight">リポジトリ行スプリッターの高さ。</param>
 	/// <param name="minRepositoryHeight">リポジトリ領域の最小高さ。</param>
 	/// <param name="minSortFilterHeight">下段の並べ替え・グループ・フィルター領域の最小高さ。</param>
-	/// <param name="hasLeftPaneItems">左ペインに並べ替え・グループ・フィルターが置かれているかどうか。</param>
 	/// <returns>上段リポジトリ領域に設定する最大高さ。コンテナ高さが不正な場合は <see cref="double.PositiveInfinity"/>。</returns>
 	public static double CalculateRepositoryPaneMaxHeight(
 		double containerHeight,
 		double verticalPadding,
 		double splitterHeight,
 		double minRepositoryHeight,
-		double minSortFilterHeight,
-		bool hasLeftPaneItems) {
+		double minSortFilterHeight) {
 		if (!double.IsFinite(containerHeight) || containerHeight <= 0) {
 			return double.PositiveInfinity;
 		}
@@ -301,9 +254,6 @@ public class TabContentViewModel : ViewModelBase {
 		var safeMinSortFilterHeight = double.IsFinite(minSortFilterHeight) && minSortFilterHeight > 0 ? minSortFilterHeight : 0;
 
 		var availableHeight = containerHeight - safeVerticalPadding;
-		if (!hasLeftPaneItems) {
-			return Math.Max(safeMinRepositoryHeight, availableHeight);
-		}
 		return Math.Max(safeMinRepositoryHeight, availableHeight - safeSplitterHeight - safeMinSortFilterHeight);
 	}
 }

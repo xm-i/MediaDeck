@@ -625,11 +625,17 @@ Restart the app for the change to take effect.</value>
     <value>カレンダーの並びと、「今週」「先週」のグループの区切りに使います。</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>ライブラリ</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>左ペイン</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>「{0}」のペインを隠す (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>「{0}」を閉じる（左ペイン全体は Ctrl+B で隠せます）</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>「{0}」を左ペインに表示</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>「{0}」を検索欄のそばのボタンに戻す</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>フォルダ管理</value>
@@ -4038,7 +4044,7 @@ Switch display language.</value>
     <value>ツールバー</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>オンにした項目は検索結果の上のツールバーに、オフにした項目は左ペインに表示します。</value>
+    <value>オンにした項目は検索結果の上のツールバーに、オフにした項目は左ペインに表示します。左端のアイコンからも切り替えられます。</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>並べ替えをツールバーに表示</value>

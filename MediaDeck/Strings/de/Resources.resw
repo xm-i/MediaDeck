@@ -643,11 +643,17 @@ Restart the app for the change to take effect.</value>
     <value>Wird für die Anordnung im Kalender und für die Gruppen „Diese Woche“ und „Letzte Woche“ verwendet.</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Bibliothek</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Linker Bereich</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>Bereich „{0}“ ausblenden (Strg+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>„{0}“ schließen (Strg+B blendet den gesamten linken Bereich aus)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>„{0}“ im linken Bereich anzeigen</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>„{0}“ wieder als Schaltfläche neben dem Suchfeld anzeigen</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ordnerverwaltung</value>
@@ -4146,7 +4152,7 @@ Switch display language.</value>
     <value>Symbolleiste</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Aktivierte Elemente werden in der Symbolleiste über den Ergebnissen angezeigt, deaktivierte im linken Bereich.</value>
+    <value>Aktivierte Elemente werden in der Symbolleiste über den Ergebnissen angezeigt, deaktivierte im linken Bereich. Sie können sie auch über die Symbole am linken Rand umschalten.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>Sortierung in der Symbolleiste anzeigen</value>

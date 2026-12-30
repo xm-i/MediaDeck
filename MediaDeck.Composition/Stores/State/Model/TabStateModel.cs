@@ -74,6 +74,14 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = new(true);
 
 	/// <summary>
+	/// 左ペインの上の段（フォルダ・アルバム・タグ・履歴）を開いているかどうか（<see cref="IsLeftPaneOpen"/> が false の間も、次に表示するときの値を残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsRepositoryPaneOpen {
+		get;
+		set;
+	} = new(true);
+
+	/// <summary>
 	/// 右ペイン（詳細）を表示するかどうか（false のときは隠し、幅は <see cref="RightPaneWidth"/> に残す）
 	/// </summary>
 	public ReactiveProperty<bool> IsRightPaneOpen {
@@ -147,6 +155,7 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.LeftPaneWidth.Value = defaultTab.LeftPaneWidth.Value;
 		this.RightPaneWidth.Value = defaultTab.RightPaneWidth.Value;
 		this.IsLeftPaneOpen.Value = defaultTab.IsLeftPaneOpen.Value;
+		this.IsRepositoryPaneOpen.Value = defaultTab.IsRepositoryPaneOpen.Value;
 		this.IsRightPaneOpen.Value = defaultTab.IsRightPaneOpen.Value;
 		this.RepositoryPaneHeight.Value = defaultTab.RepositoryPaneHeight.Value;
 		this.DetailTagsPaneHeight.Value = defaultTab.DetailTagsPaneHeight.Value;

@@ -1,5 +1,4 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Repositories;
 
@@ -19,28 +18,25 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// <param name="albumRepositoryViewModel">アルバムリポジトリ ViewModel。</param>
 	/// <param name="tagRepositoryViewModel">タグリポジトリ ViewModel。</param>
 	/// <param name="viewHistoryRepositoryViewModel">閲覧履歴の ViewModel。</param>
-	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	public RepositorySelectorViewModel(
 		TabStateModel tabState,
 		RepositorySelector repositorySelector,
 		FolderRepositoryViewModel folderRepositoryViewModel,
 		AlbumRepositoryViewModel albumRepositoryViewModel,
 		TagRepositoryViewModel tagRepositoryViewModel,
-		ViewHistoryRepositoryViewModel viewHistoryRepositoryViewModel,
-		IStringProvider stringProvider) {
+		ViewHistoryRepositoryViewModel viewHistoryRepositoryViewModel) {
 		this.FolderRepositoryViewModel = folderRepositoryViewModel;
 		this.AlbumRepositoryViewModel = albumRepositoryViewModel;
 		this.TagRepositoryViewModel = tagRepositoryViewModel;
 		this.ViewHistoryRepositoryViewModel = viewHistoryRepositoryViewModel;
 
-		RepositoryViewModelBase[] repositories = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel, viewHistoryRepositoryViewModel];
+		this.Repositories = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel, viewHistoryRepositoryViewModel];
 
 		this.SelectedRepositoryPane = tabState.ActiveRepository
-			.Select(type => repositories.FirstOrDefault(x => x.RepositoryType == type) ?? folderRepositoryViewModel)
+			.Select(type => this.Repositories.FirstOrDefault(x => x.RepositoryType == type) ?? folderRepositoryViewModel)
 			.ToBindableReactiveProperty<RepositoryViewModelBase>(folderRepositoryViewModel)
 			.AddTo(this.CompositeDisposable);
 		this.SelectedRepositoryPane.Subscribe(vm => repositorySelector.SelectedRepository.Value = vm.Model).AddTo(this.CompositeDisposable);
-		this.ActivityItems = [.. repositories.Select(x => new RepositoryActivityItemViewModel(x, this.SelectedRepositoryPane, tabState, stringProvider).AddTo(this.CompositeDisposable))];
 
 		this.LoadCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.LoadCommand.SubscribeAwait(async (_, ct) => {
@@ -67,9 +63,9 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 左端のアイコンの列に並べる項目を取得します。
+	/// 切り替えられるリポジトリペインの ViewModel を、アイコンを並べる順に取得します。
 	/// </summary>
-	public RepositoryActivityItemViewModel[] ActivityItems {
+	public RepositoryViewModelBase[] Repositories {
 		get;
 	}
 

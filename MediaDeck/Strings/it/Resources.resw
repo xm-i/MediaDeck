@@ -643,11 +643,17 @@ Restart the app for the change to take effect.</value>
     <value>Usato per la disposizione del calendario e per i gruppi “Questa settimana” e “Settimana scorsa”.</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Raccolta</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Riquadro sinistro</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>Nascondi il riquadro “{0}” (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>Chiudi “{0}” (Ctrl+B nasconde tutto il riquadro sinistro)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>Mostra “{0}” nel riquadro sinistro</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>Riporta “{0}” in un pulsante accanto alla casella di ricerca</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestione cartelle</value>
@@ -4146,7 +4152,7 @@ Switch display language.</value>
     <value>Barra degli strumenti</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Gli elementi attivati vengono visualizzati nella barra degli strumenti sopra i risultati della ricerca, quelli disattivati nel riquadro sinistro.</value>
+    <value>Gli elementi attivati vengono visualizzati nella barra degli strumenti sopra i risultati della ricerca, quelli disattivati nel riquadro sinistro. È possibile cambiarli anche con le icone sul bordo sinistro.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>Mostra l'ordinamento nella barra degli strumenti</value>

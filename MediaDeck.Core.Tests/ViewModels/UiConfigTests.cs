@@ -44,6 +44,29 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
+	/// 並べ替え・グループ・フィルターを出す場所は、左端のアイコンからも切り替わるため、設定ページと互いに追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowInToolbar_FollowsConfigPageAndExternalChanges() {
+		var uiConfig = new UiConfigModel();
+		using var vm = CreateUiConfigPage(uiConfig);
+
+		foreach (var (config, page) in new[] {
+			(uiConfig.ShowSortInToolbar, vm.ShowSortInToolbar),
+			(uiConfig.ShowGroupInToolbar, vm.ShowGroupInToolbar),
+			(uiConfig.ShowFilterInToolbar, vm.ShowFilterInToolbar)
+		}) {
+			page.Value.ShouldBeTrue();
+
+			page.Value = false;
+			config.Value.ShouldBeFalse();
+
+			config.Value = true;
+			page.Value.ShouldBeTrue();
+		}
+	}
+
+	/// <summary>
 	/// 動画の続きから再生する設定が既定で有効（true）で、設定ページから切り替えられることを検証します。
 	/// </summary>
 	[Fact]
