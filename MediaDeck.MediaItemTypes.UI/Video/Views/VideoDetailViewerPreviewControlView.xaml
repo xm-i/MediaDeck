@@ -14,7 +14,9 @@
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
-		<controls:VideoPlayerControl x:Name="PlayerControl" Grid.Row="0" />
+		<Grid x:Name="VideoArea" Grid.Row="0" Background="Transparent">
+			<controls:VideoPlayerControl x:Name="PlayerControl" />
+		</Grid>
 
 		<!-- 幅が広いときは 1 行、狭いとき（詳細ペインのプレビュー等）は 2 行のコンパクト配置へ切り替える -->
 		<Grid x:Name="TransportBar" Grid.Row="1" Background="#1000" Padding="8" ColumnSpacing="12">
