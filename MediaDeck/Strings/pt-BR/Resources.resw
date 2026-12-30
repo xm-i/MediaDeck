@@ -643,11 +643,17 @@ Restart the app for the change to take effect.</value>
     <value>Usado na disposição do calendário e nos grupos “Esta semana” e “Semana passada”.</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Biblioteca</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Painel esquerdo</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>Ocultar o painel “{0}” (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>Fechar “{0}” (Ctrl+B oculta todo o painel esquerdo)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>Mostrar “{0}” no painel esquerdo</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>Voltar “{0}” para um botão perto da caixa de pesquisa</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gerenciador de pastas</value>
@@ -4146,7 +4152,7 @@ Switch display language.</value>
     <value>Barra de ferramentas</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Os itens ativados aparecem na barra de ferramentas acima dos resultados da pesquisa; os desativados, no painel esquerdo.</value>
+    <value>Os itens ativados aparecem na barra de ferramentas acima dos resultados da pesquisa; os desativados, no painel esquerdo. Você também pode alterná-los pelos ícones na borda esquerda.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>Mostrar a ordenação na barra de ferramentas</value>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<local:RepositoryActivityBarUserControl x:Class="MediaDeck.Views.Panes.RepositoryPanes.RepositoryActivityBar"
+<local:LeftPaneActivityBarUserControl x:Class="MediaDeck.Views.Panes.LeftPanes.LeftPaneActivityBar"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:local="using:MediaDeck.Views.Panes.RepositoryPanes"
+	xmlns:local="using:MediaDeck.Views.Panes.LeftPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-	xmlns:vm="using:MediaDeck.ViewModels.Panes.RepositoryPanes"
+	xmlns:vm="using:MediaDeck.ViewModels.Panes.LeftPanes"
 	mc:Ignorable="d" >
-	<local:RepositoryActivityBarUserControl.Resources>
+	<local:LeftPaneActivityBarUserControl.Resources>
 		<!-- 開いている項目は、面の色と左端の印で示す -->
 		<Style x:Key="ActivityBarButtonStyle" TargetType="ToggleButton" >
 			<Setter Property="Width" Value="40" />
@@ -79,16 +79,16 @@
 				</Setter.Value>
 			</Setter>
 		</Style>
-	</local:RepositoryActivityBarUserControl.Resources>
+	</local:LeftPaneActivityBarUserControl.Resources>
 
 	<Border Padding="4"
 		BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 		BorderThickness="0,0,1,0" >
 		<!-- Tab キーでは列全体を 1 つとして移り、項目の間は上下の矢印キーで移る -->
-		<ItemsControl x:Uid="Repository_ActivityBar"
+		<ItemsControl x:Uid="LeftPane_ActivityBar"
 			IsTabStop="False"
 			AutomationProperties.LandmarkType="Navigation"
-			ItemsSource="{x:Bind ViewModel.ActivityItems, Mode=OneWay}"
+			ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"
 			TabFocusNavigation="Once"
 			XYFocusKeyboardNavigation="Enabled" >
 			<ItemsControl.ItemsPanel>
@@ -97,19 +97,26 @@
 				</ItemsPanelTemplate>
 			</ItemsControl.ItemsPanel>
 			<ItemsControl.ItemTemplate>
-				<DataTemplate x:DataType="vm:RepositoryActivityItemViewModel" >
-					<!-- 押すとボタン自身がオン・オフを切り替え、コマンドが同じ状態にする -->
-					<ToggleButton Style="{StaticResource ActivityBarButtonStyle}"
-						IsChecked="{x:Bind IsOpen.Value, Mode=OneWay}"
-						Command="{x:Bind ToggleCommand}"
-						AutomationProperties.Name="{x:Bind Name}"
-						ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}"
-						ToolTipService.Placement="Right" >
-						<FontIcon Glyph="{x:Bind IconGlyph}"
-							FontSize="{StaticResource IconSizeMedium}" />
-					</ToggleButton>
+				<DataTemplate x:DataType="vm:LeftPaneItemViewModel" >
+					<StackPanel>
+						<!-- 上の段に開くものと、下の段に積むものの間に引く線 -->
+						<Rectangle Height="1"
+							Margin="8,4,8,8"
+							Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+							Visibility="{x:Bind StartsSection, Converter={StaticResource BoolToVisibilityConverter}}" />
+						<!-- 押すとボタン自身がオン・オフを切り替え、コマンドが同じ状態にする -->
+						<ToggleButton Style="{StaticResource ActivityBarButtonStyle}"
+							IsChecked="{x:Bind IsOpen.Value, Mode=OneWay}"
+							Command="{x:Bind ToggleCommand}"
+							AutomationProperties.Name="{x:Bind Name}"
+							ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}"
+							ToolTipService.Placement="Right" >
+							<FontIcon Glyph="{x:Bind IconGlyph}"
+								FontSize="{StaticResource IconSizeMedium}" />
+						</ToggleButton>
+					</StackPanel>
 				</DataTemplate>
 			</ItemsControl.ItemTemplate>
 		</ItemsControl>
 	</Border>
-</local:RepositoryActivityBarUserControl>
+</local:LeftPaneActivityBarUserControl>

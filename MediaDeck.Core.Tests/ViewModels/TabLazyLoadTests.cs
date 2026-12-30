@@ -19,6 +19,7 @@ using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
+using MediaDeck.ViewModels.Panes.LeftPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.StatusPanes;
@@ -683,35 +684,196 @@ public sealed class TabLazyLoadTests : IDisposable {
 	/// 左端のアイコンで切り替えた中身と開閉の状態が、タブと新しいタブの既定に反映されることを検証します。
 	/// </summary>
 	[Fact]
-	public void RepositoryActivityItems_Toggled_UpdateTabStateAndDefaultTabState() {
+	public void LeftPaneItems_RepositoryToggled_UpdateTabStateAndDefaultTabState() {
 		using var env = new TestEnvironment();
 		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
 		var tabState = env.CreateTabState("Album Tab", state => state.ActiveRepository.Value = RepositoryType.Album);
 		var windowState = env.CreateWindowState([tabState], tabState.TabId);
 		using var vm = env.CreateMainWindowViewModel(windowState);
 		var content = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull();
-		var items = content.RepositorySelectorViewModel.ActivityItems;
+		var leftPane = content.LeftPaneViewModel;
 
-		items.Select(x => x.IsOpen.Value).ShouldBe([false, true, false, false]);
+		// 表示名は固定の英語ではなく、表示言語のリソースから取得する
+		leftPane.Items.Select(x => x.Name).ShouldBe([
+			"Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag", "Repository_Tab_History",
+			"Sort_Header.Text", "Group_Header.Text", "Filter_Header.Text"
+		]);
+		GetOpenIndexes(leftPane).ShouldBe([1]);
+		leftPane.Items[1].ToolTip.Value.ShouldStartWith("LeftPane_CloseRepositoryToolTipFormat");
+		leftPane.Items[2].ToolTip.Value.ShouldBe("Repository_Tab_Tag");
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
 
-		items[2].ToggleCommand.Execute(Unit.Default);
+		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
 
+		GetOpenIndexes(leftPane).ShouldBe([2]);
 		content.RepositorySelectorViewModel.SelectedRepositoryPane.Value.ShouldBeSameAs(content.RepositorySelectorViewModel.TagRepositoryViewModel);
 		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
 
-		items[2].ToggleCommand.Execute(Unit.Default);
+		// 下の段に何もないときに閉じると、左ペインごと隠れる
+		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
 
-		content.IsLeftPaneOpen.Value.ShouldBeFalse();
+		GetOpenIndexes(leftPane).ShouldBeEmpty();
 		content.LeftPaneColumnWidth.Value.ShouldBe(0);
+		tabState.IsLeftPaneOpen.Value.ShouldBeFalse();
 		defaultTabState.IsLeftPaneOpen.Value.ShouldBeFalse();
-		items.ShouldAllBe(x => !x.IsOpen.Value);
 
 		// Ctrl+B で開き直すと、閉じる前と同じ中身に戻る
-		content.ToggleLeftPaneCommand.Execute(Unit.Default);
+		leftPane.ToggleCommand.Execute(Unit.Default);
 
-		items.Select(x => x.IsOpen.Value).ShouldBe([false, false, true, false]);
+		GetOpenIndexes(leftPane).ShouldBe([2]);
+		content.LeftPaneColumnWidth.Value.ShouldBe(tabState.LeftPaneWidth.Value);
+	}
+
+	/// <summary>
+	/// 左ペインを隠しているときに別のリポジトリを押すと、隠す前の中身を見せずに、切り替えてから開くことを検証します。
+	/// </summary>
+	[Fact]
+	public void LeftPaneItems_RepositoryToggledWhileHidden_SwitchesBeforeOpening() {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Hidden Tab", state => state.IsLeftPaneOpen.Value = false);
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
+		RepositoryType? openedRepository = null;
+		using var subscription = leftPane.IsOpen.Where(x => x).Subscribe(_ => openedRepository = tabState.ActiveRepository.Value);
+
+		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
+
+		openedRepository.ShouldBe(RepositoryType.Tag);
+		GetOpenIndexes(leftPane).ShouldBe([2]);
+	}
+
+	/// <summary>
+	/// 並べ替え・グループ・フィルターのアイコンを押すと、上の段を開いたまま下の段に積まれ、もう一度押すとツールバーに戻ることを検証します。
+	/// 上の段だけを閉じて、下の段だけを残すこともできます。
+	/// </summary>
+	[Fact]
+	public void LeftPaneItems_ConditionsToggled_StackBelowRepository() {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Folder Tab");
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
+		leftPane.Items.Select(x => x.StartsSection).ShouldBe([false, false, false, false, true, false, false]);
+		leftPane.Items[6].ToolTip.Value.ShouldStartWith("LeftPane_OpenConditionToolTipFormat");
+
+		leftPane.Items[4].ToggleCommand.Execute(Unit.Default);
+		leftPane.Items[6].ToggleCommand.Execute(Unit.Default);
+
+		GetOpenIndexes(leftPane).ShouldBe([0, 4, 6]);
+		leftPane.Layout.Value.ShouldBe(new LeftPaneLayout(true, true, false, true));
+		leftPane.Items[6].ToolTip.Value.ShouldStartWith("LeftPane_CloseConditionToolTipFormat");
+		env.UiConfig.ShowSortInToolbar.Value.ShouldBeFalse();
+		env.UiConfig.ShowGroupInToolbar.Value.ShouldBeTrue();
+		env.UiConfig.ShowFilterInToolbar.Value.ShouldBeFalse();
+
+		// リポジトリの切り替えは、下の段に影響しない
+		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([2, 4, 6]);
+
+		// 上の段だけを閉じる
+		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([4, 6]);
+		tabState.IsLeftPaneOpen.Value.ShouldBeTrue();
+		tabState.IsRepositoryPaneOpen.Value.ShouldBeFalse();
+
+		// 残りも閉じると、左ペインごと隠れる
+		leftPane.Items[4].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([6]);
+		leftPane.Items[6].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBeEmpty();
+		tabState.IsLeftPaneOpen.Value.ShouldBeFalse();
+		env.UiConfig.ShowFilterInToolbar.Value.ShouldBeTrue();
+
+		// 閉じた上の段は、下の段のアイコンを押しても開かない
+		leftPane.Items[5].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([5]);
+	}
+
+	/// <summary>
+	/// 上の段だけを閉じた状態で保存したタブは、開き直したときも下の段だけを出し、リポジトリのアイコンを押すと上の段が開くことを検証します。
+	/// </summary>
+	[Fact]
+	public void LeftPane_RepositoryClosedInSavedState_OpensWithConditionsOnly() {
+		using var env = new TestEnvironment();
+		env.UiConfig.ShowFilterInToolbar.Value = false;
+		var tabState = env.CreateTabState("Filter Only Tab", state => state.IsRepositoryPaneOpen.Value = false);
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
+
+		leftPane.Layout.Value.ShouldBe(new LeftPaneLayout(false, false, false, true));
+
+		leftPane.Items[0].ToggleCommand.Execute(Unit.Default);
+
+		GetOpenIndexes(leftPane).ShouldBe([0, 6]);
+		tabState.IsRepositoryPaneOpen.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 左ペイン全体を隠すと、下の段に出していたものもツールバーに戻り、表示し直すと、隠す前に出していたものがそのまま戻ることを検証します。
+	/// </summary>
+	[Fact]
+	public void LeftPane_HiddenAndShownAgain_RestoresOpenItems() {
+		using var env = new TestEnvironment();
+		env.UiConfig.ShowFilterInToolbar.Value = false;
+		var tabState = env.CreateTabState("Folder Tab");
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
+		GetOpenIndexes(leftPane).ShouldBe([0, 6]);
+
+		leftPane.ToggleCommand.Execute(Unit.Default);
+
+		GetOpenIndexes(leftPane).ShouldBeEmpty();
+		leftPane.Layout.Value.ShouldBe(new LeftPaneLayout(false, false, false, false));
+		env.UiConfig.ShowFilterInToolbar.Value.ShouldBeFalse();
+
+		leftPane.ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([0, 6]);
+
+		// 隠している間にアイコンを押すと、隠す前に出していたものに、押したものを足して開く
+		leftPane.ToggleCommand.Execute(Unit.Default);
+		leftPane.Items[4].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([0, 4, 6]);
+	}
+
+	/// <summary>
+	/// 下の段に出すものはすべてのタブで共通のため、ほかのタブでフィルターを戻したときに、
+	/// フィルターだけを出していたタブの左ペインも隠れ、Ctrl+B では最後に見ていたリポジトリが開くことを検証します。
+	/// </summary>
+	[Fact]
+	public void LeftPane_LastConditionClosedInAnotherTab_HidesPaneAndReopensRepository() {
+		using var env = new TestEnvironment();
+		env.UiConfig.ShowFilterInToolbar.Value = false;
+		var tabState1 = env.CreateTabState("Filter Only Tab", state => state.ActiveRepository.Value = RepositoryType.Tag);
+		var tabState2 = env.CreateTabState("Folder Tab");
+		var windowState = env.CreateWindowState([tabState1, tabState2], tabState1.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var leftPane1 = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
+		leftPane1.Items[2].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane1).ShouldBe([6]);
+
+		vm.SelectedTab.Value = vm.Tabs.Last();
+		var leftPane2 = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
+		GetOpenIndexes(leftPane2).ShouldBe([0, 6]);
+		leftPane2.Items[6].ToggleCommand.Execute(Unit.Default);
+
+		GetOpenIndexes(leftPane2).ShouldBe([0]);
+		leftPane1.IsOpen.Value.ShouldBeFalse();
+
+		leftPane1.ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane1).ShouldBe([2]);
+	}
+
+	/// <summary>
+	/// 左端のアイコンのうち、開いている印の付いたものの番号を返します。
+	/// </summary>
+	/// <param name="leftPane">対象の左ペイン。</param>
+	/// <returns>上から数えた番号（0 から）。</returns>
+	private static int[] GetOpenIndexes(LeftPaneViewModel leftPane) {
+		return [.. Enumerable.Range(0, leftPane.Items.Length).Where(x => leftPane.Items[x].IsOpen.Value)];
 	}
 
 	/// <summary>
@@ -764,9 +926,6 @@ public sealed class TabLazyLoadTests : IDisposable {
 		var repoSelector = content.RepositorySelectorViewModel;
 		repoSelector.FolderRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Folder);
 		repoSelector.AlbumRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Album);
-
-		// 切り替えの表示名は固定の英語ではなく、表示言語のリソースから取得することを確認
-		repoSelector.ActivityItems.Select(x => x.Name).ShouldBe(["Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag", "Repository_Tab_History"]);
 
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Album);
@@ -1147,7 +1306,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
-		UiConfigModel uiConfig,
+		LeftPaneViewModel leftPaneViewModel,
 		TabLoadTracker tracker)
 		: TabContentViewModel(
 			tabState,
@@ -1158,7 +1317,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 			detailSelectorViewModel,
 			repositorySelectorViewModel,
 			statusBarViewModel,
-			uiConfig) {
+			leftPaneViewModel) {
 		/// <inheritdoc />
 		public override void Reload() {
 			tracker.ReloadCallCount++;

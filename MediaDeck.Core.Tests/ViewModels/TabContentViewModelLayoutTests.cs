@@ -9,60 +9,10 @@ namespace MediaDeck.Core.Tests.ViewModels;
 /// </summary>
 public sealed class TabContentViewModelLayoutTests {
 	/// <summary>
-	/// 並べ替え・グループ・フィルターの配置組み合わせ（全 8 通り）について、左ペイン項目の有無判定を検証します。
-	/// </summary>
-	/// <param name="sortInToolbar">並べ替えをツールバーに置くかどうか。</param>
-	/// <param name="groupInToolbar">グループをツールバーに置くかどうか。</param>
-	/// <param name="filterInToolbar">フィルターをツールバーに置くかどうか。</param>
-	/// <param name="expected">期待される判定結果。</param>
-	[Theory]
-	[InlineData(true, true, true, false)]
-	[InlineData(true, true, false, true)]
-	[InlineData(true, false, true, true)]
-	[InlineData(true, false, false, true)]
-	[InlineData(false, true, true, true)]
-	[InlineData(false, true, false, true)]
-	[InlineData(false, false, true, true)]
-	[InlineData(false, false, false, true)]
-	public void HasLeftPaneItems_AllCombinations_ReturnsExpected(
-		bool sortInToolbar,
-		bool groupInToolbar,
-		bool filterInToolbar,
-		bool expected) {
-		var actual = TabContentViewModel.HasLeftPaneItems(sortInToolbar, groupInToolbar, filterInToolbar);
-
-		actual.ShouldBe(expected);
-	}
-
-	/// <summary>
-	/// 全項目をツールバーに置いたとき、スプリッター高さと下段最小高さを差し引かず利用可能高さをそのまま返すことを検証します。
-	/// </summary>
-	/// <param name="containerHeight">コンテナの高さ。</param>
-	/// <param name="verticalPadding">上下パディング合計。</param>
-	/// <param name="expected">期待される最大高さ。</param>
-	[Theory]
-	[InlineData(582.0, 4.0, 578.0)]
-	[InlineData(582.666687, 4.0, 578.666687)]
-	public void CalculateRepositoryPaneMaxHeight_NoLeftPaneItems_IgnoresSplitterAndSortFilterMinHeight(
-		double containerHeight,
-		double verticalPadding,
-		double expected) {
-		var actual = TabContentViewModel.CalculateRepositoryPaneMaxHeight(
-			containerHeight,
-			verticalPadding,
-			splitterHeight: 8.0,
-			minRepositoryHeight: 100.0,
-			minSortFilterHeight: TabContentViewModel.SortFilterPaneMinHeight,
-			hasLeftPaneItems: false);
-
-		actual.ShouldBe(expected, 1e-6);
-	}
-
-	/// <summary>
-	/// 左ペインに項目があるとき、スプリッター高さと下段最小高さを差し引いた最大高さを返すことを検証します。
+	/// スプリッター高さと下段最小高さを差し引いた最大高さを返すことを検証します。
 	/// </summary>
 	[Fact]
-	public void CalculateRepositoryPaneMaxHeight_WithLeftPaneItems_SubtractsSplitterAndSortFilterMinHeight() {
+	public void CalculateRepositoryPaneMaxHeight_SubtractsSplitterAndSortFilterMinHeight() {
 		const double containerHeight = 582.0;
 		const double verticalPadding = 4.0;
 		const double splitterHeight = 8.0;
@@ -74,8 +24,7 @@ public sealed class TabContentViewModelLayoutTests {
 			verticalPadding,
 			splitterHeight,
 			minRepositoryHeight,
-			minSortFilterHeight,
-			hasLeftPaneItems: true);
+			minSortFilterHeight);
 
 		actual.ShouldBe(290.0);
 		(actual + splitterHeight + minSortFilterHeight + verticalPadding).ShouldBe(containerHeight);
@@ -85,13 +34,10 @@ public sealed class TabContentViewModelLayoutTests {
 	/// コンテナ高さが最小高さ合計を下回る場合に、リポジトリ領域の最小高さで下限クランプされることを検証します。
 	/// </summary>
 	/// <param name="containerHeight">コンテナの高さ。</param>
-	/// <param name="hasLeftPaneItems">左ペインに項目があるかどうか。</param>
 	[Theory]
-	[InlineData(350.0, true)]
-	[InlineData(80.0, false)]
-	public void CalculateRepositoryPaneMaxHeight_SmallContainer_ClampsToMinRepositoryHeight(
-		double containerHeight,
-		bool hasLeftPaneItems) {
+	[InlineData(350.0)]
+	[InlineData(80.0)]
+	public void CalculateRepositoryPaneMaxHeight_SmallContainer_ClampsToMinRepositoryHeight(double containerHeight) {
 		const double minRepositoryHeight = 100.0;
 
 		var actual = TabContentViewModel.CalculateRepositoryPaneMaxHeight(
@@ -99,8 +45,7 @@ public sealed class TabContentViewModelLayoutTests {
 			verticalPadding: 4.0,
 			splitterHeight: 8.0,
 			minRepositoryHeight: minRepositoryHeight,
-			minSortFilterHeight: TabContentViewModel.SortFilterPaneMinHeight,
-			hasLeftPaneItems: hasLeftPaneItems);
+			minSortFilterHeight: TabContentViewModel.SortFilterPaneMinHeight);
 
 		actual.ShouldBe(minRepositoryHeight);
 		actual.ShouldBeGreaterThanOrEqualTo(minRepositoryHeight);
@@ -122,8 +67,7 @@ public sealed class TabContentViewModelLayoutTests {
 			verticalPadding: 4.0,
 			splitterHeight: 8.0,
 			minRepositoryHeight: 100.0,
-			minSortFilterHeight: TabContentViewModel.SortFilterPaneMinHeight,
-			hasLeftPaneItems: true);
+			minSortFilterHeight: TabContentViewModel.SortFilterPaneMinHeight);
 
 		double.IsPositiveInfinity(actual).ShouldBeTrue();
 	}
@@ -143,8 +87,7 @@ public sealed class TabContentViewModelLayoutTests {
 			verticalPadding: invalidValue,
 			splitterHeight: invalidValue,
 			minRepositoryHeight: invalidValue,
-			minSortFilterHeight: invalidValue,
-			hasLeftPaneItems: true);
+			minSortFilterHeight: invalidValue);
 
 		actual.ShouldBe(582.0);
 	}
@@ -152,25 +95,21 @@ public sealed class TabContentViewModelLayoutTests {
 	/// <summary>
 	/// 拡大率 150% 起動時の縮小シナリオで、保存済み高さが親高さを超えていても 1 パスで収束しドリフトしないことを検証します。
 	/// </summary>
-	/// <param name="hasLeftPaneItems">左ペインに項目があるかどうか。</param>
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void CalculateRepositoryPaneMaxHeight_At150PercentStartupScenario_ConvergesWithoutDrift(bool hasLeftPaneItems) {
+	[Fact]
+	public void CalculateRepositoryPaneMaxHeight_At150PercentStartupScenario_ConvergesWithoutDrift() {
 		const double parentHeight = 582.0;
 		const double verticalPadding = 4.0;
 		const double minRepositoryHeight = 100.0;
 		const double savedRepositoryHeight = 500.0;
-		var splitterHeight = hasLeftPaneItems ? 8.0 : 0.0;
-		var minSortFilterHeight = hasLeftPaneItems ? TabContentViewModel.SortFilterPaneMinHeight : 0.0;
+		const double splitterHeight = 8.0;
+		const double minSortFilterHeight = TabContentViewModel.SortFilterPaneMinHeight;
 
 		var firstPassMaxHeight = TabContentViewModel.CalculateRepositoryPaneMaxHeight(
 			parentHeight,
 			verticalPadding,
 			splitterHeight,
 			minRepositoryHeight,
-			minSortFilterHeight,
-			hasLeftPaneItems);
+			minSortFilterHeight);
 		var effectiveRepositoryHeight = Math.Clamp(savedRepositoryHeight, minRepositoryHeight, firstPassMaxHeight);
 		var effectiveRowSum = effectiveRepositoryHeight + splitterHeight + minSortFilterHeight + verticalPadding;
 
@@ -179,8 +118,7 @@ public sealed class TabContentViewModelLayoutTests {
 			verticalPadding,
 			splitterHeight,
 			minRepositoryHeight,
-			minSortFilterHeight,
-			hasLeftPaneItems);
+			minSortFilterHeight);
 
 		effectiveRowSum.ShouldBeLessThanOrEqualTo(parentHeight);
 		secondPassMaxHeight.ShouldBe(firstPassMaxHeight);

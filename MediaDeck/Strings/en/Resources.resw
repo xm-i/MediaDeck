@@ -642,11 +642,17 @@
     <value>Used for the calendar layout and for the "This week" and "Last week" groups.</value>
   </data>
   <!-- Repository -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Library</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Left pane</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>Hide the "{0}" pane (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>Close "{0}" (press Ctrl+B to hide the whole left pane)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>Show "{0}" in the left pane</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>Move "{0}" back to a button near the search box</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Folder Manager</value>
@@ -4144,7 +4150,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Toolbar</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Items turned on appear in the toolbar above the results; items turned off appear in the left pane.</value>
+    <value>Items turned on appear in the toolbar above the results; items turned off appear in the left pane. You can also switch them with the icons on the left edge.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>Show sorting in the toolbar</value>

@@ -625,11 +625,17 @@ Restart the app for the change to take effect.</value>
     <value>달력의 배열과 '이번 주', '지난주' 그룹을 나누는 데 사용됩니다.</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>라이브러리</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>왼쪽 창</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>'{0}' 창 숨기기 (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>'{0}' 닫기(왼쪽 창 전체는 Ctrl+B로 숨길 수 있습니다)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>'{0}'을(를) 왼쪽 창에 표시</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>'{0}'을(를) 검색란 옆 단추로 되돌리기</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>폴더 관리</value>
@@ -4038,7 +4044,7 @@ Switch display language.</value>
     <value>도구 모음</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>켠 항목은 검색 결과 위쪽 도구 모음에, 끈 항목은 왼쪽 창에 표시합니다.</value>
+    <value>켠 항목은 검색 결과 위쪽 도구 모음에, 끈 항목은 왼쪽 창에 표시합니다. 왼쪽 끝의 아이콘으로도 전환할 수 있습니다.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>도구 모음에 정렬 표시</value>

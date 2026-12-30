@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml;
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
 /// <summary>
-/// 左ペインに、選択中のリポジトリを表示するビュー。切り替えは <see cref="RepositoryActivityBar"/> で行います。
+/// 左ペインに、選択中のリポジトリを表示するビュー。切り替えは <see cref="LeftPanes.LeftPaneActivityBar"/> で行います。
 /// </summary>
 public sealed partial class RepositorySelector {
 	/// <summary>

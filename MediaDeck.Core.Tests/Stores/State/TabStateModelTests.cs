@@ -184,6 +184,7 @@ public class TabStateModelTests {
 		var original = new DefaultTabStateModel(new SearchStateModel(), new ViewerStateModel());
 		original.ActiveRepository.Value = RepositoryType.Album;
 		original.LeftPaneWidth.Value = 350;
+		original.IsRepositoryPaneOpen.Value = false;
 		original.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		original.IsTagRepositoryGrouped.Value = false;
 		original.ShowViewHistoryDuplicates.Value = true;
@@ -207,6 +208,7 @@ public class TabStateModelTests {
 
 		restored.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
 		restored.LeftPaneWidth.Value.ShouldBe(350);
+		restored.IsRepositoryPaneOpen.Value.ShouldBeFalse();
 		restored.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		restored.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 		restored.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
@@ -219,5 +221,34 @@ public class TabStateModelTests {
 		restoredFn.ShouldNotBeNull();
 		restoredFn.Width.Value.ShouldBe(480);
 		restoredFn.IsVisible.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 左ペインの上の段だけを閉じた状態がタブごとに保存され、この項目のない前の版のファイルでは、開いているものとして読むことを検証します。
+	/// </summary>
+	[Fact]
+	public void TabStateModel_IsRepositoryPaneOpen_RestoresSavedValueAndDefaultsToOpen() {
+		var services = new ServiceCollection();
+		services.AddTransient<TabStateModel>();
+		services.AddTransient<SearchStateModel>();
+		services.AddTransient<ViewerStateModel>();
+		services.AddTransient<ListViewerColumnStateModel>();
+		using var sp = services.BuildServiceProvider();
+		var original = sp.GetRequiredService<TabStateModel>();
+		original.LeftPaneWidth.Value = 350;
+		original.IsRepositoryPaneOpen.Value = false;
+		var json = JsonSerializer.SerializeToNode(TabStateModelForJson.CreateJson(original), StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull().AsObject();
+
+		Restore().IsRepositoryPaneOpen.Value.ShouldBeFalse();
+
+		var key = json.Select(x => x.Key).Single(x => x.Equals(nameof(TabStateModel.IsRepositoryPaneOpen), StringComparison.OrdinalIgnoreCase));
+		json.Remove(key).ShouldBeTrue();
+		var restored = Restore();
+		restored.IsRepositoryPaneOpen.Value.ShouldBeTrue();
+		restored.LeftPaneWidth.Value.ShouldBe(350);
+
+		TabStateModel Restore() {
+			return TabStateModelForJson.CreateModel(json.Deserialize(StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull(), sp);
+		}
 	}
 }

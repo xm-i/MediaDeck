@@ -44,6 +44,7 @@
 				x:Name="CurrentCondition"
 				AutomationProperties.Name="{x:Bind CompactLabelText.Text}"
 				HorizontalAlignment="Stretch"
+				PlaceholderText="{x:Bind ViewModel.CurrentConditionName.Value, Mode=OneWay}"
 				ItemsSource="{x:Bind ViewModel.SortConditions, Mode=OneWay}"
 				SelectedItem="{x:Bind ViewModel.CurrentCondition.Value, Mode=OneWay}"
 				ToolTipService.ToolTip="{x:Bind ViewModel.CurrentConditionSummary.Value, Mode=OneWay}"

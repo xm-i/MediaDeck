@@ -643,11 +643,17 @@ Restart the app for the change to take effect.</value>
     <value>Se usa para la disposición del calendario y para los grupos «Esta semana» y «La semana pasada».</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Biblioteca</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Panel izquierdo</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>Ocultar el panel «{0}» (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>Cerrar «{0}» (Ctrl+B oculta todo el panel izquierdo)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>Mostrar «{0}» en el panel izquierdo</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>Volver a mostrar «{0}» como botón junto al cuadro de búsqueda</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Administrador de carpetas</value>
@@ -4146,7 +4152,7 @@ Switch display language.</value>
     <value>Barra de herramientas</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Los elementos activados se muestran en la barra de herramientas encima de los resultados de búsqueda y los desactivados, en el panel izquierdo.</value>
+    <value>Los elementos activados se muestran en la barra de herramientas encima de los resultados de búsqueda y los desactivados, en el panel izquierdo. También puede cambiarlos con los iconos del borde izquierdo.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>Mostrar la ordenación en la barra de herramientas</value>

@@ -643,11 +643,17 @@ Restart the app for the change to take effect.</value>
     <value>Utilisé pour la disposition du calendrier et pour les groupes « Cette semaine » et « La semaine dernière ».</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Bibliothèque</value>
+  <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Volet gauche</value>
   </data>
-  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
-    <value>Masquer le volet « {0} » (Ctrl+B)</value>
+  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+    <value>Fermer « {0} » (Ctrl+B masque tout le volet gauche)</value>
+  </data>
+  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
+    <value>Afficher « {0} » dans le volet gauche</value>
+  </data>
+  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
+    <value>Replacer « {0} » dans un bouton près de la zone de recherche</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestion des dossiers</value>
@@ -4146,7 +4152,7 @@ Switch display language.</value>
     <value>Barre d’outils</value>
   </data>
   <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Les éléments activés apparaissent dans la barre d’outils au-dessus des résultats ; les éléments désactivés apparaissent dans le volet gauche.</value>
+    <value>Les éléments activés apparaissent dans la barre d’outils au-dessus des résultats ; les éléments désactivés apparaissent dans le volet gauche. Vous pouvez aussi les basculer avec les icônes du bord gauche.</value>
   </data>
   <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
     <value>Afficher le tri dans la barre d’outils</value>
