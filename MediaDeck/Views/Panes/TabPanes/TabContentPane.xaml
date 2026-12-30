@@ -17,6 +17,14 @@
 
 	<Grid x:Name="RootGrid"
 		Padding="2" >
+		<Grid.Resources>
+			<!-- 左ペインのセクション（見出しと中身）を囲む枠。どこまでが 1 つのセクションかを示す -->
+			<Style x:Key="LeftPaneSectionStyle" TargetType="Border" >
+				<Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+			</Style>
+		</Grid.Resources>
 		<!-- 左右のペインの表示を切り替える（ペインを隠しているあいだも効くよう、ルートで受ける） -->
 		<Grid.KeyboardAccelerators>
 			<KeyboardAccelerator Modifiers="Control" Key="B" Invoked="ToggleLeftPaneAccelerator_Invoked" />
@@ -45,13 +53,18 @@
 		<leftPanes:LeftPaneActivityBar Grid.Column="0" Grid.Row="0" Grid.RowSpan="4"
 			ViewModel="{x:Bind ViewModel.LeftPaneViewModel, Mode=OneWay}" />
 		<!-- 上の段。使う行の数は、下の段に置くものに応じてコードビハインドで設定する -->
-		<repositoryPanes:RepositorySelector x:Name="RepositorySelectorPane"
+		<Border x:Name="RepositorySection"
 			Grid.Column="1" Grid.Row="0"
-			Visibility="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsRepositoryOpen, Mode=OneWay}"
-			ViewModel="{x:Bind ViewModel.RepositorySelectorViewModel, Mode=OneWay}" />
+			Margin="4,0,0,0"
+			Style="{StaticResource LeftPaneSectionStyle}"
+			Visibility="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsRepositoryOpen, Mode=OneWay}" >
+			<repositoryPanes:RepositorySelector ViewModel="{x:Bind ViewModel.RepositorySelectorViewModel, Mode=OneWay}" />
+		</Border>
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="RepositoryRowSplitter" Grid.Column="1" Grid.Row="1"
 			x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsSplit, Mode=OneWay}"
 			Height="4"
+			Padding="4,2"
+			Margin="4,0,0,0"
 			ResizeDirection="Rows"
 			ResizeBehavior="BasedOnAlignment"
 			HorizontalAlignment="Stretch"
@@ -68,23 +81,35 @@
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="*" />
 			</Grid.RowDefinitions>
-			<sortPanes:SortPane x:Name="LeftSortPane"
-				Grid.Row="0"
-				x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsSortOpen, Mode=OneWay}"
-				ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
-			<groupPanes:GroupPane x:Name="LeftGroupPane"
-				Grid.Row="1"
-				x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsGroupOpen, Mode=OneWay}"
-				ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
-			<filterPanes:FilterSelector x:Name="LeftFilterSelector"
-				Grid.Row="2"
-				MinHeight="100"
-				x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsFilterOpen, Mode=OneWay}"
-				ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
+			<Border Grid.Row="0"
+				Style="{StaticResource LeftPaneSectionStyle}"
+				Visibility="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsSortOpen, Mode=OneWay}" >
+				<sortPanes:SortPane x:Name="LeftSortPane"
+					x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsSortOpen, Mode=OneWay}"
+					ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
+			</Border>
+			<Border Grid.Row="1"
+				Margin="{x:Bind GroupMargin(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
+				Style="{StaticResource LeftPaneSectionStyle}"
+				Visibility="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsGroupOpen, Mode=OneWay}" >
+				<groupPanes:GroupPane x:Name="LeftGroupPane"
+					x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsGroupOpen, Mode=OneWay}"
+					ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
+			</Border>
+			<Border Grid.Row="2"
+				Margin="{x:Bind FilterMargin(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
+				Style="{StaticResource LeftPaneSectionStyle}"
+				Visibility="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsFilterOpen, Mode=OneWay}" >
+				<filterPanes:FilterSelector x:Name="LeftFilterSelector"
+					MinHeight="100"
+					x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.IsFilterOpen, Mode=OneWay}"
+					ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
+			</Border>
 		</Grid>
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="2" Grid.Row="0" Grid.RowSpan="4"
 			Visibility="{x:Bind ViewModel.LeftPaneViewModel.IsOpen.Value, Mode=OneWay}"
 			Width="4"
+			Padding="2,4"
 			ResizeBehavior="BasedOnAlignment" />
 		<Grid Grid.Column="3" Grid.Row="0" Grid.RowSpan="4"
 			Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >
@@ -166,6 +191,7 @@
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="4" Grid.Row="0" Grid.RowSpan="4"
 			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}"
 			Width="4"
+			Padding="2,4"
 			ResizeBehavior="BasedOnAlignment" />
 		<detailPanes:DetailSelector Grid.Column="5" Grid.Row="0" Grid.RowSpan="4"
 			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}"

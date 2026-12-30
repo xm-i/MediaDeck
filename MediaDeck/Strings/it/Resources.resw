@@ -652,6 +652,12 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>Mostra “{0}” nel riquadro sinistro</value>
   </data>
+  <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Opzioni di visualizzazione</value>
+  </data>
+  <data name="Repository_Options.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Opzioni di visualizzazione</value>
+  </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestione cartelle</value>
   </data>

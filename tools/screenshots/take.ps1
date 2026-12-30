@@ -501,7 +501,10 @@ foreach ($theme in $Themes) {
     })
     Save-Picture 'main-history' $main
     # 2 つ目のテーマでは「詳細」で開いた回数が 2 回になるため、同じファイルが 2 行並ぶ。選んだ行はそのまま残る
-    Invoke-Element (Get-Element $texts['ViewHistoryRepository_ShowDuplicates.Content'] -Root $main -Type $types::CheckBox)
+    Invoke-Element (Get-Element 'RepositoryOptionsButton' -Root $main)
+    Invoke-Element (Get-Element $texts['ViewHistoryRepository_ShowDuplicates.Content'] -Type $types::CheckBox)
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    $null = Wait-For '表示オプションが閉じること' { -not (Find-Element $texts['ViewHistoryRepository_ShowDuplicates.Content'] -Type $types::CheckBox) }
     Save-Picture 'main-history-duplicates' $main
   }
 
@@ -566,6 +569,12 @@ foreach ($theme in $Themes) {
   Step 'main-left-pane-tiers' {
     Select-Tab 'グリッド'
     try {
+      # 見出しのボタンから開く、表示範囲のオプション
+      Invoke-Element (Get-Element 'RepositoryOptionsButton' -Root $main)
+      $null = Get-Element $texts['FolderRepository_IncludeSubDirectories.Content'] -Type $types::CheckBox
+      Save-Picture 'main-left-pane-options' $main
+      [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+      $null = Wait-For '表示オプションが閉じること' { -not (Find-Element $texts['FolderRepository_IncludeSubDirectories.Content'] -Type $types::CheckBox) }
       (Get-LeftPaneIcon 'Repository_Tab_Folder').SetFocus()
       foreach ($key in '{DOWN}', '{DOWN}', '{DOWN}', '{DOWN}', ' ') {
         [System.Windows.Forms.SendKeys]::SendWait($key)
@@ -579,7 +588,7 @@ foreach ($theme in $Themes) {
       Save-Picture 'main-left-pane-stacked' $main
       # 上の段だけを閉じる
       Invoke-Click (Get-LeftPaneIcon 'Repository_Tab_Folder')
-      $null = Wait-For '上の段が閉じること' { -not (Find-Element $texts['FolderRepository_IncludeSubDirectories.Content'] -Root $main) }
+      $null = Wait-For '上の段が閉じること' { -not (Find-Element 'RepositoryOptionsButton' -Root $main) }
       Save-Picture 'main-left-pane-conditions' $main
       # 左ペイン全体を隠しても、検索バーのボタンは残る
       [System.Windows.Forms.SendKeys]::SendWait('^b')

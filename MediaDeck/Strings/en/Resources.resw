@@ -651,6 +651,12 @@
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>Show "{0}" in the left pane</value>
   </data>
+  <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Display options</value>
+  </data>
+  <data name="Repository_Options.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Display options</value>
+  </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Folder Manager</value>
   </data>

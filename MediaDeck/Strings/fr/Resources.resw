@@ -652,6 +652,12 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>Afficher « {0} » dans le volet gauche</value>
   </data>
+  <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Options d’affichage</value>
+  </data>
+  <data name="Repository_Options.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Options d’affichage</value>
+  </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestion des dossiers</value>
   </data>

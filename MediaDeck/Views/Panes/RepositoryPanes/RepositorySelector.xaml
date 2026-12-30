@@ -21,13 +21,49 @@
 			MinHeight="54"
 			Glyph="{x:Bind ViewModel.SelectedRepositoryPane.Value.IconGlyph, Mode=OneWay}"
 			Title="{x:Bind ViewModel.SelectedRepositoryPane.Value.Name, Mode=OneWay}" >
-			<Button
-				x:Uid="Repository_FolderManager"
-				Visibility="{x:Bind FolderManagerButtonVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType), Mode=OneWay}"
-				Click="OpenFolderManagerButton_Click" >
-				<FontIcon Glyph="&#xE713;"
-					FontSize="{StaticResource IconSizeSmall}" />
-			</Button>
+			<StackPanel Orientation="Horizontal"
+				Spacing="4" >
+				<!-- 開いているリポジトリの表示範囲のオプション。一覧が空のときは出さない -->
+				<Button x:Name="RepositoryOptionsButton"
+					x:Uid="Repository_Options"
+					Visibility="{x:Bind OptionsButtonVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, ViewModel.FolderRepositoryViewModel.IsEmpty.Value, ViewModel.AlbumRepositoryViewModel.IsEmpty.Value, ViewModel.ViewHistoryRepositoryViewModel.IsEmpty.Value), Mode=OneWay}" >
+					<!-- オンのオプションがあるときは、アクセントカラーのアイコンに替える -->
+					<Grid>
+						<FontIcon Glyph="&#xE9E9;"
+							FontSize="{StaticResource IconSizeSmall}"
+							Visibility="{x:Bind OptionsOffIconVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, ViewModel.FolderRepositoryViewModel.IncludeSubDirectories.Value, ViewModel.FolderRepositoryViewModel.ShowFolderGroupContents.Value, ViewModel.AlbumRepositoryViewModel.IncludeSubAlbums.Value, ViewModel.ViewHistoryRepositoryViewModel.ShowDuplicates.Value), Mode=OneWay}" />
+						<FontIcon Glyph="&#xE9E9;"
+							FontSize="{StaticResource IconSizeSmall}"
+							Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+							Visibility="{x:Bind OptionsOnIconVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, ViewModel.FolderRepositoryViewModel.IncludeSubDirectories.Value, ViewModel.FolderRepositoryViewModel.ShowFolderGroupContents.Value, ViewModel.AlbumRepositoryViewModel.IncludeSubAlbums.Value, ViewModel.ViewHistoryRepositoryViewModel.ShowDuplicates.Value), Mode=OneWay}" />
+					</Grid>
+					<Button.Flyout>
+						<Flyout Placement="BottomEdgeAlignedRight" >
+							<StackPanel>
+								<CheckBox x:Uid="FolderRepository_IncludeSubDirectories"
+									Visibility="{x:Bind RepositoryVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, stateModel:RepositoryType.Folder), Mode=OneWay}"
+									IsChecked="{x:Bind ViewModel.FolderRepositoryViewModel.IncludeSubDirectories.Value, Mode=TwoWay}" />
+								<CheckBox x:Uid="FolderRepository_ShowFolderGroupContents"
+									Visibility="{x:Bind RepositoryVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, stateModel:RepositoryType.Folder), Mode=OneWay}"
+									IsChecked="{x:Bind ViewModel.FolderRepositoryViewModel.ShowFolderGroupContents.Value, Mode=TwoWay}" />
+								<CheckBox x:Uid="AlbumRepository_IncludeSubAlbums"
+									Visibility="{x:Bind RepositoryVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, stateModel:RepositoryType.Album), Mode=OneWay}"
+									IsChecked="{x:Bind ViewModel.AlbumRepositoryViewModel.IncludeSubAlbums.Value, Mode=TwoWay}" />
+								<CheckBox x:Uid="ViewHistoryRepository_ShowDuplicates"
+									Visibility="{x:Bind RepositoryVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, stateModel:RepositoryType.History), Mode=OneWay}"
+									IsChecked="{x:Bind ViewModel.ViewHistoryRepositoryViewModel.ShowDuplicates.Value, Mode=TwoWay}" />
+							</StackPanel>
+						</Flyout>
+					</Button.Flyout>
+				</Button>
+				<Button
+					x:Uid="Repository_FolderManager"
+					Visibility="{x:Bind RepositoryVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, stateModel:RepositoryType.Folder), Mode=OneWay}"
+					Click="OpenFolderManagerButton_Click" >
+					<FontIcon Glyph="&#xE713;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+			</StackPanel>
 		</vControls:PaneHeaderControl>
 
 		<!-- Content -->

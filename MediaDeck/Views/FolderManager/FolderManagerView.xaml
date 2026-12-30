@@ -118,6 +118,7 @@
 		<!-- 区切り -->
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
 			Width="4"
+			Padding="2,4"
 			HorizontalAlignment="Center"
 			ResizeBehavior="BasedOnAlignment" />
 

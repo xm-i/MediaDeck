@@ -186,6 +186,7 @@
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="GroupJumpSplitter"
 			Grid.Column="1"
 			Width="4"
+			Padding="2,4"
 			ResizeDirection="Columns"
 			ResizeBehavior="PreviousAndNext"
 			Visibility="Collapsed" />

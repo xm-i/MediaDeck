@@ -51,6 +51,7 @@
 					<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="TagsPaneSplitter"
 						Grid.Row="1"
 						Height="4"
+						Padding="4,2"
 						ResizeDirection="Rows"
 						ResizeBehavior="BasedOnAlignment"
 						HorizontalAlignment="Stretch"
