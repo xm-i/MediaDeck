@@ -418,6 +418,20 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	}
 
 	/// <summary>
+	/// 映像領域でのマウス操作（Flyleaf 側の既定のマウスバインディング）を有効にするかどうかを取得または設定します。
+	/// 映像のクリックで再生と一時停止を切り替える場合など、Flyleaf 側の操作と競合させたくないときに <c>false</c> を指定します。
+	/// </summary>
+	public bool IsMouseBindingsEnabled {
+		get {
+			return this.flyleafHost.MouseBindings;
+		}
+
+		set {
+			this.flyleafHost.MouseBindings = value;
+		}
+	}
+
+	/// <summary>
 	/// <see cref="VideoPlayerControl"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public VideoPlayerControl() : this(false) {

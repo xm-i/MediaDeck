@@ -20,6 +20,7 @@ using MediaDeck.MediaItemTypes.Video.ViewModels;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 
@@ -47,6 +48,26 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	private int _isRepeatSeeking;
 	private bool? _isCompactTransportBar;
 	private bool? _areSkipButtonsVisible;
+	private bool _isSeekBarOnly;
+
+	/// <summary>
+	/// 操作ボタンを表示せず、シークバーだけを表示するかどうかを取得または設定します。
+	/// 有効時は映像領域のクリック（タップ）で再生と一時停止を切り替えます。
+	/// </summary>
+	public bool IsSeekBarOnly {
+		get {
+			return this._isSeekBarOnly;
+		}
+
+		set {
+			if (this._isSeekBarOnly == value) {
+				return;
+			}
+			this._isSeekBarOnly = value;
+			this.PlayerControl.IsMouseBindingsEnabled = !value;
+			this.UpdateTransportBarLayout(this.ActualWidth);
+		}
+	}
 
 	/// <summary>
 	/// プレイヤーインスタンスを取得します。未初期化の場合は null を返します。
@@ -66,6 +87,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		this.PlayerControl.CurTimeChanged += this.OnPlayerCurTimeChanged;
 		this.PlayerControl.PlaybackPositionReported += this.OnPlaybackPositionReported;
 		this.PlayerControl.OpenFailed += this.OnPlayerOpenFailed;
+		this.VideoArea.AddHandler(UIElement.TappedEvent, new TappedEventHandler(this.VideoArea_Tapped), handledEventsToo: true);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
 	}
@@ -89,10 +111,49 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	}
 
 	/// <summary>
-	/// 幅に応じて、操作バーを 1 行の通常配置と 2 行のコンパクト配置に切り替えます。
+	/// 再生と一時停止を切り替えます。
+	/// </summary>
+	public void TogglePlayPause() {
+		this.PlayerControl.TogglePlayPause();
+	}
+
+	/// <summary>
+	/// シークバー専用モードのときに、映像領域のクリック（タップ）で再生と一時停止を切り替えます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">タップイベント引数。</param>
+	private void VideoArea_Tapped(object sender, TappedRoutedEventArgs e) {
+		if (!this.IsSeekBarOnly) {
+			return;
+		}
+		this.PlayerControl.TogglePlayPause();
+		e.Handled = true;
+	}
+
+	/// <summary>
+	/// 幅に応じて、操作バーをシークバー専用・1 行の通常配置・2 行のコンパクト配置に切り替えます。
 	/// </summary>
 	/// <param name="width">コントロールの幅。</param>
 	private void UpdateTransportBarLayout(double width) {
+		if (this.IsSeekBarOnly) {
+			this._isCompactTransportBar = null;
+			this._areSkipButtonsVisible = null;
+			this.TransportBar.Padding = new Thickness(8, 2, 8, 2);
+			this.TransportBar.ColumnSpacing = 0;
+			this.TransportBar.RowSpacing = 0;
+			Grid.SetRow(this.SeekBar, 0);
+			Grid.SetColumn(this.SeekBar, 0);
+			Grid.SetColumnSpan(this.SeekBar, 3);
+			this.SeekBar.Margin = new Thickness(0);
+			this.SeekBar.IsCompact = true;
+			this.PlaybackControls.Visibility = Visibility.Collapsed;
+			this.RightControls.Visibility = Visibility.Collapsed;
+			return;
+		}
+
+		this.PlaybackControls.Visibility = Visibility.Visible;
+		this.RightControls.Visibility = Visibility.Visible;
+
 		if (!double.IsFinite(width) || width <= 0) {
 			return;
 		}

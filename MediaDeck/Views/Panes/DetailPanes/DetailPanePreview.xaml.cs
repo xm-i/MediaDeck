@@ -2,6 +2,7 @@ using System.Globalization;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
+using MediaDeck.MediaItemTypes.UI.Video.Views;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Helpers;
@@ -261,7 +262,7 @@ public sealed partial class DetailPanePreview {
 
 		this._previewPool.Activate(
 			file.MediaType,
-			factory: () => DetailPreviewHostHelper.CreatePreviewElement(file, this.PreviewHost, this.Resources),
+			factory: () => this.CreatePreviewElement(file),
 			onAdded: element => {
 				element.Visibility = Visibility.Collapsed;
 				this.PreviewHost.Children.Add(element);
@@ -289,13 +290,26 @@ public sealed partial class DetailPanePreview {
 
 		this._previewPool.Activate(
 			file.MediaType,
-			factory: () => DetailPreviewHostHelper.CreatePreviewElement(file, this.PreviewHost, this.Resources),
+			factory: () => this.CreatePreviewElement(file),
 			onAdded: element => {
 				element.Visibility = Visibility.Collapsed;
 				this.PreviewHost.Children.Add(element);
 			},
 			onDeactivate: DetailPreviewHostHelper.DeactivatePreviewElement,
 			onActivate: element => DetailPreviewHostHelper.ActivateStagedPreviewElement(element, file));
+	}
+
+	/// <summary>
+	/// 詳細ペイン用のプレビュー要素を生成します。動画は操作ボタンを出さず、シークバーだけを表示します。
+	/// </summary>
+	/// <param name="file">対象のファイル。</param>
+	/// <returns>生成されたプレビュー要素。</returns>
+	private FrameworkElement CreatePreviewElement(IMediaItemViewModel file) {
+		var element = DetailPreviewHostHelper.CreatePreviewElement(file, this.PreviewHost, this.Resources);
+		if (element is VideoDetailViewerPreviewControlView videoPreview) {
+			videoPreview.IsSeekBarOnly = true;
+		}
+		return element;
 	}
 
 	/// <summary>
@@ -573,7 +587,7 @@ public sealed partial class DetailPanePreview {
 	}
 
 	/// <summary>
-	/// PageUp / PageDown でアーカイブ・PDF のページをめくります。
+	/// PageUp / PageDown でアーカイブ・PDF のページをめくり、Space で動画の再生・一時停止を切り替えます。
 	/// </summary>
 	private void SinglePreviewArea_KeyDown(object sender, KeyRoutedEventArgs e) {
 		if (e.Handled
@@ -584,6 +598,16 @@ public sealed partial class DetailPanePreview {
 		}
 		if (e.Key is VirtualKey.PageUp or VirtualKey.PageDown) {
 			e.Handled = this.MovePreviewPage(e.Key == VirtualKey.PageDown ? 1 : -1);
+		} else if (e.Key == VirtualKey.Space
+			&& e.OriginalSource is not ButtonBase
+			&& !KeyboardInputHelper.IsTextInput(e.OriginalSource)) {
+			if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Video) {
+				this.PromotePreviewImmediately();
+			}
+			if (this._previewPool.ActiveView is VideoDetailViewerPreviewControlView videoPreview) {
+				videoPreview.TogglePlayPause();
+				e.Handled = true;
+			}
 		}
 	}
 
