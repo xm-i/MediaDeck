@@ -643,8 +643,11 @@ Restart the app for the change to take effect.</value>
     <value>Utilisé pour la disposition du calendrier et pour les groupes « Cette semaine » et « La semaine dernière ».</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_Header.Text" xml:space="preserve">
+  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Bibliothèque</value>
+  </data>
+  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
+    <value>Masquer le volet « {0} » (Ctrl+B)</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestion des dossiers</value>
@@ -977,23 +980,11 @@ Restart the app for the change to take effect.</value>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Rechercher</value>
   </data>
-  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Afficher le volet gauche (Ctrl+B)</value>
-  </data>
-  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Afficher le volet gauche</value>
-  </data>
   <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Afficher le volet de détails (Ctrl+Maj+B)</value>
   </data>
   <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Afficher le volet de détails</value>
-  </data>
-  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Masquer le volet gauche (Ctrl+B)</value>
-  </data>
-  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Masquer le volet gauche</value>
   </data>
   <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Masquer le volet de détails (Ctrl+Maj+B)</value>

@@ -508,6 +508,28 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-calendar-year' $main
   }
 
+  # 左端のアイコンで、隠してある左ペインを開き、中身を切り替えて、もう一度押して隠す。Ctrl+B では、最後に見ていた中身が開く
+  Step 'main-activity-bar' {
+    $getIcon = { param([string]$Key) Get-Element $texts[$Key] -Root $main -Type $types::Button }
+    $waitHidden = { $null = Wait-For '左ペインが隠れること' { -not (Find-Element '見本のタグ 01' -Root $main) } }
+    Select-Tab '左右を隠す'
+    Invoke-Click (& $getIcon 'Repository_Tab_Album')
+    $null = Get-Element '旅行/2026年' -Root $main
+    $tag = & $getIcon 'Repository_Tab_Tag'
+    $tag.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    $null = Get-Element '見本のタグ 01' -Root $main
+    $box = $tag.Current.BoundingRectangle
+    Save-ToolTip 'main-activity-bar-open' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
+    Invoke-Click $tag
+    & $waitHidden
+    $box = (& $getIcon 'Repository_Tab_History').Current.BoundingRectangle
+    Save-ToolTip 'main-activity-bar-hidden' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
+    [System.Windows.Forms.SendKeys]::SendWait('^b')
+    $null = Get-Element '見本のタグ 01' -Root $main
+    [System.Windows.Forms.SendKeys]::SendWait('^b')
+    & $waitHidden
+  }
+
   Step 'main-grid-again' { Select-Tab 'グリッド' }
   foreach ($scene in $overlays.Keys) {
     Step $scene {

@@ -20,7 +20,7 @@ using Windows.UI.Core;
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
 /// <summary>
-/// 左サイドバーの「タグ」タブのビュー。
+/// 左ペインの「タグ」のビュー。
 /// </summary>
 public sealed partial class TagRepository {
 	private const long JumpSyncSuppressionMs = 400;

@@ -47,7 +47,7 @@ public sealed record TagManagerOpenRequest(int? TagId = null, int? CategoryId = 
 }
 
 /// <summary>
-/// 左サイドバーの「タグ」タブの ViewModel。カテゴリ別/フラットなタグ一覧、並び順切り替え、名前による絞り込みを提供します。
+/// 左ペインの「タグ」の ViewModel。カテゴリ別/フラットなタグ一覧、並び順切り替え、名前による絞り込みを提供します。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class TagRepositoryViewModel : RepositoryViewModelBase {

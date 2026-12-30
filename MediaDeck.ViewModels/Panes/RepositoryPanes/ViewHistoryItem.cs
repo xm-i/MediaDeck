@@ -1,7 +1,7 @@
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
-/// 左ペインの「履歴」タブに並べるファイル。
+/// 左ペインの「履歴」に並べるファイル。
 /// </summary>
 /// <param name="ViewHistoryId">開いた記録の ID。</param>
 /// <param name="MediaItemId">メディアアイテムの ID。</param>

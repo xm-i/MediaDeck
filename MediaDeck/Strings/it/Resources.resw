@@ -643,8 +643,11 @@ Restart the app for the change to take effect.</value>
     <value>Usato per la disposizione del calendario e per i gruppi “Questa settimana” e “Settimana scorsa”.</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_Header.Text" xml:space="preserve">
+  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Raccolta</value>
+  </data>
+  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
+    <value>Nascondi il riquadro “{0}” (Ctrl+B)</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestione cartelle</value>
@@ -977,23 +980,11 @@ Restart the app for the change to take effect.</value>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Cerca</value>
   </data>
-  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mostra il riquadro sinistro (Ctrl+B)</value>
-  </data>
-  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mostra il riquadro sinistro</value>
-  </data>
   <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Mostra il riquadro dei dettagli (Ctrl+Maiusc+B)</value>
   </data>
   <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Mostra il riquadro dei dettagli</value>
-  </data>
-  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Nascondi il riquadro sinistro (Ctrl+B)</value>
-  </data>
-  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Nascondi il riquadro sinistro</value>
   </data>
   <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Nascondi il riquadro dei dettagli (Ctrl+Maiusc+B)</value>

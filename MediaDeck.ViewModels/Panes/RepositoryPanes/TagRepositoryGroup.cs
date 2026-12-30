@@ -1,7 +1,7 @@
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
-/// サイドバーの「タグ」タブに並べるカテゴリ 1 件と、そのタグ。
+/// 左ペインの「タグ」に並べるカテゴリ 1 件と、そのタグ。
 /// </summary>
 /// <param name="CategoryName">表示するカテゴリ名。</param>
 /// <param name="Tags">カテゴリ内のタグ。</param>

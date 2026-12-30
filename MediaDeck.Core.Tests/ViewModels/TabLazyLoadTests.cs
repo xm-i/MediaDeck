@@ -680,33 +680,38 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 左ペインの切り替えボタンが表示されるときに選択をいったん外して戻しても、タブと新しいタブの既定が変わらず、
-	/// 利用者が切り替えたときだけ変わることを検証します（#409）。
+	/// 左端のアイコンで切り替えた中身と開閉の状態が、タブと新しいタブの既定に反映されることを検証します。
 	/// </summary>
 	[Fact]
-	public void RepositorySelection_WhenTemporarilyCleared_DoesNotChangeDefaultTabState() {
+	public void RepositoryActivityItems_Toggled_UpdateTabStateAndDefaultTabState() {
 		using var env = new TestEnvironment();
 		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
-		defaultTabState.ActiveRepository.Value = RepositoryType.Folder;
 		var tabState = env.CreateTabState("Album Tab", state => state.ActiveRepository.Value = RepositoryType.Album);
 		var windowState = env.CreateWindowState([tabState], tabState.TabId);
 		using var vm = env.CreateMainWindowViewModel(windowState);
-		var repoSelector = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().RepositorySelectorViewModel;
+		var content = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull();
+		var items = content.RepositorySelectorViewModel.ActivityItems;
 
-		repoSelector.SelectedRepositoryPane.Value = null!;
-
-		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
-		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
-
-		repoSelector.SelectedRepositoryPane.Value = repoSelector.AlbumRepositoryViewModel;
-
-		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
+		items.Select(x => x.IsOpen.Value).ShouldBe([false, true, false, false]);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
 
-		repoSelector.SelectedRepositoryPane.Value = repoSelector.TagRepositoryViewModel;
+		items[2].ToggleCommand.Execute(Unit.Default);
 
+		content.RepositorySelectorViewModel.SelectedRepositoryPane.Value.ShouldBeSameAs(content.RepositorySelectorViewModel.TagRepositoryViewModel);
 		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Tag);
+
+		items[2].ToggleCommand.Execute(Unit.Default);
+
+		content.IsLeftPaneOpen.Value.ShouldBeFalse();
+		content.LeftPaneColumnWidth.Value.ShouldBe(0);
+		defaultTabState.IsLeftPaneOpen.Value.ShouldBeFalse();
+		items.ShouldAllBe(x => !x.IsOpen.Value);
+
+		// Ctrl+B で開き直すと、閉じる前と同じ中身に戻る
+		content.ToggleLeftPaneCommand.Execute(Unit.Default);
+
+		items.Select(x => x.IsOpen.Value).ShouldBe([false, false, true, false]);
 	}
 
 	/// <summary>
@@ -755,24 +760,22 @@ public sealed class TabLazyLoadTests : IDisposable {
 			tabState.ViewerState.ActiveViewer.Value.ShouldBe(pane.ViewerType);
 		}
 
-		// RepositorySelectorViewModel の初期値・各リポジトリ種別・双方向同期を確認
+		// RepositorySelectorViewModel の初期値・各リポジトリ種別・状態への追従を確認
 		var repoSelector = content.RepositorySelectorViewModel;
 		repoSelector.FolderRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Folder);
 		repoSelector.AlbumRepositoryViewModel.RepositoryType.ShouldBe(RepositoryType.Album);
 
 		// 切り替えの表示名は固定の英語ではなく、表示言語のリソースから取得することを確認
-		repoSelector.RepositoryPaneViewModels.Select(x => x.Name).ShouldBe(["Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag", "Repository_Tab_History"]);
+		repoSelector.ActivityItems.Select(x => x.Name).ShouldBe(["Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag", "Repository_Tab_History"]);
 
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);
 		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Album);
 
-		repoSelector.SelectedRepositoryPane.Value = repoSelector.FolderRepositoryViewModel;
-		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.Folder);
-		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
+		tabState.ActiveRepository.Value = RepositoryType.Folder;
+		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.FolderRepositoryViewModel);
 
-		repoSelector.SelectedRepositoryPane.Value = repoSelector.ViewHistoryRepositoryViewModel;
-		repoSelector.SelectedRepositoryPane.Value.RepositoryType.ShouldBe(RepositoryType.History);
-		tabState.ActiveRepository.Value.ShouldBe(RepositoryType.History);
+		tabState.ActiveRepository.Value = RepositoryType.History;
+		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.ViewHistoryRepositoryViewModel);
 
 		tabState.ActiveRepository.Value = RepositoryType.Album;
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AlbumRepositoryViewModel);

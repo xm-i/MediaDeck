@@ -1,5 +1,5 @@
-using System.Windows.Input;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.Views.FolderManager;
@@ -8,32 +8,9 @@ using Microsoft.UI.Xaml;
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
 /// <summary>
-/// リポジトリペインのセレクター。
+/// 左ペインに、選択中のリポジトリを表示するビュー。切り替えは <see cref="RepositoryActivityBar"/> で行います。
 /// </summary>
 public sealed partial class RepositorySelector {
-	/// <summary>
-	/// ペインを隠すコマンドの依存関係プロパティ。
-	/// </summary>
-	public static readonly DependencyProperty HidePaneCommandProperty =
-		DependencyProperty.Register(
-			nameof(HidePaneCommand),
-			typeof(ICommand),
-			typeof(RepositorySelector),
-			new PropertyMetadata(null));
-
-	/// <summary>
-	/// 見出しの「隠す」ボタンで実行するコマンドを取得または設定します。
-	/// </summary>
-	public ICommand? HidePaneCommand {
-		get {
-			return (ICommand?)this.GetValue(HidePaneCommandProperty);
-		}
-
-		set {
-			this.SetValue(HidePaneCommandProperty, value);
-		}
-	}
-
 	/// <summary>
 	/// <see cref="RepositorySelector"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -45,6 +22,15 @@ public sealed partial class RepositorySelector {
 	protected override void OnViewModelChanged(RepositorySelectorViewModel? oldViewModel, RepositorySelectorViewModel? newViewModel) {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
 		newViewModel?.LoadCommand.Execute(Unit.Default);
+	}
+
+	/// <summary>
+	/// 見出しの「フォルダ管理」ボタンの表示状態を返します（x:Bind 用）。フォルダを開いているときだけ表示します。
+	/// </summary>
+	/// <param name="repositoryType">開いているリポジトリの種別。</param>
+	/// <returns>ボタンの表示状態。</returns>
+	private Visibility FolderManagerButtonVisibility(RepositoryType repositoryType) {
+		return repositoryType == RepositoryType.Folder ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	/// <summary>

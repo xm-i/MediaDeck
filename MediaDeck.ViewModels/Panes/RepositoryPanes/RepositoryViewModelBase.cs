@@ -6,7 +6,7 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
 /// 各リポジトリペインの基底 ViewModel。
-/// リポジトリ種別、表示名、および対応するモデルへの参照を提供します。
+/// リポジトリ種別、表示名、アイコン、および対応するモデルへの参照を提供します。
 /// </summary>
 /// <param name="repositoryType">リポジトリ種別。</param>
 /// <param name="name">リポジトリの表示名。</param>
@@ -27,6 +27,13 @@ public class RepositoryViewModelBase(RepositoryType repositoryType, string name,
 	} = name;
 
 	/// <summary>
+	/// リポジトリのアイコン（Segoe Fluent Icons のグリフ文字）を取得します。
+	/// </summary>
+	public string IconGlyph {
+		get;
+	} = GetIconGlyph(repositoryType);
+
+	/// <summary>
 	/// リポジトリモデルを取得します。
 	/// </summary>
 	public RepositoryBase Model {
@@ -34,10 +41,18 @@ public class RepositoryViewModelBase(RepositoryType repositoryType, string name,
 	} = model;
 
 	/// <summary>
-	/// 表示名を返します。スクリーンリーダーは、タブの名前としてこの文字列を読み上げます。
+	/// リポジトリ種別に対応するアイコンを取得します。Windows 10 のフォントにもあるものだけを使います。
 	/// </summary>
-	/// <returns>表示名。</returns>
-	public override string ToString() {
-		return this.Name;
+	/// <param name="repositoryType">リポジトリ種別。</param>
+	/// <returns>Segoe Fluent Icons のグリフ文字。</returns>
+	/// <exception cref="ArgumentOutOfRangeException">アイコンのない種別を渡した場合。</exception>
+	private static string GetIconGlyph(RepositoryType repositoryType) {
+		return repositoryType switch {
+			RepositoryType.Folder => "\uE8B7",
+			RepositoryType.Album => "\uE8F1",
+			RepositoryType.Tag => "\uE8EC",
+			RepositoryType.History => "\uE81C",
+			_ => throw new ArgumentOutOfRangeException(nameof(repositoryType), repositoryType, null)
+		};
 	}
 }

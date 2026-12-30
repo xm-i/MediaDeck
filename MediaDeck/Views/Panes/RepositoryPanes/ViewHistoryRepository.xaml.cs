@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
 /// <summary>
-/// 左ペインの「履歴」タブのビュー。
+/// 左ペインの「履歴」のビュー。
 /// </summary>
 public sealed partial class ViewHistoryRepository {
 	/// <summary>

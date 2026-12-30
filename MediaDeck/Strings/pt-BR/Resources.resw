@@ -643,8 +643,11 @@ Restart the app for the change to take effect.</value>
     <value>Usado na disposição do calendário e nos grupos “Esta semana” e “Semana passada”.</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_Header.Text" xml:space="preserve">
+  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Biblioteca</value>
+  </data>
+  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
+    <value>Ocultar o painel “{0}” (Ctrl+B)</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gerenciador de pastas</value>
@@ -977,23 +980,11 @@ Restart the app for the change to take effect.</value>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Pesquisar</value>
   </data>
-  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mostrar o painel esquerdo (Ctrl+B)</value>
-  </data>
-  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mostrar o painel esquerdo</value>
-  </data>
   <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Mostrar o painel de detalhes (Ctrl+Shift+B)</value>
   </data>
   <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Mostrar o painel de detalhes</value>
-  </data>
-  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Ocultar o painel esquerdo (Ctrl+B)</value>
-  </data>
-  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Ocultar o painel esquerdo</value>
   </data>
   <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ocultar o painel de detalhes (Ctrl+Shift+B)</value>
