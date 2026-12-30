@@ -139,7 +139,7 @@ public static class CustomPropertySearch {
 	/// <returns>検索の式</returns>
 	private static Expression<Func<MediaItem, bool>>? BuildNumber(int id, CustomPropertySearchOperator searchOperator, double number) {
 		return searchOperator switch {
-			CustomPropertySearchOperator.Equal => m => m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id && x.NumberValue == number),
+			CustomPropertySearchOperator.Equal => m => m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id && x.NumberValue.Equals(number)),
 			CustomPropertySearchOperator.GreaterThan => m => m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id && x.NumberValue > number),
 			CustomPropertySearchOperator.GreaterThanOrEqual => m => m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id && x.NumberValue >= number),
 			CustomPropertySearchOperator.LessThanOrEqual => m => m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id && x.NumberValue <= number),

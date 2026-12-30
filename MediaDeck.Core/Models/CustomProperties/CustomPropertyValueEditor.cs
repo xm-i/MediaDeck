@@ -90,7 +90,7 @@ public class CustomPropertyValueEditor {
 	public Task RemoveAsync(IReadOnlyCollection<long> mediaItemIds, int customPropertyId, CustomPropertyValue value) {
 		ArgumentNullException.ThrowIfNull(value);
 		return this.UpdateAsync(mediaItemIds, (db, chunk, ct) => QueryValues(db, chunk, customPropertyId)
-			.Where(x => x.Value == value.Text && x.NumberValue == value.Number && x.CustomPropertyChoiceId == value.ChoiceId)
+			.Where(x => x.Value == value.Text && x.NumberValue.Equals(value.Number) && x.CustomPropertyChoiceId == value.ChoiceId)
 			.ExecuteDeleteAsync(ct));
 	}
 

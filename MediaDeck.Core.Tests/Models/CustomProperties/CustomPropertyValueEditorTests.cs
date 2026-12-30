@@ -76,6 +76,27 @@ public sealed class CustomPropertyValueEditorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 数値と選択肢も、指定した値だけを外し、近い数値や別の選択肢は残すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Remove_NumberAndChoice_RemovesOnlyExactValue() {
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1));
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number, isArray: true);
+		var purpose = await TestCustomProperties.AddPropertyAsync(this._manager, "用途", CustomPropertyValueType.Choice, isArray: true, "壁紙", "資料");
+		await this._sut.AddAsync([1], price.Id, CustomPropertyValue.FromNumber(0.3));
+		await this._sut.AddAsync([1], price.Id, CustomPropertyValue.FromNumber(0.1 + 0.2));
+		await this._sut.AddAsync([1], purpose.Id, CustomPropertyValue.FromChoice(purpose.Choices[0].Id));
+		await this._sut.AddAsync([1], purpose.Id, CustomPropertyValue.FromChoice(purpose.Choices[1].Id));
+
+		await this._sut.RemoveAsync([1], price.Id, CustomPropertyValue.FromNumber(0.3));
+		await this._sut.RemoveAsync([1], purpose.Id, CustomPropertyValue.FromChoice(purpose.Choices[0].Id));
+
+		var values = (await this._sut.ReadAsync([1]))[1];
+		values.Get(price.Id).ShouldBe([CustomPropertyValue.FromNumber(0.1 + 0.2)]);
+		values.Get(purpose.Id).ShouldBe([CustomPropertyValue.FromChoice(purpose.Choices[1].Id)]);
+	}
+
+	/// <summary>
 	/// 種類ごとの値が、読み直しても同じ値になることを検証します。
 	/// </summary>
 	[Fact]

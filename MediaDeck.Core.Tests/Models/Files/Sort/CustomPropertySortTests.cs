@@ -105,7 +105,7 @@ public sealed class CustomPropertySortTests : IDisposable {
 
 		await using var db = this._dbFactory.CreateDbContext();
 		ISortItem rate = SortItemFactory.Create(new SortItemObject { SortItemKey = SortItemKey.Rate, Direction = ListSortDirection.Descending });
-		ISortItem byPrice = new CustomPropertySortItem(price);
+		var byPrice = new CustomPropertySortItem(price);
 
 		(await byPrice.ApplyThenBySort(rate.ApplySort(db.MediaItems, false), false).Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([3, 1, 2]);
 		(await rate.ApplyThenBySort(byPrice.ApplySort(db.MediaItems, false), false).Select(x => x.MediaItemId).ToArrayAsync()).ShouldBe([3, 1, 2]);
