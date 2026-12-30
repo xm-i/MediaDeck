@@ -86,7 +86,7 @@ public sealed record CustomPropertyValue(string? Text, double? Number, int? Choi
 	public bool Equals(CustomPropertyValue? other) {
 		return other is not null
 			&& SqliteNoCaseComparer.Instance.Equals(this.Text, other.Text)
-			&& this.Number == other.Number
+			&& Nullable.Equals(this.Number, other.Number)
 			&& this.ChoiceId == other.ChoiceId;
 	}
 

@@ -494,7 +494,7 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 			return;
 		}
 		this.RangeError.Value = string.Empty;
-		if (minValue == this._definition.MinValue && maxValue == this._definition.MaxValue) {
+		if (Nullable.Equals(minValue, this._definition.MinValue) && Nullable.Equals(maxValue, this._definition.MaxValue)) {
 			this.ShowSavedValues();
 			return;
 		}

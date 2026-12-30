@@ -483,7 +483,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// ファイルによって値が違うときの、値ごとの件数を作ります。値の種類が多い場合は、件数の多いものだけを並べます。
 	/// </summary>
 	/// <returns>値ごとの件数。複数の値を入れられる場合や、値がそろっている場合は空</returns>
-	private IReadOnlyList<FilePropertyBreakdownItem> CreateBreakdown() {
+	private List<FilePropertyBreakdownItem> CreateBreakdown() {
 		if (this.IsArray || !this._detail.IsMixed) {
 			return [];
 		}
