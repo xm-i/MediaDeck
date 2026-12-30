@@ -628,14 +628,11 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>左窗格</value>
   </data>
-  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
     <value>關閉「{0}」（按 Ctrl+B 可隱藏整個左窗格）</value>
   </data>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>在左窗格中顯示「{0}」</value>
-  </data>
-  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
-    <value>將「{0}」還原為搜尋方塊旁的按鈕</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>資料夾管理</value>
@@ -4040,29 +4037,20 @@ Switch display language.</value>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
-    <value>工具列</value>
+  <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
+    <value>搜尋列</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>開啟的項目會顯示在搜尋結果上方的工具列中，關閉的項目則顯示在左窗格中。也可以從左側邊緣的圖示切換。</value>
+  <data name="UiConfigPage_SearchBarSectionDescription.Text" xml:space="preserve">
+    <value>選擇要在搜尋方塊旁顯示的按鈕，已在左窗格中開啟的也會顯示。關閉的項目可從左側邊緣的圖示開啟。</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
-    <value>在工具列中顯示排序</value>
+  <data name="UiConfigPage_ShowSortInSearchBarLabel.Text" xml:space="preserve">
+    <value>在搜尋列中顯示排序</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
-    <value>關閉時會顯示在左窗格中。</value>
+  <data name="UiConfigPage_ShowGroupInSearchBarLabel.Text" xml:space="preserve">
+    <value>在搜尋列中顯示分組</value>
   </data>
-  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
-    <value>在工具列中顯示分組</value>
-  </data>
-  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
-    <value>關閉時會顯示在左窗格中。</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
-    <value>在工具列中顯示篩選</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>關閉時會顯示在左窗格中。在工具列中，可從按鈕開啟清單進行選擇，套用中的篩選會以方塊顯示。</value>
+  <data name="UiConfigPage_ShowFilterInSearchBarLabel.Text" xml:space="preserve">
+    <value>在搜尋列中顯示篩選</value>
   </data>
   <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
     <value>檢視</value>

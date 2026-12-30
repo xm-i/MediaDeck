@@ -628,14 +628,11 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>왼쪽 창</value>
   </data>
-  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
     <value>'{0}' 닫기(왼쪽 창 전체는 Ctrl+B로 숨길 수 있습니다)</value>
   </data>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>'{0}'을(를) 왼쪽 창에 표시</value>
-  </data>
-  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
-    <value>'{0}'을(를) 검색란 옆 단추로 되돌리기</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>폴더 관리</value>
@@ -4040,29 +4037,20 @@ Switch display language.</value>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
-    <value>도구 모음</value>
+  <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
+    <value>검색 표시줄</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>켠 항목은 검색 결과 위쪽 도구 모음에, 끈 항목은 왼쪽 창에 표시합니다. 왼쪽 끝의 아이콘으로도 전환할 수 있습니다.</value>
+  <data name="UiConfigPage_SearchBarSectionDescription.Text" xml:space="preserve">
+    <value>검색란 옆에 표시할 단추를 선택합니다. 왼쪽 창에 열려 있는 항목도 표시합니다. 끈 항목은 왼쪽 끝의 아이콘으로 열 수 있습니다.</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
-    <value>도구 모음에 정렬 표시</value>
+  <data name="UiConfigPage_ShowSortInSearchBarLabel.Text" xml:space="preserve">
+    <value>검색 표시줄에 정렬 표시</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
-    <value>끄면 왼쪽 창에 표시합니다.</value>
+  <data name="UiConfigPage_ShowGroupInSearchBarLabel.Text" xml:space="preserve">
+    <value>검색 표시줄에 그룹화 표시</value>
   </data>
-  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
-    <value>도구 모음에 그룹화 표시</value>
-  </data>
-  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
-    <value>끄면 왼쪽 창에 표시합니다.</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
-    <value>도구 모음에 필터 표시</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>끄면 왼쪽 창에 표시합니다. 도구 모음에서는 단추로 목록을 열어 선택하며, 적용 중인 필터를 칩으로 표시합니다.</value>
+  <data name="UiConfigPage_ShowFilterInSearchBarLabel.Text" xml:space="preserve">
+    <value>검색 표시줄에 필터 표시</value>
   </data>
   <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
     <value>보기</value>

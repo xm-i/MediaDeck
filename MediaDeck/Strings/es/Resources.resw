@@ -646,14 +646,11 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Panel izquierdo</value>
   </data>
-  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
     <value>Cerrar «{0}» (Ctrl+B oculta todo el panel izquierdo)</value>
   </data>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>Mostrar «{0}» en el panel izquierdo</value>
-  </data>
-  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
-    <value>Volver a mostrar «{0}» como botón junto al cuadro de búsqueda</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Administrador de carpetas</value>
@@ -4148,29 +4145,20 @@ Switch display language.</value>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
-    <value>Barra de herramientas</value>
+  <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
+    <value>Barra de búsqueda</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Los elementos activados se muestran en la barra de herramientas encima de los resultados de búsqueda y los desactivados, en el panel izquierdo. También puede cambiarlos con los iconos del borde izquierdo.</value>
+  <data name="UiConfigPage_SearchBarSectionDescription.Text" xml:space="preserve">
+    <value>Elija los botones que se muestran junto al cuadro de búsqueda. Aparecen incluso si el elemento está abierto en el panel izquierdo. Abra los elementos desactivados con los iconos del borde izquierdo.</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
-    <value>Mostrar la ordenación en la barra de herramientas</value>
+  <data name="UiConfigPage_ShowSortInSearchBarLabel.Text" xml:space="preserve">
+    <value>Mostrar la ordenación en la barra de búsqueda</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
-    <value>Si se desactiva, se muestra en el panel izquierdo.</value>
+  <data name="UiConfigPage_ShowGroupInSearchBarLabel.Text" xml:space="preserve">
+    <value>Mostrar la agrupación en la barra de búsqueda</value>
   </data>
-  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
-    <value>Mostrar la agrupación en la barra de herramientas</value>
-  </data>
-  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
-    <value>Si se desactiva, se muestra en el panel izquierdo.</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
-    <value>Mostrar los filtros en la barra de herramientas</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>Si se desactiva, se muestran en el panel izquierdo. En la barra de herramientas, abra la lista con el botón para elegirlos; los filtros aplicados se muestran como chips.</value>
+  <data name="UiConfigPage_ShowFilterInSearchBarLabel.Text" xml:space="preserve">
+    <value>Mostrar los filtros en la barra de búsqueda</value>
   </data>
   <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
     <value>Vistas</value>

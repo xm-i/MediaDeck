@@ -646,14 +646,11 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Riquadro sinistro</value>
   </data>
-  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
     <value>Chiudi “{0}” (Ctrl+B nasconde tutto il riquadro sinistro)</value>
   </data>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>Mostra “{0}” nel riquadro sinistro</value>
-  </data>
-  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
-    <value>Riporta “{0}” in un pulsante accanto alla casella di ricerca</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestione cartelle</value>
@@ -4148,29 +4145,20 @@ Switch display language.</value>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
-    <value>Barra degli strumenti</value>
+  <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
+    <value>Barra di ricerca</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Gli elementi attivati vengono visualizzati nella barra degli strumenti sopra i risultati della ricerca, quelli disattivati nel riquadro sinistro. È possibile cambiarli anche con le icone sul bordo sinistro.</value>
+  <data name="UiConfigPage_SearchBarSectionDescription.Text" xml:space="preserve">
+    <value>Scegli i pulsanti visualizzati accanto alla casella di ricerca. Vengono visualizzati anche se l'elemento è aperto nel riquadro sinistro. Gli elementi disattivati si aprono con le icone sul bordo sinistro.</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
-    <value>Mostra l'ordinamento nella barra degli strumenti</value>
+  <data name="UiConfigPage_ShowSortInSearchBarLabel.Text" xml:space="preserve">
+    <value>Mostra l'ordinamento nella barra di ricerca</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
-    <value>Se disattivato, viene visualizzato nel riquadro sinistro.</value>
+  <data name="UiConfigPage_ShowGroupInSearchBarLabel.Text" xml:space="preserve">
+    <value>Mostra il raggruppamento nella barra di ricerca</value>
   </data>
-  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
-    <value>Mostra il raggruppamento nella barra degli strumenti</value>
-  </data>
-  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
-    <value>Se disattivato, viene visualizzato nel riquadro sinistro.</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
-    <value>Mostra i filtri nella barra degli strumenti</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>Se disattivati, vengono visualizzati nel riquadro sinistro. Nella barra degli strumenti i filtri si scelgono dall'elenco che si apre con il pulsante e quelli applicati vengono visualizzati come chip.</value>
+  <data name="UiConfigPage_ShowFilterInSearchBarLabel.Text" xml:space="preserve">
+    <value>Mostra i filtri nella barra di ricerca</value>
   </data>
   <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
     <value>Visualizzazioni</value>

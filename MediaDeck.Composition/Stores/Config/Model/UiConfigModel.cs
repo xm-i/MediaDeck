@@ -17,25 +17,25 @@ public class UiConfigModel {
 	} = new(true);
 
 	/// <summary>
-	/// 並べ替えを結果上部のツールバーに表示するかどうか（false の場合は左ペインに表示）
+	/// 並べ替えのボタンを検索バーに表示するかどうか（左ペインに開いているときも表示する）
 	/// </summary>
-	public ReactiveProperty<bool> ShowSortInToolbar {
+	public ReactiveProperty<bool> ShowSortInSearchBar {
 		get;
-	} = new(true);
+	} = new(false);
 
 	/// <summary>
-	/// グループを結果上部のツールバーに表示するかどうか（false の場合は左ペインに表示）
+	/// グループのボタンを検索バーに表示するかどうか（左ペインに開いているときも表示する）
 	/// </summary>
-	public ReactiveProperty<bool> ShowGroupInToolbar {
+	public ReactiveProperty<bool> ShowGroupInSearchBar {
 		get;
-	} = new(true);
+	} = new(false);
 
 	/// <summary>
-	/// フィルターを結果上部のツールバーに表示するかどうか（false の場合は左ペインに表示）
+	/// フィルターのボタンを検索バーに表示するかどうか（左ペインに開いているときも表示する）
 	/// </summary>
-	public ReactiveProperty<bool> ShowFilterInToolbar {
+	public ReactiveProperty<bool> ShowFilterInSearchBar {
 		get;
-	} = new(true);
+	} = new(false);
 
 	/// <summary>
 	/// グリッドを切り替えボタンに出すかどうか。リストも隠している場合は、この値にかかわらず出す（<see cref="IsViewerVisible"/>）

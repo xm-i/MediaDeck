@@ -41,10 +41,10 @@
 					IsOn="{x:Bind ViewModel.ShowTabCloseButton.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
-			<!-- ツールバー -->
+			<!-- 検索バー -->
 			<StackPanel Spacing="2" Margin="0,24,0,8" >
-				<TextBlock x:Uid="UiConfigPage_ToolbarSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
-				<TextBlock x:Uid="UiConfigPage_ToolbarSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				<TextBlock x:Uid="UiConfigPage_SearchBarSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="UiConfigPage_SearchBarSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
 			</StackPanel>
 
 			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
@@ -52,14 +52,11 @@
 					<FontIcon Glyph="&#xE8CB;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Name="ShowSortInToolbarLabelText" x:Uid="UiConfigPage_ShowSortInToolbarLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ShowSortInSearchBarLabelText" x:Uid="UiConfigPage_ShowSortInSearchBarLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
-				<toolkit:SettingsCard.Description>
-					<TextBlock x:Uid="UiConfigPage_ShowSortInToolbarDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
-				</toolkit:SettingsCard.Description>
-				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowSortInToolbarLabelText}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowSortInSearchBarLabelText}"
 					Style="{StaticResource ConfigToggleSwitchStyle}"
-					IsOn="{x:Bind ViewModel.ShowSortInToolbar.Value, Mode=TwoWay}" />
+					IsOn="{x:Bind ViewModel.ShowSortInSearchBar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
 			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
@@ -67,14 +64,11 @@
 					<FontIcon Glyph="&#xF168;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Name="ShowGroupInToolbarLabelText" x:Uid="UiConfigPage_ShowGroupInToolbarLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ShowGroupInSearchBarLabelText" x:Uid="UiConfigPage_ShowGroupInSearchBarLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
-				<toolkit:SettingsCard.Description>
-					<TextBlock x:Uid="UiConfigPage_ShowGroupInToolbarDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
-				</toolkit:SettingsCard.Description>
-				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowGroupInToolbarLabelText}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowGroupInSearchBarLabelText}"
 					Style="{StaticResource ConfigToggleSwitchStyle}"
-					IsOn="{x:Bind ViewModel.ShowGroupInToolbar.Value, Mode=TwoWay}" />
+					IsOn="{x:Bind ViewModel.ShowGroupInSearchBar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
 			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
@@ -82,14 +76,11 @@
 					<FontIcon Glyph="&#xE71C;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>
-					<TextBlock x:Name="ShowFilterInToolbarLabelText" x:Uid="UiConfigPage_ShowFilterInToolbarLabel" TextWrapping="Wrap" />
+					<TextBlock x:Name="ShowFilterInSearchBarLabelText" x:Uid="UiConfigPage_ShowFilterInSearchBarLabel" TextWrapping="Wrap" />
 				</toolkit:SettingsCard.Header>
-				<toolkit:SettingsCard.Description>
-					<TextBlock x:Uid="UiConfigPage_ShowFilterInToolbarDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
-				</toolkit:SettingsCard.Description>
-				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowFilterInToolbarLabelText}"
+				<ToggleSwitch AutomationProperties.LabeledBy="{x:Bind ShowFilterInSearchBarLabelText}"
 					Style="{StaticResource ConfigToggleSwitchStyle}"
-					IsOn="{x:Bind ViewModel.ShowFilterInToolbar.Value, Mode=TwoWay}" />
+					IsOn="{x:Bind ViewModel.ShowFilterInSearchBar.Value, Mode=TwoWay}" />
 			</toolkit:SettingsCard>
 
 			<!-- ビュー -->

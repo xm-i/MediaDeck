@@ -56,13 +56,13 @@
 			ResizeBehavior="BasedOnAlignment"
 			HorizontalAlignment="Stretch"
 			SizeChanged="RepositoryRowSplitter_SizeChanged" />
-		<!-- 下の段。左ペインに出していないもの（ツールバーに出すもの）は読み込まない -->
+		<!-- 下の段。開いていないものは読み込まない。入れ物まで x:Load で後から読み込むと、アプリを開いたときに中身が出ないことがあるため、入れ物は表示だけを切り替える -->
 		<Grid x:Name="LeftSortFilterHost"
 			Grid.Column="1"
 			Grid.Row="{x:Bind ConditionsRow(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
 			Grid.RowSpan="{x:Bind ConditionsRowSpan(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
 			Margin="{x:Bind ConditionsMargin(ViewModel.LeftPaneViewModel.Layout.Value), Mode=OneWay}"
-			x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.HasConditions, Mode=OneWay}" >
+			Visibility="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.HasConditions, Mode=OneWay}" >
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="Auto" />
@@ -118,7 +118,7 @@
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</StackPanel>
 			</Button>
-			<!-- 検索欄と、左ペインに出していない並べ替え・グループ・フィルター。
+			<!-- 検索欄と、設定で検索バーにも出すことにした並べ替え・グループ・フィルター（左ペインに開いているものは出さない）。
 			     幅が狭く検索欄の幅を確保できないときは、ツールバーを検索欄の下の行に下げる（コードビハインドで切り替え） -->
 			<Grid x:Name="SearchToolbarGrid"
 				Grid.Column="0" Grid.Row="0"
@@ -144,18 +144,18 @@
 					<toolkit:WrapPanel x:Name="ResultToolbar"
 						HorizontalSpacing="8"
 						VerticalSpacing="4"
-						x:Load="{x:Bind ViewModel.LeftPaneViewModel.Layout.Value.HasToolbarItems, Mode=OneWay}" >
+						x:Load="{x:Bind ViewModel.SearchBar.Value.HasItems, Mode=OneWay}" >
 						<sortPanes:SortPane x:Name="ToolbarSortPane"
 							IsCompact="True"
-							x:Load="{x:Bind Invert(ViewModel.LeftPaneViewModel.Layout.Value.IsSortOpen), Mode=OneWay}"
+							x:Load="{x:Bind ViewModel.SearchBar.Value.HasSort, Mode=OneWay}"
 							ViewModel="{x:Bind ViewModel.SortSelectorViewModel, Mode=OneWay}" />
 						<groupPanes:GroupPane x:Name="ToolbarGroupPane"
 							IsCompact="True"
-							x:Load="{x:Bind Invert(ViewModel.LeftPaneViewModel.Layout.Value.IsGroupOpen), Mode=OneWay}"
+							x:Load="{x:Bind ViewModel.SearchBar.Value.HasGroup, Mode=OneWay}"
 							ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
 						<filterPanes:FilterSelector x:Name="ToolbarFilterSelector"
 							IsCompact="True"
-							x:Load="{x:Bind Invert(ViewModel.LeftPaneViewModel.Layout.Value.IsFilterOpen), Mode=OneWay}"
+							x:Load="{x:Bind ViewModel.SearchBar.Value.HasFilter, Mode=OneWay}"
 							ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
 					</toolkit:WrapPanel>
 				</Border>

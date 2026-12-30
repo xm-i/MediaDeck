@@ -628,14 +628,11 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>左ペイン</value>
   </data>
-  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
     <value>「{0}」を閉じる（左ペイン全体は Ctrl+B で隠せます）</value>
   </data>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>「{0}」を左ペインに表示</value>
-  </data>
-  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
-    <value>「{0}」を検索欄のそばのボタンに戻す</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>フォルダ管理</value>
@@ -4040,29 +4037,20 @@ Switch display language.</value>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
-    <value>ツールバー</value>
+  <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
+    <value>検索バー</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>オンにした項目は検索結果の上のツールバーに、オフにした項目は左ペインに表示します。左端のアイコンからも切り替えられます。</value>
+  <data name="UiConfigPage_SearchBarSectionDescription.Text" xml:space="preserve">
+    <value>検索欄の横に出すボタンを選びます。左ペインに開いているものも出します。オフのものは、左端のアイコンから開けます。</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
-    <value>並べ替えをツールバーに表示</value>
+  <data name="UiConfigPage_ShowSortInSearchBarLabel.Text" xml:space="preserve">
+    <value>並べ替えを検索バーに表示</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
-    <value>オフにすると左ペインに表示します。</value>
+  <data name="UiConfigPage_ShowGroupInSearchBarLabel.Text" xml:space="preserve">
+    <value>グループ化を検索バーに表示</value>
   </data>
-  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
-    <value>グループ化をツールバーに表示</value>
-  </data>
-  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
-    <value>オフにすると左ペインに表示します。</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
-    <value>フィルターをツールバーに表示</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>オフにすると左ペインに表示します。ツールバーでは、ボタンから一覧を開いて選び、適用中のフィルターをチップで表示します。</value>
+  <data name="UiConfigPage_ShowFilterInSearchBarLabel.Text" xml:space="preserve">
+    <value>フィルターを検索バーに表示</value>
   </data>
   <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
     <value>ビュー</value>

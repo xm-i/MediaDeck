@@ -8,7 +8,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Panes.LeftPanes;
 /// </summary>
 public sealed class LeftPaneLayoutTests {
 	/// <summary>
-	/// 出しているものの組み合わせごとに、段の有無、境目を動かせるかどうか、ツールバーに残るものの有無を検証します。
+	/// 出しているものの組み合わせごとに、段の有無と、境目を動かせるかどうかを検証します。
 	/// 境目を動かせるのは、上の段とフィルターの両方を出しているときだけです。
 	/// </summary>
 	/// <param name="repository">上の段を出しているかどうか。</param>
@@ -18,17 +18,16 @@ public sealed class LeftPaneLayoutTests {
 	/// <param name="isOpen">左ペインを表示する想定かどうか。</param>
 	/// <param name="hasConditions">下の段がある想定かどうか。</param>
 	/// <param name="isSplit">境目を動かせる想定かどうか。</param>
-	/// <param name="hasToolbarItems">ツールバーに残るものがある想定かどうか。</param>
 	[Theory]
-	[InlineData(false, false, false, false, false, false, false, true)]
-	[InlineData(true, false, false, false, true, false, false, true)]
-	[InlineData(true, true, false, false, true, true, false, true)]
-	[InlineData(true, false, true, false, true, true, false, true)]
-	[InlineData(true, false, false, true, true, true, true, true)]
-	[InlineData(true, true, true, true, true, true, true, false)]
-	[InlineData(false, true, false, false, true, true, false, true)]
-	[InlineData(false, false, false, true, true, true, false, true)]
-	[InlineData(false, true, true, true, true, true, false, false)]
+	[InlineData(false, false, false, false, false, false, false)]
+	[InlineData(true, false, false, false, true, false, false)]
+	[InlineData(true, true, false, false, true, true, false)]
+	[InlineData(true, false, true, false, true, true, false)]
+	[InlineData(true, false, false, true, true, true, true)]
+	[InlineData(true, true, true, true, true, true, true)]
+	[InlineData(false, true, false, false, true, true, false)]
+	[InlineData(false, false, false, true, true, true, false)]
+	[InlineData(false, true, true, true, true, true, false)]
 	public void Properties_ReflectOpenItems(
 		bool repository,
 		bool sort,
@@ -36,13 +35,11 @@ public sealed class LeftPaneLayoutTests {
 		bool filter,
 		bool isOpen,
 		bool hasConditions,
-		bool isSplit,
-		bool hasToolbarItems) {
+		bool isSplit) {
 		var layout = new LeftPaneLayout(repository, sort, group, filter);
 
 		layout.IsOpen.ShouldBe(isOpen);
 		layout.HasConditions.ShouldBe(hasConditions);
 		layout.IsSplit.ShouldBe(isSplit);
-		layout.HasToolbarItems.ShouldBe(hasToolbarItems);
 	}
 }

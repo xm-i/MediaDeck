@@ -1,7 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
-using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 namespace MediaDeck.ViewModels.Panes.LeftPanes;
@@ -11,8 +11,7 @@ namespace MediaDeck.ViewModels.Panes.LeftPanes;
 /// 上の段には、フォルダ・アルバム・タグ・履歴のうち 1 つを、下の段には、並べ替え・グループ・フィルターのうち選んだものを積みます。
 /// </summary>
 /// <remarks>
-/// 下の段に出すものは、設定（<see cref="UiConfigModel.ShowSortInToolbar"/> など）で決まり、すべてのタブで共通です。
-/// 左ペインに出していないものは、検索欄のそばのツールバーに出します。
+/// どちらの段の状態も、タブごとに保存します（<see cref="TabStateModel"/>）。
 /// </remarks>
 [Inject(InjectServiceLifetime.Scoped)]
 public class LeftPaneViewModel : ViewModelBase {
@@ -22,13 +21,13 @@ public class LeftPaneViewModel : ViewModelBase {
 	/// <see cref="LeftPaneViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="tabState">タブ状態モデル。</param>
-	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="repositorySelectorViewModel">上の段に表示するリポジトリの ViewModel。</param>
+	/// <param name="filterSelectorViewModel">下の段に積むフィルターの ViewModel。</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	public LeftPaneViewModel(
 		TabStateModel tabState,
-		UiConfigModel uiConfig,
 		RepositorySelectorViewModel repositorySelectorViewModel,
+		FilterSelectorViewModel filterSelectorViewModel,
 		IStringProvider stringProvider) {
 		this._tabState = tabState;
 
@@ -36,21 +35,22 @@ public class LeftPaneViewModel : ViewModelBase {
 		this.Layout = Observable.CombineLatest(
 				tabState.IsLeftPaneOpen,
 				tabState.IsRepositoryPaneOpen,
-				uiConfig.ShowSortInToolbar,
-				uiConfig.ShowGroupInToolbar,
-				uiConfig.ShowFilterInToolbar,
-				(isPaneOpen, isRepositoryOpen, isSortInToolbar, isGroupInToolbar, isFilterInToolbar) =>
-					isPaneOpen ? new LeftPaneLayout(isRepositoryOpen, !isSortInToolbar, !isGroupInToolbar, !isFilterInToolbar) : closed)
+				tabState.IsSortPaneOpen,
+				tabState.IsGroupPaneOpen,
+				tabState.IsFilterPaneOpen,
+				(isPaneOpen, isRepositoryOpen, isSortOpen, isGroupOpen, isFilterOpen) =>
+					isPaneOpen ? new LeftPaneLayout(isRepositoryOpen, isSortOpen, isGroupOpen, isFilterOpen) : closed)
 			.ToBindableReactiveProperty(closed)
 			.AddTo(this.CompositeDisposable);
 		this.IsOpen = this.Layout.Select(x => x.IsOpen).ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 
+		var noCount = Observable.Return(0);
 		this.Items = [
 			.. repositorySelectorViewModel.Repositories.Select(x =>
 				this.CreateRepositoryItem(x, repositorySelectorViewModel.SelectedRepositoryPane, stringProvider).AddTo(this.CompositeDisposable)),
-			this.CreateConditionItem(stringProvider, "Sort_Header.Text", "\uE8CB", true, x => x.IsSortOpen, uiConfig.ShowSortInToolbar).AddTo(this.CompositeDisposable),
-			this.CreateConditionItem(stringProvider, "Group_Header.Text", "\uF168", false, x => x.IsGroupOpen, uiConfig.ShowGroupInToolbar).AddTo(this.CompositeDisposable),
-			this.CreateConditionItem(stringProvider, "Filter_Header.Text", "\uE71C", false, x => x.IsFilterOpen, uiConfig.ShowFilterInToolbar).AddTo(this.CompositeDisposable)
+			this.CreateConditionItem(stringProvider, "Sort_Header.Text", "\uE8CB", true, x => x.IsSortOpen, tabState.IsSortPaneOpen, noCount).AddTo(this.CompositeDisposable),
+			this.CreateConditionItem(stringProvider, "Group_Header.Text", "\uF168", false, x => x.IsGroupOpen, tabState.IsGroupPaneOpen, noCount).AddTo(this.CompositeDisposable),
+			this.CreateConditionItem(stringProvider, "Filter_Header.Text", "\uE71C", false, x => x.IsFilterOpen, tabState.IsFilterPaneOpen, filterSelectorViewModel.SelectedCount).AddTo(this.CompositeDisposable)
 		];
 
 		this.ToggleCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
@@ -98,8 +98,9 @@ public class LeftPaneViewModel : ViewModelBase {
 			repository.IconGlyph,
 			false,
 			this.Layout.CombineLatest(selectedRepository, (layout, selected) => layout.IsRepositoryOpen && selected == repository),
+			Observable.Return(0),
 			repository.Name,
-			stringProvider.GetString("LeftPane_CloseRepositoryToolTipFormat", repository.Name),
+			stringProvider.GetString("LeftPane_CloseToolTipFormat", repository.Name),
 			() => this.ToggleRepository(repository.RepositoryType));
 	}
 
@@ -111,7 +112,8 @@ public class LeftPaneViewModel : ViewModelBase {
 	/// <param name="iconGlyph">アイコン（Segoe Fluent Icons のグリフ文字）。</param>
 	/// <param name="startsSection">上の項目との間に区切り線を引くかどうか。</param>
 	/// <param name="isOpen">左ペインに今出しているものから、この項目を開いているかどうかを返す関数。</param>
-	/// <param name="showInToolbar">この項目をツールバーに出すかどうかの設定。</param>
+	/// <param name="openState">この項目を開いているかどうかの、保存する値。左ペイン全体を隠していても変わりません。</param>
+	/// <param name="activeCount">アイコンに重ねて出す、今効いているものの数。</param>
 	/// <returns>アイコンの列に並べる項目。</returns>
 	private LeftPaneItemViewModel CreateConditionItem(
 		IStringProvider stringProvider,
@@ -119,16 +121,18 @@ public class LeftPaneViewModel : ViewModelBase {
 		string iconGlyph,
 		bool startsSection,
 		Func<LeftPaneLayout, bool> isOpen,
-		ReactiveProperty<bool> showInToolbar) {
+		ReactiveProperty<bool> openState,
+		Observable<int> activeCount) {
 		var name = stringProvider.GetString(nameKey);
 		return new LeftPaneItemViewModel(
 			name,
 			iconGlyph,
 			startsSection,
 			this.Layout.Select(isOpen),
+			activeCount,
 			stringProvider.GetString("LeftPane_OpenConditionToolTipFormat", name),
-			stringProvider.GetString("LeftPane_CloseConditionToolTipFormat", name),
-			() => this.ToggleCondition(isOpen, showInToolbar));
+			stringProvider.GetString("LeftPane_CloseToolTipFormat", name),
+			() => this.ToggleCondition(isOpen, openState));
 	}
 
 	/// <summary>
@@ -152,17 +156,17 @@ public class LeftPaneViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 並べ替え・グループ・フィルターの 1 つを、下の段に開きます。すでに開いているときは、ツールバーに戻します。
+	/// 並べ替え・グループ・フィルターの 1 つを、下の段に開きます。すでに開いているときは閉じます。
 	/// </summary>
 	/// <param name="isOpen">左ペインに今出しているものから、対象を開いているかどうかを返す関数。</param>
-	/// <param name="showInToolbar">対象をツールバーに出すかどうかの設定。</param>
-	private void ToggleCondition(Func<LeftPaneLayout, bool> isOpen, ReactiveProperty<bool> showInToolbar) {
+	/// <param name="openState">対象を開いているかどうかの、保存する値。</param>
+	private void ToggleCondition(Func<LeftPaneLayout, bool> isOpen, ReactiveProperty<bool> openState) {
 		if (!isOpen(this.Layout.Value)) {
-			showInToolbar.Value = false;
+			openState.Value = true;
 			this._tabState.IsLeftPaneOpen.Value = true;
 			return;
 		}
-		showInToolbar.Value = true;
+		openState.Value = false;
 		// 残るものがなければ、左ペインごと隠す
 		if (!this.Layout.Value.IsOpen) {
 			this._tabState.IsLeftPaneOpen.Value = false;

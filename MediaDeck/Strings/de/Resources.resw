@@ -646,14 +646,11 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Linker Bereich</value>
   </data>
-  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
     <value>„{0}“ schließen (Strg+B blendet den gesamten linken Bereich aus)</value>
   </data>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>„{0}“ im linken Bereich anzeigen</value>
-  </data>
-  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
-    <value>„{0}“ wieder als Schaltfläche neben dem Suchfeld anzeigen</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ordnerverwaltung</value>
@@ -4148,29 +4145,20 @@ Switch display language.</value>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
-    <value>Symbolleiste</value>
+  <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
+    <value>Suchleiste</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Aktivierte Elemente werden in der Symbolleiste über den Ergebnissen angezeigt, deaktivierte im linken Bereich. Sie können sie auch über die Symbole am linken Rand umschalten.</value>
+  <data name="UiConfigPage_SearchBarSectionDescription.Text" xml:space="preserve">
+    <value>Legen Sie fest, welche Schaltflächen neben dem Suchfeld angezeigt werden. Sie erscheinen auch dann, wenn das Element im linken Bereich geöffnet ist. Deaktivierte Elemente öffnen Sie über die Symbole am linken Rand.</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
-    <value>Sortierung in der Symbolleiste anzeigen</value>
+  <data name="UiConfigPage_ShowSortInSearchBarLabel.Text" xml:space="preserve">
+    <value>Sortierung in der Suchleiste anzeigen</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
-    <value>Wenn deaktiviert, wird sie im linken Bereich angezeigt.</value>
+  <data name="UiConfigPage_ShowGroupInSearchBarLabel.Text" xml:space="preserve">
+    <value>Gruppierung in der Suchleiste anzeigen</value>
   </data>
-  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
-    <value>Gruppierung in der Symbolleiste anzeigen</value>
-  </data>
-  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
-    <value>Wenn deaktiviert, wird sie im linken Bereich angezeigt.</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
-    <value>Filter in der Symbolleiste anzeigen</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>Wenn deaktiviert, werden sie im linken Bereich angezeigt. In der Symbolleiste öffnen Sie die Liste über die Schaltfläche, und aktive Filter werden als Chips angezeigt.</value>
+  <data name="UiConfigPage_ShowFilterInSearchBarLabel.Text" xml:space="preserve">
+    <value>Filter in der Suchleiste anzeigen</value>
   </data>
   <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
     <value>Ansichten</value>

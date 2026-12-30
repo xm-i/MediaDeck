@@ -1,5 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.FilterPanes;
@@ -82,6 +83,13 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 検索バーに出すボタンを取得します。設定だけで決まり、左ペインに開いているものも出します。
+	/// </summary>
+	public BindableReactiveProperty<SearchBarLayout> SearchBar {
+		get;
+	}
+
+	/// <summary>
 	/// 右ペイン（詳細）を表示するかどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> IsRightPaneOpen {
@@ -130,6 +138,7 @@ public class TabContentViewModel : ViewModelBase {
 	/// <param name="repositorySelectorViewModel">リポジトリセレクターViewModel。</param>
 	/// <param name="statusBarViewModel">ステータスバーViewModel。</param>
 	/// <param name="leftPaneViewModel">左ペインの配置のViewModel。</param>
+	/// <param name="uiConfig">UI設定モデル。</param>
 	public TabContentViewModel(
 		TabStateModel tabState,
 		ViewerSelectorViewModel viewerSelectorViewModel,
@@ -139,10 +148,15 @@ public class TabContentViewModel : ViewModelBase {
 		DetailSelectorViewModel detailSelectorViewModel,
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
-		LeftPaneViewModel leftPaneViewModel) {
+		LeftPaneViewModel leftPaneViewModel,
+		UiConfigModel uiConfig) {
 		this.TabState = tabState;
 
 		this.LeftPaneViewModel = leftPaneViewModel;
+		this.SearchBar = uiConfig.ShowSortInSearchBar
+			.CombineLatest(uiConfig.ShowGroupInSearchBar, uiConfig.ShowFilterInSearchBar, (sort, group, filter) => new SearchBarLayout(sort, group, filter))
+			.ToBindableReactiveProperty(new SearchBarLayout(false, false, false))
+			.AddTo(this.CompositeDisposable);
 		this.IsRightPaneOpen = this.TabState.IsRightPaneOpen.ToTwoWayBindableReactiveProperty(this.TabState.IsRightPaneOpen.Value, this.CompositeDisposable);
 		this.LeftPaneColumnWidth = CreatePaneColumnWidth(this.TabState.LeftPaneWidth, leftPaneViewModel.IsOpen, this.CompositeDisposable);
 		this.RightPaneColumnWidth = CreatePaneColumnWidth(this.TabState.RightPaneWidth, this.TabState.IsRightPaneOpen, this.CompositeDisposable);

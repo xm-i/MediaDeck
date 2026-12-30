@@ -699,7 +699,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 			"Sort_Header.Text", "Group_Header.Text", "Filter_Header.Text"
 		]);
 		GetOpenIndexes(leftPane).ShouldBe([1]);
-		leftPane.Items[1].ToolTip.Value.ShouldStartWith("LeftPane_CloseRepositoryToolTipFormat");
+		leftPane.Items[1].ToolTip.Value.ShouldStartWith("LeftPane_CloseToolTipFormat");
 		leftPane.Items[2].ToolTip.Value.ShouldBe("Repository_Tab_Tag");
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
 
@@ -745,7 +745,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 並べ替え・グループ・フィルターのアイコンを押すと、上の段を開いたまま下の段に積まれ、もう一度押すとツールバーに戻ることを検証します。
+	/// 並べ替え・グループ・フィルターのアイコンを押すと、上の段を開いたまま下の段に積まれ、もう一度押すと閉じることを検証します。
 	/// 上の段だけを閉じて、下の段だけを残すこともできます。
 	/// </summary>
 	[Fact]
@@ -763,10 +763,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		GetOpenIndexes(leftPane).ShouldBe([0, 4, 6]);
 		leftPane.Layout.Value.ShouldBe(new LeftPaneLayout(true, true, false, true));
-		leftPane.Items[6].ToolTip.Value.ShouldStartWith("LeftPane_CloseConditionToolTipFormat");
-		env.UiConfig.ShowSortInToolbar.Value.ShouldBeFalse();
-		env.UiConfig.ShowGroupInToolbar.Value.ShouldBeTrue();
-		env.UiConfig.ShowFilterInToolbar.Value.ShouldBeFalse();
+		leftPane.Items[6].ToolTip.Value.ShouldStartWith("LeftPane_CloseToolTipFormat");
+		(tabState.IsSortPaneOpen.Value, tabState.IsGroupPaneOpen.Value, tabState.IsFilterPaneOpen.Value).ShouldBe((true, false, true));
 
 		// リポジトリの切り替えは、下の段に影響しない
 		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
@@ -784,7 +782,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		leftPane.Items[6].ToggleCommand.Execute(Unit.Default);
 		GetOpenIndexes(leftPane).ShouldBeEmpty();
 		tabState.IsLeftPaneOpen.Value.ShouldBeFalse();
-		env.UiConfig.ShowFilterInToolbar.Value.ShouldBeTrue();
+		tabState.IsFilterPaneOpen.Value.ShouldBeFalse();
 
 		// 閉じた上の段は、下の段のアイコンを押しても開かない
 		leftPane.Items[5].ToggleCommand.Execute(Unit.Default);
@@ -797,8 +795,10 @@ public sealed class TabLazyLoadTests : IDisposable {
 	[Fact]
 	public void LeftPane_RepositoryClosedInSavedState_OpensWithConditionsOnly() {
 		using var env = new TestEnvironment();
-		env.UiConfig.ShowFilterInToolbar.Value = false;
-		var tabState = env.CreateTabState("Filter Only Tab", state => state.IsRepositoryPaneOpen.Value = false);
+		var tabState = env.CreateTabState("Filter Only Tab", state => {
+			state.IsRepositoryPaneOpen.Value = false;
+			state.IsFilterPaneOpen.Value = true;
+		});
 		var windowState = env.CreateWindowState([tabState], tabState.TabId);
 		using var vm = env.CreateMainWindowViewModel(windowState);
 		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
@@ -812,13 +812,12 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 左ペイン全体を隠すと、下の段に出していたものもツールバーに戻り、表示し直すと、隠す前に出していたものがそのまま戻ることを検証します。
+	/// 左ペイン全体を隠しても、下の段に出していたものを覚えておき、表示し直すと、隠す前に出していたものがそのまま戻ることを検証します。
 	/// </summary>
 	[Fact]
 	public void LeftPane_HiddenAndShownAgain_RestoresOpenItems() {
 		using var env = new TestEnvironment();
-		env.UiConfig.ShowFilterInToolbar.Value = false;
-		var tabState = env.CreateTabState("Folder Tab");
+		var tabState = env.CreateTabState("Folder Tab", state => state.IsFilterPaneOpen.Value = true);
 		var windowState = env.CreateWindowState([tabState], tabState.TabId);
 		using var vm = env.CreateMainWindowViewModel(windowState);
 		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
@@ -828,7 +827,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		GetOpenIndexes(leftPane).ShouldBeEmpty();
 		leftPane.Layout.Value.ShouldBe(new LeftPaneLayout(false, false, false, false));
-		env.UiConfig.ShowFilterInToolbar.Value.ShouldBeFalse();
+		tabState.IsFilterPaneOpen.Value.ShouldBeTrue();
 
 		leftPane.ToggleCommand.Execute(Unit.Default);
 		GetOpenIndexes(leftPane).ShouldBe([0, 6]);
@@ -840,31 +839,93 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 下の段に出すものはすべてのタブで共通のため、ほかのタブでフィルターを戻したときに、
-	/// フィルターだけを出していたタブの左ペインも隠れ、Ctrl+B では最後に見ていたリポジトリが開くことを検証します。
+	/// 下の段に出すものはタブごとに別で、ほかの開いているタブには影響せず、新しいタブの既定には反映されることを検証します。
 	/// </summary>
 	[Fact]
-	public void LeftPane_LastConditionClosedInAnotherTab_HidesPaneAndReopensRepository() {
+	public void LeftPaneItems_ConditionToggled_DoesNotAffectOtherTabs() {
 		using var env = new TestEnvironment();
-		env.UiConfig.ShowFilterInToolbar.Value = false;
-		var tabState1 = env.CreateTabState("Filter Only Tab", state => state.ActiveRepository.Value = RepositoryType.Tag);
-		var tabState2 = env.CreateTabState("Folder Tab");
+		var defaultTabState = env.StateStore.RootState.AppState.DefaultTabState;
+		var tabState1 = env.CreateTabState("Tab 1");
+		var tabState2 = env.CreateTabState("Tab 2");
 		var windowState = env.CreateWindowState([tabState1, tabState2], tabState1.TabId);
 		using var vm = env.CreateMainWindowViewModel(windowState);
 		var leftPane1 = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
-		leftPane1.Items[2].ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane1).ShouldBe([6]);
-
 		vm.SelectedTab.Value = vm.Tabs.Last();
 		var leftPane2 = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
-		GetOpenIndexes(leftPane2).ShouldBe([0, 6]);
-		leftPane2.Items[6].ToggleCommand.Execute(Unit.Default);
 
+		leftPane1.Items[6].ToggleCommand.Execute(Unit.Default);
+
+		GetOpenIndexes(leftPane1).ShouldBe([0, 6]);
 		GetOpenIndexes(leftPane2).ShouldBe([0]);
-		leftPane1.IsOpen.Value.ShouldBeFalse();
+		defaultTabState.IsFilterPaneOpen.Value.ShouldBeTrue();
+	}
 
-		leftPane1.ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane1).ShouldBe([2]);
+	/// <summary>
+	/// どちらの段にも出すものがない状態で保存されたタブでは、左ペインを隠し、Ctrl+B で最後に見ていたリポジトリを開くことを検証します。
+	/// </summary>
+	[Fact]
+	public void LeftPane_NothingOpenInSavedState_IsHiddenAndReopensRepository() {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Tag Tab", state => {
+			state.ActiveRepository.Value = RepositoryType.Tag;
+			state.IsRepositoryPaneOpen.Value = false;
+		});
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
+		leftPane.IsOpen.Value.ShouldBeFalse();
+
+		leftPane.ToggleCommand.Execute(Unit.Default);
+
+		GetOpenIndexes(leftPane).ShouldBe([2]);
+	}
+
+	/// <summary>
+	/// 検索バーのボタンは、設定をオンにしたものだけを出し、左ペインの出し入れでは変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void SearchBar_FollowsConfigOnly() {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Folder Tab", state => state.IsFilterPaneOpen.Value = true);
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var content = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull();
+		content.SearchBar.Value.ShouldBe(new SearchBarLayout(false, false, false));
+		content.SearchBar.Value.HasItems.ShouldBeFalse();
+
+		env.UiConfig.ShowFilterInSearchBar.Value = true;
+		content.LeftPaneViewModel.Layout.Value.IsFilterOpen.ShouldBeTrue();
+		content.SearchBar.Value.ShouldBe(new SearchBarLayout(false, false, true));
+		content.SearchBar.Value.HasItems.ShouldBeTrue();
+
+		content.LeftPaneViewModel.ToggleCommand.Execute(Unit.Default);
+		content.LeftPaneViewModel.IsOpen.Value.ShouldBeFalse();
+		content.SearchBar.Value.ShouldBe(new SearchBarLayout(false, false, true));
+
+		env.UiConfig.ShowSortInSearchBar.Value = true;
+		env.UiConfig.ShowFilterInSearchBar.Value = false;
+		content.SearchBar.Value.ShouldBe(new SearchBarLayout(true, false, false));
+
+		env.UiConfig.ShowGroupInSearchBar.Value = true;
+		content.SearchBar.Value.ShouldBe(new SearchBarLayout(true, true, false));
+	}
+
+	/// <summary>
+	/// 効いているフィルターの数が、フィルターを閉じていてもアイコンに出ることを検証します。
+	/// </summary>
+	[Fact]
+	public void LeftPaneItems_ActiveCount_FollowsSelectedFilters() {
+		using var env = new TestEnvironment();
+		var tabState = env.CreateTabState("Folder Tab");
+		var windowState = env.CreateWindowState([tabState], tabState.TabId);
+		using var vm = env.CreateMainWindowViewModel(windowState);
+		var content = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull();
+		var items = content.LeftPaneViewModel.Items;
+		items.ShouldAllBe(x => x.ActiveCount.Value == 0);
+
+		content.FilterSelectorViewModel.SelectedConditions.Value = [null!, null!];
+
+		items.Select(x => x.ActiveCount.Value).ShouldBe([0, 0, 0, 0, 0, 0, 2]);
 	}
 
 	/// <summary>
@@ -1307,6 +1368,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
 		LeftPaneViewModel leftPaneViewModel,
+		UiConfigModel uiConfig,
 		TabLoadTracker tracker)
 		: TabContentViewModel(
 			tabState,
@@ -1317,7 +1379,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 			detailSelectorViewModel,
 			repositorySelectorViewModel,
 			statusBarViewModel,
-			leftPaneViewModel) {
+			leftPaneViewModel,
+			uiConfig) {
 		/// <inheritdoc />
 		public override void Reload() {
 			tracker.ReloadCallCount++;

@@ -1,5 +1,4 @@
 using MediaDeck.Common.Base;
-using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
@@ -40,23 +39,23 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
-	/// 並べ替えを結果上部のツールバーに表示するかどうか
+	/// 並べ替えのボタンを検索バーに表示するかどうか
 	/// </summary>
-	public BindableReactiveProperty<bool> ShowSortInToolbar {
+	public BindableReactiveProperty<bool> ShowSortInSearchBar {
 		get;
 	}
 
 	/// <summary>
-	/// グループを結果上部のツールバーに表示するかどうか
+	/// グループのボタンを検索バーに表示するかどうか
 	/// </summary>
-	public BindableReactiveProperty<bool> ShowGroupInToolbar {
+	public BindableReactiveProperty<bool> ShowGroupInSearchBar {
 		get;
 	}
 
 	/// <summary>
-	/// フィルターを結果上部のツールバーに表示するかどうか
+	/// フィルターのボタンを検索バーに表示するかどうか
 	/// </summary>
-	public BindableReactiveProperty<bool> ShowFilterInToolbar {
+	public BindableReactiveProperty<bool> ShowFilterInSearchBar {
 		get;
 	}
 
@@ -113,10 +112,21 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			.Subscribe(value => uiConfig.ShowTabCloseButton.Value = value)
 			.AddTo(this.CompositeDisposable);
 
-		// 左端のアイコンからも切り替えられるため、設定の画面を開いている間の変更も反映する
-		this.ShowSortInToolbar = uiConfig.ShowSortInToolbar.ToTwoWayBindableReactiveProperty(uiConfig.ShowSortInToolbar.Value, this.CompositeDisposable);
-		this.ShowGroupInToolbar = uiConfig.ShowGroupInToolbar.ToTwoWayBindableReactiveProperty(uiConfig.ShowGroupInToolbar.Value, this.CompositeDisposable);
-		this.ShowFilterInToolbar = uiConfig.ShowFilterInToolbar.ToTwoWayBindableReactiveProperty(uiConfig.ShowFilterInToolbar.Value, this.CompositeDisposable);
+		this.ShowSortInSearchBar = new BindableReactiveProperty<bool>(uiConfig.ShowSortInSearchBar.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowSortInSearchBar
+			.Subscribe(value => uiConfig.ShowSortInSearchBar.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowGroupInSearchBar = new BindableReactiveProperty<bool>(uiConfig.ShowGroupInSearchBar.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowGroupInSearchBar
+			.Subscribe(value => uiConfig.ShowGroupInSearchBar.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowFilterInSearchBar = new BindableReactiveProperty<bool>(uiConfig.ShowFilterInSearchBar.Value)
+			.AddTo(this.CompositeDisposable);
+		this.ShowFilterInSearchBar
+			.Subscribe(value => uiConfig.ShowFilterInSearchBar.Value = value)
+			.AddTo(this.CompositeDisposable);
 		this.ViewerVisibilities = Enum.GetValues<ViewerType>()
 			.Select(x => new ViewerVisibilityViewModel(x, uiConfig, stringProvider).AddTo(this.CompositeDisposable))
 			.ToArray();
