@@ -625,8 +625,11 @@ Restart the app for the change to take effect.</value>
     <value>달력의 배열과 '이번 주', '지난주' 그룹을 나누는 데 사용됩니다.</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_Header.Text" xml:space="preserve">
+  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>라이브러리</value>
+  </data>
+  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
+    <value>'{0}' 창 숨기기 (Ctrl+B)</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>폴더 관리</value>
@@ -953,23 +956,11 @@ Restart the app for the change to take effect.</value>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>검색</value>
   </data>
-  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>왼쪽 창 표시 (Ctrl+B)</value>
-  </data>
-  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>왼쪽 창 표시</value>
-  </data>
   <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>세부 정보 창 표시 (Ctrl+Shift+B)</value>
   </data>
   <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>세부 정보 창 표시</value>
-  </data>
-  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>왼쪽 창 숨기기 (Ctrl+B)</value>
-  </data>
-  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>왼쪽 창 숨기기</value>
   </data>
   <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
     <value>세부 정보 창 숨기기 (Ctrl+Shift+B)</value>

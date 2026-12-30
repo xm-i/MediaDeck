@@ -77,7 +77,7 @@ ALBUMS = {"お気に入り": ["風景/朝焼け.jpg", "図形/フラクタル（
 # 撮影する画面ごとのタブ。take.ps1 が表示名で選ぶ
 VIEWERS = {"grid": 0, "list": 1, "detail": 2, "calendar": 4}
 REPOSITORIES = {"folder": 0, "album": 1, "tag": 2, "history": 3}
-# 左ペインを狭くすると、フォルダ・アルバムなどを切り替えるタブが 2 段に折り返す
+# 狭くした左ペイン。中の文字が切れずに読めるかを確かめる
 NARROW_PANE = 180
 GROUP_BY_MEDIA_TYPE = 5
 # カスタムプロパティの名前 →（値の種類, 複数の値を入れるか, 最小, 最大, 選択肢, ファイルごとの値）。種類の番号は CustomPropertyValueType と同じ

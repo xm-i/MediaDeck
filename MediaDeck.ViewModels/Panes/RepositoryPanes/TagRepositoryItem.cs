@@ -4,7 +4,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
-/// サイドバーの「タグ」タブに並べるタグ 1 件。
+/// 左ペインの「タグ」に並べるタグ 1 件。
 /// </summary>
 public sealed class TagRepositoryItem : INotifyPropertyChanged {
 	private int _usageCount;

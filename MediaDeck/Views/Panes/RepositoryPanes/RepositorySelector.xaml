@@ -8,7 +8,6 @@
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	xmlns:vControls="using:MediaDeck.Views.Controls"
 	xmlns:stateModel="using:MediaDeck.Composition.Stores.State.Model"
-	xmlns:vm="using:MediaDeck.ViewModels.Panes.RepositoryPanes"
 	mc:Ignorable="d" >
 
 	<Grid>
@@ -17,21 +16,14 @@
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
 
-		<!-- Header -->
+		<!-- Header（開いているリポジトリの名前を出す。ボタンのないリポジトリに切り替えても高さが変わらないように、ボタンがあるときの高さを最小にする） -->
 		<vControls:PaneHeaderControl Grid.Row="0"
-			x:Uid="Repository_Header"
-			Glyph="&#xE8F1;" >
-			<!-- 左ペインを隠すボタン。隠したあとに出る「開く」ボタンと同じウィンドウの左端側に置く -->
-			<vControls:PaneHeaderControl.LeadingContent>
-				<Button
-					x:Uid="Repository_HidePane"
-					Command="{x:Bind HidePaneCommand, Mode=OneWay}" >
-					<FontIcon Glyph="&#xE76B;"
-						FontSize="{StaticResource IconSizeSmall}" />
-				</Button>
-			</vControls:PaneHeaderControl.LeadingContent>
+			MinHeight="54"
+			Glyph="{x:Bind ViewModel.SelectedRepositoryPane.Value.IconGlyph, Mode=OneWay}"
+			Title="{x:Bind ViewModel.SelectedRepositoryPane.Value.Name, Mode=OneWay}" >
 			<Button
 				x:Uid="Repository_FolderManager"
+				Visibility="{x:Bind FolderManagerButtonVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType), Mode=OneWay}"
 				Click="OpenFolderManagerButton_Click" >
 				<FontIcon Glyph="&#xE713;"
 					FontSize="{StaticResource IconSizeSmall}" />
@@ -41,54 +33,26 @@
 		<!-- Content -->
 		<Border Grid.Row="1"
 			Background="{ThemeResource LayerFillColorDefaultBrush}" >
-			<Grid>
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-				</Grid.RowDefinitions>
-
-				<!-- 名前が 1 段に収まらない幅では、折り返す -->
-				<controls:Segmented Grid.Row="0"
-					Margin="8,8,8,0"
-					HorizontalAlignment="Stretch"
-					SelectionMode="Single"
-					ItemsSource="{x:Bind ViewModel.RepositoryPaneViewModels, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.SelectedRepositoryPane.Value, Mode=TwoWay}" >
-					<controls:Segmented.ItemsPanel>
-						<ItemsPanelTemplate>
-							<vControls:FilledWrapPanel />
-						</ItemsPanelTemplate>
-					</controls:Segmented.ItemsPanel>
-					<controls:Segmented.ItemTemplate>
-						<!-- なるべく 1 段に並ぶように、項目の左右の余白を詰める -->
-						<DataTemplate x:DataType="vm:RepositoryViewModelBase" >
-							<TextBlock Margin="-4,0"
-								Text="{x:Bind Name}" />
-						</DataTemplate>
-					</controls:Segmented.ItemTemplate>
-				</controls:Segmented>
-
-				<controls:SwitchPresenter Grid.Row="1"
-					TargetType="stateModel:RepositoryType"
-					Value="{x:Bind ViewModel.SelectedRepositoryPane.Value.RepositoryType, Mode=OneWay}" >
-					<controls:Case Value="Folder" >
-						<local:FolderRepository ViewModel="{x:Bind ViewModel.FolderRepositoryViewModel,Mode=OneWay}"
-							Padding="8" />
-					</controls:Case>
-					<controls:Case Value="Album" >
-						<local:AlbumRepository ViewModel="{x:Bind ViewModel.AlbumRepositoryViewModel,Mode=OneWay}"
-							Padding="8" />
-					</controls:Case>
-					<controls:Case Value="Tag" >
-						<local:TagRepository ViewModel="{x:Bind ViewModel.TagRepositoryViewModel,Mode=OneWay}"
-							Padding="8" />
-					</controls:Case>
-					<controls:Case Value="History" >
-						<local:ViewHistoryRepository ViewModel="{x:Bind ViewModel.ViewHistoryRepositoryViewModel,Mode=OneWay}"
-							Padding="8" />
-					</controls:Case>
-				</controls:SwitchPresenter>
-			</Grid>
+			<controls:SwitchPresenter Margin="0,8,0,0"
+				TargetType="stateModel:RepositoryType"
+				Value="{x:Bind ViewModel.SelectedRepositoryPane.Value.RepositoryType, Mode=OneWay}" >
+				<controls:Case Value="Folder" >
+					<local:FolderRepository ViewModel="{x:Bind ViewModel.FolderRepositoryViewModel,Mode=OneWay}"
+						Padding="8" />
+				</controls:Case>
+				<controls:Case Value="Album" >
+					<local:AlbumRepository ViewModel="{x:Bind ViewModel.AlbumRepositoryViewModel,Mode=OneWay}"
+						Padding="8" />
+				</controls:Case>
+				<controls:Case Value="Tag" >
+					<local:TagRepository ViewModel="{x:Bind ViewModel.TagRepositoryViewModel,Mode=OneWay}"
+						Padding="8" />
+				</controls:Case>
+				<controls:Case Value="History" >
+					<local:ViewHistoryRepository ViewModel="{x:Bind ViewModel.ViewHistoryRepositoryViewModel,Mode=OneWay}"
+						Padding="8" />
+				</controls:Case>
+			</controls:SwitchPresenter>
 		</Border>
 	</Grid>
 </local:RepositorySelectorUserControl>

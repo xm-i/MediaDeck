@@ -4,7 +4,7 @@ using MediaDeck.Core.Models.Files.ViewHistory;
 namespace MediaDeck.Core.Models.Repositories;
 
 /// <summary>
-/// 左ペインの「履歴」タブ用のリポジトリ。最近開いたファイルを読み込みます。
+/// 左ペインの「履歴」用のリポジトリ。最近開いたファイルを読み込みます。
 /// </summary>
 /// <param name="dbFactory">データベースコンテキストファクトリー。</param>
 [Inject(InjectServiceLifetime.Scoped)]

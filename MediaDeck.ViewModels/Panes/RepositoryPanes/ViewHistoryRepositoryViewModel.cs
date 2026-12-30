@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 
 /// <summary>
-/// 左ペインの「履歴」タブの ViewModel。最近開いたファイルを、開いた記録の新しい順に並べます。
+/// 左ペインの「履歴」の ViewModel。最近開いたファイルを、開いた記録の新しい順に並べます。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class ViewHistoryRepositoryViewModel : RepositoryViewModelBase {

@@ -7,7 +7,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 namespace MediaDeck.Core.Models.Repositories;
 
 /// <summary>
-/// 左サイドバーの「タグ」タブ用のリポジトリ。
+/// 左ペインの「タグ」用のリポジトリ。
 /// タグを選んだときの検索条件の切り替えと、ドロップされたアイテムへのタグ付けを扱います。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]

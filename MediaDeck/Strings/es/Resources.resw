@@ -643,8 +643,11 @@ Restart the app for the change to take effect.</value>
     <value>Se usa para la disposición del calendario y para los grupos «Esta semana» y «La semana pasada».</value>
   </data>
   <!-- リポジトリ -->
-  <data name="Repository_Header.Text" xml:space="preserve">
+  <data name="Repository_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Biblioteca</value>
+  </data>
+  <data name="Repository_HidePaneToolTipFormat" xml:space="preserve">
+    <value>Ocultar el panel «{0}» (Ctrl+B)</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Administrador de carpetas</value>
@@ -977,23 +980,11 @@ Restart the app for the change to take effect.</value>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Buscar</value>
   </data>
-  <data name="TabContent_ShowLeftPane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mostrar el panel izquierdo (Ctrl+B)</value>
-  </data>
-  <data name="TabContent_ShowLeftPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mostrar el panel izquierdo</value>
-  </data>
   <data name="TabContent_ShowRightPane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Mostrar el panel de detalles (Ctrl+Mayús+B)</value>
   </data>
   <data name="TabContent_ShowRightPane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Mostrar el panel de detalles</value>
-  </data>
-  <data name="Repository_HidePane.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Ocultar el panel izquierdo (Ctrl+B)</value>
-  </data>
-  <data name="Repository_HidePane.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Ocultar el panel izquierdo</value>
   </data>
   <data name="Details_HidePane.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ocultar el panel de detalles (Ctrl+Mayús+B)</value>

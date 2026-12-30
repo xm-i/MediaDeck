@@ -16,7 +16,7 @@ using Shouldly;
 namespace MediaDeck.Core.Tests.Models.Repositories;
 
 /// <summary>
-/// サイドバーの「タグ」タブ（<see cref="TagRepository"/> / <see cref="TagRepositoryViewModel"/>）のテスト。
+/// 左ペインの「タグ」（<see cref="TagRepository"/> / <see cref="TagRepositoryViewModel"/>）のテスト。
 /// </summary>
 public sealed class TagRepositoryTests : IDisposable {
 	private readonly SynchronizationContext? _previousSyncContext;
