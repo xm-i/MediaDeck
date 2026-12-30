@@ -4,6 +4,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.CustomProperties;
@@ -247,7 +248,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 初期状態では、見出し・カスタムプロパティ・プロパティ・メタデータ・説明の順に並べ、値のあるプロパティだけを表示することを検証します。
+	/// 初期状態では、プレビュー・見出し・カスタムプロパティ・プロパティ・メタデータ・説明の順に並べ、値のあるプロパティだけを表示することを検証します。
 	/// </summary>
 	[Fact]
 	public void Sections_Default_ShowsAllKindsInOrder() {
@@ -255,13 +256,14 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		sut.TargetFiles.Value = [CreateFile(-1)];
 
 		sut.Sections.Value.Select(x => x.Kind).ShouldBe([
+			DetailPaneSectionKind.Preview,
 			DetailPaneSectionKind.Heading,
 			DetailPaneSectionKind.CustomProperties,
 			DetailPaneSectionKind.Properties,
 			DetailPaneSectionKind.Metadata,
 			DetailPaneSectionKind.Description,
 		]);
-		sut.Sections.Value[2].Properties.Value.Select(x => x.Id).ShouldBe([
+		sut.Sections.Value[3].Properties.Value.Select(x => x.Id).ShouldBe([
 			DisplayItemIds.CreationTime,
 			DisplayItemIds.ModifiedTime,
 			DisplayItemIds.LastAccessTime,
@@ -281,7 +283,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		using var sut = this.CreateViewModel(displayItemsConfig: config);
 		sut.TargetFiles.Value = [CreateFile(-1), CreateFile(-1)];
 
-		sut.Sections.Value[2].Properties.Value.Select(x => x.Id).Take(3).ShouldBe([
+		sut.Sections.Value[3].Properties.Value.Select(x => x.Id).Take(3).ShouldBe([
 			DisplayItemIds.FileSize,
 			DisplayItemIds.UsageCount,
 			DisplayItemIds.CreationTime,
@@ -339,6 +341,65 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 
 		sut.TargetFiles.Value = [CreateFile(-1), CreateFile(-1)];
 		sut.ShowsLeadingHeading.Value.ShouldBeTrue();
+
+		sut.TargetFiles.Value = [CreateFile(-1)];
+		config.DetailPaneItems.Value = [new(DisplayItemIds.Preview), new(DisplayItemIds.FileName)];
+		sut.ShowsLeadingHeading.Value.ShouldBeTrue();
+
+		config.DetailPaneItems.Value = [new(DisplayItemIds.Preview), new(DisplayItemIds.FileSize)];
+		sut.ShowsLeadingHeading.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// プレビューの表示・有効・先頭配置が、設定・選択件数・抑止状態・右ペインの開閉に追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void PreviewVisibilityAndActive_FollowConfigSelectionSuppressionAndPaneState() {
+		var config = new DisplayItemsConfigModel();
+		using var sut = this.CreateViewModel(displayItemsConfig: config);
+		var first = CreateItemViewModel(CreateFile(-1));
+		var second = CreateItemViewModel(CreateFile(-1));
+
+		// 未選択では表示しない
+		sut.IsPreviewVisible.Value.ShouldBeFalse();
+		sut.IsPreviewActive.Value.ShouldBeFalse();
+		sut.ShowsLeadingPreview.Value.ShouldBeFalse();
+
+		// 単一選択・既定設定（先頭がプレビュー）
+		sut.PreviewItems.Value = [first];
+		sut.IsPreviewVisible.Value.ShouldBeTrue();
+		sut.IsPreviewActive.Value.ShouldBeTrue();
+		sut.ShowsLeadingPreview.Value.ShouldBeTrue();
+
+		// 複数選択でも表示する
+		sut.PreviewItems.Value = [first, second];
+		sut.IsPreviewVisible.Value.ShouldBeTrue();
+		sut.IsPreviewActive.Value.ShouldBeTrue();
+
+		// 右ペインを閉じたら表示フラグはそのまま、アクティブだけ false（再生停止のため）
+		sut.IsPaneVisible.Value = false;
+		sut.IsPreviewVisible.Value.ShouldBeTrue();
+		sut.IsPreviewActive.Value.ShouldBeFalse();
+		sut.IsPaneVisible.Value = true;
+		sut.IsPreviewActive.Value.ShouldBeTrue();
+
+		// 詳細ビューア・画像比較中は非表示・非アクティブ
+		sut.IsPreviewSuppressed.Value = true;
+		sut.IsPreviewVisible.Value.ShouldBeFalse();
+		sut.IsPreviewActive.Value.ShouldBeFalse();
+		sut.ShowsLeadingPreview.Value.ShouldBeFalse();
+		sut.IsPreviewSuppressed.Value = false;
+
+		// 途中に並べ替えた場合は先頭ではない
+		config.DetailPaneItems.Value = [new(DisplayItemIds.FileName), new(DisplayItemIds.Preview)];
+		sut.IsPreviewVisible.Value.ShouldBeTrue();
+		sut.IsPreviewActive.Value.ShouldBeTrue();
+		sut.ShowsLeadingPreview.Value.ShouldBeFalse();
+
+		// 設定から外した場合は非表示・非アクティブ
+		config.DetailPaneItems.Value = [new(DisplayItemIds.FileName)];
+		sut.IsPreviewVisible.Value.ShouldBeFalse();
+		sut.IsPreviewActive.Value.ShouldBeFalse();
 	}
 
 	private PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null, DisplayItemsConfigModel? displayItemsConfig = null) {
@@ -385,5 +446,11 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		file.Setup(x => x.UpdateDescriptionAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
 		file.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		return file.Object;
+	}
+
+	private static IMediaItemViewModel CreateItemViewModel(IMediaItemModel model) {
+		var vm = new Mock<IMediaItemViewModel>();
+		vm.SetupGet(x => x.FileModel).Returns(model);
+		return vm.Object;
 	}
 }

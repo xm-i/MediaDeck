@@ -12,7 +12,9 @@
 		<flyleaf:TicksToSecondsConverter x:Key="TicksToSeconds" />
 	</UserControl.Resources>
 
-	<Grid ColumnSpacing="12">
+	<Grid x:Name="LayoutGrid"
+		ColumnSpacing="12"
+		SizeChanged="LayoutGrid_SizeChanged">
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="*" />
 			<ColumnDefinition Width="Auto" />
@@ -29,7 +31,8 @@
 			Value="{Binding DisplayCurTimeTicks, Mode=TwoWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}"
 			Maximum="{x:Bind PlayerControl.DisplayDurationTicks, Mode=OneWay, Converter={StaticResource TicksToSeconds}, FallbackValue=0}" />
 
-		<TextBlock Grid.Column="1"
+		<TextBlock x:Name="TimeText"
+			Grid.Column="1"
 			HorizontalAlignment="Left"
 			VerticalAlignment="Center">
 			<Run Text="{x:Bind PlayerControl.DisplayCurTimeTicks, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />

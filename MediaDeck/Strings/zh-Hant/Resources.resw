@@ -4910,6 +4910,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>檔案數</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>預覽</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>檔案名稱</value>
   </data>
@@ -4944,7 +4947,7 @@ Switch display language.</value>
     <value>拖曳或用箭頭調整順序，按一下 [×] 移除</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>「我的最愛」按鈕會顯示在評等旁邊。選取多個檔案時的數量和讀取錯誤一律會顯示。</value>
+    <value>「我的最愛」按鈕會顯示在評等旁邊。選取多個檔案時的數量和讀取錯誤一律會顯示。在詳細資料檢視或圖片比較等已經放大顯示的情況下，不會顯示預覽。</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>縮圖上（覆疊）</value>

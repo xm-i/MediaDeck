@@ -179,8 +179,15 @@ public class TabContentViewModel : ViewModelBase {
 			.CombineLatest(comparisonTarget, (selected, target) => target ?? selected)
 			.DistinctUntilChanged()
 			.Subscribe(x => {
-				this.DetailSelectorViewModel.TargetFiles.Value = x.Select(v => v.FileModel).ToArray();
+				this.DetailSelectorViewModel.SetTargetItems(x);
 			}).AddTo(this.CompositeDisposable);
+
+		// 詳細ビューアと画像の比較画面ではすでに大きく表示しているため、詳細ペインのプレビューは隠す
+		this.ViewerSelectorViewModel.SelectedViewerPane
+			.Select(pane => pane?.ViewerType == ViewerType.Detail)
+			.CombineLatest(this.ViewerSelectorViewModel.Comparison.IsComparing, (isDetail, isComparing) => isDetail || isComparing)
+			.Subscribe(suppressed => this.DetailSelectorViewModel.IsPreviewSuppressed.Value = suppressed)
+			.AddTo(this.CompositeDisposable);
 
 		// 複数選択時は個別ファイルの Changed を購読しないため、まとまり単位の更新完了後に 1 回だけ再計算する
 		this.ViewerSelectorViewModel.MediaContentLibraryViewModel.BatchUpdated

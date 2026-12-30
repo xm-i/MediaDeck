@@ -5045,6 +5045,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>Anzahl der Dateien</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>Vorschau</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>Dateiname</value>
   </data>
@@ -5079,7 +5082,7 @@ Switch display language.</value>
     <value>Zum Umordnen ziehen oder die Pfeile verwenden, zum Entfernen „×“ wählen</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>Die Favoriten-Schaltfläche erscheint neben der Bewertung. Die Anzahl der ausgewählten Dateien und Lesefehler werden immer angezeigt.</value>
+    <value>Die Favoriten-Schaltfläche erscheint neben der Bewertung. Die Anzahl der ausgewählten Dateien und Lesefehler werden immer angezeigt. Die Vorschau wird ausgeblendet, wenn Elemente bereits groß angezeigt werden, z. B. in der Detailansicht oder im Bildvergleich.</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>Auf der Miniaturansicht</value>

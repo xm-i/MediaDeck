@@ -5043,6 +5043,9 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>File count</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>File name</value>
   </data>
@@ -5077,7 +5080,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Drag or use the arrows to reorder, and select "×" to remove</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>The favorite button appears next to the rating. The number of selected files and read errors are always shown.</value>
+    <value>The favorite button appears next to the rating. The number of selected files and read errors are always shown. The preview is hidden when items are already displayed large, such as in Detail view or image comparison.</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>On thumbnails (Overlay)</value>

@@ -150,7 +150,23 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 
 		// 一覧のいちばん下へドラッグしたときは、タグの手前に置く
 		this.DetailPane.MoveItem(0, this.DetailPane.Items.Count - 1);
-		this._config.DetailPaneItems.Value.ShouldNotBeNull()[^2..].Select(x => x.Item).ShouldBe([DisplayItemIds.FileName, DisplayItemIds.Tags]);
+		this._config.DetailPaneItems.Value.ShouldNotBeNull()[^2..].Select(x => x.Item).ShouldBe([DisplayItemIds.Preview, DisplayItemIds.Tags]);
+	}
+
+	/// <summary>
+	/// プレビュー項目を外して追加し直し、位置を動かせることを検証します。
+	/// </summary>
+	[Fact]
+	public void DetailPane_PreviewCanBeRemovedReaddedAndMoved() {
+		Remove(this.DetailPane, DisplayItemIds.Preview);
+		this.DetailPane.AvailableItems[0].ItemId.ShouldBe(DisplayItemIds.Preview);
+
+		Add(this.DetailPane, DisplayItemIds.Preview);
+		this._config.DetailPaneItems.Value.ShouldNotBeNull()[^2..].Select(x => x.Item).ShouldBe([DisplayItemIds.Preview, DisplayItemIds.Tags]);
+
+		var previewIndex = this.DetailPane.Items.Select(x => x.ItemId).ToList().IndexOf(DisplayItemIds.Preview);
+		this.DetailPane.MoveItem(previewIndex, 0);
+		this._config.DetailPaneItems.Value.ShouldNotBeNull()[0].Item.ShouldBe(DisplayItemIds.Preview);
 	}
 
 	/// <summary>

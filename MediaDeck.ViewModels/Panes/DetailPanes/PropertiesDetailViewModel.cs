@@ -5,6 +5,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables.Metadata;
@@ -46,6 +47,48 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	public BindableReactiveProperty<IMediaItemModel[]?> TargetFiles {
 		get;
 	} = new();
+
+	/// <summary>
+	/// プレビュー対象のファイル群（単一選択時は本プレビュー、複数選択時は先頭最大 3 件のサムネイルを重ねて表示する）
+	/// </summary>
+	public BindableReactiveProperty<IMediaItemViewModel[]> PreviewItems {
+		get;
+	} = new([]);
+
+	/// <summary>
+	/// メインの表示（詳細ビューア・画像の比較など）ですでに大きく表示しているため、詳細ペインのプレビューを抑止するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsPreviewSuppressed {
+		get;
+	} = new(false);
+
+	/// <summary>
+	/// 右ペイン（詳細）が表示されているかどうか（閉じている間はプレビューの再生・読み込みを止める）
+	/// </summary>
+	public BindableReactiveProperty<bool> IsPaneVisible {
+		get;
+	} = new(true);
+
+	/// <summary>
+	/// 詳細ペインのプレビュー欄を表示するかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsPreviewVisible {
+		get;
+	}
+
+	/// <summary>
+	/// 詳細ペインのプレビューを実際に動かしてよいかどうか（表示中かつ右ペインが開いている間だけ <c>true</c>）
+	/// </summary>
+	public BindableReactiveProperty<bool> IsPreviewActive {
+		get;
+	}
+
+	/// <summary>
+	/// いちばん上にプレビューを表示するかどうか（表示中で、かつ設定の先頭がプレビューのとき）
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowsLeadingPreview {
+		get;
+	}
 
 	private IMediaItemModel[] TargetFileModels {
 		get {
@@ -230,6 +273,9 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this._fileReanalyzer = fileReanalyzer;
 		this._stringProvider = stringProvider;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
+		this.PreviewItems.AddTo(this.CompositeDisposable);
+		this.IsPreviewSuppressed.AddTo(this.CompositeDisposable);
+		this.IsPaneVisible.AddTo(this.CompositeDisposable);
 		this.UpdateRateCommand.AddTo(this.CompositeDisposable);
 		this.ToggleFavoriteCommand.AddTo(this.CompositeDisposable);
 		this.CopyFilePathCommand.AddTo(this.CompositeDisposable);
@@ -263,8 +309,24 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.Select(x => x is { Length: > 1 })
 			.ToBindableReactiveProperty(false)
 			.AddTo(this.CompositeDisposable);
+		this.IsPreviewVisible = this.Sections
+			.Select(sections => sections.Any(x => x.Kind == DetailPaneSectionKind.Preview))
+			.CombineLatest(
+				this.IsPreviewSuppressed,
+				this.PreviewItems,
+				(hasSection, suppressed, items) => hasSection && !suppressed && items.Length > 0)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.IsPreviewActive = this.IsPreviewVisible
+			.CombineLatest(this.IsPaneVisible, (visible, isPaneVisible) => visible && isPaneVisible)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.ShowsLeadingPreview = this.IsPreviewVisible
+			.CombineLatest(this.Sections, (visible, sections) => visible && sections is [{ Kind: DetailPaneSectionKind.Preview }, ..])
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 		this.ShowsLeadingHeading = this.IsMultipleSelection
-			.CombineLatest(this.Sections, (isMultipleSelection, sections) => isMultipleSelection || sections is [{ Kind: DetailPaneSectionKind.Heading }, ..])
+			.CombineLatest(this.Sections, (isMultipleSelection, sections) => isMultipleSelection || HasLeadingHeading(sections))
 			.ToBindableReactiveProperty(false)
 			.AddTo(this.CompositeDisposable);
 		this.SelectedCountText = this.TargetFiles
@@ -341,6 +403,16 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.ToggleFavoriteCommand
 			.Subscribe(_ => favoriteToggle.Toggle(this.TargetFileModels))
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 最初のまとまり（先頭がプレビューのときはその次のまとまり）が見出しかどうかを判定します。
+	/// </summary>
+	/// <param name="sections">表示する項目のまとまり。</param>
+	/// <returns>見出しがいちばん上にある場合は <c>true</c>。</returns>
+	private static bool HasLeadingHeading(DetailPaneSectionViewModel[] sections) {
+		return sections is [{ Kind: DetailPaneSectionKind.Heading }, ..]
+			or [{ Kind: DetailPaneSectionKind.Preview }, { Kind: DetailPaneSectionKind.Heading }, ..];
 	}
 
 	/// <summary>

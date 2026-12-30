@@ -4910,6 +4910,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>文件数</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>预览</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>文件名</value>
   </data>
@@ -4944,7 +4947,7 @@ Switch display language.</value>
     <value>拖动或用箭头调整顺序，单击“×”移除</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>收藏按钮显示在评分旁边。选中多个文件时的数量和读取错误始终会显示。</value>
+    <value>收藏按钮显示在评分旁边。选中多个文件时的数量和读取错误始终会显示。在详细信息视图或图像比较等已经放大显示的情况下，不会显示预览。</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>缩略图上（叠加）</value>

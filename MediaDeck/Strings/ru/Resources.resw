@@ -5315,6 +5315,9 @@ Switch display language.</value>
   <data name="Details_Property_ArchiveFileCount" xml:space="preserve">
     <value>Количество файлов</value>
   </data>
+  <data name="DisplayItem_Preview" xml:space="preserve">
+    <value>Предпросмотр</value>
+  </data>
   <data name="DisplayItem_FileName" xml:space="preserve">
     <value>Имя файла</value>
   </data>
@@ -5349,7 +5352,7 @@ Switch display language.</value>
     <value>Перетаскивайте или используйте стрелки, чтобы изменить порядок, и «×», чтобы убрать</value>
   </data>
   <data name="DisplayItems_DetailPane_Note" xml:space="preserve">
-    <value>Кнопка избранного находится рядом с оценкой. Количество выбранных файлов и ошибки чтения показываются всегда.</value>
+    <value>Кнопка избранного находится рядом с оценкой. Количество выбранных файлов и ошибки чтения показываются всегда. Предпросмотр скрывается, когда элементы уже отображаются крупно, например в режиме «Подробно» или при сравнении изображений.</value>
   </data>
   <data name="DisplayItems_Overlay_Name" xml:space="preserve">
     <value>На эскизе (Наложение)</value>

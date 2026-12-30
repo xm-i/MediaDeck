@@ -1,11 +1,7 @@
 using CommunityToolkit.WinUI;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
-using MediaDeck.Composition.Objects;
-using MediaDeck.MediaItemTypes.Base.Models;
-using MediaDeck.MediaItemTypes.UI.Base.Controls;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
@@ -18,7 +14,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -122,7 +117,7 @@ public sealed partial class DetailViewer {
 		this.StopPreviewPromotionTimer();
 		this._promotionRenderVersion++;
 		this.ApplyStagingAction(this._stagingCoordinator.Reset());
-		ClearPreviewPool(this.PreviewHost, this._normalPreviewPool);
+		DetailPreviewHostHelper.ClearPreviewPool(this.PreviewHost, this._normalPreviewPool);
 		this._isInitialLoaded = false;
 		this._scrollViewer = null;
 		this._wrapGrid = null;
@@ -213,13 +208,13 @@ public sealed partial class DetailViewer {
 		viewModel.SelectedFile
 			.Subscribe(file => {
 				if (file != null && (file.FileModel.Changed != null || file.FileModel.ThumbnailChanged != null)) {
-					var lastSnapshot = CreatePreviewStateSnapshot(file.FileModel);
+					var lastSnapshot = DetailPreviewHostHelper.CreateSnapshot(file.FileModel);
 					var fileChangedCd = new CompositeDisposable();
 					void OnSelectedFileChanged(Unit _) {
 						if (!ReferenceEquals(this.ViewModel?.SelectedFile.Value, file)) {
 							return;
 						}
-						var nextSnapshot = CreatePreviewStateSnapshot(file.FileModel);
+						var nextSnapshot = DetailPreviewHostHelper.CreateSnapshot(file.FileModel);
 						if (nextSnapshot == lastSnapshot) {
 							return;
 						}
@@ -261,31 +256,6 @@ public sealed partial class DetailViewer {
 		this._viewModelDisposable.Disposable = cd;
 	}
 
-	private readonly record struct PreviewStateSnapshot(
-		bool Exists,
-		FileHealthStatus HealthStatus,
-		string? ErrorMessage,
-		string? ThumbnailFilePath,
-		DateTime ModifiedTime,
-		long FileSize,
-		ComparableSize? Resolution);
-
-	/// <summary>
-	/// プレビュー再描画の要否を判定するための状態スナップショットを作成します。
-	/// </summary>
-	/// <param name="model">対象のメディアアイテムモデル。</param>
-	/// <returns>現在のプレビュー関連状態スナップショット。</returns>
-	private static PreviewStateSnapshot CreatePreviewStateSnapshot(IMediaItemModel model) {
-		return new PreviewStateSnapshot(
-			model.Exists,
-			model.HealthStatus,
-			model.ErrorMessage,
-			model.ThumbnailFilePath,
-			model.ModifiedTime,
-			model.FileSize,
-			model.Resolution);
-	}
-
 	/// <summary>
 	/// 上部プレビュー領域の表示アイテムを更新します。
 	/// 高速送り時は共通 300px サムネイルを即座に表示し、操作停止後に本プレビューへ昇格させます。
@@ -299,21 +269,6 @@ public sealed partial class DetailViewer {
 		}
 		var action = this._stagingCoordinator.Select(file, forceImmediate);
 		this.ApplyStagingAction(action);
-	}
-
-	/// <summary>
-	/// ステージング待機中からプール上のプレビューコントロール自身で 300px 表示を行えるメディア種別かどうかを判定します。
-	/// すべてのメディア種別で 0ms 時点から最終レイアウト枠を確定させ、高さのかくつきや二重サムネイルを防ぎます。
-	/// </summary>
-	/// <param name="mediaType">メディア種別。</param>
-	/// <returns>自前で段階表示を行える場合は <c>true</c>。</returns>
-	private static bool SupportsDeferredPreview(MediaType mediaType) {
-		return mediaType is MediaType.Video
-			or MediaType.Image
-			or MediaType.Archive
-			or MediaType.Pdf
-			or MediaType.FolderGroup
-			or MediaType.Unknown;
 	}
 
 	/// <summary>
@@ -333,9 +288,9 @@ public sealed partial class DetailViewer {
 		// 動画・画像は操作バーやズーム枠を含めた最終レイアウトのまま 300px を即表示する
 		if (action.StartTimer
 			&& action.ThumbnailItem is { } stagedItem
-			&& SupportsDeferredPreview(stagedItem.MediaType)) {
+			&& DetailPreviewHostHelper.SupportsDeferredPreview(stagedItem.MediaType)) {
 			this._promotionRenderVersion++;
-			ClearQuickThumbnail(targetThumbnail);
+			DetailPreviewHostHelper.ClearQuickThumbnail(targetThumbnail);
 			this.ShowStagedPreview(targetHost, targetPool, stagedItem);
 			this.StartPreviewPromotionTimer();
 			return;
@@ -347,10 +302,10 @@ public sealed partial class DetailViewer {
 		}
 
 		if (action.UpdateThumbnail) {
-			if (action.ThumbnailItem is { } thumbItem && SupportsDeferredPreview(thumbItem.MediaType)) {
-				ClearQuickThumbnail(targetThumbnail);
+			if (action.ThumbnailItem is { } thumbItem && DetailPreviewHostHelper.SupportsDeferredPreview(thumbItem.MediaType)) {
+				DetailPreviewHostHelper.ClearQuickThumbnail(targetThumbnail);
 			} else {
-				SetQuickThumbnail(targetThumbnail, action.ThumbnailItem);
+				DetailPreviewHostHelper.SetQuickThumbnail(targetThumbnail, action.ThumbnailItem);
 			}
 		}
 
@@ -364,7 +319,7 @@ public sealed partial class DetailViewer {
 				var version = ++this._promotionRenderVersion;
 				this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => {
 					if (this._promotionRenderVersion == version && !this._stagingCoordinator.IsStaging) {
-						ClearQuickThumbnail(targetThumbnail);
+						DetailPreviewHostHelper.ClearQuickThumbnail(targetThumbnail);
 					}
 				});
 			}
@@ -373,55 +328,6 @@ public sealed partial class DetailViewer {
 		if (action.StartTimer) {
 			this.StartPreviewPromotionTimer();
 		}
-	}
-
-	/// <summary>
-	/// 共通サムネイル層に 300px サムネイルを表示します。
-	/// </summary>
-	/// <param name="target">表示先の Image コントロール。透明な部分の下に模様を敷くため、<see cref="Border"/> で囲んでおきます。</param>
-	/// <param name="item">表示対象のファイル ViewModel。null の場合はクリアします。</param>
-	private static void SetQuickThumbnail(Image target, IMediaItemViewModel? item) {
-		if (item == null) {
-			ClearQuickThumbnail(target);
-			return;
-		}
-
-		var thumbPlan = DetailImageLoadPlanner.CreateThumbnailPlan(
-			item.ThumbnailFilePath.Value,
-			item.FileModel.ThumbnailSize,
-			(int?)item.FileModel.Resolution?.Width,
-			(int?)item.FileModel.Resolution?.Height);
-
-		if (!Uri.TryCreate(thumbPlan.Uri, UriKind.Absolute, out var uri)) {
-			ClearQuickThumbnail(target);
-			return;
-		}
-
-		var bitmap = new BitmapImage {
-			DecodePixelType = DecodePixelType.Physical,
-		};
-		if (thumbPlan.DecodePixelWidth > 0) {
-			bitmap.DecodePixelWidth = thumbPlan.DecodePixelWidth;
-		}
-		if (thumbPlan.DecodePixelHeight > 0) {
-			bitmap.DecodePixelHeight = thumbPlan.DecodePixelHeight;
-		}
-		bitmap.UriSource = uri;
-
-		if (target.Parent is Border backdrop) {
-			TransparencyBackground.SetThumbnailPath(backdrop, item.ThumbnailFilePath.Value);
-		}
-		target.Source = bitmap;
-		target.Visibility = Visibility.Visible;
-	}
-
-	/// <summary>
-	/// 共通サムネイル層の表示をクリアします。
-	/// </summary>
-	/// <param name="target">クリア対象の Image コントロール。</param>
-	private static void ClearQuickThumbnail(Image target) {
-		target.Source = null;
-		target.Visibility = Visibility.Collapsed;
 	}
 
 	/// <summary>
@@ -523,11 +429,11 @@ public sealed partial class DetailViewer {
 	private void ShowPreview(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool, IMediaItemViewModel? file) {
 		if (file == null) {
 			this.HideReadErrorPreviewOverlay();
-			pool.DeactivateCurrent(DeactivatePreviewElement);
+			pool.DeactivateCurrent(DetailPreviewHostHelper.DeactivatePreviewElement);
 			return;
 		}
 		if (file.ShowReadErrorOverlay) {
-			pool.DeactivateCurrent(DeactivatePreviewElement);
+			pool.DeactivateCurrent(DetailPreviewHostHelper.DeactivatePreviewElement);
 			this.ShowReadErrorPreviewOverlay(file);
 			return;
 		}
@@ -535,13 +441,13 @@ public sealed partial class DetailViewer {
 
 		pool.Activate(
 			file.MediaType,
-			factory: () => this.CreatePreviewElement(file, host),
+			factory: () => DetailPreviewHostHelper.CreatePreviewElement(file, host, this.Resources),
 			onAdded: element => {
 				element.Visibility = Visibility.Collapsed;
 				host.Children.Add(element);
 			},
-			onDeactivate: DeactivatePreviewElement,
-			onActivate: element => ActivatePreviewElement(element, file));
+			onDeactivate: DetailPreviewHostHelper.DeactivatePreviewElement,
+			onActivate: element => DetailPreviewHostHelper.ActivatePreviewElement(element, file));
 	}
 
 	/// <summary>
@@ -552,7 +458,7 @@ public sealed partial class DetailViewer {
 	/// <param name="file">表示するファイル。</param>
 	private void ShowStagedPreview(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool, IMediaItemViewModel file) {
 		if (file.ShowReadErrorOverlay) {
-			pool.DeactivateCurrent(DeactivatePreviewElement);
+			pool.DeactivateCurrent(DetailPreviewHostHelper.DeactivatePreviewElement);
 			this.ShowReadErrorPreviewOverlay(file);
 			return;
 		}
@@ -560,27 +466,13 @@ public sealed partial class DetailViewer {
 
 		pool.Activate(
 			file.MediaType,
-			factory: () => this.CreatePreviewElement(file, host),
+			factory: () => DetailPreviewHostHelper.CreatePreviewElement(file, host, this.Resources),
 			onAdded: element => {
 				element.Visibility = Visibility.Collapsed;
 				host.Children.Add(element);
 			},
-			onDeactivate: DeactivatePreviewElement,
-			onActivate: element => ActivateStagedPreviewElement(element, file));
-	}
-
-	/// <summary>
-	/// 指定されたメディア種別に対応するプレビュー要素をテンプレートセレクタから生成します。
-	/// </summary>
-	/// <param name="file">対象のファイル ViewModel。</param>
-	/// <param name="container">テンプレート選択時のコンテナ。</param>
-	/// <returns>生成されたプレビュー要素。</returns>
-	private FrameworkElement CreatePreviewElement(IMediaItemViewModel file, DependencyObject container) {
-		var selector = (Application.Current.Resources.TryGetValue("MediaItemDetailTplSel", out var appRes) ? appRes as DataTemplateSelector : null)
-			?? (this.Resources.TryGetValue("MediaItemDetailTplSel", out var res) ? res as DataTemplateSelector : null);
-
-		var template = selector?.SelectTemplate(file, container);
-		return template?.LoadContent() as FrameworkElement ?? new Grid();
+			onDeactivate: DetailPreviewHostHelper.DeactivatePreviewElement,
+			onActivate: element => DetailPreviewHostHelper.ActivateStagedPreviewElement(element, file));
 	}
 
 	/// <summary>
@@ -599,66 +491,6 @@ public sealed partial class DetailViewer {
 	/// </summary>
 	private void HideReadErrorPreviewOverlay() {
 		this.ReadErrorPreviewOverlay?.Visibility = Visibility.Collapsed;
-	}
-
-	/// <summary>
-	/// プール内のプレビュー要素を表示状態にし、対象 ViewModel を設定します。
-	/// </summary>
-	/// <param name="element">対象のプレビュー要素。</param>
-	/// <param name="file">表示するファイル ViewModel。</param>
-	private static void ActivatePreviewElement(FrameworkElement element, IMediaItemViewModel file) {
-		element.Visibility = Visibility.Visible;
-		if (element is MediaItemUserControlBase control) {
-			if (ReferenceEquals(control.ViewModel, file)) {
-				if (element is IDeferredDetailPreview deferred) {
-					deferred.PromotePreview();
-				}
-			} else {
-				control.ViewModel = file;
-			}
-		} else {
-			element.DataContext = file;
-		}
-	}
-
-	/// <summary>
-	/// プール内のプレビュー要素を表示状態にし、Stage 1（300px）のみ即表示して Stage 2 を保留します。
-	/// </summary>
-	/// <param name="element">対象のプレビュー要素。</param>
-	/// <param name="file">表示するファイル ViewModel。</param>
-	private static void ActivateStagedPreviewElement(FrameworkElement element, IMediaItemViewModel file) {
-		element.Visibility = Visibility.Visible;
-		if (element is IDeferredDetailPreview deferred) {
-			deferred.ShowStagedPreview(file);
-		} else if (element is MediaItemUserControlBase control) {
-			control.ViewModel = file;
-		} else {
-			element.DataContext = file;
-		}
-	}
-
-	/// <summary>
-	/// プール内のプレビュー要素から ViewModel を切り離し、非表示状態にします。
-	/// </summary>
-	/// <param name="element">対象のプレビュー要素。</param>
-	private static void DeactivatePreviewElement(FrameworkElement element) {
-		if (element is MediaItemUserControlBase control) {
-			control.ViewModel = null;
-		} else {
-			element.ClearValue(FrameworkElement.DataContextProperty);
-		}
-		element.Visibility = Visibility.Collapsed;
-	}
-
-	/// <summary>
-	/// 指定されたプレビュープール内の全要素を非アクティブ化し、ホストから取り除きます。
-	/// </summary>
-	/// <param name="host">ホスト Grid。</param>
-	/// <param name="pool">クリア対象のプール。</param>
-	private static void ClearPreviewPool(Grid host, DetailPreviewViewPool<MediaType, FrameworkElement> pool) {
-		pool.Clear(
-			DeactivatePreviewElement,
-			element => host.Children.Remove(element));
 	}
 
 	/// <inheritdoc />
@@ -1069,7 +901,7 @@ public sealed partial class DetailViewer {
 		}
 		this.ApplyStagingAction(this._stagingCoordinator.Reset());
 		if (this._fullScreenPreviewHost != null && this._fullScreenPreviewPool != null) {
-			ClearPreviewPool(this._fullScreenPreviewHost, this._fullScreenPreviewPool);
+			DetailPreviewHostHelper.ClearPreviewPool(this._fullScreenPreviewHost, this._fullScreenPreviewPool);
 		}
 		this.ViewModel?.Slideshow.Stop();
 		if (this._slideshowBar is { } bar) {

@@ -24,6 +24,7 @@ public static class DisplayItemCatalog {
 	public static IReadOnlyList<string> DetailPaneItems {
 		get;
 	} = [
+		DisplayItemIds.Preview,
 		DisplayItemIds.FileName,
 		DisplayItemIds.Rate,
 		DisplayItemIds.FilePath,
@@ -109,6 +110,7 @@ public static class DisplayItemCatalog {
 	public static IReadOnlyList<string> DefaultDetailPaneItems {
 		get;
 	} = [
+		DisplayItemIds.Preview,
 		DisplayItemIds.FileName,
 		DisplayItemIds.Rate,
 		DisplayItemIds.FilePath,
@@ -229,6 +231,7 @@ public static class DisplayItemCatalog {
 	/// <returns>表示名</returns>
 	public static string GetName(string itemId, IStringProvider stringProvider) {
 		return stringProvider.GetString(itemId switch {
+			DisplayItemIds.Preview => "DisplayItem_Preview",
 			DisplayItemIds.FileName => "DisplayItem_FileName",
 			DisplayItemIds.Favorite => "SearchProperty_IsFavorite",
 			DisplayItemIds.Rate => "SearchProperty_Rate",
@@ -303,6 +306,7 @@ public static class DisplayItemCatalog {
 	/// <returns>グリフ</returns>
 	public static string GetIconGlyph(string itemId) {
 		return itemId switch {
+			DisplayItemIds.Preview => "\uE8FF",
 			DisplayItemIds.FileName => "\uE8AC",
 			DisplayItemIds.Favorite => "\uEB51",
 			DisplayItemIds.Rate => "\uE734",
