@@ -232,7 +232,8 @@ def write_moved_config(work: pathlib.Path, theme: str) -> None:
 
 
 def write_state(work: pathlib.Path, theme: str) -> None:
-    write_config(work, scan=False, theme=THEMES[theme])
+    # メニューや管理の画面を、検索バーのボタンから開けるようにする（既定ではオフ。既定の見た目は、起動し直して撮る main-thumbnail-folder-* に出る）
+    write_config(work, scan=False, theme=THEMES[theme], UiConfig={"ShowSortInSearchBar": True, "ShowGroupInSearchBar": True, "ShowFilterInSearchBar": True})
     tabs = []
     for name, tab in TABS.items():
         tabs.append({

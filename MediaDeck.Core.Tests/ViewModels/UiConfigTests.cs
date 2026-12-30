@@ -1,9 +1,12 @@
+using System.Text.Json;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Stores.State;
+using MediaDeck.Store.SerializerContext;
 using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Preferences.Config;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Shouldly;
 
@@ -44,26 +47,45 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
-	/// 並べ替え・グループ・フィルターを出す場所は、左端のアイコンからも切り替わるため、設定ページと互いに追従することを検証します。
+	/// 並べ替え・グループ・フィルターを検索バーに表示する設定が、どれも既定で無効（false）で、設定ページから 1 つずつ切り替えられることを検証します。
 	/// </summary>
 	[Fact]
-	public void ShowInToolbar_FollowsConfigPageAndExternalChanges() {
+	public void ShowInSearchBar_DefaultsToFalseAndFollowsConfigPageOneByOne() {
 		var uiConfig = new UiConfigModel();
+		GetValues().ShouldBe([false, false, false]);
+
 		using var vm = CreateUiConfigPage(uiConfig);
+		new[] { vm.ShowSortInSearchBar.Value, vm.ShowGroupInSearchBar.Value, vm.ShowFilterInSearchBar.Value }.ShouldBe([false, false, false]);
 
-		foreach (var (config, page) in new[] {
-			(uiConfig.ShowSortInToolbar, vm.ShowSortInToolbar),
-			(uiConfig.ShowGroupInToolbar, vm.ShowGroupInToolbar),
-			(uiConfig.ShowFilterInToolbar, vm.ShowFilterInToolbar)
-		}) {
-			page.Value.ShouldBeTrue();
+		vm.ShowSortInSearchBar.Value = true;
+		GetValues().ShouldBe([true, false, false]);
 
-			page.Value = false;
-			config.Value.ShouldBeFalse();
+		vm.ShowGroupInSearchBar.Value = true;
+		GetValues().ShouldBe([true, true, false]);
 
-			config.Value = true;
-			page.Value.ShouldBeTrue();
+		vm.ShowFilterInSearchBar.Value = true;
+		GetValues().ShouldBe([true, true, true]);
+
+		bool[] GetValues() {
+			return [uiConfig.ShowSortInSearchBar.Value, uiConfig.ShowGroupInSearchBar.Value, uiConfig.ShowFilterInSearchBar.Value];
 		}
+	}
+
+	/// <summary>
+	/// 前の版の設定ファイルに残っている、なくなった項目（ツールバーに表示する項目）を、エラーにせず読み飛ばすことを検証します。
+	/// </summary>
+	[Fact]
+	public void UiConfigModel_FileWithRemovedToolbarItems_IgnoresThem() {
+		using var provider = new ServiceCollection().AddTransient<UiConfigModel>().BuildServiceProvider();
+		var json = """{ "ShowTabCloseButton": false, "ShowSortInToolbar": true, "ShowGroupInToolbar": true, "ShowFilterInToolbar": false }""";
+
+		var dto = JsonSerializer.Deserialize(json, ConfigJsonSerializerContext.Default.UiConfigModelForJson).ShouldNotBeNull();
+		var uiConfig = UiConfigModelForJson.CreateModel(dto, provider);
+
+		uiConfig.ShowTabCloseButton.Value.ShouldBeFalse();
+		uiConfig.ShowSortInSearchBar.Value.ShouldBeFalse();
+		uiConfig.ShowGroupInSearchBar.Value.ShouldBeFalse();
+		uiConfig.ShowFilterInSearchBar.Value.ShouldBeFalse();
 	}
 
 	/// <summary>

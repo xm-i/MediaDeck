@@ -185,6 +185,7 @@ public class TabStateModelTests {
 		original.ActiveRepository.Value = RepositoryType.Album;
 		original.LeftPaneWidth.Value = 350;
 		original.IsRepositoryPaneOpen.Value = false;
+		original.IsFilterPaneOpen.Value = true;
 		original.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		original.IsTagRepositoryGrouped.Value = false;
 		original.ShowViewHistoryDuplicates.Value = true;
@@ -209,6 +210,7 @@ public class TabStateModelTests {
 		restored.ActiveRepository.Value.ShouldBe(RepositoryType.Album);
 		restored.LeftPaneWidth.Value.ShouldBe(350);
 		restored.IsRepositoryPaneOpen.Value.ShouldBeFalse();
+		restored.IsFilterPaneOpen.Value.ShouldBeTrue();
 		restored.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		restored.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 		restored.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
@@ -224,10 +226,10 @@ public class TabStateModelTests {
 	}
 
 	/// <summary>
-	/// 左ペインの上の段だけを閉じた状態がタブごとに保存され、この項目のない前の版のファイルでは、開いているものとして読むことを検証します。
+	/// 左ペインの段ごとの開閉がタブごとに保存され、項目のない前の版のファイルでは、上の段だけを開いているものとして読むことを検証します。
 	/// </summary>
 	[Fact]
-	public void TabStateModel_IsRepositoryPaneOpen_RestoresSavedValueAndDefaultsToOpen() {
+	public void TabStateModel_LeftPaneTiers_RestoreSavedValuesAndDefaultToRepositoryOnly() {
 		var services = new ServiceCollection();
 		services.AddTransient<TabStateModel>();
 		services.AddTransient<SearchStateModel>();
@@ -237,15 +239,28 @@ public class TabStateModelTests {
 		var original = sp.GetRequiredService<TabStateModel>();
 		original.LeftPaneWidth.Value = 350;
 		original.IsRepositoryPaneOpen.Value = false;
+		original.IsSortPaneOpen.Value = true;
+		original.IsGroupPaneOpen.Value = true;
+		original.IsFilterPaneOpen.Value = true;
 		var json = JsonSerializer.SerializeToNode(TabStateModelForJson.CreateJson(original), StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull().AsObject();
 
-		Restore().IsRepositoryPaneOpen.Value.ShouldBeFalse();
+		GetOpenPanes(Restore()).ShouldBe([false, true, true, true]);
 
-		var key = json.Select(x => x.Key).Single(x => x.Equals(nameof(TabStateModel.IsRepositoryPaneOpen), StringComparison.OrdinalIgnoreCase));
-		json.Remove(key).ShouldBeTrue();
+		foreach (var name in new[] {
+			nameof(TabStateModel.IsRepositoryPaneOpen),
+			nameof(TabStateModel.IsSortPaneOpen),
+			nameof(TabStateModel.IsGroupPaneOpen),
+			nameof(TabStateModel.IsFilterPaneOpen)
+		}) {
+			json.Remove(json.Select(x => x.Key).Single(x => x.Equals(name, StringComparison.OrdinalIgnoreCase))).ShouldBeTrue();
+		}
 		var restored = Restore();
-		restored.IsRepositoryPaneOpen.Value.ShouldBeTrue();
+		GetOpenPanes(restored).ShouldBe([true, false, false, false]);
 		restored.LeftPaneWidth.Value.ShouldBe(350);
+
+		static bool[] GetOpenPanes(TabStateModel state) {
+			return [state.IsRepositoryPaneOpen.Value, state.IsSortPaneOpen.Value, state.IsGroupPaneOpen.Value, state.IsFilterPaneOpen.Value];
+		}
 
 		TabStateModel Restore() {
 			return TabStateModelForJson.CreateModel(json.Deserialize(StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull(), sp);

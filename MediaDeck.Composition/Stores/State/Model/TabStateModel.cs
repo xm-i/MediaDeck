@@ -82,6 +82,30 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = new(true);
 
 	/// <summary>
+	/// 左ペインの下の段に、並べ替えを開いているかどうか（<see cref="IsLeftPaneOpen"/> が false の間も、次に表示するときの値を残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsSortPaneOpen {
+		get;
+		set;
+	} = new(false);
+
+	/// <summary>
+	/// 左ペインの下の段に、グループを開いているかどうか（<see cref="IsLeftPaneOpen"/> が false の間も、次に表示するときの値を残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsGroupPaneOpen {
+		get;
+		set;
+	} = new(false);
+
+	/// <summary>
+	/// 左ペインの下の段に、フィルターを開いているかどうか（<see cref="IsLeftPaneOpen"/> が false の間も、次に表示するときの値を残す）
+	/// </summary>
+	public ReactiveProperty<bool> IsFilterPaneOpen {
+		get;
+		set;
+	} = new(false);
+
+	/// <summary>
 	/// 右ペイン（詳細）を表示するかどうか（false のときは隠し、幅は <see cref="RightPaneWidth"/> に残す）
 	/// </summary>
 	public ReactiveProperty<bool> IsRightPaneOpen {
@@ -156,6 +180,9 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.RightPaneWidth.Value = defaultTab.RightPaneWidth.Value;
 		this.IsLeftPaneOpen.Value = defaultTab.IsLeftPaneOpen.Value;
 		this.IsRepositoryPaneOpen.Value = defaultTab.IsRepositoryPaneOpen.Value;
+		this.IsSortPaneOpen.Value = defaultTab.IsSortPaneOpen.Value;
+		this.IsGroupPaneOpen.Value = defaultTab.IsGroupPaneOpen.Value;
+		this.IsFilterPaneOpen.Value = defaultTab.IsFilterPaneOpen.Value;
 		this.IsRightPaneOpen.Value = defaultTab.IsRightPaneOpen.Value;
 		this.RepositoryPaneHeight.Value = defaultTab.RepositoryPaneHeight.Value;
 		this.DetailTagsPaneHeight.Value = defaultTab.DetailTagsPaneHeight.Value;

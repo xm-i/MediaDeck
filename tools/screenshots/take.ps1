@@ -387,7 +387,7 @@ function Clear-SearchCondition {
   Set-FileFocus
 }
 
-# 左端のアイコンを、文言のキーで探して返す。フィルターは検索欄のそばのボタンも同じ名前だが、先に見つかるのは左端のアイコン
+# 左端のアイコンを、文言のキーで探して返す。フィルターは検索バーのボタンも同じ名前だが、先に見つかるのは左端のアイコン
 function Get-LeftPaneIcon([string]$Key) {
   Get-Element $texts[$Key] -Root $main -Type $types::Button
 }
@@ -581,15 +581,15 @@ foreach ($theme in $Themes) {
       Invoke-Click (Get-LeftPaneIcon 'Repository_Tab_Folder')
       $null = Wait-For '上の段が閉じること' { -not (Find-Element $texts['FolderRepository_IncludeSubDirectories.Content'] -Root $main) }
       Save-Picture 'main-left-pane-conditions' $main
-      # 左ペイン全体を隠すと、並べ替え・グループ・フィルターは検索欄のそばのボタンに戻る
+      # 左ペイン全体を隠しても、検索バーのボタンは残る
       [System.Windows.Forms.SendKeys]::SendWait('^b')
-      $null = Get-Element $texts['Sort_CompactLabel.Text'] -Root $main
+      $null = Wait-For '左ペインが隠れること' { -not (Find-Element $texts['Filter_EmptyMessage.Text'] -Root $main) }
       Save-Picture 'main-left-pane-conditions-hidden' $main
       [System.Windows.Forms.SendKeys]::SendWait('^b')
       $null = Get-Element $texts['Filter_EmptyMessage.Text'] -Root $main
       Invoke-Click (Get-LeftPaneIcon 'Repository_Tab_Folder')
     } finally {
-      # 下の段に出すものはすべてのタブで共通のため、あとの画面のために、元の場所へ戻す
+      # あとの画面のために、下の段を閉じる
       foreach ($key in 'Sort_Header.Text', 'Group_Header.Text', 'Filter_Header.Text') {
         $pattern = (Get-LeftPaneIcon $key).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
         if ($pattern.Current.ToggleState -eq 'On') { $pattern.Toggle() }

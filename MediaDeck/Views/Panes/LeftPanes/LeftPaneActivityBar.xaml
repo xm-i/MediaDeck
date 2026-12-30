@@ -109,10 +109,18 @@
 							IsChecked="{x:Bind IsOpen.Value, Mode=OneWay}"
 							Command="{x:Bind ToggleCommand}"
 							AutomationProperties.Name="{x:Bind Name}"
+							AutomationProperties.ItemStatus="{x:Bind local:LeftPaneActivityBar.ToStatus(ActiveCount.Value), Mode=OneWay}"
 							ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}"
 							ToolTipService.Placement="Right" >
-							<FontIcon Glyph="{x:Bind IconGlyph}"
-								FontSize="{StaticResource IconSizeMedium}" />
+							<Grid Width="40" Height="40" >
+								<FontIcon Glyph="{x:Bind IconGlyph}"
+									FontSize="{StaticResource IconSizeMedium}" />
+								<InfoBadge Margin="0,2,2,0"
+									HorizontalAlignment="Right"
+									VerticalAlignment="Top"
+									Value="{x:Bind ActiveCount.Value, Mode=OneWay}"
+									Visibility="{x:Bind local:LeftPaneActivityBar.ToBadgeVisibility(ActiveCount.Value), Mode=OneWay}" />
+							</Grid>
 						</ToggleButton>
 					</StackPanel>
 				</DataTemplate>

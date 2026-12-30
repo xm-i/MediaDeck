@@ -35,13 +35,4 @@ public sealed record LeftPaneLayout(bool IsRepositoryOpen, bool IsSortOpen, bool
 			return this.IsRepositoryOpen && this.IsFilterOpen;
 		}
 	}
-
-	/// <summary>
-	/// 検索欄のそばのツールバーに、並べ替え・グループ・フィルターのどれかを出すかどうかを取得します。
-	/// </summary>
-	public bool HasToolbarItems {
-		get {
-			return !(this.IsSortOpen && this.IsGroupOpen && this.IsFilterOpen);
-		}
-	}
 }

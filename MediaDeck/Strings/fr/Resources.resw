@@ -646,14 +646,11 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Volet gauche</value>
   </data>
-  <data name="LeftPane_CloseRepositoryToolTipFormat" xml:space="preserve">
+  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
     <value>Fermer « {0} » (Ctrl+B masque tout le volet gauche)</value>
   </data>
   <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
     <value>Afficher « {0} » dans le volet gauche</value>
-  </data>
-  <data name="LeftPane_CloseConditionToolTipFormat" xml:space="preserve">
-    <value>Replacer « {0} » dans un bouton près de la zone de recherche</value>
   </data>
   <data name="Repository_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Gestion des dossiers</value>
@@ -4148,29 +4145,20 @@ Switch display language.</value>
   <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
     <value>Menu</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionHeader.Text" xml:space="preserve">
-    <value>Barre d’outils</value>
+  <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
+    <value>Barre de recherche</value>
   </data>
-  <data name="UiConfigPage_ToolbarSectionDescription.Text" xml:space="preserve">
-    <value>Les éléments activés apparaissent dans la barre d’outils au-dessus des résultats ; les éléments désactivés apparaissent dans le volet gauche. Vous pouvez aussi les basculer avec les icônes du bord gauche.</value>
+  <data name="UiConfigPage_SearchBarSectionDescription.Text" xml:space="preserve">
+    <value>Choisissez les boutons affichés à côté de la zone de recherche. Ils apparaissent même si l’élément est ouvert dans le volet gauche. Ouvrez les éléments désactivés avec les icônes du bord gauche.</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarLabel.Text" xml:space="preserve">
-    <value>Afficher le tri dans la barre d’outils</value>
+  <data name="UiConfigPage_ShowSortInSearchBarLabel.Text" xml:space="preserve">
+    <value>Afficher le tri dans la barre de recherche</value>
   </data>
-  <data name="UiConfigPage_ShowSortInToolbarDescription.Text" xml:space="preserve">
-    <value>Si cette option est désactivée, il apparaît dans le volet gauche.</value>
+  <data name="UiConfigPage_ShowGroupInSearchBarLabel.Text" xml:space="preserve">
+    <value>Afficher le regroupement dans la barre de recherche</value>
   </data>
-  <data name="UiConfigPage_ShowGroupInToolbarLabel.Text" xml:space="preserve">
-    <value>Afficher le regroupement dans la barre d’outils</value>
-  </data>
-  <data name="UiConfigPage_ShowGroupInToolbarDescription.Text" xml:space="preserve">
-    <value>Si cette option est désactivée, il apparaît dans le volet gauche.</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarLabel.Text" xml:space="preserve">
-    <value>Afficher les filtres dans la barre d’outils</value>
-  </data>
-  <data name="UiConfigPage_ShowFilterInToolbarDescription.Text" xml:space="preserve">
-    <value>Si cette option est désactivée, ils apparaissent dans le volet gauche. Dans la barre d’outils, ouvrez la liste à partir du bouton ; les filtres actifs sont affichés sous forme de puces.</value>
+  <data name="UiConfigPage_ShowFilterInSearchBarLabel.Text" xml:space="preserve">
+    <value>Afficher les filtres dans la barre de recherche</value>
   </data>
   <data name="UiConfigPage_ViewerSectionHeader.Text" xml:space="preserve">
     <value>Affichages</value>
