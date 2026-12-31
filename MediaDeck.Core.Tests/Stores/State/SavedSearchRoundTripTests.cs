@@ -92,7 +92,7 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 				Longitude = 135,
 				IsAcquired = true,
 				Addresses = [
-					new PositionAddress { Type = "country", Name = "Japan", SequenceNumber = 2 },
+					new PositionAddress { Type = "country", Name = "Japan", SequenceNumber = 0 },
 					new PositionAddress { Type = "city", Name = "Kyoto", SequenceNumber = 1 },
 				],
 			},

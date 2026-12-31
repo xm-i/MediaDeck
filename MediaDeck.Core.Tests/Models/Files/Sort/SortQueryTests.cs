@@ -197,7 +197,7 @@ public sealed class SortQueryTests : IDisposable {
 					x.UsageCount = value;
 					break;
 				case SortItemKey.Location:
-					x.Position = new Position { Latitude = value, Longitude = 0, Addresses = [], NameDetails = [], MediaItems = [] };
+					x.Position = new Position { Latitude = value, Longitude = 0, Addresses = [], MediaItems = [] };
 					break;
 				case SortItemKey.Resolution:
 					(x.Width, x.Height) = (10, value);

@@ -333,8 +333,8 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	/// </summary>
 	[Fact]
 	public async Task Address_MatchesWholeHierarchy() {
-		var tokyoFuchu = CreatePosition(1, "Fuchu, Tokyo", acquired: true, ("city", "Fuchu"), ("state", "Tokyo"));
-		var hiroshimaFuchu = CreatePosition(2, "Fuchu, Hiroshima", acquired: true, ("city", "Fuchu"), ("state", "Hiroshima"));
+		var tokyoFuchu = CreatePosition(1, "Fuchu, Tokyo", acquired: true, ("state", "Tokyo"), ("city", "Fuchu"));
+		var hiroshimaFuchu = CreatePosition(2, "Fuchu, Hiroshima", acquired: true, ("state", "Hiroshima"), ("city", "Fuchu"));
 		await TestMediaItems.SeedAsync(this._dbFactory,
 			TestMediaItems.Create(1, configure: x => x.Position = tokyoFuchu),
 			TestMediaItems.Create(2, configure: x => x.Position = hiroshimaFuchu),
@@ -346,6 +346,28 @@ public sealed class SearchConditionQueryTests : IDisposable {
 		(await this.SearchAsync(new AddressSearchCondition { Address = tokyo })).ShouldBe([1]);
 		(await this.SearchAsync(new AddressSearchCondition { Address = fuchuInTokyo })).ShouldBe([1]);
 		(await this.SearchAsync(new AddressSearchCondition { Address = fuchuInTokyo, IsExcluded = true })).ShouldBe([2, 3]);
+	}
+
+	/// <summary>
+	/// 同一座標に同じ種別（<c>locality</c> 等）の住所が複数階層ある場合でも、階層ごとに正しく検索できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Address_MatchesHierarchyWithDuplicateTypes() {
+		var manhattan = CreatePosition(1, "New York, Manhattan", acquired: true, ("country", "United States"), ("locality", "Manhattan"), ("locality", "New York"));
+		var brooklyn = CreatePosition(2, "New York, Brooklyn", acquired: true, ("country", "United States"), ("locality", "Brooklyn"), ("locality", "New York"));
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, configure: x => x.Position = manhattan),
+			TestMediaItems.Create(2, configure: x => x.Position = brooklyn),
+			TestMediaItems.Create(3));
+		var root = new Address([manhattan, brooklyn]);
+		var us = root.Children.Single();
+		var manhattanNode = us.Children.Single(x => x.Name == "Manhattan");
+		var newYorkInManhattan = manhattanNode.Children.Single();
+		var brooklynNode = us.Children.Single(x => x.Name == "Brooklyn");
+
+		(await this.SearchAsync(new AddressSearchCondition { Address = manhattanNode })).ShouldBe([1]);
+		(await this.SearchAsync(new AddressSearchCondition { Address = newYorkInManhattan })).ShouldBe([1]);
+		(await this.SearchAsync(new AddressSearchCondition { Address = brooklynNode })).ShouldBe([2]);
 	}
 
 	/// <summary>
@@ -442,7 +464,7 @@ public sealed class SearchConditionQueryTests : IDisposable {
 	/// <param name="coordinate">緯度・経度に使う値</param>
 	/// <param name="displayName">場所の表示名</param>
 	/// <param name="acquired">住所を取得済みかどうか</param>
-	/// <param name="addresses">住所の要素（狭い範囲から順に並べる）</param>
+	/// <param name="addresses">住所の要素（広域から順に並べる）</param>
 	/// <returns>場所のレコード</returns>
 	private static Position CreatePosition(double coordinate, string? displayName, bool acquired = false, params (string Type, string Name)[] addresses) {
 		return new Position {
@@ -451,7 +473,6 @@ public sealed class SearchConditionQueryTests : IDisposable {
 			DisplayName = displayName,
 			IsAcquired = acquired,
 			Addresses = [.. addresses.Select((x, i) => new PositionAddress { Type = x.Type, Name = x.Name, SequenceNumber = i })],
-			NameDetails = [],
 			MediaItems = [],
 		};
 	}

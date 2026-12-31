@@ -121,14 +121,6 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 	} = null!;
 
 	/// <summary>
-	/// 位置情報(別名)テーブル
-	/// </summary>
-	public DbSet<PositionNameDetail> PositionNameDetails {
-		get;
-		set;
-	} = null!;
-
-	/// <summary>
 	/// タグテーブル
 	/// </summary>
 	public DbSet<Tag> Tags {
@@ -229,8 +221,7 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<ArchiveFile>().HasKey(a => a.MediaItemId);
 		modelBuilder.Entity<FolderGroupFile>().HasKey(f => f.MediaItemId);
 		modelBuilder.Entity<Position>().HasKey(p => new { p.Latitude, p.Longitude });
-		modelBuilder.Entity<PositionAddress>().HasKey(pa => new { pa.Latitude, pa.Longitude, pa.Type });
-		modelBuilder.Entity<PositionNameDetail>().HasKey(pnd => new { pnd.Latitude, pnd.Longitude, pnd.Desc });
+		modelBuilder.Entity<PositionAddress>().HasKey(pa => new { pa.Latitude, pa.Longitude, pa.SequenceNumber });
 		modelBuilder.Entity<MediaItemTag>().HasKey(mft => new { mft.MediaItemId, mft.TagId });
 		modelBuilder.Entity<Tag>().HasKey(t => t.TagId);
 		modelBuilder.Entity<TagAlias>().HasKey(ta => new { ta.TagId, ta.TagAliasId });
@@ -325,12 +316,6 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 		modelBuilder.Entity<PositionAddress>()
 			.HasOne(pa => pa.Position)
 			.WithMany(p => p.Addresses)
-			.HasForeignKey(p => new { p.Latitude, p.Longitude })
-			.OnDelete(DeleteBehavior.Cascade);
-
-		modelBuilder.Entity<PositionNameDetail>()
-			.HasOne(pnd => pnd.Position)
-			.WithMany(p => p.NameDetails)
 			.HasForeignKey(p => new { p.Latitude, p.Longitude })
 			.OnDelete(DeleteBehavior.Cascade);
 
