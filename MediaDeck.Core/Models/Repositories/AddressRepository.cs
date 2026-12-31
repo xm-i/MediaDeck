@@ -247,6 +247,7 @@ public class AddressRepository : RepositoryBase {
 				return;
 			}
 
+			this._expansionTracker.Untrack();
 			currentRoot.MergeFrom(newRoot);
 			this._expansionTracker.Apply(currentRoot);
 			this._expansionTracker.Track(currentRoot);

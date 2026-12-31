@@ -224,7 +224,10 @@ public sealed class AddressObject : IExpandableTreeNode {
 				continue;
 			}
 			if (index >= 0) {
-				this.ChildAddresses.Move(index, i);
+				// WinUI 3 の TreeViewNode は NotifyCollectionChangedAction.Move を無視するため、
+				// RemoveAt + Insert で並び替えを通知する
+				this.ChildAddresses.RemoveAt(index);
+				this.ChildAddresses.Insert(i, target);
 			} else {
 				this.ChildAddresses.Insert(i, target);
 			}
