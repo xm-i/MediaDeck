@@ -36,48 +36,6 @@ public class Position {
 	}
 
 	/// <summary>
-	/// 別名リスト
-	/// </summary>
-	public virtual ICollection<PositionNameDetail> NameDetails {
-		get {
-			return field ?? throw new InvalidOperationException();
-		}
-		set;
-	}
-
-	/// <summary>
-	/// 地形を囲う矩形の座標 (左)
-	/// </summary>
-	public double BoundingBoxLeft {
-		get;
-		set;
-	}
-
-	/// <summary>
-	/// 地形を囲う矩形の座標 (右)
-	/// </summary>
-	public double BoundingBoxRight {
-		get;
-		set;
-	}
-
-	/// <summary>
-	/// 地形を囲う矩形の座標 (上)
-	/// </summary>
-	public double BoundingBoxTop {
-		get;
-		set;
-	}
-
-	/// <summary>
-	/// 地形を囲う矩形の座標 (下)
-	/// </summary>
-	public double BoundingBoxBottom {
-		get;
-		set;
-	}
-
-	/// <summary>
 	/// データ取得済みか否か
 	/// </summary>
 	public bool IsAcquired {

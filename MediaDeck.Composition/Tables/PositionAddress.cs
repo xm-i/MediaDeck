@@ -18,6 +18,14 @@ public class PositionAddress {
 	}
 
 	/// <summary>
+	/// 階層の順番（0 始まりの昇順。0 が国などの最上位、大きいほど詳細な階層）
+	/// </summary>
+	public int SequenceNumber {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 場所の種類
 	/// </summary>
 	public string Type {
@@ -34,14 +42,6 @@ public class PositionAddress {
 		get {
 			return field ?? throw new InvalidOperationException();
 		}
-		set;
-	}
-
-	/// <summary>
-	/// 順番
-	/// </summary>
-	public int SequenceNumber {
-		get;
 		set;
 	}
 

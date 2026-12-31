@@ -65,7 +65,10 @@ public class Address {
 		get;
 	}
 
-	private static readonly string[] sourceArray = ["postcode", "country_code"];
+	private static readonly HashSet<string> IgnoredTypes = new(StringComparer.OrdinalIgnoreCase) {
+		"postcode",
+		"country_code"
+	};
 
 	/// <summary>
 	/// 件数や子要素を持たない住所を作成します。保存した検索条件から住所を復元するときに使います。
@@ -78,7 +81,23 @@ public class Address {
 	/// コンストラクタ
 	/// </summary>
 	/// <param name="positions">この場所に含まれるPositionテーブルのデータ</param>
-	public Address(IEnumerable<Position> positions) : this(null, null, null, positions) { }
+	public Address(IEnumerable<Position> positions) : this(null, null, null, BuildEntries(positions), 0) { }
+
+	/// <summary>
+	/// 各座標の住所を除外種別除去・<see cref="PositionAddress.SequenceNumber"/> 昇順に整えた配列を作成します。
+	/// </summary>
+	/// <param name="positions">座標の一覧。</param>
+	/// <returns>座標と整列済み住所配列の組。</returns>
+	private static (Position Position, PositionAddress[] OrderedAddresses)[] BuildEntries(IEnumerable<Position> positions) {
+		return positions
+			.Select(p => (
+				Position: p,
+				OrderedAddresses: p.Addresses
+					.Where(pa => !IgnoredTypes.Contains(pa.Type))
+					.OrderBy(pa => pa.SequenceNumber)
+					.ToArray()))
+			.ToArray();
+	}
 
 	/// <summary>
 	/// コンストラクタ子要素作成用
@@ -86,37 +105,44 @@ public class Address {
 	/// <param name="parent">親要素</param>
 	/// <param name="type">場所の種類</param>
 	/// <param name="name">場所の名前</param>
-	/// <param name="positions">この場所に含まれるPositionテーブルのデータ</param>
-	private Address(Address? parent, string? type, string? name, IEnumerable<Position> positions) {
-		var positionsArray = positions.ToArray();
+	/// <param name="entries">この場所に含まれる座標と整列済み住所配列の組</param>
+	/// <param name="depth">現在の階層の深さ（0 が最上位）</param>
+	private Address(
+		Address? parent,
+		string? type,
+		string? name,
+		(Position Position, PositionAddress[] OrderedAddresses)[] entries,
+		int depth) {
 		this.Parent = parent;
 		this.Name = name;
-		this.Count = positionsArray.Length;
+		this.Count = entries.Length;
 		this.Type = type;
-		var children = positionsArray
-			.Where(x => x.Addresses.Count != 0)
-			.GroupBy(x => {
-				IEnumerable<PositionAddress> q = x.Addresses.OrderByDescending(a => a.SequenceNumber);
 
-				// type指定がある場合はその次の場所からはじめる
-				if (type != null) {
-					q = q.SkipWhile(pa => pa.Type != type)
-						.Skip(1);
-				}
-				var pos = q
-					.FirstOrDefault(pa => !sourceArray.Contains(pa.Type));
-				return (pos?.Type, pos?.Name);
-			})
-			.Where(x => x.Key.Type != null)
-			.Select(x => new Address(this, x.Key.Type, x.Key.Name, [.. x]));
+		// SequenceNumber 昇順（0 = 最上位）で階層位置ごとに辿ることで、同一座標内に同じ Type が複数あっても欠落や無限再帰を防ぐ
+		var children = entries
+			.Where(x => x.OrderedAddresses.Length > depth)
+			.GroupBy(x => (x.OrderedAddresses[depth].Type, x.OrderedAddresses[depth].Name))
+			.Select(x => new Address(this, x.Key.Type, x.Key.Name, [.. x], depth + 1))
+			.ToList();
 
-		if (positionsArray.Any(x => x.Addresses.Count == 0 && !x.IsAcquired)) {
-			children = children.Union([new Address(this, true, false, null, positionsArray.Where(x => x.Addresses.Count == 0 && !x.IsAcquired).ToArray())]);
+		if (depth == 0) {
+			var notAcquiredPositions = entries
+				.Where(x => x.Position.Addresses.Count == 0 && !x.Position.IsAcquired)
+				.Select(x => x.Position)
+				.ToArray();
+			if (notAcquiredPositions.Length > 0) {
+				children.Add(new Address(this, true, false, null, notAcquiredPositions));
+			}
+			var unavailablePositions = entries
+				.Where(x => x.Position.Addresses.Count == 0 && x.Position.IsAcquired)
+				.Select(x => x.Position)
+				.ToArray();
+			if (unavailablePositions.Length > 0) {
+				children.Add(new Address(this, false, true, null, unavailablePositions));
+			}
 		}
-		if (positionsArray.Any(x => x.Addresses.Count == 0 && x.IsAcquired)) {
-			children = children.Union([new Address(this, false, true, null, positionsArray.Where(x => x.Addresses.Count == 0 && x.IsAcquired).ToArray())]);
-		}
-		this.Children = children.ToArray();
+
+		this.Children = [.. children];
 	}
 
 	/// <summary>

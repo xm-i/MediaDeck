@@ -113,7 +113,7 @@ public class WordSearchConditionTests {
 			DirectoryPath = Path.GetDirectoryName(filePath) ?? string.Empty,
 			Description = string.Empty,
 			IsUnderFolderGroup = false,
-			Position = positionName is null ? null : new Position { Latitude = id, Longitude = id, DisplayName = positionName, Addresses = [], NameDetails = [], MediaItems = [] },
+			Position = positionName is null ? null : new Position { Latitude = id, Longitude = id, DisplayName = positionName, Addresses = [], MediaItems = [] },
 		};
 	}
 }

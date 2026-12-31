@@ -217,6 +217,6 @@ public sealed class FilterQueryTests : IDisposable {
 	}
 
 	private static Position CreatePosition(double coordinate, string? displayName) {
-		return new Position { Latitude = coordinate, Longitude = coordinate, DisplayName = displayName, Addresses = [], NameDetails = [], MediaItems = [] };
+		return new Position { Latitude = coordinate, Longitude = coordinate, DisplayName = displayName, Addresses = [], MediaItems = [] };
 	}
 }

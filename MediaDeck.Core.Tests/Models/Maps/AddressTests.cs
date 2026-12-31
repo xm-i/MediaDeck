@@ -66,6 +66,78 @@ public class AddressTests {
 	}
 
 	/// <summary>
+	/// 住所要素が <see cref="PositionAddress.SequenceNumber"/> 昇順（0 が最上位）で階層化され、
+	/// 除外種別（postcode / country_code）がスキップされることを検証します。
+	/// </summary>
+	[Fact]
+	public void Constructor_OrdersAddressesAscendingBySequenceNumber() {
+		var position = new Position {
+			Latitude = 35.68,
+			Longitude = 139.76,
+			IsAcquired = true,
+			Addresses = [
+				new PositionAddress { SequenceNumber = 2, Type = "locality", Name = "千代田区" },
+				new PositionAddress { SequenceNumber = 0, Type = "country", Name = "日本" },
+				new PositionAddress { SequenceNumber = 3, Type = "postcode", Name = "100-0005" },
+				new PositionAddress { SequenceNumber = 1, Type = "region", Name = "東京都" },
+			],
+			MediaItems = []
+		};
+
+		var root = new Address([position]);
+
+		var country = root.Children.ShouldHaveSingleItem();
+		country.Type.ShouldBe("country");
+		country.Name.ShouldBe("日本");
+
+		var region = country.Children.ShouldHaveSingleItem();
+		region.Type.ShouldBe("region");
+		region.Name.ShouldBe("東京都");
+		region.Parent.ShouldBe(country);
+
+		var locality = region.Children.ShouldHaveSingleItem();
+		locality.Type.ShouldBe("locality");
+		locality.Name.ShouldBe("千代田区");
+		locality.Parent.ShouldBe(region);
+		locality.Children.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 同一座標に同じ <see cref="PositionAddress.Type"/> が複数階層あっても欠落せずツリー構築されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Constructor_AllowsDuplicateAddressTypesInHierarchy() {
+		var position = new Position {
+			Latitude = 40.758,
+			Longitude = -73.9855,
+			IsAcquired = true,
+			Addresses = [
+				new PositionAddress { SequenceNumber = 0, Type = "country", Name = "United States" },
+				new PositionAddress { SequenceNumber = 1, Type = "locality", Name = "Manhattan" },
+				new PositionAddress { SequenceNumber = 2, Type = "locality", Name = "New York" },
+			],
+			MediaItems = []
+		};
+
+		var root = new Address([position]);
+
+		var country = root.Children.ShouldHaveSingleItem();
+		country.Type.ShouldBe("country");
+		country.Name.ShouldBe("United States");
+
+		var firstLocality = country.Children.ShouldHaveSingleItem();
+		firstLocality.Type.ShouldBe("locality");
+		firstLocality.Name.ShouldBe("Manhattan");
+		firstLocality.Parent.ShouldBe(country);
+
+		var secondLocality = firstLocality.Children.ShouldHaveSingleItem();
+		secondLocality.Type.ShouldBe("locality");
+		secondLocality.Name.ShouldBe("New York");
+		secondLocality.Parent.ShouldBe(firstLocality);
+		secondLocality.Children.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 住所のない座標のデータを作ります。
 	/// </summary>
 	/// <param name="latitude">緯度</param>
@@ -73,6 +145,6 @@ public class AddressTests {
 	/// <param name="isAcquired">住所の取得を試みたかどうか</param>
 	/// <returns>座標のデータ</returns>
 	private static Position CreatePosition(double latitude, double longitude, bool isAcquired) {
-		return new Position { Latitude = latitude, Longitude = longitude, IsAcquired = isAcquired, Addresses = [], NameDetails = [], MediaItems = [] };
+		return new Position { Latitude = latitude, Longitude = longitude, IsAcquired = isAcquired, Addresses = [], MediaItems = [] };
 	}
 }
