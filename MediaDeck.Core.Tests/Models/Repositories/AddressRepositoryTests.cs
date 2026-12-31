@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
@@ -218,7 +219,7 @@ public sealed class AddressRepositoryTests : IDisposable {
 			await db.SaveChangesAsync();
 		}
 
-		using var sut = CreateSut(dbFactory, out _, out _);
+		using var sut = CreateSut(dbFactory, out _, out var tabState);
 		await sut.Load();
 
 		sut.SortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
@@ -231,6 +232,16 @@ public sealed class AddressRepositoryTests : IDisposable {
 		alpha.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["NorthWard", "SouthWard"]);
 		root.ChildAddresses.Select(x => x.NodePath).ShouldBe(["country:CountryA", AddressObject.UnacquiredNodePath]);
 
+		// WinUI 3 の TreeViewNode は Move 通知を無視するため、Remove / Add が使われることと、
+		// Remove 中にコンテナー解放を模擬した IsExpanded = false が起きても展開状態が維持されることを検証する
+		var observedActions = new List<NotifyCollectionChangedAction>();
+		country.ChildAddresses.CollectionChanged += (_, e) => {
+			observedActions.Add(e.Action);
+			if (e.Action == NotifyCollectionChangedAction.Remove && e.OldItems?.Contains(alpha) == true) {
+				alpha.IsExpanded = false;
+			}
+		};
+
 		// 展開状態とノードインスタンスの維持を確認しながら件数順へ切り替え
 		country.IsExpanded = true;
 		alpha.IsExpanded = true;
@@ -239,6 +250,8 @@ public sealed class AddressRepositoryTests : IDisposable {
 		sut.RootAddress.Value.ChildAddresses[0].ShouldBeSameAs(country);
 		country.IsExpanded.ShouldBeTrue();
 		alpha.IsExpanded.ShouldBeTrue();
+		tabState.ExpandedAddressPaths.ShouldContain("country:CountryA");
+		tabState.ExpandedAddressPaths.ShouldContain("country:CountryA/region:Alpha");
 		// 件数順: Bravo (4) = Alpha (4) -> 同数は北から順 (Alpha 35.0 > Bravo 33.0)、次に Charlie (2)、Delta (1)
 		country.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["Alpha", "Bravo", "Charlie", "Delta"]);
 		alpha.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["NorthWard", "SouthWard"]);
@@ -253,6 +266,10 @@ public sealed class AddressRepositoryTests : IDisposable {
 		country.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["Alpha", "Bravo", "Charlie", "Delta"]);
 		alpha.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["NorthWard", "SouthWard"]);
 		root.ChildAddresses.Select(x => x.NodePath).ShouldBe(["country:CountryA", AddressObject.UnacquiredNodePath]);
+
+		observedActions.ShouldNotContain(NotifyCollectionChangedAction.Move);
+		observedActions.ShouldContain(NotifyCollectionChangedAction.Remove);
+		observedActions.ShouldContain(NotifyCollectionChangedAction.Add);
 	}
 
 	/// <summary>

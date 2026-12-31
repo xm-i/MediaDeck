@@ -24,6 +24,17 @@ public sealed class TreeExpansionTracker(ObservableList<string> expandedPaths, S
 	}
 
 	/// <summary>
+	/// 追跡中ノードのイベント購読をすべて解除します。
+	/// ツリーの差分更新（要素の一時的な削除・再挿入）中に、一時的な展開状態変化が保存済みパスへ反映されるのを防ぐために使用します。
+	/// </summary>
+	public void Untrack() {
+		foreach (var node in this._trackedNodes) {
+			node.PropertyChanged -= this.OnNodePropertyChanged;
+		}
+		this._trackedNodes.Clear();
+	}
+
+	/// <summary>
 	/// 指定したツリーの展開状態の追跡を開始します。それまで追跡していたノードの追跡は終了します。
 	/// ツリーを差分更新した後も、追加・削除されたノードを反映するため呼び出します。
 	/// 追跡開始時に、ツリーに存在しないパスを一覧から取り除き、ツリーの展開状態と一覧を一致させます。
@@ -31,10 +42,7 @@ public sealed class TreeExpansionTracker(ObservableList<string> expandedPaths, S
 	/// <param name="root">追跡するツリーのルート。</param>
 	public void Track(IExpandableTreeNode root) {
 		// ツリーから外れたノードが変化しても、一覧に反映しない
-		foreach (var node in this._trackedNodes) {
-			node.PropertyChanged -= this.OnNodePropertyChanged;
-		}
-		this._trackedNodes.Clear();
+		this.Untrack();
 
 		var nodes = EnumerateDescendants(root).ToArray();
 		var current = nodes.Where(x => x.IsExpanded).Select(x => x.NodePath).Order(StringComparer.Ordinal).ToArray();
