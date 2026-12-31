@@ -63,6 +63,12 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 		this.HasRangeError = this.RangeError.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.ShowsChoices = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.UsageText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.InputMediaTypes = [
+			.. CustomPropertyInputMediaTypeHelper.SelectableTypes.Select(x => new CustomPropertyInputMediaTypeViewModel(
+				x,
+				stringProvider.GetString($"Group_MediaType_{x}"),
+				definition.AlwaysShowsInput([x])).AddTo(this.CompositeDisposable)),
+		];
 		this.Choices = this._choices.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		Disposable.Create(this.DisposeChoices).AddTo(this.CompositeDisposable);
 
@@ -90,6 +96,12 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 			.Where(x => x != this._definition.IsArray)
 			.Subscribe(x => this._operations.OnNext(() => this.SaveIsArrayAsync(x)))
 			.AddTo(this.CompositeDisposable);
+		foreach (var item in this.InputMediaTypes) {
+			item.IsSelected
+				.Where(x => x != this._definition.AlwaysShowsInput([item.MediaType]))
+				.Subscribe(x => this._operations.OnNext(() => this._manager.SetInputMediaTypeAsync(this.Id, item.MediaType, x)))
+				.AddTo(this.CompositeDisposable);
+		}
 		this.MinText.Skip(1)
 			.Merge(this.MaxText.Skip(1))
 			.Where(_ => !this._isShowingSavedValues)
@@ -220,6 +232,13 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 	/// 保存できない範囲が入力されているかどうかを取得します。
 	/// </summary>
 	public BindableReactiveProperty<bool> HasRangeError {
+		get;
+	}
+
+	/// <summary>
+	/// 値がなくても入力欄を表示するメディアの種類を取得します。
+	/// </summary>
+	public IReadOnlyList<CustomPropertyInputMediaTypeViewModel> InputMediaTypes {
 		get;
 	}
 
@@ -502,11 +521,14 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 値の種類、複数の値を入れられるか、範囲の表示を、保存されている設定に合わせます。
+	/// 値の種類、複数の値を入れられるか、入力欄をいつも表示する種類、範囲の表示を、保存されている設定に合わせます。
 	/// </summary>
 	private void ShowSavedValues() {
 		this.SelectedType.Value = this.TypeOptions.First(x => x.ValueType == this._definition.ValueType);
 		this.IsArray.Value = this._definition.IsArray;
+		foreach (var item in this.InputMediaTypes) {
+			item.IsSelected.Value = this._definition.AlwaysShowsInput([item.MediaType]);
+		}
 		// 保存できない範囲を入力している間は、直せるように入力を残す
 		if (!this.HasRangeError.Value) {
 			this._isShowingSavedValues = true;

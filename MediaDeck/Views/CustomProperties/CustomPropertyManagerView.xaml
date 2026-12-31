@@ -388,6 +388,32 @@
 									Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 							</StackPanel>
 
+							<!-- 値がなくても入力欄を表示するメディアの種類。長さの決まっていない選択肢の一覧より上に置く -->
+							<StackPanel Spacing="4" >
+								<TextBlock x:Uid="CustomPropertyManager_InputMediaTypesLabel"
+									FontWeight="SemiBold" />
+								<TextBlock x:Uid="CustomPropertyManager_InputMediaTypesHint"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextWrapping="Wrap" />
+								<ItemsControl IsTabStop="False"
+									ItemsSource="{x:Bind ViewModel.CurrentItem.Value.InputMediaTypes, Mode=OneWay}" >
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<toolkit:WrapPanel Orientation="Horizontal"
+												HorizontalSpacing="16" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="vm:CustomPropertyInputMediaTypeViewModel" >
+											<CheckBox Content="{x:Bind DisplayName}"
+												MinWidth="0"
+												IsChecked="{x:Bind IsSelected.Value, Mode=TwoWay}" />
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</StackPanel>
+
 							<!-- 選択肢 -->
 							<StackPanel Spacing="8"
 								Visibility="{x:Bind ViewModel.CurrentItem.Value.ShowsChoices.Value, Mode=OneWay, FallbackValue=Collapsed}" >

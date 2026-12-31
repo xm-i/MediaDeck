@@ -5631,6 +5631,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>Всегда показывать поле ввода</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>Для файлов отмеченных типов поле ввода показывается в области сведений, даже если значения нет. Если выбрано несколько файлов, оно показывается, только когда все они отмеченных типов.</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>Варианты</value>
   </data>

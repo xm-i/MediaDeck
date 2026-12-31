@@ -5217,6 +5217,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>一律顯示輸入方塊</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>對於勾選類型的檔案，即使沒有值，也會在詳細資料窗格中顯示輸入方塊。選取多個檔案時，只有所有檔案都屬於勾選的類型才會顯示。</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>選項</value>
   </data>

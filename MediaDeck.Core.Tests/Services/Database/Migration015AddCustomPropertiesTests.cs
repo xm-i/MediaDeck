@@ -39,6 +39,8 @@ public sealed class Migration015AddCustomPropertiesTests : IDisposable {
 	public async Task ApplyAsync_MatchesEnsureCreated_AndKeepsExistingRows() {
 		await using var db = new MediaDeckDbContext(this._options);
 		await db.Database.EnsureCreatedAsync();
+		// バージョン 17 で足した列を除いて、バージョン 15 の定義に戻す
+		await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "CustomProperties" DROP COLUMN "InputMediaTypes";""");
 		var expectedSql = await this.ReadSqlAsync();
 		// 3 つのテーブルと 4 つのインデックス
 		expectedSql.Length.ShouldBe(7);
@@ -50,6 +52,7 @@ public sealed class Migration015AddCustomPropertiesTests : IDisposable {
 
 		(await this.ReadSqlAsync()).ShouldBe(expectedSql);
 		(await db.MediaItems.CountAsync()).ShouldBe(1);
+		await new Migration017AddCustomPropertyInputMediaTypes().ApplyAsync(db);
 		var property = new CustomProperty {
 			PropertyName = "用途",
 			ValueType = CustomPropertyValueType.Choice,
@@ -103,7 +106,7 @@ public sealed class Migration015AddCustomPropertiesTests : IDisposable {
 		await using var reader = await cmd.ExecuteReaderAsync();
 		var values = new List<string>();
 		while (await reader.ReadAsync()) {
-			values.Add(string.Join(' ', reader.GetString(0).Replace("IF NOT EXISTS ", string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+			values.Add(string.Join(' ', reader.GetString(0).Replace("IF NOT EXISTS ", string.Empty).Replace(")", " )").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
 		}
 		return [.. values];
 	}

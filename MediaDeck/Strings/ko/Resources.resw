@@ -5217,6 +5217,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>~</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>입력란 항상 표시</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>체크한 유형의 파일은 값이 없어도 세부 정보 창에 입력란을 표시합니다. 파일을 여러 개 선택하면 모두 체크한 유형일 때만 표시합니다.</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>선택 항목</value>
   </data>

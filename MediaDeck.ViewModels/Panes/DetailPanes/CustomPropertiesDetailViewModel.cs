@@ -7,7 +7,7 @@ using MediaDeck.Core.Models.CustomProperties;
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
 
 /// <summary>
-/// 詳細ペインの、カスタムプロパティの欄の ViewModel。値の入っているプロパティだけを並べ、ほかのプロパティは追加してから入力します。
+/// 詳細ペインの、カスタムプロパティの欄の ViewModel。値の入っているプロパティと、いつも入力欄を表示する設定のプロパティだけを並べ、ほかのプロパティは追加してから入力します。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class CustomPropertiesDetailViewModel : ViewModelBase {
@@ -17,7 +17,7 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	private readonly ObservableList<CustomPropertyDetailItemViewModel> _items = [];
 
 	/// <summary>
-	/// 値が入っていなくても入力欄を表示する、カスタムプロパティの ID。選択が変わると空に戻す
+	/// 選択を変えるまでの間だけ、値が入っていなくても入力欄を表示する、カスタムプロパティの ID。選択が変わると空に戻す
 	/// </summary>
 	private readonly HashSet<int> _keptIds = [];
 
@@ -134,7 +134,7 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 			this._shownIds = detail.MediaItemIds;
 			this._keptIds.Clear();
 		}
-		var shownProperties = detail.Properties.Where(x => x.HasValue || this._keptIds.Contains(x.Definition.Id)).ToArray();
+		var shownProperties = detail.Properties.Where(x => x.HasValue || x.AlwaysShowsInput || this._keptIds.Contains(x.Definition.Id)).ToArray();
 		var removedItems = this._items.SyncWith(
 			shownProperties,
 			(vm, x) => vm.Id == x.Definition.Id && vm.ValueType == x.Definition.ValueType && vm.IsArray == x.Definition.IsArray,

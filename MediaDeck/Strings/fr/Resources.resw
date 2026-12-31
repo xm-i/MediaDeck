@@ -5355,6 +5355,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>Toujours afficher le champ de saisie</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>Pour les fichiers des types cochés, le volet de détails affiche le champ de saisie même sans valeur. Si plusieurs fichiers sont sélectionnés, il s’affiche seulement s’ils sont tous de types cochés.</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>Choix</value>
   </data>

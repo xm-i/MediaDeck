@@ -5217,6 +5217,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>始终显示输入框</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>对于勾选类型的文件，即使没有值，也会在详细信息窗格中显示输入框。选择多个文件时，仅当所有文件都属于勾选的类型时才显示。</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>选项</value>
   </data>

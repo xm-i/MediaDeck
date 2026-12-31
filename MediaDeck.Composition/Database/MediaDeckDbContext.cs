@@ -243,6 +243,10 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			.Property(m => m.IsFavorite)
 			.HasDefaultValue(false);
 
+		modelBuilder.Entity<CustomProperty>()
+			.Property(x => x.InputMediaTypes)
+			.HasDefaultValue(CustomPropertyInputMediaTypes.None);
+
 		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => x.FilePath)
 			.IsUnique();

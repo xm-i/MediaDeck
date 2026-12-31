@@ -5355,6 +5355,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>Mostra sempre il campo di immissione</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>Per i file dei tipi contrassegnati, il riquadro dei dettagli mostra il campo di immissione anche senza valore. Se si selezionano più file, appare solo se sono tutti dei tipi contrassegnati.</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>Scelte</value>
   </data>

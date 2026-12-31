@@ -187,6 +187,36 @@ public sealed class CustomPropertyManagerViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 入力欄をいつも表示する種類は、保存されている設定のとおりに選ばれていて、続けて変えるとすべて保存されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task InputMediaTypes_ShowAndSaveSelection() {
+		await this._uiThread;
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this._manager.SetInputMediaTypeAsync(author.Id, MediaType.Pdf, true);
+		using var sut = this.CreateSut();
+		var item = GetItems(sut)[0];
+		item.InputMediaTypes.Select(x => x.DisplayName).ShouldBe(["Group_MediaType_Image", "Group_MediaType_Video", "Group_MediaType_Pdf", "Group_MediaType_Archive", "Group_MediaType_FolderGroup"]);
+		Selected().ShouldBe([MediaType.Pdf]);
+
+		item.InputMediaTypes[0].IsSelected.Value = true;
+		item.InputMediaTypes[1].IsSelected.Value = true;
+		item.InputMediaTypes[2].IsSelected.Value = false;
+
+		var expected = CustomPropertyInputMediaTypes.Image | CustomPropertyInputMediaTypes.Video;
+		await WaitUntilAsync(() => this._manager.Find(author.Id)!.InputMediaTypes == expected);
+		await WaitUntilAsync(() => Selected().SequenceEqual([MediaType.Image, MediaType.Video]));
+
+		// 種類の選択は、値の種類の変更などでは変わらない
+		await this._manager.SetValueTypeAsync(author.Id, CustomPropertyValueType.Number);
+		this._manager.Find(author.Id)!.InputMediaTypes.ShouldBe(expected);
+
+		IEnumerable<MediaType> Selected() {
+			return item.InputMediaTypes.Where(x => x.IsSelected.Value).Select(x => x.MediaType);
+		}
+	}
+
+	/// <summary>
 	/// 選択肢を追加すると重複しない名前が付き、使っているファイルの件数を示し、並べ替えと削除ができることを検証します。
 	/// </summary>
 	[Fact]

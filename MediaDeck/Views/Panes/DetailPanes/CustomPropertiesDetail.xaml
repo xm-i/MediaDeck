@@ -26,7 +26,7 @@
 				VerticalAlignment="Center" />
 		</StackPanel>
 
-		<!-- 値の入っているプロパティ -->
+		<!-- 値の入っているプロパティと、いつも入力欄を表示するプロパティ -->
 		<ItemsControl IsTabStop="False"
 			ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}" >
 			<ItemsControl.ItemsPanel>
@@ -201,7 +201,7 @@
 			</ItemsControl.ItemTemplate>
 		</ItemsControl>
 
-		<!-- 値の入っていないプロパティは、ここから追加して入力する -->
+		<!-- ほかのプロパティは、ここから追加して入力する -->
 		<DropDownButton x:Name="AddPropertyButton"
 			AutomationProperties.LabeledBy="{x:Bind AddPropertyText}"
 			HorizontalAlignment="Stretch"

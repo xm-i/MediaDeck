@@ -103,7 +103,7 @@ public sealed class CustomPropertyComparisonDialogViewModelTests {
 	/// <param name="choices">選択肢</param>
 	/// <returns>カスタムプロパティの設定</returns>
 	private static CustomPropertyDefinition Define(CustomPropertyValueType valueType, params CustomPropertyChoiceDefinition[] choices) {
-		return new CustomPropertyDefinition(1, "名前", valueType, false, null, null, choices);
+		return new CustomPropertyDefinition(1, "名前", valueType, false, null, null, CustomPropertyInputMediaTypes.None, choices);
 	}
 
 	/// <summary>

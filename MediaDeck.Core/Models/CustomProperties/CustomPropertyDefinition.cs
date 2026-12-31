@@ -12,6 +12,7 @@ namespace MediaDeck.Core.Models.CustomProperties;
 /// <param name="IsArray">1 つのファイルに複数の値を入れられるか否か</param>
 /// <param name="MinValue">数値の最小。制限しない場合は <c>null</c></param>
 /// <param name="MaxValue">数値の最大。制限しない場合は <c>null</c></param>
+/// <param name="InputMediaTypes">値がなくても入力欄を表示するメディアの種類</param>
 /// <param name="Choices">選択肢（並び順）</param>
 public sealed record CustomPropertyDefinition(
 	int Id,
@@ -20,6 +21,7 @@ public sealed record CustomPropertyDefinition(
 	bool IsArray,
 	double? MinValue,
 	double? MaxValue,
+	CustomPropertyInputMediaTypes InputMediaTypes,
 	IReadOnlyList<CustomPropertyChoiceDefinition> Choices) {
 	/// <summary>
 	/// DB のレコードから設定を作成します。
@@ -35,6 +37,7 @@ public sealed record CustomPropertyDefinition(
 			entity.IsArray,
 			entity.MinValue,
 			entity.MaxValue,
+			entity.InputMediaTypes,
 			[
 				.. entity.Choices
 					.OrderBy(x => x.SortOrder)
@@ -59,6 +62,16 @@ public sealed record CustomPropertyDefinition(
 	/// <returns>範囲の中にあるか、範囲を決めていなければ <c>true</c></returns>
 	public bool IsInRange(double number) {
 		return !(number < this.MinValue) && !(number > this.MaxValue);
+	}
+
+	/// <summary>
+	/// 値がなくても入力欄を表示するかどうかを判定します。
+	/// </summary>
+	/// <param name="mediaTypes">選択中のファイルの種類</param>
+	/// <returns>選択中のファイルが、すべて設定で選んだ種類なら <c>true</c></returns>
+	public bool AlwaysShowsInput(IReadOnlyCollection<MediaType> mediaTypes) {
+		ArgumentNullException.ThrowIfNull(mediaTypes);
+		return mediaTypes.Count > 0 && mediaTypes.All(x => (this.InputMediaTypes & CustomPropertyInputMediaTypeHelper.ToFlag(x)) != CustomPropertyInputMediaTypes.None);
 	}
 
 	/// <summary>

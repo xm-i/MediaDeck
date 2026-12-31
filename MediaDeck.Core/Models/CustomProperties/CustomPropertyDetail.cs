@@ -12,11 +12,13 @@ namespace MediaDeck.Core.Models.CustomProperties;
 /// <param name="FileCount">選択中のファイルの件数</param>
 /// <param name="Values">入っている値と、その値が入ったファイルの件数</param>
 /// <param name="EmptyFileCount">値が 1 つも入っていないファイルの件数</param>
+/// <param name="AlwaysShowsInput">値が入っていなくても入力欄を表示するかどうか</param>
 public sealed record CustomPropertyDetail(
 	CustomPropertyDefinition Definition,
 	int FileCount,
 	IReadOnlyList<ValueCountPair<CustomPropertyValue>> Values,
-	int EmptyFileCount) {
+	int EmptyFileCount,
+	bool AlwaysShowsInput) {
 	/// <summary>
 	/// 値の入ったファイルがあるかどうか
 	/// </summary>
@@ -40,8 +42,9 @@ public sealed record CustomPropertyDetail(
 	/// </summary>
 	/// <param name="definition">カスタムプロパティの設定</param>
 	/// <param name="valueSets">選択中のファイルの値</param>
+	/// <param name="mediaTypes">選択中のファイルの種類</param>
 	/// <returns>集計した結果。値は、複数の値を入れられる場合は見つかった順、1 つだけの場合は並べ替えと同じ順</returns>
-	public static CustomPropertyDetail Create(CustomPropertyDefinition definition, IReadOnlyCollection<CustomPropertyValueSet> valueSets) {
+	public static CustomPropertyDetail Create(CustomPropertyDefinition definition, IReadOnlyCollection<CustomPropertyValueSet> valueSets, IReadOnlyCollection<MediaType> mediaTypes) {
 		ArgumentNullException.ThrowIfNull(definition);
 		ArgumentNullException.ThrowIfNull(valueSets);
 		var counts = new Dictionary<CustomPropertyValue, int>();
@@ -62,7 +65,12 @@ public sealed record CustomPropertyDetail(
 			}
 		}
 		var orderedValues = definition.IsArray ? foundValues : Sort(definition, foundValues);
-		return new(definition, valueSets.Count, [.. orderedValues.Select(x => new ValueCountPair<CustomPropertyValue>(x, counts[x]))], emptyFileCount);
+		return new(
+			definition,
+			valueSets.Count,
+			[.. orderedValues.Select(x => new ValueCountPair<CustomPropertyValue>(x, counts[x]))],
+			emptyFileCount,
+			definition.AlwaysShowsInput(mediaTypes));
 	}
 
 	/// <summary>

@@ -93,6 +93,63 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// いつも入力欄を表示する設定のプロパティは、選んだ種類のファイルだけを選んでいる間は値がなくても入力欄を出し、フォーカスを取らず、設定を変えるとすぐに反映することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AlwaysShownProperty_IsShownOnlyForSelectedMediaTypes() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2, 3);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._manager.SetInputMediaTypeAsync(author.Id, MediaType.Video, true);
+
+		await this.SelectAsync((1, MediaType.Video), (2, MediaType.Video));
+		var item = this.Items.ShouldHaveSingleItem();
+		(item.Id, item.Text.Value, item.IsNew).ShouldBe((author.Id, string.Empty, false));
+		this._sut.Candidates.Value.Select(x => x.Id).ShouldBe([price.Id]);
+
+		// 選んでいない種類が混ざると出さず、「追加」の候補に戻す
+		await this.SelectAsync((1, MediaType.Video), (3, MediaType.Image));
+		this.Items.ShouldBeEmpty();
+		this._sut.Candidates.Value.Select(x => x.Id).ShouldBe([author.Id, price.Id]);
+
+		await this._manager.SetInputMediaTypeAsync(author.Id, MediaType.Image, true);
+		await WaitUntilAsync(() => this.Items.Count == 1);
+		await this._manager.SetInputMediaTypeAsync(author.Id, MediaType.Video, false);
+		await WaitUntilAsync(() => this.Items.Count == 0);
+	}
+
+	/// <summary>
+	/// いつも入力欄を表示する設定のプロパティは、× を押すと保存していない入力も含めて空にし、入力欄は残し、外す値がない間は × を押せないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AlwaysShownProperty_ClearKeepsEmptyItem() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._manager.SetInputMediaTypeAsync(price.Id, MediaType.Image, true);
+		await this.SelectAsync(1);
+		var item = this.Items.ShouldHaveSingleItem();
+		item.ClearCommand.CanExecute().ShouldBeFalse();
+
+		item.Text.Value = "500";
+		item.Commit();
+		await this.WaitForValuesAsync(1, price.Id, CustomPropertyValue.FromNumber(500));
+		await WaitUntilAsync(() => item.ClearCommand.CanExecute());
+
+		// 保存できない入力が残っていても、値と一緒に消える
+		item.Text.Value = "abc";
+		item.Commit();
+		item.HasMessage.Value.ShouldBeTrue();
+		item.ClearCommand.Execute(Unit.Default);
+
+		await this.WaitForValuesAsync(1, price.Id);
+		await WaitUntilAsync(() => !item.ClearCommand.CanExecute());
+		this.Items.ShouldBe([item]);
+		(item.Text.Value, item.HasMessage.Value).ShouldBe((string.Empty, false));
+	}
+
+	/// <summary>
 	/// 入力したまま別のファイルを選ぶと、入力した内容を元のファイルだけに保存することを検証します。
 	/// </summary>
 	[Fact]
@@ -372,12 +429,20 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// ファイルを選び、値を読み込み終わるまで待ちます。
+	/// 画像のファイルを選び、値を読み込み終わるまで待ちます。
 	/// </summary>
 	/// <param name="ids">選ぶファイルの ID</param>
-	private async Task SelectAsync(params long[] ids) {
-		var loaded = this._model.Detail.Skip(1).FirstAsync(x => x.MediaItemIds.SequenceEqual(ids)).WaitAsync(TestTimeouts.Wait);
-		this._sut.SetTargetFiles([.. ids.Select(x => Mock.Of<IMediaItemModel>(y => y.Id == x))]);
+	private Task SelectAsync(params long[] ids) {
+		return this.SelectAsync([.. ids.Select(x => (x, MediaType.Image))]);
+	}
+
+	/// <summary>
+	/// 種類を指定したファイルを選び、値を読み込み終わるまで待ちます。
+	/// </summary>
+	/// <param name="files">選ぶファイルの ID と種類</param>
+	private async Task SelectAsync(params (long Id, MediaType MediaType)[] files) {
+		var loaded = this._model.Detail.Skip(1).FirstAsync(x => x.MediaItemIds.SequenceEqual(files.Select(y => y.Id))).WaitAsync(TestTimeouts.Wait);
+		this._sut.SetTargetFiles([.. files.Select(x => Mock.Of<IMediaItemModel>(y => y.Id == x.Id && y.MediaType == x.MediaType))]);
 		await loaded;
 	}
 
