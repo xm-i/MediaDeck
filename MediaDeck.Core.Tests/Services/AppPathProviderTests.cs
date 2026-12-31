@@ -42,12 +42,22 @@ public class AppPathProviderTests {
 	}
 
 	/// <summary>
-	/// <see cref="FilePathConstants.DatabaseFilePath"/> および <see cref="FilePathConstants.ThumbnailDirectoryPath"/> が
-	/// <see cref="FilePathConstants.BaseDirectory"/> 配下の期待パスを返すことを検証します。
+	/// <see cref="AppPathProvider.GeocodingDatabaseFilePath"/> が <see cref="FilePathConstants.GeocodingDatabaseFilePath"/> を返すことを検証します。
+	/// </summary>
+	[Fact]
+	public void GeocodingDatabaseFilePath_ReturnsFilePathConstant() {
+		var provider = new AppPathProvider();
+		provider.GeocodingDatabaseFilePath.ShouldBe(FilePathConstants.GeocodingDatabaseFilePath);
+	}
+
+	/// <summary>
+	/// <see cref="FilePathConstants.DatabaseFilePath"/>、<see cref="FilePathConstants.GeocodingDatabaseFilePath"/>、
+	/// および <see cref="FilePathConstants.ThumbnailDirectoryPath"/> が <see cref="FilePathConstants.BaseDirectory"/> 配下の期待パスを返すことを検証します。
 	/// </summary>
 	[Fact]
 	public void DerivedPaths_AreUnderBaseDirectory() {
 		FilePathConstants.DatabaseFilePath.ShouldBe(Path.Combine(FilePathConstants.BaseDirectory, "pix.db"));
+		FilePathConstants.GeocodingDatabaseFilePath.ShouldBe(Path.Combine(FilePathConstants.BaseDirectory, "geocoding.db"));
 		FilePathConstants.ThumbnailDirectoryPath.ShouldBe(Path.Combine(FilePathConstants.BaseDirectory, "thumbs"));
 	}
 }

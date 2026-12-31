@@ -80,6 +80,33 @@ public class SearchConditionDisplayHelperTests {
 	}
 
 	/// <summary>
+	/// 階層付き住所の表示で親階層が補足に入り、同名異階層・特殊ノードの識別子が区別されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Address_WithHierarchy_SetsParentDetailAndDistinctIdentities() {
+		var strings = new Mock<MediaDeck.Composition.Interfaces.IStringProvider>();
+		strings.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(key => key);
+		strings.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
+			.Returns<string, object?[]>((key, args) => $"{key}[{string.Join("|", args)}]");
+
+		var tokyo = new Address { Type = "region", Name = "Tokyo" };
+		var hiroshima = new Address { Type = "region", Name = "Hiroshima" };
+		var tokyoFuchu = new AddressSearchCondition { Address = new Address { Parent = tokyo, Type = "city", Name = "Fuchu" } };
+		var hiroshimaFuchu = new AddressSearchCondition { Address = new Address { Parent = hiroshima, Type = "city", Name = "Fuchu" } };
+		var notAcquired = new AddressSearchCondition { Address = new Address { IsYet = true } };
+		var unavailable = new AddressSearchCondition { Address = new Address { IsFailure = true } };
+
+		var display = SearchConditionDisplayHelper.Format(tokyoFuchu, strings.Object);
+		display.Value.ShouldBe("Fuchu");
+		display.Detail.ShouldBe("Tokyo");
+		display.ToolTip.ShouldContain("Tokyo / Fuchu");
+
+		tokyoFuchu.GetIdentity().ShouldNotBe(hiroshimaFuchu.GetIdentity());
+		notAcquired.GetIdentity().ShouldNotBe(unavailable.GetIdentity());
+		tokyoFuchu.WithExcluded(true).GetIdentity().ShouldNotBe(tokyoFuchu.GetIdentity());
+	}
+
+	/// <summary>
 	/// 住所が未取得・取得不可の座標をまとめた場所（名前なし）は、表示言語の文言を表示することを検証します。
 	/// </summary>
 	/// <param name="isYet">未取得の座標か</param>

@@ -22,5 +22,10 @@ public enum RepositoryType {
 	/// <summary>
 	/// 閲覧履歴
 	/// </summary>
-	History
+	History,
+
+	/// <summary>
+	/// 場所（住所）リポジトリ
+	/// </summary>
+	Address
 }

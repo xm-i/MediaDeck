@@ -5409,4 +5409,193 @@ Switch display language.</value>
   <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
     <value>Aggiungi a {0} file...</value>
   </data>
+  <data name="Maintenance_Tab_Geocoding" xml:space="preserve">
+    <value>Geodati</value>
+  </data>
+  <data name="Maintenance_GeocodingDbHeader.Text" xml:space="preserve">
+    <value>Database geografico</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDescription.Text" xml:space="preserve">
+    <value>Database offline (Overture Maps) per ricavare gli indirizzi dalle coordinate GPS di foto e video. Non viene effettuata alcuna connessione di rete finché non si fa clic su “Controlla pacchetti disponibili”.</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledNone" xml:space="preserve">
+    <value>Stato: Non installato</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledFormat" xml:space="preserve">
+    <value>Stato: {0} (versione: {1} / {2})</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledUnknownRelease" xml:space="preserve">
+    <value>Sconosciuta</value>
+  </data>
+  <data name="Maintenance_GeocodingIncompatibleWarning" xml:space="preserve">
+    <value>Il database geografico installato non è compatibile con questa versione di MediaDeck. Scaricare un pacchetto per sostituirlo oppure eliminarlo.</value>
+  </data>
+  <data name="Maintenance_GeocodingCheckPacksButton.Content" xml:space="preserve">
+    <value>Controlla pacchetti disponibili</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDbButton.Content" xml:space="preserve">
+    <value>Elimina...</value>
+  </data>
+  <data name="Maintenance_GeocodingCancelButton.Content" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="Maintenance_GeocodingManifestSummaryFormat" xml:space="preserve">
+    <value>Pacchetti disponibili (versione Overture Maps: {0})</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_Standard" xml:space="preserve">
+    <value>Mondiale (standard)</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedCompact" xml:space="preserve">
+    <value>Mondiale (dettagliato, compatto)</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedHigh" xml:space="preserve">
+    <value>Mondiale (dettagliato, alta precisione)</value>
+  </data>
+  <data name="Maintenance_GeocodingPackDetailFormat" xml:space="preserve">
+    <value>Download: {0} / Decompresso: {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_Installed" xml:space="preserve">
+    <value>Installato</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_UpdateAvailable" xml:space="preserve">
+    <value>Aggiornamento disponibile</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Download" xml:space="preserve">
+    <value>Scarica</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Update" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Switch" xml:space="preserve">
+    <value>Cambia</value>
+  </data>
+  <data name="Maintenance_GeocodingPackActionAccessibleNameFormat" xml:space="preserve">
+    <value>{1} “{0}”</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_FetchingManifest" xml:space="preserve">
+    <value>Recupero dell’elenco dei pacchetti...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DownloadingFormat" xml:space="preserve">
+    <value>Download... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDownload" xml:space="preserve">
+    <value>Verifica del file scaricato...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DecompressingFormat" xml:space="preserve">
+    <value>Decompressione... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDatabase" xml:space="preserve">
+    <value>Verifica del database...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_Installing" xml:space="preserve">
+    <value>Installazione del database...</value>
+  </data>
+  <data name="Maintenance_GeocodingDbInstalledFormat" xml:space="preserve">
+    <value>“{0}” installato.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbCanceled" xml:space="preserve">
+    <value>Download annullato.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleted" xml:space="preserve">
+    <value>Database geografico eliminato.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleteError" xml:space="preserve">
+    <value>Impossibile eliminare il database geografico.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbAlreadyInProgress" xml:space="preserve">
+    <value>È già in corso un altro download o un’altra eliminazione.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Network" xml:space="preserve">
+    <value>Impossibile connettersi al server. Controllare la rete e riprovare.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidManifest" xml:space="preserve">
+    <value>L’elenco dei pacchetti non è valido. Riprovare più tardi.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_HashMismatch" xml:space="preserve">
+    <value>Verifica del file scaricato non riuscita. Riprovare.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DecompressionFailed" xml:space="preserve">
+    <value>Impossibile decomprimere il file scaricato. Riprovare.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidDatabase" xml:space="preserve">
+    <value>Verifica del database geografico non riuscita.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DiskFull" xml:space="preserve">
+    <value>Spazio libero su disco insufficiente.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_AccessDenied" xml:space="preserve">
+    <value>Impossibile scrivere nella cartella di destinazione o temporanea.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Unknown" xml:space="preserve">
+    <value>Impossibile elaborare il database geografico. Riprovare.</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Title" xml:space="preserve">
+    <value>Eliminare il database geografico?</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Content" xml:space="preserve">
+    <value>Elimina il database geografico installato (geocoding.db). Sarà sempre possibile riscaricarlo in seguito. Gli indirizzi già risolti verranno mantenuti.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchHeader.Text" xml:space="preserve">
+    <value>Geocodifica inversa in blocco</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDescription.Text" xml:space="preserve">
+    <value>Ricava e salva gli indirizzi per le coordinate già registrate usando il database geografico installato.</value>
+  </data>
+  <data name="Maintenance_GeocodingPositionCountsFormat" xml:space="preserve">
+    <value>Coordinate registrate: {0} (non acquisite: {1})</value>
+  </data>
+  <data name="Maintenance_GeocodingRunUnacquiredButton.Content" xml:space="preserve">
+    <value>Elabora non acquisite</value>
+  </data>
+  <data name="Maintenance_GeocodingRunAllButton.Content" xml:space="preserve">
+    <value>Risolvi tutte...</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchProgressFormat" xml:space="preserve">
+    <value>Elaborazione... {0} / {1} (risolte: {2} / nessuna corrispondenza: {3})</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCompletedFormat" xml:space="preserve">
+    <value>Geocodifica inversa in blocco completata (elaborate: {0} / risolte: {1} / nessuna corrispondenza: {2}).</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchNoTargets" xml:space="preserve">
+    <value>Non ci sono coordinate da elaborare.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCanceledFormat" xml:space="preserve">
+    <value>Geocodifica inversa in blocco annullata (salvate: {0} / {1}).</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchAlreadyInProgress" xml:space="preserve">
+    <value>La geocodifica inversa in blocco è già in esecuzione.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDbUnavailable" xml:space="preserve">
+    <value>Interrotto perché il database geografico non è disponibile. Controllare lo stato di installazione.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchFailed" xml:space="preserve">
+    <value>Geocodifica inversa in blocco non riuscita. Riprovare.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_Title" xml:space="preserve">
+    <value>Risolvere nuovamente tutte le coordinate?</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_ContentFormat" xml:space="preserve">
+    <value>Sovrascrive gli indirizzi per tutte le {0} coordinate registrate. A seconda del numero, l’operazione potrebbe richiedere tempo.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
+    <value>Risolvi tutte</value>
+  </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>Luogo</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Gestisci geodati</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Nessun elemento con posizione</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Aggiungere foto o video con coordinate GPS oppure impostare una posizione dalla mappa per visualizzarli qui. Installare il database geografico nella scheda “Geodati” di Manutenzione per risolvere gli indirizzi.</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>Alcune coordinate non hanno ancora un indirizzo. Installare il database geografico ed eseguire la geocodifica inversa in blocco nella scheda “Geodati” di Manutenzione.</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>Apri Geodati</value>
+  </data>
 </root>

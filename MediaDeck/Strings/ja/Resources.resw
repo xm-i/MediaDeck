@@ -5256,4 +5256,193 @@ Switch display language.</value>
   <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
     <value>{0} 件に追加...</value>
   </data>
+  <data name="Maintenance_Tab_Geocoding" xml:space="preserve">
+    <value>地理データ</value>
+  </data>
+  <data name="Maintenance_GeocodingDbHeader.Text" xml:space="preserve">
+    <value>地理データベース</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDescription.Text" xml:space="preserve">
+    <value>写真や動画の GPS 座標から住所をオフラインで調べるためのデータベース（Overture Maps）です。下の「パック一覧を確認」を押すまで外部と通信しません。</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledNone" xml:space="preserve">
+    <value>導入状況: 未導入</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledFormat" xml:space="preserve">
+    <value>導入状況: {0}（リリース: {1} / {2}）</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledUnknownRelease" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Maintenance_GeocodingIncompatibleWarning" xml:space="preserve">
+    <value>配置されている地理データベースはこのバージョンの MediaDeck と互換性がありません。パックをダウンロードして置き換えるか、削除してください。</value>
+  </data>
+  <data name="Maintenance_GeocodingCheckPacksButton.Content" xml:space="preserve">
+    <value>パック一覧を確認</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDbButton.Content" xml:space="preserve">
+    <value>削除...</value>
+  </data>
+  <data name="Maintenance_GeocodingCancelButton.Content" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Maintenance_GeocodingManifestSummaryFormat" xml:space="preserve">
+    <value>利用可能なパック（Overture Maps リリース: {0}）</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_Standard" xml:space="preserve">
+    <value>全世界（標準）</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedCompact" xml:space="preserve">
+    <value>全世界（詳細・軽量）</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedHigh" xml:space="preserve">
+    <value>全世界（詳細・高精度）</value>
+  </data>
+  <data name="Maintenance_GeocodingPackDetailFormat" xml:space="preserve">
+    <value>ダウンロード: {0} / 展開後: {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_Installed" xml:space="preserve">
+    <value>導入済み</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_UpdateAvailable" xml:space="preserve">
+    <value>更新あり</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Switch" xml:space="preserve">
+    <value>切り替え</value>
+  </data>
+  <data name="Maintenance_GeocodingPackActionAccessibleNameFormat" xml:space="preserve">
+    <value>{0} を{1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_FetchingManifest" xml:space="preserve">
+    <value>パック一覧を取得しています...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DownloadingFormat" xml:space="preserve">
+    <value>ダウンロード中... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDownload" xml:space="preserve">
+    <value>ダウンロードファイルを検証しています...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DecompressingFormat" xml:space="preserve">
+    <value>展開中... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDatabase" xml:space="preserve">
+    <value>データベースを検証しています...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_Installing" xml:space="preserve">
+    <value>データベースを配置しています...</value>
+  </data>
+  <data name="Maintenance_GeocodingDbInstalledFormat" xml:space="preserve">
+    <value>{0} を導入しました。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbCanceled" xml:space="preserve">
+    <value>ダウンロードをキャンセルしました。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleted" xml:space="preserve">
+    <value>地理データベースを削除しました。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleteError" xml:space="preserve">
+    <value>地理データベースを削除できませんでした。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbAlreadyInProgress" xml:space="preserve">
+    <value>別のダウンロードまたは削除が実行中です。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Network" xml:space="preserve">
+    <value>サーバーに接続できませんでした。ネットワークを確認してからもう一度お試しください。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidManifest" xml:space="preserve">
+    <value>パック一覧の内容が不正です。時間をおいてもう一度お試しください。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_HashMismatch" xml:space="preserve">
+    <value>ダウンロードしたファイルの検証に失敗しました。もう一度お試しください。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DecompressionFailed" xml:space="preserve">
+    <value>ダウンロードしたファイルの展開に失敗しました。もう一度お試しください。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidDatabase" xml:space="preserve">
+    <value>取得した地理データベースの検証に失敗しました。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DiskFull" xml:space="preserve">
+    <value>ディスクの空き容量が足りません。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_AccessDenied" xml:space="preserve">
+    <value>保存先または一時フォルダへ書き込めませんでした。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Unknown" xml:space="preserve">
+    <value>地理データベースの処理に失敗しました。もう一度お試しください。</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Title" xml:space="preserve">
+    <value>地理データベースを削除しますか？</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Content" xml:space="preserve">
+    <value>配置されている地理データベース（geocoding.db）を削除します。後からいつでも再ダウンロードできます。既に登録済みの住所は残ります。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchHeader.Text" xml:space="preserve">
+    <value>既存メディアへの一括逆ジオコーディング</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDescription.Text" xml:space="preserve">
+    <value>既に登録されている座標に対して、導入済みの地理データベースから住所を取得して保存します。</value>
+  </data>
+  <data name="Maintenance_GeocodingPositionCountsFormat" xml:space="preserve">
+    <value>登録済みの座標: {0} 件（未取得: {1} 件）</value>
+  </data>
+  <data name="Maintenance_GeocodingRunUnacquiredButton.Content" xml:space="preserve">
+    <value>未取得分を実行</value>
+  </data>
+  <data name="Maintenance_GeocodingRunAllButton.Content" xml:space="preserve">
+    <value>全件を再取得...</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchProgressFormat" xml:space="preserve">
+    <value>処理中... {0} / {1}（解決: {2} / 該当なし: {3}）</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCompletedFormat" xml:space="preserve">
+    <value>一括逆ジオコーディングが完了しました（処理: {0} / 解決: {1} / 該当なし: {2}）。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchNoTargets" xml:space="preserve">
+    <value>対象の座標はありません。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCanceledFormat" xml:space="preserve">
+    <value>一括逆ジオコーディングをキャンセルしました（反映済み: {0} / {1}）。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchAlreadyInProgress" xml:space="preserve">
+    <value>一括逆ジオコーディングは既に実行中です。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDbUnavailable" xml:space="preserve">
+    <value>地理データベースが利用できないため中断しました。導入状況を確認してください。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchFailed" xml:space="preserve">
+    <value>一括逆ジオコーディングに失敗しました。もう一度お試しください。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_Title" xml:space="preserve">
+    <value>すべての座標を再取得しますか？</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_ContentFormat" xml:space="preserve">
+    <value>登録されている全 {0} 件の座標について住所を上書きで再取得します。件数によっては時間がかかることがあります。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
+    <value>再取得</value>
+  </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>地理データの管理</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>位置情報のあるメディアがありません</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>GPS 座標付きの写真・動画を登録するか、地図から位置情報を設定するとここに表示されます。住所の取得にはメンテナンス画面の「地理データ」タブで地理データベースを導入してください。</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>まだ住所が取得されていない座標があります。メンテナンス画面の「地理データ」タブで地理データベースを導入し、一括逆ジオコーディングを実行できます。</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>地理データを開く</value>
+  </data>
 </root>

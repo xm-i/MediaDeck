@@ -5407,4 +5407,193 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
     <value>Add to {0} files...</value>
   </data>
+  <data name="Maintenance_Tab_Geocoding" xml:space="preserve">
+    <value>Geodata</value>
+  </data>
+  <data name="Maintenance_GeocodingDbHeader.Text" xml:space="preserve">
+    <value>Geographic database</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDescription.Text" xml:space="preserve">
+    <value>An offline database (Overture Maps) used to resolve addresses from GPS coordinates in photos and videos. No network connection is made until you click "Check available packs" below.</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledNone" xml:space="preserve">
+    <value>Status: Not installed</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledFormat" xml:space="preserve">
+    <value>Status: {0} (Release: {1} / {2})</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledUnknownRelease" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Maintenance_GeocodingIncompatibleWarning" xml:space="preserve">
+    <value>The installed geographic database is not compatible with this version of MediaDeck. Download a pack to replace it, or delete it.</value>
+  </data>
+  <data name="Maintenance_GeocodingCheckPacksButton.Content" xml:space="preserve">
+    <value>Check available packs</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDbButton.Content" xml:space="preserve">
+    <value>Delete...</value>
+  </data>
+  <data name="Maintenance_GeocodingCancelButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Maintenance_GeocodingManifestSummaryFormat" xml:space="preserve">
+    <value>Available packs (Overture Maps release: {0})</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_Standard" xml:space="preserve">
+    <value>Worldwide (Standard)</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedCompact" xml:space="preserve">
+    <value>Worldwide (Detailed, compact)</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedHigh" xml:space="preserve">
+    <value>Worldwide (Detailed, high precision)</value>
+  </data>
+  <data name="Maintenance_GeocodingPackDetailFormat" xml:space="preserve">
+    <value>Download: {0} / Uncompressed: {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_UpdateAvailable" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Switch" xml:space="preserve">
+    <value>Switch</value>
+  </data>
+  <data name="Maintenance_GeocodingPackActionAccessibleNameFormat" xml:space="preserve">
+    <value>{1} {0}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_FetchingManifest" xml:space="preserve">
+    <value>Fetching pack list...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DownloadingFormat" xml:space="preserve">
+    <value>Downloading... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDownload" xml:space="preserve">
+    <value>Verifying downloaded file...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DecompressingFormat" xml:space="preserve">
+    <value>Decompressing... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDatabase" xml:space="preserve">
+    <value>Verifying database...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_Installing" xml:space="preserve">
+    <value>Installing database...</value>
+  </data>
+  <data name="Maintenance_GeocodingDbInstalledFormat" xml:space="preserve">
+    <value>Installed {0}.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbCanceled" xml:space="preserve">
+    <value>Download canceled.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleted" xml:space="preserve">
+    <value>Deleted the geographic database.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleteError" xml:space="preserve">
+    <value>Could not delete the geographic database.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbAlreadyInProgress" xml:space="preserve">
+    <value>Another download or deletion is already in progress.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Network" xml:space="preserve">
+    <value>Could not connect to the server. Check your network connection and try again.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidManifest" xml:space="preserve">
+    <value>The pack list is invalid. Please try again later.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_HashMismatch" xml:space="preserve">
+    <value>Verification of the downloaded file failed. Please try again.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DecompressionFailed" xml:space="preserve">
+    <value>Could not decompress the downloaded file. Please try again.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidDatabase" xml:space="preserve">
+    <value>Verification of the geographic database failed.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DiskFull" xml:space="preserve">
+    <value>Not enough free disk space.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_AccessDenied" xml:space="preserve">
+    <value>Could not write to the destination or temporary folder.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Unknown" xml:space="preserve">
+    <value>Could not process the geographic database. Please try again.</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Title" xml:space="preserve">
+    <value>Delete the geographic database?</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Content" xml:space="preserve">
+    <value>Deletes the installed geographic database (geocoding.db). You can download it again at any time. Existing resolved addresses are kept.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchHeader.Text" xml:space="preserve">
+    <value>Batch reverse geocoding</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDescription.Text" xml:space="preserve">
+    <value>Resolves and saves addresses for coordinates already registered in the library using the installed geographic database.</value>
+  </data>
+  <data name="Maintenance_GeocodingPositionCountsFormat" xml:space="preserve">
+    <value>Registered coordinates: {0} (unacquired: {1})</value>
+  </data>
+  <data name="Maintenance_GeocodingRunUnacquiredButton.Content" xml:space="preserve">
+    <value>Process unacquired</value>
+  </data>
+  <data name="Maintenance_GeocodingRunAllButton.Content" xml:space="preserve">
+    <value>Re-resolve all...</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchProgressFormat" xml:space="preserve">
+    <value>Processing... {0} / {1} (resolved: {2} / no match: {3})</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCompletedFormat" xml:space="preserve">
+    <value>Batch reverse geocoding completed (processed: {0} / resolved: {1} / no match: {2}).</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchNoTargets" xml:space="preserve">
+    <value>There are no coordinates to process.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCanceledFormat" xml:space="preserve">
+    <value>Batch reverse geocoding canceled (saved: {0} / {1}).</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchAlreadyInProgress" xml:space="preserve">
+    <value>Batch reverse geocoding is already running.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDbUnavailable" xml:space="preserve">
+    <value>Stopped because the geographic database is unavailable. Check its installation status.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchFailed" xml:space="preserve">
+    <value>Batch reverse geocoding failed. Please try again.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_Title" xml:space="preserve">
+    <value>Re-resolve all coordinates?</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_ContentFormat" xml:space="preserve">
+    <value>Overwrites addresses for all {0} registered coordinates. This may take a while depending on the count.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
+    <value>Re-resolve</value>
+  </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Manage geodata</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>No media with location data</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Register photos or videos with GPS coordinates, or set locations from the map to see them here. Install the geographic database in the "Geodata" tab of Maintenance to resolve addresses.</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>Some coordinates do not have addresses yet. Install the geographic database and run batch reverse geocoding in the "Geodata" tab of Maintenance.</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>Open Geodata</value>
+  </data>
 </root>

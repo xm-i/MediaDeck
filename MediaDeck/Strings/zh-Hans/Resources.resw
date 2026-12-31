@@ -5256,4 +5256,193 @@ Switch display language.</value>
   <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
     <value>添加到 {0} 个文件...</value>
   </data>
+  <data name="Maintenance_Tab_Geocoding" xml:space="preserve">
+    <value>地理数据</value>
+  </data>
+  <data name="Maintenance_GeocodingDbHeader.Text" xml:space="preserve">
+    <value>地理数据库</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDescription.Text" xml:space="preserve">
+    <value>用于根据照片和视频中的 GPS 坐标离线解析地址的数据库（Overture Maps）。在点击下方的“检查可用数据包”之前，不会进行任何外部通信。</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledNone" xml:space="preserve">
+    <value>安装状态：未安装</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledFormat" xml:space="preserve">
+    <value>安装状态：{0}（版本：{1} / {2}）</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledUnknownRelease" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Maintenance_GeocodingIncompatibleWarning" xml:space="preserve">
+    <value>当前安装的地理数据库与此版本的 MediaDeck 不兼容。请下载数据包进行替换，或将其删除。</value>
+  </data>
+  <data name="Maintenance_GeocodingCheckPacksButton.Content" xml:space="preserve">
+    <value>检查可用数据包</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDbButton.Content" xml:space="preserve">
+    <value>删除...</value>
+  </data>
+  <data name="Maintenance_GeocodingCancelButton.Content" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Maintenance_GeocodingManifestSummaryFormat" xml:space="preserve">
+    <value>可用数据包（Overture Maps 版本：{0}）</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_Standard" xml:space="preserve">
+    <value>全球（标准）</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedCompact" xml:space="preserve">
+    <value>全球（详细·轻量）</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedHigh" xml:space="preserve">
+    <value>全球（详细·高精度）</value>
+  </data>
+  <data name="Maintenance_GeocodingPackDetailFormat" xml:space="preserve">
+    <value>下载：{0} / 解压后：{1}</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_UpdateAvailable" xml:space="preserve">
+    <value>有更新</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Switch" xml:space="preserve">
+    <value>切换</value>
+  </data>
+  <data name="Maintenance_GeocodingPackActionAccessibleNameFormat" xml:space="preserve">
+    <value>{1}{0}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_FetchingManifest" xml:space="preserve">
+    <value>正在获取数据包列表...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DownloadingFormat" xml:space="preserve">
+    <value>正在下载... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDownload" xml:space="preserve">
+    <value>正在校验下载的文件...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DecompressingFormat" xml:space="preserve">
+    <value>正在解压... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDatabase" xml:space="preserve">
+    <value>正在校验数据库...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_Installing" xml:space="preserve">
+    <value>正在部署数据库...</value>
+  </data>
+  <data name="Maintenance_GeocodingDbInstalledFormat" xml:space="preserve">
+    <value>已安装{0}。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbCanceled" xml:space="preserve">
+    <value>已取消下载。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleted" xml:space="preserve">
+    <value>已删除地理数据库。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleteError" xml:space="preserve">
+    <value>无法删除地理数据库。</value>
+  </data>
+  <data name="Maintenance_GeocodingDbAlreadyInProgress" xml:space="preserve">
+    <value>另一项下载或删除操作正在进行中。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Network" xml:space="preserve">
+    <value>无法连接到服务器。请检查网络后重试。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidManifest" xml:space="preserve">
+    <value>数据包列表内容无效。请稍后重试。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_HashMismatch" xml:space="preserve">
+    <value>下载文件校验失败。请重试。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DecompressionFailed" xml:space="preserve">
+    <value>下载文件解压失败。请重试。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidDatabase" xml:space="preserve">
+    <value>地理数据库校验失败。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DiskFull" xml:space="preserve">
+    <value>磁盘可用空间不足。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_AccessDenied" xml:space="preserve">
+    <value>无法写入目标文件夹或临时文件夹。</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Unknown" xml:space="preserve">
+    <value>处理地理数据库失败。请重试。</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Title" xml:space="preserve">
+    <value>确定要删除地理数据库吗？</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Content" xml:space="preserve">
+    <value>将删除已部署的地理数据库（geocoding.db）。之后可随时重新下载。已解析保存的地址会保留。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchHeader.Text" xml:space="preserve">
+    <value>对现有媒体批量逆地理编码</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDescription.Text" xml:space="preserve">
+    <value>使用已安装的地理数据库，为已添加的坐标获取并保存地址。</value>
+  </data>
+  <data name="Maintenance_GeocodingPositionCountsFormat" xml:space="preserve">
+    <value>已添加的坐标：{0} 条（未获取：{1} 条）</value>
+  </data>
+  <data name="Maintenance_GeocodingRunUnacquiredButton.Content" xml:space="preserve">
+    <value>处理未获取项</value>
+  </data>
+  <data name="Maintenance_GeocodingRunAllButton.Content" xml:space="preserve">
+    <value>全部重新获取...</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchProgressFormat" xml:space="preserve">
+    <value>正在处理... {0} / {1}（已解析：{2} / 无匹配：{3}）</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCompletedFormat" xml:space="preserve">
+    <value>批量逆地理编码已完成（处理：{0} / 已解析：{1} / 无匹配：{2}）。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchNoTargets" xml:space="preserve">
+    <value>没有需要处理的坐标。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCanceledFormat" xml:space="preserve">
+    <value>已取消批量逆地理编码（已保存：{0} / {1}）。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchAlreadyInProgress" xml:space="preserve">
+    <value>批量逆地理编码正在运行中。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDbUnavailable" xml:space="preserve">
+    <value>由于地理数据库不可用，已中止。请检查安装状态。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchFailed" xml:space="preserve">
+    <value>批量逆地理编码失败。请重试。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_Title" xml:space="preserve">
+    <value>确定要重新获取所有坐标吗？</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_ContentFormat" xml:space="preserve">
+    <value>将覆盖并重新获取全部 {0} 条已添加坐标的地址。根据数量不同，可能需要较长时间。</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
+    <value>重新获取</value>
+  </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>地点</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>管理地理数据</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>没有包含位置信息的媒体</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>添加包含 GPS 坐标的照片或视频，或在地图上设置位置后，将在此处显示。请在维护窗口的“地理数据”选项卡中安装地理数据库以解析地址。</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>仍有尚未获取地址的坐标。请在维护窗口的“地理数据”选项卡中安装地理数据库并执行批量逆地理编码。</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>打开地理数据</value>
+  </data>
 </root>

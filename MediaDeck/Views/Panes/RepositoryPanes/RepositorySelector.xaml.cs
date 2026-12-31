@@ -2,7 +2,9 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
+using MediaDeck.ViewModels.Tools;
 using MediaDeck.Views.FolderManager;
+using MediaDeck.Views.Tools;
 using Microsoft.UI.Xaml;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
@@ -103,6 +105,17 @@ public sealed partial class RepositorySelector {
 	/// <param name="e">イベント引数。</param>
 	private void OpenFolderManagerButton_Click(object sender, RoutedEventArgs e) {
 		Ioc.Default.GetRequiredService<IWindowService>().ActivateCentered<FolderManagerWindow>(this);
+	}
+
+	/// <summary>
+	/// メンテナンス画面の「地理データ」タブを開きます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OpenGeocodingMaintenanceButton_Click(object sender, RoutedEventArgs e) {
+		Ioc.Default.GetRequiredService<IWindowService>().ActivateCentered<MaintenanceWindow>(
+			this,
+			window => window.ViewModel.SelectTab(MaintenanceTab.Geocoding));
 	}
 }
 

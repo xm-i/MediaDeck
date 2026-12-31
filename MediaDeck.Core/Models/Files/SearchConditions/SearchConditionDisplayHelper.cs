@@ -106,11 +106,20 @@ public static class SearchConditionDisplayHelper {
 	private static SearchConditionDisplay FormatAddress(AddressSearchCondition address, IStringProvider stringProvider) {
 		var kind = stringProvider.GetString("SearchToken_Kind_Address");
 		var name = GetAddressDisplayName(address.Address, stringProvider);
-		var toolTip = Join(stringProvider, kind, name);
+		var parentParts = new List<string>();
+		var current = address.Address.Parent;
+		while (current is { Type: not null } && current.Name is not null) {
+			parentParts.Add(current.Name);
+			current = current.Parent;
+		}
+		parentParts.Reverse();
+		var detail = string.Join(" / ", parentParts);
+		var fullPath = detail.Length > 0 ? $"{detail} / {name}" : name;
+		var toolTip = Join(stringProvider, kind, fullPath);
 		if (address.IncludeSubDirectories) {
 			toolTip = stringProvider.GetString("SearchToken_IncludeSubAreasFormat", toolTip);
 		}
-		return new(SearchConditionKind.Address, kind, name, toolTip, string.Empty, address.IncludeSubDirectories);
+		return new(SearchConditionKind.Address, kind, name, toolTip, detail, address.IncludeSubDirectories);
 	}
 
 	/// <summary>

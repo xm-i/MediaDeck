@@ -19,4 +19,9 @@ public enum MaintenanceTab {
 	/// 未使用のサムネイルの削除
 	/// </summary>
 	Thumbnail,
+
+	/// <summary>
+	/// 地理データベースの管理と一括逆ジオコーディング
+	/// </summary>
+	Geocoding,
 }

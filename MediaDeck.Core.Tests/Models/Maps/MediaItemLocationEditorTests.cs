@@ -118,6 +118,51 @@ public sealed class MediaItemLocationEditorTests : IDisposable {
 		(await db.MediaItems.Where(x => x.Latitude == 35.5 && x.Longitude == 139.5).Select(x => x.MediaItemId).OrderBy(x => x).ToArrayAsync()).ShouldBe(storedIds);
 	}
 
+	/// <summary>
+	/// 地図からの手動位置設定時に逆ジオコーディング結果が保存され、取得済みの座標へ再設定しても再検索しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SetLocationAsync_SavesGeocodingResult_AndSkipsAcquiredCoordinate() {
+		await this.AddItemsAsync(1, 2);
+		var locationFactory = new Mock<ILocationFactory>();
+		var geocodingService = new Mock<MediaDeck.Composition.Interfaces.Services.IReverseGeocodingService>();
+		geocodingService
+			.Setup(x => x.ReverseGeocodeAsync(35.68, 139.76, null, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(new MediaDeck.Composition.Interfaces.Services.ReverseGeocodingResult(
+				"日本 東京 千代田区",
+				[
+					new MediaDeck.Composition.Interfaces.Services.ReverseGeocodingAddress("country", "日本"),
+					new MediaDeck.Composition.Interfaces.Services.ReverseGeocodingAddress("region", "東京"),
+					new MediaDeck.Composition.Interfaces.Services.ReverseGeocodingAddress("locality", "千代田区"),
+				],
+				IsFallback: false));
+
+		var editor = new MediaItemLocationEditor(
+			this._dbFactory,
+			new DatabaseWriteCoordinator(),
+			locationFactory.Object,
+			this._notificationDispatcher,
+			new StubStringProvider(),
+			geocodingService.Object);
+
+		await editor.SetLocationAsync([1], [], 35.68, 139.76);
+		await editor.SetLocationAsync([2], [], 35.68, 139.76);
+
+		geocodingService.Verify(
+			x => x.ReverseGeocodeAsync(35.68, 139.76, null, It.IsAny<CancellationToken>()),
+			Times.Once);
+
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		var position = await db.Positions.Include(p => p.Addresses).SingleAsync();
+		position.IsAcquired.ShouldBeTrue();
+		position.DisplayName.ShouldBe("日本 東京 千代田区");
+		position.Addresses.OrderBy(a => a.SequenceNumber).Select(a => (a.SequenceNumber, a.Type, a.Name)).ShouldBe([
+			(0, "country", "日本"),
+			(1, "region", "東京"),
+			(2, "locality", "千代田区"),
+		]);
+	}
+
 	private async Task AddItemsAsync(params long[] ids) {
 		await using var db = await this._dbFactory.CreateDbContextAsync();
 		foreach (var id in ids) {

@@ -30,6 +30,11 @@ public static class AppLinkConstants {
 	public const string MicrosoftStoreProductUri = "ms-windows-store://pdp/?ProductId=9P4G7D3P2XM4";
 
 	/// <summary>
+	/// オフライン逆ジオコーディング用データベースのマニフェスト URL
+	/// </summary>
+	public const string GeocodingManifestUrl = "https://data.mediadeck.xm-i.net/geocoding/v1/manifest.json";
+
+	/// <summary>
 	/// HTTP 要求の User-Agent を作ります。
 	/// </summary>
 	/// <param name="versionText">アプリのバージョン（例: 1.2.0）</param>

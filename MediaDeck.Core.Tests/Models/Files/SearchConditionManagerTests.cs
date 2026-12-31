@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.Maps;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.Core.Models.Repositories.Objects;
 using Microsoft.Extensions.DependencyInjection;
@@ -80,8 +81,9 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		folderRepo.RootFolder.Value = new FolderObject(null, "", []);
 
 		var sources = new SearchSuggestionTestSources(dbFactory, tagsManagerMock.Object, tabState, uiDispatcherMock.Object);
-		var manager = new SearchConditionManager(dispatcherMock.Object, tagsManagerMock.Object, folderRepo, sources.AlbumRepository, sources.RecentConditions, tabState);
-		return new SearchConditionManagerTestContext(manager, folderRepo, sources, tags, addSubject, removeSubject, updateSubject, folderUpdateSubject);
+		var addressRepo = new AddressRepository(dbFactory, folderDispatcherMock.Object, tabState, uiDispatcherMock.Object, new StubStringProvider());
+		var manager = new SearchConditionManager(dispatcherMock.Object, tagsManagerMock.Object, folderRepo, sources.AlbumRepository, sources.RecentConditions, tabState, addressRepository: addressRepo);
+		return new SearchConditionManagerTestContext(manager, folderRepo, addressRepo, sources, tags, addSubject, removeSubject, updateSubject, folderUpdateSubject);
 	}
 
 	/// <summary>
@@ -278,9 +280,30 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		suggestions.Take(3).Select(x => x.Condition.DisplayText).ShouldBe(["Folder=photos&IncludeSubFolders", "Word=word8", "Word=word7"]);
 	}
 
+	/// <summary>
+	///     場所（住所）リポジトリのノードがファイル件数付きでサジェスト候補に出ることを確認します。
+	/// </summary>
+	[Fact]
+	public void GetSuggestions_IncludesAddressCandidatesWithCounts() {
+		using var context = this.CreateSut();
+		var rootAddress = new Address();
+		var jpAddress = new Address { Parent = rootAddress, Type = "country", Name = "Japan" };
+		var tokyoAddress = new Address { Parent = jpAddress, Type = "region", Name = "Tokyo" };
+		var tokyoNode = new AddressObject(null, "country:Japan/region:Tokyo", tokyoAddress, "Tokyo", 7, []);
+		var jpNode = new AddressObject(null, "country:Japan", jpAddress, "Japan", 7, [tokyoNode]);
+		context.AddressRepository.RootAddress.Value = new AddressObject(null, "", rootAddress, "", 7, [jpNode]);
+
+		var suggestions = context.Manager.GetSuggestions("Tokyo", new StubStringProvider());
+
+		var hit = suggestions.ShouldHaveSingleItem();
+		hit.Condition.ShouldBeOfType<AddressSearchCondition>().Address.Name.ShouldBe("Tokyo");
+		hit.Count.ShouldBe(7);
+	}
+
 	private sealed class SearchConditionManagerTestContext(
 		SearchConditionManager manager,
 		FolderRepository folderRepository,
+		AddressRepository addressRepository,
 		SearchSuggestionTestSources sources,
 		ObservableList<ITagModel> tags,
 		Subject<ISearchCondition> addSubject,
@@ -311,6 +334,10 @@ public sealed class SearchConditionManagerTests : IDisposable {
 			get;
 		} = folderRepository;
 
+		public AddressRepository AddressRepository {
+			get;
+		} = addressRepository;
+
 		public SearchSuggestionTestSources Sources {
 			get;
 		} = sources;
@@ -322,6 +349,7 @@ public sealed class SearchConditionManagerTests : IDisposable {
 		public void Dispose() {
 			this.Manager.Dispose();
 			this.Sources.Dispose();
+			this.AddressRepository.Dispose();
 			this.FolderRepository.Dispose();
 			this.AddSubject.Dispose();
 			this.RemoveSubject.Dispose();

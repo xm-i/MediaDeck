@@ -77,4 +77,11 @@ public static class FileNotifications {
 	public static Subject<Unit> ViewHistoryCleared {
 		get;
 	} = new();
+
+	/// <summary>
+	/// 位置情報や住所の情報がデータベースへ反映された際の通知ストリーム
+	/// </summary>
+	public static Subject<Unit> PositionsUpdated {
+		get;
+	} = new();
 }

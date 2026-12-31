@@ -71,6 +71,15 @@ public static class FilePathConstants {
 	}
 
 	/// <summary>
+	/// オフライン逆ジオコーディング用データベースファイルのパスを取得します。
+	/// </summary>
+	public static string GeocodingDatabaseFilePath {
+		get {
+			return Path.Combine(BaseDirectory, "geocoding.db");
+		}
+	}
+
+	/// <summary>
 	/// アプリケーションデータ保存先のベースディレクトリを上書き設定します。
 	/// </summary>
 	/// <param name="baseDirectory">上書きするベースディレクトリパス。</param>

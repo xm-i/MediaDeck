@@ -50,6 +50,9 @@
 				<toolkit:Case Value="Thumbnail" >
 					<local:UnusedThumbnailSection ViewModel="{x:Bind ViewModel.UnusedThumbnail}" />
 				</toolkit:Case>
+				<toolkit:Case Value="Geocoding" >
+					<local:GeocodingMaintenanceSection ViewModel="{x:Bind ViewModel.Geocoding}" />
+				</toolkit:Case>
 			</toolkit:SwitchPresenter>
 		</ScrollViewer>
 	</Grid>

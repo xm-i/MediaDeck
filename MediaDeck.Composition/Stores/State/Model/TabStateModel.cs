@@ -144,6 +144,13 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = [];
 
 	/// <summary>
+	/// 場所（住所）リポジトリのツリーで展開しているノードのパス一覧
+	/// </summary>
+	public ObservableList<string> ExpandedAddressPaths {
+		get;
+	} = [];
+
+	/// <summary>
 	/// タグリポジトリのタグ一覧の並び順
 	/// </summary>
 	public ReactiveProperty<TagRepositorySortOrder> TagRepositorySortOrder {
