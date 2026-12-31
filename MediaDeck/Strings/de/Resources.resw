@@ -5409,4 +5409,175 @@ Switch display language.</value>
   <data name="Details_CustomProperty_AddToFilesPlaceholder_Other" xml:space="preserve">
     <value>Zu {0} Dateien hinzufügen...</value>
   </data>
+  <data name="Maintenance_Tab_Geocoding" xml:space="preserve">
+    <value>Geodaten</value>
+  </data>
+  <data name="Maintenance_GeocodingDbHeader.Text" xml:space="preserve">
+    <value>Geodatenbank</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDescription.Text" xml:space="preserve">
+    <value>Offline-Datenbank (Overture Maps) zum Ermitteln von Adressen aus GPS-Koordinaten in Fotos und Videos. Es wird keine Netzwerkverbindung hergestellt, bevor Sie unten auf „Verfügbare Pakete prüfen“ klicken.</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledNone" xml:space="preserve">
+    <value>Status: Nicht installiert</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledFormat" xml:space="preserve">
+    <value>Status: {0} (Version: {1} / {2})</value>
+  </data>
+  <data name="Maintenance_GeocodingInstalledUnknownRelease" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
+  <data name="Maintenance_GeocodingIncompatibleWarning" xml:space="preserve">
+    <value>Die installierte Geodatenbank ist mit dieser Version von MediaDeck nicht kompatibel. Laden Sie ein Paket zum Ersetzen herunter oder löschen Sie sie.</value>
+  </data>
+  <data name="Maintenance_GeocodingCheckPacksButton.Content" xml:space="preserve">
+    <value>Verfügbare Pakete prüfen</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDbButton.Content" xml:space="preserve">
+    <value>Löschen...</value>
+  </data>
+  <data name="Maintenance_GeocodingCancelButton.Content" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Maintenance_GeocodingManifestSummaryFormat" xml:space="preserve">
+    <value>Verfügbare Pakete (Overture Maps-Version: {0})</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_Standard" xml:space="preserve">
+    <value>Weltweit (Standard)</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedCompact" xml:space="preserve">
+    <value>Weltweit (Detailliert, kompakt)</value>
+  </data>
+  <data name="Maintenance_GeocodingPack_DetailedHigh" xml:space="preserve">
+    <value>Weltweit (Detailliert, hohe Genauigkeit)</value>
+  </data>
+  <data name="Maintenance_GeocodingPackDetailFormat" xml:space="preserve">
+    <value>Download: {0} / Entpackt: {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_Installed" xml:space="preserve">
+    <value>Installiert</value>
+  </data>
+  <data name="Maintenance_GeocodingPackStatus_UpdateAvailable" xml:space="preserve">
+    <value>Update verfügbar</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Update" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Maintenance_GeocodingPackAction_Switch" xml:space="preserve">
+    <value>Wechseln</value>
+  </data>
+  <data name="Maintenance_GeocodingPackActionAccessibleNameFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_FetchingManifest" xml:space="preserve">
+    <value>Paketliste wird abgerufen...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DownloadingFormat" xml:space="preserve">
+    <value>Wird heruntergeladen... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDownload" xml:space="preserve">
+    <value>Heruntergeladene Datei wird überprüft...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_DecompressingFormat" xml:space="preserve">
+    <value>Wird entpackt... {0} / {1}</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_VerifyingDatabase" xml:space="preserve">
+    <value>Datenbank wird überprüft...</value>
+  </data>
+  <data name="Maintenance_GeocodingStage_Installing" xml:space="preserve">
+    <value>Datenbank wird eingerichtet...</value>
+  </data>
+  <data name="Maintenance_GeocodingDbInstalledFormat" xml:space="preserve">
+    <value>„{0}“ wurde installiert.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbCanceled" xml:space="preserve">
+    <value>Download abgebrochen.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleted" xml:space="preserve">
+    <value>Die Geodatenbank wurde gelöscht.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbDeleteError" xml:space="preserve">
+    <value>Die Geodatenbank konnte nicht gelöscht werden.</value>
+  </data>
+  <data name="Maintenance_GeocodingDbAlreadyInProgress" xml:space="preserve">
+    <value>Ein anderer Download oder Löschvorgang läuft bereits.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Network" xml:space="preserve">
+    <value>Verbindung zum Server fehlgeschlagen. Prüfen Sie Ihre Netzwerkverbindung und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidManifest" xml:space="preserve">
+    <value>Die Paketliste ist ungültig. Bitte versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_HashMismatch" xml:space="preserve">
+    <value>Die Überprüfung der heruntergeladenen Datei ist fehlgeschlagen. Bitte versuchen Sie es erneut.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DecompressionFailed" xml:space="preserve">
+    <value>Die heruntergeladene Datei konnte nicht entpackt werden. Bitte versuchen Sie es erneut.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_InvalidDatabase" xml:space="preserve">
+    <value>Die Überprüfung der Geodatenbank ist fehlgeschlagen.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_DiskFull" xml:space="preserve">
+    <value>Nicht genügend freier Speicherplatz.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_AccessDenied" xml:space="preserve">
+    <value>Schreibzugriff auf Ziel- oder Temporärordner verweigert.</value>
+  </data>
+  <data name="Maintenance_GeocodingError_Unknown" xml:space="preserve">
+    <value>Die Geodatenbank konnte nicht verarbeitet werden. Bitte versuchen Sie es erneut.</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Title" xml:space="preserve">
+    <value>Geodatenbank löschen?</value>
+  </data>
+  <data name="Maintenance_GeocodingDeleteDialog_Content" xml:space="preserve">
+    <value>Löscht die installierte Geodatenbank (geocoding.db). Sie können sie jederzeit erneut herunterladen. Bereits ermittelte Adressen bleiben erhalten.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchHeader.Text" xml:space="preserve">
+    <value>Stapel-Reverse-Geocoding</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDescription.Text" xml:space="preserve">
+    <value>Ermittelt und speichert Adressen für bereits in der Bibliothek gespeicherte Koordinaten anhand der installierten Geodatenbank.</value>
+  </data>
+  <data name="Maintenance_GeocodingPositionCountsFormat" xml:space="preserve">
+    <value>Registrierte Koordinaten: {0} (offen: {1})</value>
+  </data>
+  <data name="Maintenance_GeocodingRunUnacquiredButton.Content" xml:space="preserve">
+    <value>Offene verarbeiten</value>
+  </data>
+  <data name="Maintenance_GeocodingRunAllButton.Content" xml:space="preserve">
+    <value>Alle neu auflösen...</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchProgressFormat" xml:space="preserve">
+    <value>Verarbeitung... {0} / {1} (aufgelöst: {2} / kein Treffer: {3})</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCompletedFormat" xml:space="preserve">
+    <value>Stapel-Reverse-Geocoding abgeschlossen (verarbeitet: {0} / aufgelöst: {1} / kein Treffer: {2}).</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchNoTargets" xml:space="preserve">
+    <value>Es sind keine Koordinaten zu verarbeiten.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchCanceledFormat" xml:space="preserve">
+    <value>Stapel-Reverse-Geocoding abgebrochen (gespeichert: {0} / {1}).</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchAlreadyInProgress" xml:space="preserve">
+    <value>Das Stapel-Reverse-Geocoding läuft bereits.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchDbUnavailable" xml:space="preserve">
+    <value>Abgebrochen, da die Geodatenbank nicht verfügbar ist. Prüfen Sie den Installationsstatus.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchFailed" xml:space="preserve">
+    <value>Stapel-Reverse-Geocoding fehlgeschlagen. Bitte versuchen Sie es erneut.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_Title" xml:space="preserve">
+    <value>Alle Koordinaten neu auflösen?</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_ContentFormat" xml:space="preserve">
+    <value>Überschreibt die Adressen aller {0} registrierten Koordinaten. Je nach Anzahl kann dies einige Zeit dauern.</value>
+  </data>
+  <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
+    <value>Neu auflösen</value>
+  </data>
 </root>
