@@ -7,6 +7,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.CustomProperties;
+using MediaDeck.Core.Models.Tags;
 
 namespace MediaDeck.Core.Models.DisplayItems;
 
@@ -249,7 +250,7 @@ public class MediaCardItemFormatter {
 	}
 
 	/// <summary>
-	/// タグの名前を、詳細ペインと同じカテゴリの順に並べてつなげます。読み込んだあとに削除されたタグは含めません。
+	/// タグの名前を、詳細ペインと同じカテゴリの順に並べてつなげます。読み込んだあとに統合されたタグは統合先の名前にし、削除されたタグは含めません。
 	/// </summary>
 	/// <param name="tags">タグ</param>
 	/// <returns>つなげた文字列（タグがない場合は空文字列）</returns>
@@ -258,6 +259,8 @@ public class MediaCardItemFormatter {
 			return string.Empty;
 		}
 		return this._stringProvider.JoinList(tags
+			.Select(x => x.GetSurvivingTag())
+			.Distinct()
 			.Where(x => x.DisposeState == DisposeState.NotDisposed)
 			.OrderBy(x => x.TagCategoryId ?? int.MaxValue)
 			.ThenBy(x => x.TagName, StringComparer.CurrentCultureIgnoreCase)

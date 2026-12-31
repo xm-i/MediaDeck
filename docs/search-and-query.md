@@ -35,7 +35,7 @@
 | クラス | DTO 型名 | 除外 | 主な挙動 |
 | --- | --- | --- | --- |
 | `WordSearchCondition` | `"word"` | 可 | `EF.Functions.Like(FilePath, pattern, "\\") \|\| EF.Functions.Like(Position!.DisplayName!, pattern, "\\")` |
-| `TagSearchCondition` | `"tag"` | 可 | 評価時に `ITagsManager.GetSelfAndDescendantTagIds(TagId)`（BFS＋循環ガード）で自身＋全子孫タグ ID を展開。サジェストは `TagName`/`Ruby`/`Romaji` と全別名を `SearchTextNormalizer` で照合。タグを削除すると `RemoveDeletedTag` で現在の条件・履歴・開いていないタブから取り除く（スマートアルバムは、絞り込みが緩んで中身が変わらないよう残す） |
+| `TagSearchCondition` | `"tag"` | 可 | 評価時に `ITagsManager.GetSelfAndDescendantTagIds(TagId)`（BFS＋循環ガード）で自身＋全子孫タグ ID を展開。サジェストは `TagName`/`Ruby`/`Romaji` と全別名を `SearchTextNormalizer` で照合。タグを削除すると `RemoveDeletedTag` で現在の条件・履歴・開いていないタブから取り除く（スマートアルバムは、絞り込みが緩んで中身が変わらないよう残す）。別のタグに統合したときは `ReplaceMergedTag` で、スマートアルバムを含むすべてを統合先のタグに付け替え、重なった条件は 1 つにまとめる |
 | `FolderSearchCondition` | `"folder"` | 不可 | ドライブルート正規化（`"D:"` → `"D:\"`）。サブフォルダ含む場合は完全一致＋プレフィックス一致 |
 | `AlbumSearchCondition` | `"album"` | 不可 | サブアルバム含む場合は `Path == p \|\| Path.StartsWith($"{p}/")`。リネーム追従ヘルパーあり |
 | `AddressSearchCondition` | `"address"` | 可 | 親階層を遡って `Position.Addresses` の AND 条件を生成（`IsYet`/`IsFailure` ノードにも対応） |
@@ -52,7 +52,7 @@
 - **`SearchConditionManager`**（Scoped）: `SearchConditions`（`TabStateModel.SearchState.SearchCondition` と同期）と候補一覧を管理。利用者操作は `Committed`、リネーム追従・履歴復元は `Rewritten` を発行します。
 - **`SearchConditionSuggestionRanker`**: 検索欄の候補を、完全一致 → 前方一致 → 途中で一致 → その他（親フォルダのパスや内部名だけの一致）の順に、種類をまたいで並べます。同じ強さの中はタグ → カスタムプロパティ → プロパティ → メタデータ → アルバム → フォルダの順、さらに件数の多い順です。出す数はタグ 8 件、アルバム・フォルダ・プロパティは 5 件ずつまで（`prop.` から入力したときはプロパティをすべて出す）。スマートアルバムは、アルバムの条件ではファイルが見つからないため候補にしません。
 - **`RecentSearchConditionHistory`**（Singleton）: 検索欄で使った条件（入力したワードと、候補から選んだ条件）を新しい順に 20 件まで `AppStateModel.RecentSearchConditions` に保存し、すべてのタブで共有します。検索欄に何も入力していないときに、入力先の行にまだない条件を 8 件まで候補に出します。左ペインや詳細ペインから適用した条件は記録しません。
-- **`SearchNavigationHistory`**（Scoped）: タブごとのメモリ内履歴（`MaxEntries = 50`、永続化なし）。ソート・グループ・フィルターは対象外。未確定スタブ含有時や直前と同一条件時は積まず、アルバムパスの変更と、タグ・カスタムプロパティの削除には追従します。
+- **`SearchNavigationHistory`**（Scoped）: タブごとのメモリ内履歴（`MaxEntries = 50`、永続化なし）。ソート・グループ・フィルターは対象外。未確定スタブ含有時や直前と同一条件時は積まず、アルバムパスの変更と、タグ・カスタムプロパティの削除、タグの統合には追従します。
 
 ---
 
@@ -180,7 +180,7 @@ flowchart LR
 
 アプリ全体のプリセット・表示順定義は `SearchDefinitionsConfigModel`（`MediaDeck.Composition/Stores/Config/Model/SearchDefinitionsConfigModel.cs`）に統合され、読み込み件数設定は `SearchConfigModel` に置かれます。
 
-- **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 9 種の `IFilterItemObject`（`exists`, `filePath`, `location`, `mediaType`, `rate`, `resolution`, `duration`, `tagFilter`, `folderGroupFilter`）。`TagFilterItemObject` はタグを ID（`TagId`）で持ち、実行時に子孫タグを再展開します。名前（`TagName`）は表示用で、起動時とタグの作成・変更時に `TagsManager` が今のタグの名前に合わせます。
+- **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 9 種の `IFilterItemObject`（`exists`, `filePath`, `location`, `mediaType`, `rate`, `resolution`, `duration`, `tagFilter`, `folderGroupFilter`）。`TagFilterItemObject` はタグを ID（`TagId`）で持ち、実行時に子孫タグを再展開します。名前（`TagName`）は表示用で、起動時とタグの作成・変更時に `TagsManager` が今のタグの名前に合わせます。タグを統合したときは、統合先のタグの ID と名前に変えます。
   - **名前だけの設定からの移行（移行期間中）**: v2.0.0 以前はタグを名前だけで保存していたため、`TagId` の無いフィルターには、`TagsManager` が名前からタグを探して ID を付けます。同じ名前のタグが無いものは `TagId` が無いまま残り、`FilterItemFactory` が名前で絞り込みます。名前で読む処理は、移行期間のあとに削除します（[#608](https://github.com/xm-i/MediaDeck/issues/608)）。
 - **ソート（`SortConditions`: `ObservableList<SortObject>`）**: 既定 6 件（`FilePath`, `ModifiedTime`, `Rate`, `UsageCount`, `FileSize`, `Random`）。作り付けの 14 種の `SortItemKey`（`FilePath`, `CreationTime`, `ModifiedTime`, `LastAccessTime`, `RegisteredTime`, `FileSize`, `Location`, `Rate`, `Resolution`, `UsageCount`, `Duration`, `Random`, `TakenTime`, `LastViewedTime`）。カスタムプロパティで並べる項目は `CustomProperty` と `CustomPropertyId` の組で持ちます。
 - **グルーピング（`GroupKeyOrder`: `ObservableList<GroupKey>`）**: 全 12 種（`None`, `CreationTime`, `ModifiedTime`, `RegisteredTime`, `Folder`, `MediaType`, `Rate`, `FileSize`, `Resolution`, `Extension`, `Duration`, `TakenTime`）。`GroupKeyHelper` が SQL の `ApplyGroupOrder` とメモリ上グループ見出し構築のバケット規則を共有します（日付は `CurrentCulture.DateTimeFormat.FirstDayOfWeek` 準拠で今週/先週を分類、ファイルサイズは 100KB～50GB+ の 14 段階、解像度は ～8K+ の 7 段階、再生時間は 1m～24h+ の 13 段階）。

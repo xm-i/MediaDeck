@@ -1804,6 +1804,12 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="TagManager_DeleteTag.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete this tag</value>
   </data>
+  <data name="TagManager_MergeTag.Text" xml:space="preserve">
+    <value>Merge into another tag</value>
+  </data>
+  <data name="TagManager_MergeTagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Moves the files with this tag to another tag, and adds this tag's name and reading to that tag's aliases. This tag is then deleted.</value>
+  </data>
   <!-- Folder Manager -->
   <data name="FolderManager_WindowTitle" xml:space="preserve">
     <value>Folder Manager</value>
@@ -2510,6 +2516,75 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="TagCategoryEditDialog_DetailInput.PlaceholderText" xml:space="preserve">
     <value>Enter description</value>
+  </data>
+  <data name="TagMergeDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Merge</value>
+  </data>
+  <data name="TagMergeDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TagMergeDialog_TitleFormat" xml:space="preserve">
+    <value>Merge "{0}" into another tag</value>
+  </data>
+  <data name="TagMergeDialog_TargetLabel.Text" xml:space="preserve">
+    <value>Tag to merge into</value>
+  </data>
+  <data name="TagMergeDialog_TargetInput.PlaceholderText" xml:space="preserve">
+    <value>Search for a tag to merge into</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHeader.Text" xml:space="preserve">
+    <value>Preview of the result</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHint.Text" xml:space="preserve">
+    <value>Choose a tag to see a preview of the result here.</value>
+  </data>
+  <data name="TagMergeDialog_SourceHeader.Text" xml:space="preserve">
+    <value>Tag to be deleted</value>
+  </data>
+  <data name="TagMergeDialog_TargetHeader.Text" xml:space="preserve">
+    <value>Tag that remains (colored parts will change)</value>
+  </data>
+  <data name="TagMergeDialog_Ruby" xml:space="preserve">
+    <value>Reading</value>
+  </data>
+  <data name="TagMergeDialog_Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="TagMergeDialog_ParentTag" xml:space="preserve">
+    <value>Parent tag</value>
+  </data>
+  <data name="TagMergeDialog_Detail" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="TagMergeDialog_Aliases" xml:space="preserve">
+    <value>Aliases</value>
+  </data>
+  <data name="TagMergeDialog_ChildTags" xml:space="preserve">
+    <value>Child tags</value>
+  </data>
+  <data name="TagMergeDialog_Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="TagMergeDialog_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="TagMergeDialog_RubyFormat" xml:space="preserve">
+    <value>Reading: {0}</value>
+  </data>
+  <data name="TagMergeDialog_ChangeFormat" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_One" xml:space="preserve">
+    <value>{0} file has both tags</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_Other" xml:space="preserve">
+    <value>{0} files have both tags</value>
+  </data>
+  <data name="TagMergeDialog_ReparentedChildNote" xml:space="preserve">
+    <value>"{0}" is above "{1}" in the hierarchy, so it will not become a child tag of "{1}".</value>
+  </data>
+  <data name="TagMergeDialog_IrreversibleNote.Text" xml:space="preserve">
+    <value>This action cannot be undone.</value>
   </data>
   <!-- Bulk Thumbnail Regeneration / Thumbnail Picker -->
   <data name="BulkThumbnailRegeneration_WindowTitle" xml:space="preserve">

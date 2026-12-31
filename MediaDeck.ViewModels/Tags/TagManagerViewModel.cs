@@ -83,6 +83,13 @@ public class TagManagerViewModel : ViewModelBase {
 			}
 		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 
+		// 統合されて消えるタグを、選択したままにしない
+		tagsManager.TagMerged?.Subscribe(x => {
+			foreach (var category in this.TagCategories.Where(c => c.SelectedTag.Value?.Model == x.Source)) {
+				category.SelectedTag.Value = null;
+			}
+		}).AddTo(this.CompositeDisposable);
+
 		this.LoadCommand.SubscribeAwait(async (_, ct) => {
 			await tagsManager.InitializeAsync();
 		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);

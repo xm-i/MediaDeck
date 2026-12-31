@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Primitives;
 
 namespace MediaDeck.Core.Models.Files;
@@ -94,6 +95,12 @@ public class TagsDetailModel : ModelBase {
 			})
 			.AddTo(this.CompositeDisposable);
 
+		// 統合されたタグは、削除されたものとして取り除かれる前に、統合先のタグに付け替える
+		this._tagsManager.TagMerged?
+			.Where(x => this._currentFiles.Any(file => file.Tags.Contains(x.Source)))
+			.Subscribe(_ => this.RefreshCore())
+			.AddTo(this.CompositeDisposable);
+
 		if (this._tagsManager.TagChanged is { } tagChanged) {
 			tagChanged
 				.Subscribe(changedTag => {
@@ -136,8 +143,9 @@ public class TagsDetailModel : ModelBase {
 	private void RefreshCore() {
 		var files = this._currentFiles;
 		this.TargetFileCount = files.Length;
-		// 選択していない間に削除されたタグは、読み込み済みのファイルに残っているため、ここで取り除く
+		// 選択していない間に統合や削除で消えたタグは、読み込み済みのファイルに残っているため、ここで統合先のタグに付け替えるか取り除く
 		foreach (var file in files) {
+			file.Tags.ReplaceMergedTags();
 			file.Tags.RemoveAll(x => x.DisposeState != DisposeState.NotDisposed);
 		}
 		this._tags.Clear();

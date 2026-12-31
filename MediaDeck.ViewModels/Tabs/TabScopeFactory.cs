@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Stores.State;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -31,12 +33,14 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 	/// <param name="uiConfig">UI設定モデル</param>
 	/// <param name="logger">ロガー</param>
 	/// <param name="stringProvider">文字列リソース</param>
+	/// <param name="tagsManager">タグの統合を知るためのタグマネージャー</param>
 	public TabScopeFactory(
 		IServiceProvider rootServiceProvider,
 		IStateStore stateStore,
 		UiConfigModel uiConfig,
 		ILogger<TabScopeFactory> logger,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		ITagsManager tagsManager) {
 		this._stringProvider = stringProvider;
 		this._rootServiceProvider = rootServiceProvider;
 		this._stateStore = stateStore;
@@ -46,6 +50,16 @@ public class TabScopeFactory : DisposableBase, ITabScopeFactory {
 		// RootState.Tabs からタブが削除された際に、対応する ViewModel と DI スコープをリアクティブに破棄する
 		this._stateStore.RootState.Tabs.ObserveRemove()
 			.Subscribe(x => this.OnTabStateRemoved(x.Value))
+			.AddTo(this.CompositeDisposable);
+
+		// まだ読み込んでいないタブは、保存されている検索条件の中の統合されたタグを、統合先のタグに直接付け替える
+		// （読み込み済みのタブは、各タブの SearchConditionManager が付け替えて検索し直す）
+		tagsManager.TagMerged
+			.Subscribe(x => {
+				foreach (var tab in this._stateStore.RootState.Tabs) {
+					TagSearchCondition.ReplaceMergedTag(tab.SearchState.SearchCondition, x.Source.TagId, x.Target.TagId);
+				}
+			})
 			.AddTo(this.CompositeDisposable);
 	}
 

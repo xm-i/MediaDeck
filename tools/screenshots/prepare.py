@@ -57,7 +57,16 @@ TAGS = {
     "色": ["暖色", "寒色"],
     "内容": ["図形", "動きのあるもの"],
     "その他": [f"見本のタグ {i:02}" for i in range(1, 31)],
+    "動物": ["猫", "ネコ", "黒猫", "三毛猫"],
     **{f"見本のカテゴリ {i:02}": [] for i in range(1, 21)},
+}
+# 同じ意味のタグを 2 つ作ってしまったときの見本。タグの統合の画面で「ネコ」を「猫」に統合する。
+# タグ →（読み, 説明, 親タグ, エイリアス, ファイル）
+SAME_MEANING_TAGS = {
+    "猫": ("", "", None, [("にゃんこ", "")], ["図形/渦.png", "風景/パノラマ.jpg"]),
+    "ネコ": ("ねこ", "近所の猫の写真", None, [("CAT", "きゃっと")], ["図形/渦.png", "図形/小さい画像.png", "図形/三角形のコピー.png"]),
+    "黒猫": ("", "", "猫", [], []),
+    "三毛猫": ("", "", "ネコ", [], []),
 }
 # 撮影日。カレンダーに、写真のある日・複数ある日・別の月や年が出るようにする（ほかのファイルは撮影日時なし）
 TAKEN_DATES = {
@@ -193,6 +202,11 @@ def seed_database(work: pathlib.Path) -> None:
             for tag in tags:
                 tag_ids[tag] = db.execute("INSERT INTO Tags (TagCategoryId, TagName, Ruby, Detail) VALUES (?, ?, ?, ?)", (category_id, tag, "", "")).lastrowid
         db.executemany("INSERT INTO TagAliases (TagId, TagAliasId, Alias, Ruby) VALUES (?, ?, ?, ?)", [(tag_ids["見本のタグ 01"], i, alias, "") for i, alias in enumerate(["別名 1", "別名 2", "別名 3"], 1)])
+
+        for tag, (ruby, detail, parent, aliases, files) in SAME_MEANING_TAGS.items():
+            db.execute("UPDATE Tags SET Ruby = ?, Detail = ?, ParentTagId = ? WHERE TagId = ?", (ruby, detail, tag_ids.get(parent), tag_ids[tag]))
+            db.executemany("INSERT INTO TagAliases (TagId, TagAliasId, Alias, Ruby) VALUES (?, ?, ?, ?)", [(tag_ids[tag], i, alias, alias_ruby) for i, (alias, alias_ruby) in enumerate(aliases, 1)])
+            db.executemany("INSERT INTO MediaItemTags (MediaItemId, TagId) VALUES (?, ?)", [(ids[name], tag_ids[tag]) for name in files])
 
         for name, (_, rate, tags) in {**IMAGES, **VIDEOS}.items():
             db.execute("UPDATE MediaItems SET Rate = ? WHERE MediaItemId = ?", (rate, ids[name]))

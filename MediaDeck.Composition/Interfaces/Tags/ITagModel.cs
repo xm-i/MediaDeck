@@ -86,6 +86,15 @@ public interface ITagModel : IModelBase {
 	}
 
 	/// <summary>
+	/// このタグを統合した先のタグ。統合されていない場合は <c>null</c>。
+	/// 読み込み済みのファイルが統合で消えたタグを持っているときに、統合先のタグをたどるために使う
+	/// </summary>
+	public ITagModel? MergedInto {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// プロパティ等の変更通知ストリーム
 	/// </summary>
 	public Observable<Unit> Changed {

@@ -66,6 +66,10 @@ public class SearchNavigationHistory : ModelBase {
 		tagsManager.Tags.ObserveRemove()
 			.Subscribe(x => this.RewriteEntries(conditions => TagSearchCondition.RemoveDeletedTag(conditions, x.Value.TagId)))
 			.AddTo(this.CompositeDisposable);
+		// 統合されたタグは、削除されたものとして取り除かれる前に、統合先のタグに付け替える
+		tagsManager.TagMerged?
+			.Subscribe(x => this.RewriteEntries(conditions => TagSearchCondition.ReplaceMergedTag(conditions, x.Source.TagId, x.Target.TagId)))
+			.AddTo(this.CompositeDisposable);
 		// 削除されたカスタムプロパティや選択肢を指す履歴も書き換える（現在の条件は SearchConditionManager が書き換える）
 		customProperties?.Definitions
 			.Skip(1)

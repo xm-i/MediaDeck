@@ -423,4 +423,26 @@ public class SearchConditionRowsTests {
 
 		snapshot.ShouldBeEmpty();
 	}
+
+	/// <summary>
+	/// 同じ条件が重なったときに、1 つの行の中では条件を、複数の行の間では行を 1 つだけ残すことを検証します。
+	/// 条件の並び順だけが違う行も同じ行とみなし、重なりのない並びはそのまま残します。
+	/// </summary>
+	/// <param name="input">条件の並び。英字が条件、「|」が OR 区切り</param>
+	/// <param name="expected">重なりを取り除いた後の並び</param>
+	[Theory]
+	[InlineData("ab|c", "ab|c")]
+	[InlineData("aba", "ab")]
+	[InlineData("a|b|a", "a|b")]
+	[InlineData("ab|ba|c", "ab|c")]
+	[InlineData("ab|a", "ab|a")]
+	public void RemoveDuplicates_KeepsFirstOfSameConditions(string input, string expected) {
+		List<ISearchCondition> conditions = [
+			.. input.Select(x => x == '|' ? (ISearchCondition)new OrSeparatorSearchCondition() : new WordSearchCondition { Word = x.ToString() })
+		];
+
+		SearchConditionRows.RemoveDuplicates(conditions);
+
+		string.Concat(conditions.Select(x => x is WordSearchCondition word ? word.Word : "|")).ShouldBe(expected);
+	}
 }

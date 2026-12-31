@@ -170,6 +170,19 @@ public sealed class MediaCardItemFormatterTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 統合されたタグが統合先のタグとして 1 回だけ示されることを検証します。
+	/// </summary>
+	[Fact]
+	public void Format_Tags_ShowsMergeTargetOnce() {
+		var target = CreateTag(1, "猫", null);
+		var source = Mock.Of<ITagModel>(x => x.TagId == 2 && x.TagName == "ネコ" && x.DisposeState == DisposeState.Disposed && x.MergedInto == target);
+		var file = CreateFile();
+		file.SetupGet(x => x.Tags).Returns([source, target]);
+
+		this._sut.Format(DisplayItemIds.Tags, file.Object).Text.ShouldBe("猫");
+	}
+
+	/// <summary>
 	/// ツールチップが 1 項目 1 行になり、見ただけでは分からない項目には名前を添え、説明は全文を、値のない項目は除いて示すことを検証します。
 	/// </summary>
 	[Fact]

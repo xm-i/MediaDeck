@@ -123,6 +123,27 @@ public class TagSearchCondition : IExcludableSearchCondition {
 		}
 	}
 
+	/// <summary>
+	/// 統合されて消えるタグを指す条件を、統合先のタグを指す条件に置き換えます。置き換えで同じ条件が重なった場合は 1 つにまとめます。
+	/// </summary>
+	/// <param name="conditions">更新する検索条件リスト</param>
+	/// <param name="sourceTagId">統合されて消えるタグの ID</param>
+	/// <param name="targetTagId">統合先のタグの ID</param>
+	/// <returns>リストを変更した場合は <c>true</c></returns>
+	public static bool ReplaceMergedTag(IList<ISearchCondition> conditions, int sourceTagId, int targetTagId) {
+		var changed = false;
+		for (var i = 0; i < conditions.Count; i++) {
+			if (conditions[i] is TagSearchCondition condition && condition.TagId == sourceTagId) {
+				conditions[i] = new TagSearchCondition(condition._tagsManager) { TagId = targetTagId, IsExcluded = condition.IsExcluded };
+				changed = true;
+			}
+		}
+		if (changed) {
+			SearchConditionRows.RemoveDuplicates(conditions);
+		}
+		return changed;
+	}
+
 	/// <inheritdoc />
 	public IExcludableSearchCondition WithExcluded(bool isExcluded) {
 		return new TagSearchCondition(this._tagsManager) {

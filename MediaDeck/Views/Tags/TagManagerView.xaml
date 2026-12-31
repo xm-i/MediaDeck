@@ -262,6 +262,7 @@
 			ViewModel="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay}"
 			Categories="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
 			Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}, FallbackValue=Collapsed}"
+			MergeTagRequested="TagDetailView_MergeTagRequested"
 			DeleteTagRequested="TagDetailView_DeleteTagRequested" />
 	</Grid>
 </local:TagManagerViewUserControl>

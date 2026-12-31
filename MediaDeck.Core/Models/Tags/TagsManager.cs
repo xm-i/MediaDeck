@@ -2,11 +2,13 @@ using System.Collections.Concurrent;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
+using MediaDeck.Core.Models.Files.SearchConditions;
 
 namespace MediaDeck.Core.Models.Tags;
 
@@ -19,7 +21,9 @@ public class TagsManager : ModelBase, ITagsManager {
 	private readonly ITagModelFactory _tagModelFactory;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly SearchDefinitionsConfigModel? _searchDefinitions;
+	private readonly ISearchConditionSerializer? _searchConditionSerializer;
 	private readonly Subject<ITagModel> _tagChanged;
+	private readonly Subject<TagMergedEvent> _tagMerged;
 	private readonly Subject<ITagCategoryModel> _tagCategoryChanged;
 	private readonly Subject<Unit> _tagHierarchyChanged;
 	private readonly Subject<Unit> _usageCountChanged;
@@ -41,12 +45,20 @@ public class TagsManager : ModelBase, ITagsManager {
 	/// <param name="tagModelFactory">タグモデルファクトリ</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="searchDefinitions">保存されているフィルター条件。条件の中のタグの名前を、今のタグに合わせるために使う</param>
-	public TagsManager(IDbContextFactory<MediaDeckDbContext> dbFactory, ITagModelFactory tagModelFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, SearchDefinitionsConfigModel? searchDefinitions = null) {
+	/// <param name="searchConditionSerializer">スマートアルバムの検索条件の変換。条件の中のタグを、統合先のタグに付け替えるために使う</param>
+	public TagsManager(
+		IDbContextFactory<MediaDeckDbContext> dbFactory,
+		ITagModelFactory tagModelFactory,
+		IDatabaseWriteCoordinator databaseWriteCoordinator,
+		SearchDefinitionsConfigModel? searchDefinitions = null,
+		ISearchConditionSerializer? searchConditionSerializer = null) {
 		this._dbFactory = dbFactory;
 		this._tagModelFactory = tagModelFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._searchDefinitions = searchDefinitions;
+		this._searchConditionSerializer = searchConditionSerializer;
 		this._tagChanged = new Subject<ITagModel>().AddTo(this.CompositeDisposable);
+		this._tagMerged = new Subject<TagMergedEvent>().AddTo(this.CompositeDisposable);
 		this._tagCategoryChanged = new Subject<ITagCategoryModel>().AddTo(this.CompositeDisposable);
 		this._tagHierarchyChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
 		this._usageCountChanged = new Subject<Unit>().AddTo(this.CompositeDisposable);
@@ -91,6 +103,13 @@ public class TagsManager : ModelBase, ITagsManager {
 	public Observable<Unit> TagHierarchyChanged {
 		get {
 			return this._tagHierarchyChanged.AsObservable();
+		}
+	}
+
+	/// <inheritdoc />
+	public Observable<TagMergedEvent> TagMerged {
+		get {
+			return this._tagMerged.AsObservable();
 		}
 	}
 
@@ -424,14 +443,150 @@ public class TagsManager : ModelBase, ITagsManager {
 			this._tagChanged.OnNext(child);
 		}
 
+		this.RemoveTagModel(tagModel);
+		if (children.Length > 0) {
+			this._tagHierarchyChanged.OnNext(Unit.Default);
+		}
+	}
+
+	/// <summary>
+	/// データベースから削除したタグを、メモリ上の一覧から取り除きます。
+	/// </summary>
+	/// <param name="tagModel">削除したタグ</param>
+	private void RemoveTagModel(ITagModel tagModel) {
 		this._tagsById.TryRemove(tagModel.TagId, out _);
 		this._tags.Remove(tagModel);
 		foreach (var categoryModel in this._tagCategories) {
 			categoryModel.RemoveTag(tagModel);
 		}
 		tagModel.Dispose();
-		if (children.Length > 0) {
+	}
+
+	/// <inheritdoc />
+	public async Task<TagMergePreview?> CreateMergePreviewAsync(ITagModel source, ITagModel target, CancellationToken cancellationToken = default) {
+		if (!this.CanMergeTag(source, target)) {
+			return null;
+		}
+		var plan = TagMergePlanner.Create(source, target, this._tags);
+		var sourceId = source.TagId;
+		var targetId = target.TagId;
+		await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken);
+		var sourceFileCount = await db.MediaItemTags.CountAsync(x => x.TagId == sourceId, cancellationToken);
+		var targetFileCount = await db.MediaItemTags.CountAsync(x => x.TagId == targetId, cancellationToken);
+		var sharedFileCount = await db.MediaItemTags.CountAsync(
+			x => x.TagId == sourceId && db.MediaItemTags.Any(t => t.MediaItemId == x.MediaItemId && t.TagId == targetId),
+			cancellationToken);
+		return new TagMergePreview(plan, sourceFileCount, targetFileCount, sharedFileCount);
+	}
+
+	/// <inheritdoc />
+	public async Task<bool> MergeTagAsync(ITagModel source, ITagModel target) {
+		if (!this.CanMergeTag(source, target)) {
+			return false;
+		}
+		var plan = TagMergePlanner.Create(source, target, this._tags);
+		var aliasEntities = plan.Aliases.Select((x, i) => new TagAlias {
+			TagId = target.TagId,
+			TagAliasId = i,
+			Alias = x.Alias,
+			Ruby = x.Ruby
+		}).ToArray();
+		var movedFileCount = await this._databaseWriteCoordinator.ExecuteAsync(ct => this.MergeTagInDatabaseAsync(plan, aliasEntities, ct));
+
+		// メモリ上のモデルは DB への反映が確定してから更新する
+		target.TagAliases = [.. aliasEntities.Select(this._tagModelFactory.CreateAlias)];
+		target.UsageCount.Value += movedFileCount;
+		foreach (var child in plan.AddedChildren) {
+			child.ParentTagId = target.TagId;
+		}
+		plan.ReparentedChild?.ParentTagId = source.ParentTagId;
+
+		// 検索条件などが、消えるタグを削除されたものとして扱う前に、統合先のタグに付け替える
+		source.MergedInto = target;
+		this._tagMerged.OnNext(new TagMergedEvent(source, target));
+		if (this._searchDefinitions is { } searchDefinitions) {
+			TagFilterItemObject.ReplaceMergedTag(searchDefinitions.FilteringConditions, source.TagId, target);
+		}
+
+		this.RemoveTagModel(source);
+		foreach (var changedTag in plan.AddedChildren.Append(plan.ReparentedChild).Append(target).OfType<ITagModel>().Distinct()) {
+			changedTag.NotifyChanged();
+			this._tagChanged.OnNext(changedTag);
+		}
+		if (plan.AddedChildren.Count > 0 || plan.ReparentedChild != null) {
 			this._tagHierarchyChanged.OnNext(Unit.Default);
+		}
+		this._usageCountChanged.OnNext(Unit.Default);
+		return true;
+	}
+
+	/// <summary>
+	/// <paramref name="source"/> を <paramref name="target"/> に統合できるかどうかを取得します。
+	/// </summary>
+	/// <param name="source">統合されて消えるタグ</param>
+	/// <param name="target">統合先のタグ</param>
+	/// <returns>別々のタグで、どちらも今ある場合は <c>true</c></returns>
+	private bool CanMergeTag(ITagModel source, ITagModel target) {
+		ArgumentNullException.ThrowIfNull(source);
+		ArgumentNullException.ThrowIfNull(target);
+		return source.TagId != target.TagId && this._tags.Contains(source) && this._tags.Contains(target);
+	}
+
+	/// <summary>
+	/// タグの統合をデータベースに反映します。途中で失敗した場合は、すべて元のままにします。
+	/// </summary>
+	/// <param name="plan">統合の内容</param>
+	/// <param name="aliases">統合後の統合先のエイリアス</param>
+	/// <param name="ct">キャンセルトークン</param>
+	/// <returns>新しく統合先のタグが付いたファイルの数</returns>
+	private async Task<int> MergeTagInDatabaseAsync(TagMergePlan plan, TagAlias[] aliases, CancellationToken ct) {
+		var sourceId = plan.Source.TagId;
+		var targetId = plan.Target.TagId;
+		await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+		await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+		// 両方のタグが付いているファイルは付け替えない。残った元のタグの行は、タグと一緒に消える
+		var movedFileCount = await db.MediaItemTags
+			.Where(x => x.TagId == sourceId && !db.MediaItemTags.Any(t => t.MediaItemId == x.MediaItemId && t.TagId == targetId))
+			.ExecuteUpdateAsync(x => x.SetProperty(t => t.TagId, targetId), ct);
+
+		if (plan.ReparentedChild is { TagId: var reparentedChildId }) {
+			var sourceParentId = plan.Source.ParentTagId;
+			await db.Tags
+				.Where(x => x.TagId == reparentedChildId)
+				.ExecuteUpdateAsync(x => x.SetProperty(t => t.ParentTagId, sourceParentId), ct);
+		}
+		await db.Tags
+			.Where(x => x.ParentTagId == sourceId)
+			.ExecuteUpdateAsync(x => x.SetProperty(t => t.ParentTagId, targetId), ct);
+
+		db.TagAliases.RemoveRange(await db.TagAliases.Where(x => x.TagId == targetId).ToArrayAsync(ct));
+		db.TagAliases.AddRange(aliases);
+		await this.ReplaceMergedTagInSmartAlbumsAsync(db, sourceId, targetId, ct);
+		db.Tags.RemoveRange(await db.Tags.Where(x => x.TagId == sourceId).ToArrayAsync(ct));
+		await db.SaveChangesAsync(ct);
+
+		await transaction.CommitAsync(ct);
+		return movedFileCount;
+	}
+
+	/// <summary>
+	/// スマートアルバムに保存した検索条件の、統合されて消えるタグを、統合先のタグに付け替えます。保存は呼び出し元で行います。
+	/// </summary>
+	/// <param name="db">DB コンテキスト</param>
+	/// <param name="sourceTagId">統合されて消えるタグの ID</param>
+	/// <param name="targetTagId">統合先のタグの ID</param>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task ReplaceMergedTagInSmartAlbumsAsync(MediaDeckDbContext db, int sourceTagId, int targetTagId, CancellationToken ct) {
+		if (this._searchConditionSerializer is not { } serializer) {
+			return;
+		}
+		foreach (var album in await db.Albums.Where(x => x.SmartSearchConditionJson != null).ToArrayAsync(ct)) {
+			var conditions = serializer.Deserialize(album.SmartSearchConditionJson!).ToList();
+			// 読めなかった条件や関係のない条件は、保存されている内容のまま残す
+			if (TagSearchCondition.ReplaceMergedTag(conditions, sourceTagId, targetTagId)) {
+				album.SmartSearchConditionJson = serializer.Serialize(conditions);
+			}
 		}
 	}
 

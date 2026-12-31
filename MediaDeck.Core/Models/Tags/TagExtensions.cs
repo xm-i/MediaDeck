@@ -49,6 +49,31 @@ public static class TagExtensions {
 	}
 
 	/// <summary>
+	/// 統合されて消えたタグから、統合先のタグをたどります。
+	/// </summary>
+	/// <param name="tag">対象のタグ</param>
+	/// <returns>統合先のタグ。統合されていない場合は <paramref name="tag"/> 自身</returns>
+	public static ITagModel GetSurvivingTag(this ITagModel tag) {
+		while (tag.MergedInto is { } target) {
+			tag = target;
+		}
+		return tag;
+	}
+
+	/// <summary>
+	/// ファイルのタグのうち、読み込んだあとに統合されて消えたものを、統合先のタグに置き換えます。
+	/// </summary>
+	/// <param name="tags">ファイルのタグ。直接書き換えます</param>
+	public static void ReplaceMergedTags(this List<ITagModel> tags) {
+		if (!tags.Exists(x => x.MergedInto != null)) {
+			return;
+		}
+		var survivingTags = tags.Select(x => x.GetSurvivingTag()).Distinct().ToArray();
+		tags.Clear();
+		tags.AddRange(survivingTags);
+	}
+
+	/// <summary>
 	/// 表記の揺れをそろえた検索テキストを、対象の文字列が含むかどうかを判定します。
 	/// </summary>
 	/// <param name="source">対象の文字列。</param>

@@ -31,6 +31,7 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 	private readonly SearchConditionManager _manager;
 	private readonly SearchNavigationHistory _sut;
 	private readonly ObservableList<ITagModel> _tags = [];
+	private readonly Subject<TagMergedEvent> _tagMerged = new();
 	private readonly ITagsManager _tagsManager;
 
 	/// <summary>
@@ -44,6 +45,7 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.Setup(x => x.Tags).Returns(this._tags);
+		tagsManager.Setup(x => x.TagMerged).Returns(this._tagMerged);
 		tagsManager.Setup(x => x.FindTagById(It.IsAny<int>())).Returns<int>(id => this._tags.FirstOrDefault(x => x.TagId == id));
 		this._tagsManager = tagsManager.Object;
 
@@ -71,6 +73,7 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 		this._suggestionSources.Dispose();
 		this._folderRepository.Dispose();
 		this._dispatcher.Dispose();
+		this._tagMerged.Dispose();
 		this._serviceProvider.Dispose();
 		this._dbFactory.Dispose();
 	}
@@ -253,6 +256,33 @@ public sealed class SearchNavigationHistoryTests : IDisposable {
 		this.CurrentConditionTexts().ShouldBe(["TagName=kept"]);
 		this._sut.GoBack();
 		this._manager.SearchConditions.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// タグを統合すると、現在の条件も、戻ったときに復元される条件も、統合先のタグの条件に変わることを確認します。
+	/// </summary>
+	[Fact]
+	public void TagMerged_ReplacesTagConditionsInAllEntries() {
+		var source = Mock.Of<ITagModel>(x => x.TagId == 1 && x.TagName == "neko");
+		var target = Mock.Of<ITagModel>(x => x.TagId == 2 && x.TagName == "cat");
+		this._tags.AddRange([source, target]);
+		this._dispatcher.AddRequest.OnNext(new TagSearchCondition(this._tagsManager) { TagId = 1, IsExcluded = true });
+		this._dispatcher.UpdateRequest.OnNext(x => {
+			x.Clear();
+			x.Add(new WordSearchCondition { Word = "sea" });
+			x.Add(new TagSearchCondition(this._tagsManager) { TagId = 1 });
+		});
+		var searchCount = 0;
+		using var _ = this._dispatcher.RewriteRequest.Subscribe(_ => searchCount++);
+
+		this._tagMerged.OnNext(new TagMergedEvent(source, target));
+		this._tags.Remove(source);
+
+		// 削除と違って条件は消えず、検索のやり直しも 1 回だけになる
+		this.CurrentConditionTexts().ShouldBe(["Word=sea", "TagName=cat"]);
+		searchCount.ShouldBe(1);
+		this._sut.GoBack();
+		this.CurrentConditionTexts().ShouldBe(["NOT TagName=cat"]);
 	}
 
 	/// <summary>

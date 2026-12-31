@@ -1766,6 +1766,12 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_DeleteTag.ToolTipService.ToolTip" xml:space="preserve">
     <value>このタグを削除</value>
   </data>
+  <data name="TagManager_MergeTag.Text" xml:space="preserve">
+    <value>別のタグに統合</value>
+  </data>
+  <data name="TagManager_MergeTagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このタグが付いたファイルを別のタグに付け替え、このタグの名前と読みを統合先のエイリアスに加えます。このタグは削除されます。</value>
+  </data>
   <!-- フォルダマネージャー -->
   <data name="FolderManager_WindowTitle" xml:space="preserve">
     <value>フォルダ管理</value>
@@ -2467,6 +2473,72 @@ Switch display language.</value>
   </data>
   <data name="TagCategoryEditDialog_DetailInput.PlaceholderText" xml:space="preserve">
     <value>説明を入力</value>
+  </data>
+  <data name="TagMergeDialog.PrimaryButtonText" xml:space="preserve">
+    <value>統合</value>
+  </data>
+  <data name="TagMergeDialog.CloseButtonText" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="TagMergeDialog_TitleFormat" xml:space="preserve">
+    <value>「{0}」を別のタグに統合</value>
+  </data>
+  <data name="TagMergeDialog_TargetLabel.Text" xml:space="preserve">
+    <value>統合先のタグ</value>
+  </data>
+  <data name="TagMergeDialog_TargetInput.PlaceholderText" xml:space="preserve">
+    <value>統合先のタグを検索</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHeader.Text" xml:space="preserve">
+    <value>統合後のイメージ</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHint.Text" xml:space="preserve">
+    <value>タグを選ぶと、統合後のイメージがここに表示されます。</value>
+  </data>
+  <data name="TagMergeDialog_SourceHeader.Text" xml:space="preserve">
+    <value>削除されるタグ</value>
+  </data>
+  <data name="TagMergeDialog_TargetHeader.Text" xml:space="preserve">
+    <value>残るタグ（色の付いた所が変わります）</value>
+  </data>
+  <data name="TagMergeDialog_Ruby" xml:space="preserve">
+    <value>読み</value>
+  </data>
+  <data name="TagMergeDialog_Category" xml:space="preserve">
+    <value>カテゴリ</value>
+  </data>
+  <data name="TagMergeDialog_ParentTag" xml:space="preserve">
+    <value>親タグ</value>
+  </data>
+  <data name="TagMergeDialog_Detail" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="TagMergeDialog_Aliases" xml:space="preserve">
+    <value>エイリアス</value>
+  </data>
+  <data name="TagMergeDialog_ChildTags" xml:space="preserve">
+    <value>子タグ</value>
+  </data>
+  <data name="TagMergeDialog_Files" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="TagMergeDialog_None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="TagMergeDialog_RubyFormat" xml:space="preserve">
+    <value>読み: {0}</value>
+  </data>
+  <data name="TagMergeDialog_ChangeFormat" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_Other" xml:space="preserve">
+    <value>{0} 件には両方付いています</value>
+  </data>
+  <data name="TagMergeDialog_ReparentedChildNote" xml:space="preserve">
+    <value>「{0}」は「{1}」の上の階層にあるため、「{1}」の子タグにはなりません。</value>
+  </data>
+  <data name="TagMergeDialog_IrreversibleNote.Text" xml:space="preserve">
+    <value>この操作は元に戻せません。</value>
   </data>
   <!-- サムネイル一括再生成 / サムネイル選択 -->
   <data name="BulkThumbnailRegeneration_WindowTitle" xml:space="preserve">
