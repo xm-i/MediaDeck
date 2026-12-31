@@ -48,8 +48,8 @@ PAGE_SIZE = 8192
 GEOMETRY_FORMAT = "MDPG1"
 LICENSE_TEXT = "ODbL-1.0 (Overture Maps Foundation / OpenStreetMap contributors)"
 
-# 軽量パック（市区町村まで）の対象 subtype
-LITE_SUBTYPES: tuple[str, ...] = (
+# 標準パック（市区町村・政令指定都市の区まで）の対象 subtype
+STANDARD_SUBTYPES: tuple[str, ...] = (
     "country",
     "dependency",
     "macroregion",
@@ -58,24 +58,12 @@ LITE_SUBTYPES: tuple[str, ...] = (
     "county",
     "localadmin",
     "locality",
-)
-
-# 標準パック（市区町村・政令指定都市の区まで）の対象 subtype
-STANDARD_SUBTYPES: tuple[str, ...] = LITE_SUBTYPES + (
     "borough",
     "macrohood",
 )
 
 # 公式配布パックのプリセット定義
 PRESETS: dict[str, dict[str, object]] = {
-    "world-lite": {
-        "subtypes": list(LITE_SUBTYPES),
-        "coord_scale": 10_000,
-        "tolerance_scale": 2.0,
-        "geometry_mode": "territorial",
-        "include_points": False,
-        "default_filename": "geocoding-world-lite.db",
-    },
     "world-standard": {
         "subtypes": list(STANDARD_SUBTYPES),
         "coord_scale": 10_000,
@@ -102,7 +90,6 @@ PRESETS: dict[str, dict[str, object]] = {
     },
 }
 DEFAULT_PRESET_NAMES: tuple[str, ...] = (
-    "world-lite",
     "world-standard",
     "world-detailed-compact",
     "world-detailed-high",
@@ -1271,7 +1258,7 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--build-all-presets",
         action="store_true",
-        help="公式プリセット（既定 4 パック）を一括ビルドし、manifest.json を生成する",
+        help="公式プリセット（既定 3 パック）を一括ビルドし、manifest.json を生成する",
     )
     parser.add_argument(
         "--presets",
