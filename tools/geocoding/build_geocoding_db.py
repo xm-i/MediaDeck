@@ -18,7 +18,9 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import json
+import math
 import os
 import pathlib
 import sqlite3
@@ -40,9 +42,71 @@ import mdpg  # noqa: E402
 
 STAC_CATALOG_URL = "https://stac.overturemaps.org/catalog.json"
 S3_BUCKET_PREFIX = "s3://overturemaps-us-west-2/release"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+DIVISION_COORD_SCALE = 100_000
+PAGE_SIZE = 8192
 GEOMETRY_FORMAT = "MDPG1"
 LICENSE_TEXT = "ODbL-1.0 (Overture Maps Foundation / OpenStreetMap contributors)"
+
+# 軽量パック（市区町村まで）の対象 subtype
+LITE_SUBTYPES: tuple[str, ...] = (
+    "country",
+    "dependency",
+    "macroregion",
+    "region",
+    "macrocounty",
+    "county",
+    "localadmin",
+    "locality",
+)
+
+# 標準パック（市区町村・政令指定都市の区まで）の対象 subtype
+STANDARD_SUBTYPES: tuple[str, ...] = LITE_SUBTYPES + (
+    "borough",
+    "macrohood",
+)
+
+# 公式配布パックのプリセット定義
+PRESETS: dict[str, dict[str, object]] = {
+    "world-lite": {
+        "subtypes": list(LITE_SUBTYPES),
+        "coord_scale": 10_000,
+        "tolerance_scale": 2.0,
+        "geometry_mode": "territorial",
+        "include_points": False,
+        "default_filename": "geocoding-world-lite.db",
+    },
+    "world-standard": {
+        "subtypes": list(STANDARD_SUBTYPES),
+        "coord_scale": 10_000,
+        "tolerance_scale": 2.0,
+        "geometry_mode": "territorial",
+        "include_points": False,
+        "default_filename": "geocoding-world-standard.db",
+    },
+    "world-detailed-compact": {
+        "subtypes": None,
+        "coord_scale": 10_000,
+        "tolerance_scale": 2.0,
+        "geometry_mode": "territorial",
+        "include_points": False,
+        "default_filename": "geocoding-world-detailed-compact.db",
+    },
+    "world-detailed-high": {
+        "subtypes": None,
+        "coord_scale": 100_000,
+        "tolerance_scale": 1.0,
+        "geometry_mode": "territorial",
+        "include_points": False,
+        "default_filename": "geocoding-world-detailed-high.db",
+    },
+}
+DEFAULT_PRESET_NAMES: tuple[str, ...] = (
+    "world-lite",
+    "world-standard",
+    "world-detailed-compact",
+    "world-detailed-high",
+)
 
 # subtype ごとの階層ランク（小さいほど広域）と簡略化トレランス（度）
 SUBTYPE_SPECS: dict[str, tuple[int, float]] = {
@@ -150,6 +214,7 @@ def get_subtype_spec(subtype: str, unknown_seen: set[str]) -> tuple[int, float]:
 
 def create_sqlite_schema(conn: sqlite3.Connection, include_points: bool) -> None:
     """出力 SQLite DB のスキーマを作成する。"""
+    conn.execute(f"PRAGMA page_size = {PAGE_SIZE};")
     conn.executescript(
         """
         CREATE TABLE meta (
@@ -157,20 +222,21 @@ def create_sqlite_schema(conn: sqlite3.Connection, include_points: bool) -> None
             value TEXT NOT NULL
         ) WITHOUT ROWID;
 
+        CREATE TABLE subtypes (
+            rank INTEGER PRIMARY KEY,
+            name TEXT NOT NULL UNIQUE
+        ) WITHOUT ROWID;
+
         CREATE TABLE divisions (
             id           INTEGER PRIMARY KEY,
-            overture_id  TEXT NOT NULL UNIQUE,
             parent_id    INTEGER,
-            subtype      TEXT NOT NULL,
             subtype_rank INTEGER NOT NULL,
             country_code TEXT,
             primary_name TEXT NOT NULL,
             en_name      TEXT,
-            lat          REAL,
-            lon          REAL,
-            has_polygon  INTEGER NOT NULL DEFAULT 0
+            lat_e5       INTEGER,
+            lon_e5       INTEGER
         );
-        CREATE INDEX ix_divisions_parent ON divisions(parent_id);
 
         CREATE TABLE division_names (
             division_id  INTEGER NOT NULL,
@@ -182,11 +248,8 @@ def create_sqlite_schema(conn: sqlite3.Connection, include_points: bool) -> None
         CREATE TABLE polygons (
             id           INTEGER PRIMARY KEY,
             division_id  INTEGER NOT NULL,
-            subtype_rank INTEGER NOT NULL,
-            area_deg2    REAL NOT NULL,
             geom         BLOB NOT NULL
         );
-        CREATE INDEX ix_polygons_division ON polygons(division_id);
 
         CREATE VIRTUAL TABLE polygons_rtree USING rtree(
             id, min_lon, max_lon, min_lat, max_lat
@@ -200,8 +263,8 @@ def create_sqlite_schema(conn: sqlite3.Connection, include_points: bool) -> None
                 id           INTEGER PRIMARY KEY,
                 division_id  INTEGER NOT NULL,
                 subtype_rank INTEGER NOT NULL,
-                lon          REAL NOT NULL,
-                lat          REAL NOT NULL
+                lon_e5       INTEGER NOT NULL,
+                lat_e5       INTEGER NOT NULL
             );
 
             CREATE VIRTUAL TABLE division_points_rtree USING rtree(
@@ -244,6 +307,7 @@ def prepare_cached_parquet(
     if len(subtype_tag) > 40:
         subtype_tag = f"{len(subtypes)}subtypes"
 
+    all_area_cache = cache_dir / f"division_area_{release}_{country_tag}_all.parquet"
     area_cache = cache_dir / f"division_area_{release}_{country_tag}_{subtype_tag}.parquet"
     # division テーブルは祖先解決・ポイント補完に使うため subtypes で絞らない
     div_cache = cache_dir / f"division_{release}_{country_tag}_all.parquet"
@@ -251,7 +315,11 @@ def prepare_cached_parquet(
     area_s3 = f"{S3_BUCKET_PREFIX}/{release}/theme=divisions/type=division_area/*.parquet"
     div_s3 = f"{S3_BUCKET_PREFIX}/{release}/theme=divisions/type=division/*.parquet"
 
-    if not area_cache.exists():
+    # subtypes 指定時でも全階層キャッシュが既にあれば、S3 から再取得せずローカルで絞り込む
+    if subtypes and all_area_cache.exists():
+        log(f"division_area 全階層キャッシュを再利用: {all_area_cache.name}")
+        area_cache = all_area_cache
+    elif not area_cache.exists():
         log(f"S3 から division_area を抽出中 -> {area_cache.name}")
         where_area = build_filter_clause(countries, subtypes, include_subtypes=True)
         tmp_area = area_cache.with_suffix(".parquet.tmp")
@@ -318,6 +386,7 @@ def register_deduped_areas(
     duck: duckdb.DuckDBPyConnection,
     area_parquet: pathlib.Path,
     geometry_mode: str,
+    subtypes: list[str] | None = None,
 ) -> int:
     """division_area を division_id ごとに 1 行へ重複排除し、一時テーブル deduped_areas を作る。"""
     if geometry_mode == "territorial":
@@ -325,6 +394,7 @@ def register_deduped_areas(
     else:
         order_expr = "is_land DESC, is_territorial DESC, id ASC"
 
+    where_clause = build_filter_clause(None, subtypes, include_subtypes=True)
     duck.execute(
         f"""
         CREATE OR REPLACE TEMP TABLE deduped_areas AS
@@ -340,6 +410,7 @@ def register_deduped_areas(
                 *,
                 ROW_NUMBER() OVER (PARTITION BY division_id ORDER BY {order_expr}) AS rn
             FROM read_parquet({sql_quote(area_parquet.as_posix())})
+            WHERE {where_clause}
         )
         WHERE rn = 1
         """
@@ -492,6 +563,7 @@ def populate_divisions(
 
     div_batch: list[tuple] = []
     name_batch: list[tuple] = []
+    used_subtypes: dict[int, str] = {}
     for oid in sorted_oids:
         row = by_oid[oid]
         div_id = oid_to_id[oid]
@@ -499,15 +571,18 @@ def populate_divisions(
         parent_id = oid_to_id.get(parent_oid) if parent_oid else None
         subtype = row[2] or ""
         subtype_rank, _ = get_subtype_spec(subtype, unknown_subtypes)
+        used_subtypes.setdefault(subtype_rank, subtype)
         country_code = row[3]
         en_val = row[en_idx]
         primary_name = row[4] if row[4] is not None else (en_val or "")
         en_name = en_val if (en_val is not None and en_val != primary_name) else None
         lat = row[lat_idx]
         lon = row[lon_idx]
+        lat_e5 = round(lat * DIVISION_COORD_SCALE) if (lat is not None and math.isfinite(lat)) else None
+        lon_e5 = round(lon * DIVISION_COORD_SCALE) if (lon is not None and math.isfinite(lon)) else None
 
         div_batch.append(
-            (div_id, oid, parent_id, subtype, subtype_rank, country_code, primary_name, en_name, lat, lon, 0)
+            (div_id, parent_id, subtype_rank, country_code, primary_name, en_name, lat_e5, lon_e5)
         )
         # en 以外の 10 言語は、欠落による英語への誤フォールバックを防ぐため省略せず格納する
         for lang, col_idx in non_en_indices:
@@ -517,8 +592,8 @@ def populate_divisions(
 
         if len(div_batch) >= 10_000:
             conn.executemany(
-                "INSERT INTO divisions (id, overture_id, parent_id, subtype, subtype_rank, country_code, primary_name, en_name, lat, lon, has_polygon) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO divisions (id, parent_id, subtype_rank, country_code, primary_name, en_name, lat_e5, lon_e5) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 div_batch,
             )
             div_batch.clear()
@@ -531,8 +606,8 @@ def populate_divisions(
 
     if div_batch:
         conn.executemany(
-            "INSERT INTO divisions (id, overture_id, parent_id, subtype, subtype_rank, country_code, primary_name, en_name, lat, lon, has_polygon) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO divisions (id, parent_id, subtype_rank, country_code, primary_name, en_name, lat_e5, lon_e5) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             div_batch,
         )
     if name_batch:
@@ -541,7 +616,12 @@ def populate_divisions(
             name_batch,
         )
 
-    log(f"divisions 投入完了: {len(oid_to_id):,} 件")
+    conn.executemany(
+        "INSERT OR IGNORE INTO subtypes (rank, name) VALUES (?, ?)",
+        sorted(used_subtypes.items()),
+    )
+
+    log(f"divisions 投入完了: {len(oid_to_id):,} 件（subtype {len(used_subtypes)} 種）")
     return oid_to_id
 
 
@@ -565,26 +645,37 @@ def _quantized_bbox_from_mdpg1(blob: bytes, scale: int = mdpg.COORD_SCALE) -> tu
     return (min_qx / scale, max_qx / scale, min_qy / scale, max_qy / scale)
 
 
+def _build_subtype_rank_case_sql() -> str:
+    """subtype から subtype_rank へ変換する DuckDB CASE 式を生成する。"""
+    parts = [f"WHEN {sql_quote(st)} THEN {rank}" for st, (rank, _) in SUBTYPE_SPECS.items()]
+    return f"CASE subtype {' '.join(parts)} ELSE {DEFAULT_SUBTYPE_RANK} END"
+
+
 def _dump_and_insert_polygons(
     duck: duckdb.DuckDBPyConnection,
     conn: sqlite3.Connection,
     oid_to_id: dict[str, int],
     tolerance_scale: float,
-    unknown_subtypes: set[str],
+    coord_scale: int,
     stats_by_subtype: dict[str, dict[str, int]],
     next_polygon_id: int,
     target_oids_sql: str | None = None,
     use_simplify: bool = True,
-) -> tuple[int, set[int], set[str]]:
+) -> tuple[int, set[int], set[str], int]:
     """deduped_areas を簡略化・単一 Polygon 展開して polygons / polygons_rtree へ挿入する。
+
+    polygons.id は subtype_rank DESC, area_deg2 ASC, division_id ASC の順に採番するため、
+    検索時は ORDER BY p.id ASC だけで最詳細・最小面積順になる。
 
     戻り値:
       - 次の polygon_id
       - 有効なポリゴンを 1 つ以上挿入した整数 division_id の集合
       - パーツが 1 つも残らず退化した overture division_id の集合
+      - 量子化で退化（面積ゼロ等）して除外されたパーツ件数
     """
     case_parts: list[str] = []
     where_clause = f"WHERE division_id IN ({target_oids_sql})" if target_oids_sql else ""
+    rank_expr = _build_subtype_rank_case_sql()
 
     # DuckDB でサブクエリ内に ST_SimplifyPreserveTopology を 1 回だけ評価してから ST_Dump で展開する
     if use_simplify and tolerance_scale > 0:
@@ -598,6 +689,7 @@ def _dump_and_insert_polygons(
                 SELECT
                     division_id,
                     subtype,
+                    ({rank_expr}) AS subtype_rank,
                     geometry AS orig_geom,
                     TRY(ST_SimplifyPreserveTopology(geometry, ({tol_expr}))) AS simp_geom
                 FROM deduped_areas
@@ -607,6 +699,7 @@ def _dump_and_insert_polygons(
                 SELECT
                     division_id,
                     subtype,
+                    subtype_rank,
                     CASE
                         WHEN simp_geom IS NOT NULL
                              AND NOT ST_IsEmpty(simp_geom)
@@ -620,16 +713,17 @@ def _dump_and_insert_polygons(
                 SELECT
                     division_id,
                     subtype,
+                    subtype_rank,
                     UNNEST(ST_Dump(geom)).geom AS part_geom
                 FROM chosen
             )
             SELECT
                 division_id,
                 subtype,
-                ST_Area(part_geom) AS area_deg2,
                 ST_AsWKB(part_geom) AS wkb
             FROM dumped
             WHERE ST_GeometryType(part_geom) = 'POLYGON'
+            ORDER BY subtype_rank DESC, ST_Area(part_geom) ASC, division_id ASC
         """
     else:
         prepared_sql = f"""
@@ -637,6 +731,7 @@ def _dump_and_insert_polygons(
                 SELECT
                     division_id,
                     subtype,
+                    ({rank_expr}) AS subtype_rank,
                     UNNEST(ST_Dump(geometry)).geom AS part_geom
                 FROM deduped_areas
                 {where_clause}
@@ -644,10 +739,10 @@ def _dump_and_insert_polygons(
             SELECT
                 division_id,
                 subtype,
-                ST_Area(part_geom) AS area_deg2,
                 ST_AsWKB(part_geom) AS wkb
             FROM dumped
             WHERE ST_GeometryType(part_geom) = 'POLYGON'
+            ORDER BY subtype_rank DESC, ST_Area(part_geom) ASC, division_id ASC
         """
 
     cursor = duck.execute(prepared_sql)
@@ -657,26 +752,27 @@ def _dump_and_insert_polygons(
     inserted_div_ids: set[int] = set()
     seen_oids: set[str] = set()
     succeeded_oids: set[str] = set()
+    quantized_dropped = 0
     poly_id = next_polygon_id
 
     while True:
         rows = cursor.fetchmany(_FETCH_BATCH_SIZE)
         if not rows:
             break
-        for oid, subtype, area_deg2, wkb in rows:
+        for oid, subtype, wkb in rows:
             seen_oids.add(oid)
             div_id = oid_to_id.get(oid)
             if div_id is None or wkb is None:
                 continue
             rings = mdpg.parse_wkb_polygon(bytes(wkb))
-            blob = mdpg.encode_mdpg1(rings)
+            blob = mdpg.encode_mdpg1(rings, scale=coord_scale)
             if blob is None:
+                quantized_dropped += 1
                 continue
-            subtype_rank, _ = get_subtype_spec(subtype or "", unknown_subtypes)
-            min_lon, max_lon, min_lat, max_lat = _quantized_bbox_from_mdpg1(blob)
+            min_lon, max_lon, min_lat, max_lat = _quantized_bbox_from_mdpg1(blob, scale=coord_scale)
             vertices = mdpg.count_vertices_mdpg1(blob)
 
-            poly_batch.append((poly_id, div_id, subtype_rank, float(area_deg2 or 0.0), blob))
+            poly_batch.append((poly_id, div_id, blob))
             rtree_batch.append((poly_id, min_lon, max_lon, min_lat, max_lat))
             poly_id += 1
             inserted_div_ids.add(div_id)
@@ -692,7 +788,7 @@ def _dump_and_insert_polygons(
 
         if len(poly_batch) >= 10_000:
             conn.executemany(
-                "INSERT INTO polygons (id, division_id, subtype_rank, area_deg2, geom) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO polygons (id, division_id, geom) VALUES (?, ?, ?)",
                 poly_batch,
             )
             conn.executemany(
@@ -701,11 +797,12 @@ def _dump_and_insert_polygons(
             )
             poly_batch.clear()
             rtree_batch.clear()
-            log(f"  ポリゴン挿入中... {poly_id - 1:,} パーツ完了")
+            if (poly_id - 1) % 100_000 < 10_000:
+                log(f"  ポリゴン挿入中... {poly_id - 1:,} パーツ完了")
 
     if poly_batch:
         conn.executemany(
-            "INSERT INTO polygons (id, division_id, subtype_rank, area_deg2, geom) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO polygons (id, division_id, geom) VALUES (?, ?, ?)",
             poly_batch,
         )
         conn.executemany(
@@ -714,7 +811,7 @@ def _dump_and_insert_polygons(
         )
 
     degenerate_oids = seen_oids - succeeded_oids
-    return poly_id, inserted_div_ids, degenerate_oids
+    return poly_id, inserted_div_ids, degenerate_oids, quantized_dropped
 
 
 def populate_polygons(
@@ -722,21 +819,24 @@ def populate_polygons(
     conn: sqlite3.Connection,
     oid_to_id: dict[str, int],
     tolerance_scale: float,
-    unknown_subtypes: set[str],
+    coord_scale: int,
 ) -> tuple[set[int], dict[str, dict[str, int]]]:
     """全 division_area のポリゴンを簡略化・MDPG1 化して SQLite へ投入する。"""
-    log(f"ポリゴンの簡略化・MDPG1 エンコードを開始 (tolerance_scale={tolerance_scale})...")
+    log(
+        f"ポリゴンの簡略化・MDPG1 エンコードを開始 "
+        f"(tolerance_scale={tolerance_scale}, coord_scale={coord_scale})..."
+    )
     stats_by_subtype: dict[str, dict[str, int]] = {}
     all_area_oids = {
         r[0] for r in duck.execute("SELECT division_id FROM deduped_areas").fetchall()
     }
 
-    next_id, inserted_div_ids, degenerate_oids = _dump_and_insert_polygons(
+    next_id, inserted_div_ids, degenerate_oids, quantized_dropped = _dump_and_insert_polygons(
         duck,
         conn,
         oid_to_id,
         tolerance_scale,
-        unknown_subtypes,
+        coord_scale,
         stats_by_subtype,
         next_polygon_id=1,
         use_simplify=(tolerance_scale > 0),
@@ -747,33 +847,31 @@ def populate_polygons(
         oid for oid in all_area_oids if oid in oid_to_id and oid_to_id[oid] not in inserted_div_ids
     }
     retry_oids = (degenerate_oids | missing_oids) & set(oid_to_id.keys())
+    retried_dropped = 0
     if retry_oids and tolerance_scale > 0:
         log(f"簡略化で退化した {len(retry_oids):,} 件の division を元ジオメトリで再試行します...")
         id_list = sorted(retry_oids)
         for start in range(0, len(id_list), 500):
             batch = id_list[start : start + 500]
             in_sql = ", ".join(sql_quote(oid) for oid in batch)
-            next_id, retried_ids, _ = _dump_and_insert_polygons(
+            next_id, retried_ids, _, dropped = _dump_and_insert_polygons(
                 duck,
                 conn,
                 oid_to_id,
                 tolerance_scale=0.0,
-                unknown_subtypes=unknown_subtypes,
+                coord_scale=coord_scale,
                 stats_by_subtype=stats_by_subtype,
                 next_polygon_id=next_id,
                 target_oids_sql=in_sql,
                 use_simplify=False,
             )
             inserted_div_ids.update(retried_ids)
+            retried_dropped += dropped
 
-    # has_polygon フラグを更新
-    if inserted_div_ids:
-        conn.executemany(
-            "UPDATE divisions SET has_polygon = 1 WHERE id = ?",
-            [(div_id,) for div_id in inserted_div_ids],
-        )
-
-    log(f"ポリゴン投入完了: {next_id - 1:,} パーツ（有効 division {len(inserted_div_ids):,} 件）")
+    log(
+        f"ポリゴン投入完了: {next_id - 1:,} パーツ（有効 division {len(inserted_div_ids):,} 件、"
+        f"量子化退化スキップ: 初回 {quantized_dropped:,} 件 / 再試行 {retried_dropped:,} 件）"
+    )
     return inserted_div_ids, stats_by_subtype
 
 
@@ -784,7 +882,7 @@ def populate_points(
     """ポリゴンを持たない division の代表点を division_points / division_points_rtree へ投入する。"""
     log("ポリゴンを持たない division の代表点を投入中...")
     cur = conn.execute(
-        "SELECT id, subtype_rank, lon, lat FROM divisions WHERE has_polygon = 0 AND lon IS NOT NULL AND lat IS NOT NULL"
+        "SELECT id, subtype_rank, lon_e5, lat_e5 FROM divisions WHERE lon_e5 IS NOT NULL AND lat_e5 IS NOT NULL"
     )
     pt_batch: list[tuple] = []
     rtree_batch: list[tuple] = []
@@ -793,15 +891,17 @@ def populate_points(
         rows = cur.fetchmany(10_000)
         if not rows:
             break
-        for div_id, subtype_rank, lon, lat in rows:
+        for div_id, subtype_rank, lon_e5, lat_e5 in rows:
             if div_id in inserted_div_ids:
                 continue
-            pt_batch.append((pt_id, div_id, subtype_rank, float(lon), float(lat)))
-            rtree_batch.append((pt_id, float(lon), float(lon), float(lat), float(lat)))
+            lon = lon_e5 / DIVISION_COORD_SCALE
+            lat = lat_e5 / DIVISION_COORD_SCALE
+            pt_batch.append((pt_id, div_id, subtype_rank, int(lon_e5), int(lat_e5)))
+            rtree_batch.append((pt_id, lon, lon, lat, lat))
             pt_id += 1
         if len(pt_batch) >= 20_000:
             conn.executemany(
-                "INSERT INTO division_points (id, division_id, subtype_rank, lon, lat) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO division_points (id, division_id, subtype_rank, lon_e5, lat_e5) VALUES (?, ?, ?, ?, ?)",
                 pt_batch,
             )
             conn.executemany(
@@ -812,7 +912,7 @@ def populate_points(
             rtree_batch.clear()
     if pt_batch:
         conn.executemany(
-            "INSERT INTO division_points (id, division_id, subtype_rank, lon, lat) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO division_points (id, division_id, subtype_rank, lon_e5, lat_e5) VALUES (?, ?, ?, ?, ?)",
             pt_batch,
         )
         conn.executemany(
@@ -824,14 +924,14 @@ def populate_points(
     return count
 
 
-def compress_output(db_path: pathlib.Path, method: str) -> pathlib.Path | None:
+def compress_output(db_path: pathlib.Path, method: str, zstd_level: int = 19) -> pathlib.Path | None:
     """出力 DB を指定方式（zstd / gzip）で圧縮し、出力パスを返す。"""
     if method == "none":
         return None
     if method == "zstd":
         out_path = db_path.with_suffix(db_path.suffix + ".zst")
-        log(f"zstd 圧縮中 -> {out_path.name}")
-        cctx = zstandard.ZstdCompressor(level=10, threads=-1)
+        log(f"zstd 圧縮中 (level={zstd_level}) -> {out_path.name}")
+        cctx = zstandard.ZstdCompressor(level=zstd_level, threads=-1)
         with db_path.open("rb") as src, out_path.open("wb") as dst:
             cctx.copy_stream(src, dst)
         return out_path
@@ -855,7 +955,9 @@ def print_build_summary(
 ) -> None:
     """ビルド結果の統計情報を表示する。"""
     div_counts = dict(
-        conn.execute("SELECT subtype, COUNT(*) FROM divisions GROUP BY subtype").fetchall()
+        conn.execute(
+            "SELECT s.name, COUNT(*) FROM divisions d JOIN subtypes s ON s.rank = d.subtype_rank GROUP BY s.name"
+        ).fetchall()
     )
     all_subtypes = sorted(
         set(div_counts.keys()) | set(stats_by_subtype.keys()),
@@ -889,30 +991,334 @@ def print_build_summary(
     print(f"所要時間           : {elapsed_sec:.1f} 秒")
 
 
+def compute_sha256(path: pathlib.Path) -> str:
+    """ファイルの SHA-256 ハッシュをストリーミング計算して 16 進文字列で返す。"""
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        while chunk := f.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def compressed_path_for(db_path: pathlib.Path, method: str) -> pathlib.Path | None:
+    """圧縮方式に対応する出力ファイルパスを返す。none なら None。"""
+    if method == "none":
+        return None
+    if method == "zstd":
+        return db_path.with_suffix(db_path.suffix + ".zst")
+    if method == "gzip":
+        return db_path.with_suffix(db_path.suffix + ".gz")
+    raise ValueError(f"未対応の圧縮方式: {method}")
+
+
+def make_manifest_entry(
+    db_path: pathlib.Path,
+    compressed_path: pathlib.Path | None,
+    compression: str,
+    base_url: str | None,
+) -> dict[str, object]:
+    """生成済み DB（および圧縮ファイル）から manifest.json の 1 パック分の要素を作る。"""
+    with sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) as ro_conn:
+        meta = dict(ro_conn.execute("SELECT key, value FROM meta").fetchall())
+        divisions_count = int(ro_conn.execute("SELECT COUNT(*) FROM divisions").fetchone()[0])
+        polygons_count = int(ro_conn.execute("SELECT COUNT(*) FROM polygons").fetchone()[0])
+
+    uncompressed_bytes = db_path.stat().st_size
+    uncompressed_sha256 = compute_sha256(db_path)
+
+    if compressed_path is not None:
+        download_path = compressed_path
+        download_bytes = compressed_path.stat().st_size
+        download_sha256 = compute_sha256(compressed_path)
+    else:
+        download_path = db_path
+        download_bytes = uncompressed_bytes
+        download_sha256 = uncompressed_sha256
+
+    entry: dict[str, object] = {
+        "id": meta.get("pack_id", "custom"),
+        "countries": meta.get("countries", "ALL"),
+        "subtypes": meta.get("subtypes", "ALL"),
+        "coordScale": int(meta.get("coord_scale", str(mdpg.COORD_SCALE))),
+        "toleranceScale": float(meta.get("tolerance_scale", "1.0")),
+        "geometryMode": meta.get("geometry_mode", "territorial"),
+        "divisionsCount": divisions_count,
+        "polygonsCount": polygons_count,
+        "compression": compression,
+        "fileName": download_path.name,
+        "downloadBytes": download_bytes,
+        "downloadSha256": download_sha256,
+        "uncompressedBytes": uncompressed_bytes,
+        "uncompressedSha256": uncompressed_sha256,
+    }
+    if base_url:
+        entry["url"] = f"{base_url.rstrip('/')}/{download_path.name}"
+    return entry
+
+
+def write_manifest(
+    manifest_path: pathlib.Path,
+    release: str,
+    entries: list[dict[str, object]],
+) -> None:
+    """manifest.json を一時ファイル経由で原子的に書き出す。"""
+    payload = {
+        "schemaVersion": SCHEMA_VERSION,
+        "geometryFormat": GEOMETRY_FORMAT,
+        "overtureRelease": release,
+        "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "license": LICENSE_TEXT,
+        "packs": entries,
+    }
+    tmp_path = manifest_path.with_name(manifest_path.name + ".tmp")
+    tmp_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp_path, manifest_path)
+    log(f"manifest.json を書き出しました -> {manifest_path}")
+
+
+def build_single_pack(
+    duck: duckdb.DuckDBPyConnection,
+    area_parquet: pathlib.Path,
+    div_parquet: pathlib.Path,
+    output_path: pathlib.Path,
+    release: str,
+    countries: list[str] | None,
+    subtypes: list[str] | None,
+    geometry_mode: str,
+    tolerance_scale: float,
+    coord_scale: int,
+    include_points: bool,
+    compression: str,
+    zstd_level: int,
+    pack_id: str,
+    base_url: str | None = None,
+) -> dict[str, object]:
+    """1 パック分の SQLite DB（および任意の圧縮ファイル）を構築し、manifest エントリを返す。"""
+    t0 = time.perf_counter()
+    output_path = output_path.resolve()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_db_path = output_path.with_name(output_path.name + ".tmp")
+
+    log(
+        f"ビルド開始: pack_id={pack_id}, release={release}, countries={countries or 'ALL'}, "
+        f"subtypes={subtypes or 'ALL'}, geometry_mode={geometry_mode}, "
+        f"tolerance_scale={tolerance_scale}, coord_scale={coord_scale}, "
+        f"include_points={include_points}, compress={compression}"
+        + (f"(L{zstd_level})" if compression == "zstd" else "")
+    )
+
+    register_deduped_areas(duck, area_parquet, geometry_mode, subtypes)
+
+    if tmp_db_path.exists():
+        tmp_db_path.unlink()
+
+    unknown_subtypes: set[str] = set()
+    conn = sqlite3.connect(tmp_db_path)
+    try:
+        conn.execute("PRAGMA journal_mode = OFF;")
+        conn.execute("PRAGMA synchronous = OFF;")
+        conn.execute("PRAGMA temp_store = MEMORY;")
+        create_sqlite_schema(conn, include_points=include_points)
+
+        oid_to_id = populate_divisions(
+            duck,
+            conn,
+            div_parquet,
+            release,
+            countries,
+            include_points,
+            unknown_subtypes,
+        )
+        inserted_div_ids, stats_by_subtype = populate_polygons(
+            duck,
+            conn,
+            oid_to_id,
+            tolerance_scale,
+            coord_scale,
+        )
+        if include_points:
+            populate_points(conn, inserted_div_ids)
+
+        built_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        meta_rows = [
+            ("pack_id", pack_id),
+            ("schema_version", str(SCHEMA_VERSION)),
+            ("geometry_format", GEOMETRY_FORMAT),
+            ("coord_scale", str(coord_scale)),
+            ("division_coord_scale", str(DIVISION_COORD_SCALE)),
+            ("page_size", str(PAGE_SIZE)),
+            ("overture_release", release),
+            ("built_at", built_at),
+            ("countries", ",".join(countries) if countries else "ALL"),
+            ("subtypes", ",".join(subtypes) if subtypes else "ALL"),
+            ("geometry_mode", geometry_mode),
+            ("tolerance_scale", str(tolerance_scale)),
+            ("include_points", "1" if include_points else "0"),
+            ("license", LICENSE_TEXT),
+        ]
+        conn.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_rows)
+        conn.commit()
+
+        log("SQLite の最適化 (ANALYZE / VACUUM) を実行中...")
+        conn.execute("ANALYZE;")
+        conn.execute("PRAGMA journal_mode = DELETE;")
+        conn.execute("PRAGMA synchronous = FULL;")
+        conn.execute("VACUUM;")
+        conn.close()
+    except Exception:
+        conn.close()
+        if tmp_db_path.exists():
+            tmp_db_path.unlink()
+        raise
+
+    os.replace(tmp_db_path, output_path)
+    compressed_path = compress_output(output_path, compression, zstd_level)
+
+    with sqlite3.connect(f"file:{output_path}?mode=ro", uri=True) as ro_conn:
+        print_build_summary(
+            ro_conn,
+            output_path,
+            compressed_path,
+            stats_by_subtype,
+            time.perf_counter() - t0,
+        )
+
+    return make_manifest_entry(output_path, compressed_path, compression, base_url)
+
+
+def resolve_pack_options(args: argparse.Namespace, preset_name: str | None) -> dict[str, object]:
+    """プリセット値と CLI の明示指定から、1 パック分のビルド設定を解決する。"""
+    preset = PRESETS[preset_name] if preset_name is not None else None
+    has_override = any(
+        [
+            args.subtypes is not None,
+            args.geometry_mode is not None,
+            args.tolerance_scale is not None,
+            args.coord_scale is not None,
+            args.include_points is not None,
+        ]
+    )
+
+    if args.subtypes is not None:
+        subtypes = parse_csv_list(args.subtypes, upper=False)
+    elif preset is not None:
+        raw_subtypes = preset["subtypes"]
+        subtypes = list(raw_subtypes) if isinstance(raw_subtypes, list) else None
+    else:
+        subtypes = None
+
+    geometry_mode = (
+        args.geometry_mode
+        if args.geometry_mode is not None
+        else (str(preset["geometry_mode"]) if preset is not None else "territorial")
+    )
+    tolerance_scale = (
+        args.tolerance_scale
+        if args.tolerance_scale is not None
+        else (float(preset["tolerance_scale"]) if preset is not None else 1.0)
+    )
+    coord_scale = (
+        args.coord_scale
+        if args.coord_scale is not None
+        else (int(preset["coord_scale"]) if preset is not None else mdpg.COORD_SCALE)
+    )
+    include_points = (
+        args.include_points
+        if args.include_points is not None
+        else (bool(preset["include_points"]) if preset is not None else False)
+    )
+
+    if args.pack_id is not None:
+        pack_id = args.pack_id
+    elif preset_name is not None and not has_override:
+        pack_id = preset_name
+    else:
+        pack_id = "custom"
+
+    if tolerance_scale < 0:
+        raise ValueError("--tolerance-scale は 0 以上を指定してください。")
+    if coord_scale <= 0:
+        raise ValueError("--coord-scale は正の整数を指定してください。")
+
+    return {
+        "pack_id": pack_id,
+        "subtypes": subtypes,
+        "geometry_mode": geometry_mode,
+        "tolerance_scale": tolerance_scale,
+        "coord_scale": coord_scale,
+        "include_points": include_points,
+        "default_filename": str(preset["default_filename"]) if preset is not None else "geocoding.db",
+    }
+
+
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     """CLI 引数をパースする。"""
     parser = argparse.ArgumentParser(
         description="Overture Maps の divisions テーマからオフライン逆ジオコーディング用 SQLite DB (geocoding.db) を構築します。"
     )
-    parser.add_argument("--output", required=True, type=pathlib.Path, help="出力 SQLite ファイルパス")
+    parser.add_argument("--output", default=None, type=pathlib.Path, help="単体ビルド時の出力 SQLite ファイルパス")
+    parser.add_argument(
+        "--preset",
+        choices=tuple(PRESETS.keys()),
+        default=None,
+        help="単体ビルド時に適用する公式パックのプリセット",
+    )
+    parser.add_argument(
+        "--pack-id",
+        default=None,
+        help="meta.pack_id に記録する識別子（省略時はプリセット名または custom）",
+    )
+    parser.add_argument(
+        "--build-all-presets",
+        action="store_true",
+        help="公式プリセット（既定 4 パック）を一括ビルドし、manifest.json を生成する",
+    )
+    parser.add_argument(
+        "--presets",
+        default=None,
+        help=f"--build-all-presets 時に生成するプリセット（カンマ区切り、既定: {','.join(DEFAULT_PRESET_NAMES)}）",
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=None,
+        type=pathlib.Path,
+        help="--build-all-presets 時の出力ディレクトリ（必須）",
+    )
+    parser.add_argument(
+        "--base-url",
+        default=None,
+        help="manifest.json の各パック url に使うベース URL（任意。例: https://data.example.com/geocoding）",
+    )
+    parser.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="--build-all-presets 時に既存ファイルがあるパックの再ビルドをスキップして manifest.json に反映する",
+    )
     parser.add_argument("--release", default=None, help="Overture Maps リリース名（省略時は STAC カタログの latest）")
     parser.add_argument("--countries", default=None, help="抽出する ISO 3166-1 alpha-2 国コード（カンマ区切り、省略時は全世界）")
     parser.add_argument("--subtypes", default=None, help="抽出する subtype（カンマ区切り、省略時は全 subtype）")
     parser.add_argument(
         "--geometry-mode",
         choices=("territorial", "land"),
-        default="territorial",
+        default=None,
         help="同一 division_id で複数ジオメトリがある場合の優先モード（既定: territorial）",
     )
     parser.add_argument(
         "--tolerance-scale",
         type=float,
-        default=1.0,
+        default=None,
         help="階層別簡略化トレランスの倍率（既定: 1.0、0 で簡略化なし）",
     )
     parser.add_argument(
+        "--coord-scale",
+        type=int,
+        default=None,
+        help="MDPG1 ポリゴン座標の量子化スケール（既定: 100000 ≒ 1.1m、10000 ≒ 11m）",
+    )
+    parser.add_argument(
         "--include-points",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
+        default=None,
         help="ポリゴンを持たない division（代表点のみ）も division_points / division_points_rtree へ含める",
     )
     parser.add_argument(
@@ -924,36 +1330,52 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--compress",
         choices=("none", "zstd", "gzip"),
-        default="none",
-        help="出力 DB の圧縮版も生成する（既定: none）",
+        default=None,
+        help="出力 DB の圧縮方式（既定: 単体ビルド時は none、--build-all-presets 時は zstd）",
+    )
+    parser.add_argument(
+        "--zstd-level",
+        type=int,
+        default=19,
+        help="--compress zstd 時の圧縮レベル（1〜22、既定: 19）",
     )
     return parser.parse_args(list(argv) if argv is not None else None)
 
 
 def main(argv: Iterable[str] | None = None) -> int:
     """エントリポイント。"""
-    t0 = time.perf_counter()
     args = parse_args(argv)
-    if args.tolerance_scale < 0:
-        raise ValueError("--tolerance-scale は 0 以上を指定してください。")
+    if not (1 <= args.zstd_level <= 22):
+        raise ValueError("--zstd-level は 1〜22 の範囲で指定してください。")
 
-    output_path: pathlib.Path = args.output.resolve()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_db_path = output_path.with_name(output_path.name + ".tmp")
+    if args.build_all_presets:
+        if args.output is not None:
+            raise ValueError("--build-all-presets と --output は同時に指定できません。")
+        if args.preset is not None:
+            raise ValueError("--build-all-presets と --preset は同時に指定できません。")
+        if args.pack_id is not None:
+            raise ValueError("--build-all-presets と --pack-id は同時に指定できません。")
+        if args.output_dir is None:
+            raise ValueError("--build-all-presets を使う場合は --output-dir を指定してください。")
+        preset_names = parse_csv_list(args.presets, upper=False) or list(DEFAULT_PRESET_NAMES)
+        unknown_presets = [name for name in preset_names if name not in PRESETS]
+        if unknown_presets:
+            raise ValueError(f"未知のプリセットが指定されました: {', '.join(unknown_presets)}")
+        compression = args.compress if args.compress is not None else "zstd"
+    else:
+        if args.output is None:
+            raise ValueError("--output または --build-all-presets のいずれかを指定してください。")
+        if args.output_dir is not None or args.presets is not None or args.skip_existing:
+            raise ValueError("--output-dir / --presets / --skip-existing は --build-all-presets と組み合わせて指定してください。")
+        preset_names = []
+        compression = args.compress if args.compress is not None else "none"
 
     countries = parse_csv_list(args.countries, upper=True)
-    subtypes = parse_csv_list(args.subtypes, upper=False)
     release = args.release or fetch_latest_release()
-    log(
-        f"ビルド開始: release={release}, countries={countries or 'ALL'}, "
-        f"subtypes={subtypes or 'ALL'}, geometry_mode={args.geometry_mode}, "
-        f"tolerance_scale={args.tolerance_scale}, include_points={args.include_points}"
-    )
 
     duck = duckdb.connect()
     duck.execute("INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; SET s3_region='us-west-2';")
 
-    unknown_subtypes: set[str] = set()
     temp_dir_ctx = None
     try:
         if args.cache_dir is not None:
@@ -962,77 +1384,85 @@ def main(argv: Iterable[str] | None = None) -> int:
             temp_dir_ctx = tempfile.TemporaryDirectory(prefix="mediadeck_geocoding_")
             cache_dir = pathlib.Path(temp_dir_ctx.name)
 
-        area_parquet, div_parquet = prepare_cached_parquet(duck, release, countries, subtypes, cache_dir)
-        register_deduped_areas(duck, area_parquet, args.geometry_mode)
+        if args.build_all_presets:
+            output_dir: pathlib.Path = args.output_dir.resolve()
+            output_dir.mkdir(parents=True, exist_ok=True)
+            total_t0 = time.perf_counter()
 
-        if tmp_db_path.exists():
-            tmp_db_path.unlink()
+            # 既存パックを全スキップできる場合は S3 キャッシュの確認・取得すら行わない
+            plan: list[tuple[str, dict[str, object], pathlib.Path, pathlib.Path | None, bool]] = []
+            needs_build = False
+            for name in preset_names:
+                opts = resolve_pack_options(args, name)
+                db_path = output_dir / str(opts["default_filename"])
+                comp_path = compressed_path_for(db_path, compression)
+                exists = db_path.exists() and (comp_path is None or comp_path.exists())
+                skip = bool(args.skip_existing and exists)
+                if not skip:
+                    needs_build = True
+                plan.append((name, opts, db_path, comp_path, skip))
 
-        conn = sqlite3.connect(tmp_db_path)
-        try:
-            conn.execute("PRAGMA journal_mode = OFF;")
-            conn.execute("PRAGMA synchronous = OFF;")
-            conn.execute("PRAGMA temp_store = MEMORY;")
-            create_sqlite_schema(conn, include_points=args.include_points)
+            area_parquet: pathlib.Path | None = None
+            div_parquet: pathlib.Path | None = None
+            if needs_build:
+                # 3 パックすべてで共有できるよう、最初の 1 回だけ全階層キャッシュを用意する
+                area_parquet, div_parquet = prepare_cached_parquet(
+                    duck, release, countries, subtypes=None, cache_dir=cache_dir
+                )
 
-            oid_to_id = populate_divisions(
+            entries: list[dict[str, object]] = []
+            for name, opts, db_path, comp_path, skip in plan:
+                if skip:
+                    log(f"既存ファイルのためスキップ: {name} -> {db_path.name}")
+                    entries.append(make_manifest_entry(db_path, comp_path, compression, args.base_url))
+                    continue
+                assert area_parquet is not None and div_parquet is not None
+                entry = build_single_pack(
+                    duck=duck,
+                    area_parquet=area_parquet,
+                    div_parquet=div_parquet,
+                    output_path=db_path,
+                    release=release,
+                    countries=countries,
+                    subtypes=opts["subtypes"],  # type: ignore[arg-type]
+                    geometry_mode=str(opts["geometry_mode"]),
+                    tolerance_scale=float(opts["tolerance_scale"]),
+                    coord_scale=int(opts["coord_scale"]),
+                    include_points=bool(opts["include_points"]),
+                    compression=compression,
+                    zstd_level=args.zstd_level,
+                    pack_id=str(opts["pack_id"]),
+                    base_url=args.base_url,
+                )
+                entries.append(entry)
+
+            write_manifest(output_dir / "manifest.json", release, entries)
+            log(f"一括ビルド完了: {len(entries)} パック（合計 {time.perf_counter() - total_t0:.1f} 秒）")
+        else:
+            opts = resolve_pack_options(args, args.preset)
+            area_parquet, div_parquet = prepare_cached_parquet(
                 duck,
-                conn,
-                div_parquet,
                 release,
                 countries,
-                args.include_points,
-                unknown_subtypes,
+                subtypes=opts["subtypes"],  # type: ignore[arg-type]
+                cache_dir=cache_dir,
             )
-            inserted_div_ids, stats_by_subtype = populate_polygons(
-                duck,
-                conn,
-                oid_to_id,
-                args.tolerance_scale,
-                unknown_subtypes,
-            )
-            if args.include_points:
-                populate_points(conn, inserted_div_ids)
-
-            built_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-            meta_rows = [
-                ("schema_version", str(SCHEMA_VERSION)),
-                ("geometry_format", GEOMETRY_FORMAT),
-                ("coord_scale", str(mdpg.COORD_SCALE)),
-                ("overture_release", release),
-                ("built_at", built_at),
-                ("countries", ",".join(countries) if countries else "ALL"),
-                ("subtypes", ",".join(subtypes) if subtypes else "ALL"),
-                ("geometry_mode", args.geometry_mode),
-                ("tolerance_scale", str(args.tolerance_scale)),
-                ("include_points", "1" if args.include_points else "0"),
-                ("license", LICENSE_TEXT),
-            ]
-            conn.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", meta_rows)
-            conn.commit()
-
-            log("SQLite の最適化 (ANALYZE / VACUUM) を実行中...")
-            conn.execute("ANALYZE;")
-            conn.execute("PRAGMA journal_mode = DELETE;")
-            conn.execute("PRAGMA synchronous = FULL;")
-            conn.execute("VACUUM;")
-            conn.close()
-        except Exception:
-            conn.close()
-            if tmp_db_path.exists():
-                tmp_db_path.unlink()
-            raise
-
-        os.replace(tmp_db_path, output_path)
-        compressed_path = compress_output(output_path, args.compress)
-
-        with sqlite3.connect(f"file:{output_path}?mode=ro", uri=True) as ro_conn:
-            print_build_summary(
-                ro_conn,
-                output_path,
-                compressed_path,
-                stats_by_subtype,
-                time.perf_counter() - t0,
+            build_single_pack(
+                duck=duck,
+                area_parquet=area_parquet,
+                div_parquet=div_parquet,
+                output_path=args.output,
+                release=release,
+                countries=countries,
+                subtypes=opts["subtypes"],  # type: ignore[arg-type]
+                geometry_mode=str(opts["geometry_mode"]),
+                tolerance_scale=float(opts["tolerance_scale"]),
+                coord_scale=int(opts["coord_scale"]),
+                include_points=bool(opts["include_points"]),
+                compression=compression,
+                zstd_level=args.zstd_level,
+                pack_id=str(opts["pack_id"]),
+                base_url=args.base_url,
             )
     finally:
         duck.close()

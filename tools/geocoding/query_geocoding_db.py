@@ -101,6 +101,9 @@ WORLD_SELF_TEST_POINTS: list[tuple[str, float, float]] = [
 ]
 
 
+DIVISION_COORD_SCALE = 100_000
+
+
 @dataclass(frozen=True)
 class DivisionRow:
     """divisions テーブルの 1 行。"""
@@ -114,6 +117,23 @@ class DivisionRow:
     en_name: str | None
     lat: float | None
     lon: float | None
+
+
+def _row_to_division(row: tuple) -> DivisionRow:
+    """SQLite の (..., lat_e5, lon_e5) 行を DivisionRow へ変換する。"""
+    lat_e5 = row[7]
+    lon_e5 = row[8]
+    return DivisionRow(
+        id=row[0],
+        parent_id=row[1],
+        subtype=row[2],
+        subtype_rank=row[3],
+        country_code=row[4],
+        primary_name=row[5],
+        en_name=row[6],
+        lat=lat_e5 / DIVISION_COORD_SCALE if lat_e5 is not None else None,
+        lon=lon_e5 / DIVISION_COORD_SCALE if lon_e5 is not None else None,
+    )
 
 
 @dataclass(frozen=True)
@@ -167,11 +187,14 @@ class GeocodingDb:
     def get_division(self, div_id: int) -> DivisionRow | None:
         """整数 ID から division を取得する。"""
         row = self.conn.execute(
-            "SELECT id, parent_id, subtype, subtype_rank, country_code, primary_name, en_name, lat, lon "
-            "FROM divisions WHERE id = ?",
+            "SELECT d.id, d.parent_id, s.name, d.subtype_rank, d.country_code, "
+            "d.primary_name, d.en_name, d.lat_e5, d.lon_e5 "
+            "FROM divisions d "
+            "JOIN subtypes s ON s.rank = d.subtype_rank "
+            "WHERE d.id = ?",
             (div_id,),
         ).fetchone()
-        return DivisionRow(*row) if row else None
+        return _row_to_division(row) if row else None
 
     def get_localized_name(self, div: DivisionRow, lang: str) -> str:
         """指定言語で division の表示名を解決する。"""
@@ -227,35 +250,37 @@ class GeocodingDb:
         candidates: dict[int, DivisionRow] = {}
         rows = self.conn.execute(
             """
-            SELECT DISTINCT d.id, d.parent_id, d.subtype, d.subtype_rank,
-                            d.country_code, d.primary_name, d.en_name, d.lat, d.lon
+            SELECT DISTINCT d.id, d.parent_id, s.name, d.subtype_rank,
+                            d.country_code, d.primary_name, d.en_name, d.lat_e5, d.lon_e5
             FROM polygons_rtree r
             JOIN polygons p ON p.id = r.id
             JOIN divisions d ON d.id = p.division_id
+            JOIN subtypes s ON s.rank = d.subtype_rank
             WHERE r.min_lon <= ? AND r.max_lon >= ?
               AND r.min_lat <= ? AND r.max_lat >= ?
             """,
             (max_lon, min_lon, max_lat, min_lat),
         ).fetchall()
         for row in rows:
-            d = DivisionRow(*row)
+            d = _row_to_division(row)
             candidates[d.id] = d
 
         if self.has_points_table:
             pt_rows = self.conn.execute(
                 """
-                SELECT DISTINCT d.id, d.parent_id, d.subtype, d.subtype_rank,
-                                d.country_code, d.primary_name, d.en_name, d.lat, d.lon
+                SELECT DISTINCT d.id, d.parent_id, s.name, d.subtype_rank,
+                                d.country_code, d.primary_name, d.en_name, d.lat_e5, d.lon_e5
                 FROM division_points_rtree r
                 JOIN division_points pt ON pt.id = r.id
                 JOIN divisions d ON d.id = pt.division_id
+                JOIN subtypes s ON s.rank = d.subtype_rank
                 WHERE r.min_lon <= ? AND r.max_lon >= ?
                   AND r.min_lat <= ? AND r.max_lat >= ?
                 """,
                 (max_lon, min_lon, max_lat, min_lat),
             ).fetchall()
             for row in pt_rows:
-                d = DivisionRow(*row)
+                d = _row_to_division(row)
                 candidates[d.id] = d
 
         best_div: DivisionRow | None = None
@@ -283,14 +308,15 @@ class GeocodingDb:
         rows = self.conn.execute(
             """
             SELECT p.division_id, p.geom,
-                   d.id, d.parent_id, d.subtype, d.subtype_rank,
-                   d.country_code, d.primary_name, d.en_name, d.lat, d.lon
+                   d.id, d.parent_id, s.name, d.subtype_rank,
+                   d.country_code, d.primary_name, d.en_name, d.lat_e5, d.lon_e5
             FROM polygons_rtree r
             JOIN polygons p ON p.id = r.id
             JOIN divisions d ON d.id = p.division_id
+            JOIN subtypes s ON s.rank = d.subtype_rank
             WHERE r.min_lon <= ? AND r.max_lon >= ?
               AND r.min_lat <= ? AND r.max_lat >= ?
-            ORDER BY p.subtype_rank DESC, p.area_deg2 ASC
+            ORDER BY p.id ASC
             """,
             (lon, lon, lat, lat),
         ).fetchall()
@@ -302,7 +328,7 @@ class GeocodingDb:
                 continue
             geom_blob = row[1]
             if mdpg.point_in_mdpg1(geom_blob, lon, lat, self.coord_scale):
-                hit_divisions[div_id] = DivisionRow(*row[2:])
+                hit_divisions[div_id] = _row_to_division(row[2:])
 
         if hit_divisions:
             hierarchy = self._build_hierarchy(hit_divisions)
@@ -349,13 +375,20 @@ class GeocodingDb:
         print("\n=== subtype 別件数 ===")
         rows = self.conn.execute(
             """
-            SELECT d.subtype,
+            WITH poly_counts AS (
+                SELECT division_id, COUNT(*) AS part_cnt
+                FROM polygons
+                GROUP BY division_id
+            )
+            SELECT s.name,
                    d.subtype_rank,
-                   COUNT(DISTINCT d.id) AS div_cnt,
-                   SUM(CASE WHEN d.has_polygon = 1 THEN 1 ELSE 0 END) AS with_poly,
-                   (SELECT COUNT(*) FROM polygons p WHERE p.subtype_rank = d.subtype_rank) AS poly_cnt
+                   COUNT(d.id) AS div_cnt,
+                   SUM(CASE WHEN pc.part_cnt IS NOT NULL THEN 1 ELSE 0 END) AS with_poly,
+                   COALESCE(SUM(pc.part_cnt), 0) AS poly_cnt
             FROM divisions d
-            GROUP BY d.subtype, d.subtype_rank
+            JOIN subtypes s ON s.rank = d.subtype_rank
+            LEFT JOIN poly_counts pc ON pc.division_id = d.id
+            GROUP BY s.name, d.subtype_rank
             ORDER BY d.subtype_rank ASC
             """
         ).fetchall()
