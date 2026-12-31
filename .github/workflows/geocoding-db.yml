@@ -1,0 +1,455 @@
+name: Geocoding DB
+run-name: ${{ format('Geocoding DB ({0}{1}{2})', inputs.dry_run && 'dry-run' || 'deploy', inputs.release && format(' / {0}', inputs.release) || '', inputs.countries && format(' / {0}', inputs.countries) || '') }}
+
+# Overture Maps の divisions からオフライン逆ジオコーディング用 DB（3 パック）と manifest.json を生成し、
+# 検証を通過した場合のみ Cloudflare R2 へアップロードする手動実行ワークフロー。
+# ビルドは R2 の秘密情報を持たないジョブで行い、検証済み成果物だけを artifact でデプロイのジョブへ渡す。
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: ビルドと検証のみ実行し、R2 へアップロードしない（本番反映時はオフにする）
+        type: boolean
+        default: true
+      release:
+        description: Overture Maps リリース名（空なら STAC カタログの latest）
+        type: string
+        default: ''
+      countries:
+        description: テスト用の国コード絞り込み（例 JP。dry_run=true のときのみ指定可）
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: geocoding-db-${{ inputs.dry_run && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  # 外部データ取得・サードパーティ Python パッケージ実行は秘密情報を持たないジョブに隔離する
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Validate inputs and branch
+        shell: bash
+        env:
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_COUNTRIES: ${{ inputs.countries }}
+        run: |
+          set -euo pipefail
+          release="$(printf '%s' "$INPUT_RELEASE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          countries="$(printf '%s' "$INPUT_COUNTRIES" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+
+          if [ "$INPUT_DRY_RUN" != "true" ]; then
+            if [ -n "$countries" ]; then
+              echo "::error::本番デプロイ（dry_run=false）では countries を指定できません。"
+              exit 1
+            fi
+            if [ "$GITHUB_REF_TYPE" != "branch" ] || { [ "$GITHUB_REF_NAME" != "develop" ] && [ "$GITHUB_REF_NAME" != "master" ]; }; then
+              echo "::error::本番デプロイ（dry_run=false）は develop または master ブランチから実行してください（現在: ${GITHUB_REF_TYPE}/${GITHUB_REF_NAME}）。"
+              exit 1
+            fi
+          fi
+
+          if [ -n "$release" ]; then
+            if [[ "$release" == *".."* ]] || ! [[ "$release" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+              echo "::error::release の形式が不正です: $release"
+              exit 1
+            fi
+          fi
+
+          if [ -n "$countries" ]; then
+            if ! [[ "$countries" =~ ^[A-Za-z]{2}([[:space:]]*,[[:space:]]*[A-Za-z]{2})*$ ]]; then
+              echo "::error::countries の形式が不正です（2 文字の英字コードをカンマ区切りで指定してください）: '$countries'"
+              exit 1
+            fi
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: tools/geocoding/requirements.txt
+
+      - name: Install Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -r tools/geocoding/requirements.txt
+
+      - name: Run unit tests (mdpg.py)
+        run: python tools/geocoding/mdpg.py -v
+
+      - name: Build geocoding database packs
+        shell: bash
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+          INPUT_COUNTRIES: ${{ inputs.countries }}
+        run: |
+          set -euo pipefail
+          release="$(printf '%s' "$INPUT_RELEASE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          countries="$(printf '%s' "$INPUT_COUNTRIES" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+
+          echo "=== ビルド前ディスク空き容量 ==="
+          df -h "$RUNNER_TEMP"
+
+          args=(
+            --build-all-presets
+            --output-dir "$RUNNER_TEMP/geocoding-dist"
+            --cache-dir "$RUNNER_TEMP/geocoding-cache"
+          )
+          if [ -n "$release" ]; then
+            args+=(--release "$release")
+          fi
+          if [ -n "$countries" ]; then
+            args+=(--countries "$countries")
+          fi
+
+          python tools/geocoding/build_geocoding_db.py "${args[@]}"
+
+          # 中間 Parquet キャッシュ（全世界で約 3.5 GB）を先に解放する
+          rm -rf "$RUNNER_TEMP/geocoding-cache"
+          echo "=== ビルド後ディスク空き容量 ==="
+          df -h "$RUNNER_TEMP"
+
+      - name: Verify packs and stage artifact
+        shell: bash
+        env:
+          INPUT_COUNTRIES: ${{ inputs.countries }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import re
+          import shutil
+          import subprocess
+          import sys
+          import zstandard
+
+          runner_temp = pathlib.Path(os.environ["RUNNER_TEMP"]).resolve()
+          dist_dir = (runner_temp / "geocoding-dist").resolve()
+          artifact_dir = (runner_temp / "geocoding-artifact").resolve()
+          raw_countries = os.environ.get("INPUT_COUNTRIES", "").strip()
+          country_list = [c.strip().upper() for c in raw_countries.split(",") if c.strip()]
+
+          manifest_path = dist_dir / "manifest.json"
+          if not manifest_path.is_file():
+              raise SystemExit(f"manifest.json が見つかりません: {manifest_path}")
+
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          schema_version = manifest.get("schemaVersion")
+          if type(schema_version) is not int or schema_version != 2:
+              raise SystemExit(f"schemaVersion が想定外です: {schema_version!r}")
+
+          release = manifest.get("overtureRelease")
+          if not isinstance(release, str) or ".." in release or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", release):
+              raise SystemExit(f"overtureRelease の形式が不正です: {release!r}")
+
+          packs = manifest.get("packs")
+          if not isinstance(packs, list) or len(packs) != 3:
+              raise SystemExit(f"packs の件数が想定外です: {type(packs).__name__} / {len(packs) if isinstance(packs, list) else '-'}")
+
+          def sha256_file(path: pathlib.Path) -> tuple[int, str]:
+              h = hashlib.sha256()
+              size = 0
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+                      size += len(chunk)
+              return size, h.hexdigest()
+
+          def verify_zst_stream(path: pathlib.Path) -> tuple[int, str]:
+              dctx = zstandard.ZstdDecompressor()
+              h = hashlib.sha256()
+              size = 0
+              with path.open("rb") as f, dctx.stream_reader(f) as reader:
+                  while True:
+                      chunk = reader.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      h.update(chunk)
+                      size += len(chunk)
+              return size, h.hexdigest()
+
+          seen_files: set[str] = set()
+          summary_rows: list[str] = []
+
+          for pack in packs:
+              pack_id = str(pack.get("id", ""))
+              if pack.get("compression") != "zstd":
+                  raise SystemExit(f"[{pack_id}] compression が zstd ではありません: {pack.get('compression')!r}")
+
+              file_name = pack.get("fileName")
+              if not isinstance(file_name, str) or ".." in file_name or not re.fullmatch(r"[A-Za-z0-9._-]+\.db\.zst", file_name):
+                  raise SystemExit(f"[{pack_id}] fileName の形式が不正です: {file_name!r}")
+              if file_name in seen_files:
+                  raise SystemExit(f"[{pack_id}] fileName が重複しています: {file_name}")
+              seen_files.add(file_name)
+
+              zst_path = (dist_dir / file_name).resolve()
+              db_path = (dist_dir / file_name[:-4]).resolve()
+              if zst_path.parent != dist_dir or db_path.parent != dist_dir:
+                  raise SystemExit(f"[{pack_id}] パスが配布ディレクトリ外を指しています")
+              if not zst_path.is_file() or not db_path.is_file():
+                  raise SystemExit(f"[{pack_id}] 出力ファイルが不足しています: {zst_path.name} / {db_path.name}")
+
+              # .db.zst 本体のサイズ・SHA-256 を検証
+              dl_size, dl_hash = sha256_file(zst_path)
+              if dl_size != pack.get("downloadBytes") or dl_hash != pack.get("downloadSha256"):
+                  raise SystemExit(f"[{pack_id}] .db.zst のサイズまたは SHA-256 が manifest と一致しません")
+
+              # 追加ディスク消費なしでストリーミング展開し、展開後サイズ・SHA-256 を検証
+              stream_size, stream_hash = verify_zst_stream(zst_path)
+              if stream_size != pack.get("uncompressedBytes") or stream_hash != pack.get("uncompressedSha256"):
+                  raise SystemExit(f"[{pack_id}] .db.zst の展開結果が manifest と一致しません")
+
+              # 対応する .db のサイズ・SHA-256 も検証
+              db_size, db_hash = sha256_file(db_path)
+              if db_size != pack.get("uncompressedBytes") or db_hash != pack.get("uncompressedSha256"):
+                  raise SystemExit(f"[{pack_id}] .db のサイズまたは SHA-256 が manifest と一致しません")
+
+              cmd = [sys.executable, "tools/geocoding/query_geocoding_db.py", str(db_path), "--stats", "--strict"]
+              if not country_list:
+                  cmd.extend(["--self-test", "all"])
+              elif "JP" in country_list:
+                  cmd.extend(["--self-test", "jp"])
+              subprocess.run(cmd, check=True)
+
+              summary_rows.append(
+                  f"| `{pack_id}` | {dl_size / (1024 * 1024):.2f} MB | {db_size / (1024 * 1024):.2f} MB | "
+                  f"{pack.get('divisionsCount', 0):,} | {pack.get('polygonsCount', 0):,} | `{dl_hash[:12]}...` |"
+              )
+
+          if artifact_dir.exists():
+              shutil.rmtree(artifact_dir)
+          artifact_dir.mkdir(parents=True, exist_ok=True)
+          shutil.move(str(manifest_path), str(artifact_dir / "manifest.json"))
+          for file_name in sorted(seen_files):
+              shutil.move(str(dist_dir / file_name), str(artifact_dir / file_name))
+          shutil.rmtree(dist_dir)
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              scope = ",".join(country_list) if country_list else "ALL"
+              lines = [
+                  "### Geocoding DB ビルド結果",
+                  "",
+                  f"- **Overture Maps リリース**: `{release}`",
+                  f"- **対象国**: `{scope}`",
+                  f"- **スキーマバージョン**: `{schema_version}`",
+                  "",
+                  "| パック (`id`) | 圧縮 (`.db.zst`) | 展開 (`.db`) | 行政区画数 | ポリゴン数 | SHA-256（先頭） |",
+                  "| --- | ---: | ---: | ---: | ---: | --- |",
+                  *summary_rows,
+                  "",
+              ]
+              with open(summary_path, "a", encoding="utf-8") as sf:
+                  sf.write("\n".join(lines))
+          PY
+
+      # すでに zstd 圧縮済みのため artifact の再圧縮は行わない
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: geocoding-packs
+          path: ${{ runner.temp }}/geocoding-artifact/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  # R2 認証情報はこのジョブの geocoding Environment のみから読み込む
+  deploy:
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: geocoding
+      url: ${{ steps.upload.outputs.manifest_url }}
+    steps:
+      # 多層防御としてデプロイ側でも許可ブランチを再確認する
+      - name: Ensure the branch is develop or master
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_TYPE" != "branch" ] || { [ "$GITHUB_REF_NAME" != "develop" ] && [ "$GITHUB_REF_NAME" != "master" ]; }; then
+            echo "::error::本番デプロイは develop または master ブランチからのみ実行できます（現在: ${GITHUB_REF_TYPE}/${GITHUB_REF_NAME}）。"
+            exit 1
+          fi
+
+      - name: Download built packs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: geocoding-packs
+          path: ${{ runner.temp }}/geocoding-artifact
+
+      - name: Verify artifact and deploy to Cloudflare R2
+        id: upload
+        shell: bash
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+          # AWS CLI v2.23 以降のデフォルトチェックサム付与は Cloudflare R2 と非互換なため抑止する
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_PREFIX: geocoding
+        run: |
+          set -euo pipefail
+
+          # 必須 Secret / Variable の確認（値やアカウント ID は出力しない）
+          missing=0
+          for pair in \
+            "R2_ACCOUNT_ID:R2_ACCOUNT_ID" \
+            "AWS_ACCESS_KEY_ID:R2_ACCESS_KEY_ID" \
+            "AWS_SECRET_ACCESS_KEY:R2_SECRET_ACCESS_KEY" \
+            "R2_BUCKET:R2_BUCKET" \
+            "R2_PUBLIC_BASE_URL:R2_PUBLIC_BASE_URL"
+          do
+            env_name="${pair%%:*}"
+            setting_name="${pair##*:}"
+            if [ -z "${!env_name:-}" ]; then
+              echo "::error::geocoding 環境に ${setting_name} が設定されていません。"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+          if ! [[ "$R2_ACCOUNT_ID" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::R2_ACCOUNT_ID の形式が不正です。"
+            exit 1
+          fi
+          if ! [[ "$R2_BUCKET" =~ ^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$ ]]; then
+            echo "::error::R2_BUCKET の形式が不正です。"
+            exit 1
+          fi
+
+          PUBLIC_BASE_URL="${R2_PUBLIC_BASE_URL%/}"
+          if ! [[ "$PUBLIC_BASE_URL" =~ ^https://[^/]+(/[^/]+)*$ ]]; then
+            echo "::error::R2_PUBLIC_BASE_URL は https:// で始まる公開ベース URL を指定してください。"
+            exit 1
+          fi
+          if [[ "$PUBLIC_BASE_URL" == *"/${R2_PREFIX}" ]]; then
+            echo "::error::R2_PUBLIC_BASE_URL の末尾に /${R2_PREFIX} は含めないでください。"
+            exit 1
+          fi
+
+          artifact_dir="${RUNNER_TEMP}/geocoding-artifact"
+          manifest_path="${artifact_dir}/manifest.json"
+          if [ ! -f "$manifest_path" ]; then
+            echo "::error::manifest.json が見つかりません。"
+            exit 1
+          fi
+
+          jq -e '
+            .schemaVersion == 2
+            and (.overtureRelease | type == "string")
+            and (.packs | type == "array")
+            and (.packs | length == 3)
+            and all(.packs[]; .countries == "ALL" and .compression == "zstd")
+          ' "$manifest_path" > /dev/null || {
+            echo "::error::manifest.json の内容が本番デプロイ要件を満たしていません。"
+            exit 1
+          }
+
+          schema_version="$(jq -r '.schemaVersion' "$manifest_path")"
+          release="$(jq -r '.overtureRelease' "$manifest_path")"
+          if [[ "$release" == *".."* ]] || ! [[ "$release" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "::error::manifest.json の overtureRelease が不正です。"
+            exit 1
+          fi
+
+          # パックファイル名・実サイズ・SHA-256 をアップロード前に再検証
+          declare -a files=()
+          declare -a hashes=()
+          while IFS=$'\t' read -r file_name expected_bytes expected_sha; do
+            if [[ "$file_name" == *".."* ]] || ! [[ "$file_name" =~ ^[A-Za-z0-9._-]+\.db\.zst$ ]]; then
+              echo "::error::manifest.json の fileName が不正です: $file_name"
+              exit 1
+            fi
+            file_path="${artifact_dir}/${file_name}"
+            if [ ! -f "$file_path" ]; then
+              echo "::error::パックファイルが見つかりません: $file_name"
+              exit 1
+            fi
+            actual_bytes="$(stat -c%s "$file_path")"
+            if [ "$actual_bytes" != "$expected_bytes" ]; then
+              echo "::error::${file_name} のサイズが manifest と一致しません（期待: ${expected_bytes}, 実際: ${actual_bytes}）。"
+              exit 1
+            fi
+            actual_sha="$(sha256sum "$file_path" | awk '{print $1}')"
+            if [ "$actual_sha" != "$expected_sha" ]; then
+              echo "::error::${file_name} の SHA-256 が manifest と一致しません。"
+              exit 1
+            fi
+            files+=("$file_name")
+            hashes+=("$actual_sha")
+          done < <(jq -r '.packs[] | [.fileName, (.downloadBytes | tostring), .downloadSha256] | @tsv' "$manifest_path")
+
+          unique_count="$(printf '%s\n' "${files[@]}" | sort -u | wc -l)"
+          if [ "$unique_count" -ne "${#files[@]}" ]; then
+            echo "::error::manifest.json の fileName に重複があります。"
+            exit 1
+          fi
+
+          # 各パックの公開 URL を付与した配布用 manifest を生成
+          deploy_manifest="${artifact_dir}/manifest.deploy.json"
+          pack_base_url="${PUBLIC_BASE_URL}/${R2_PREFIX}/${release}"
+          jq --arg base "$pack_base_url" '.packs |= map(. + {url: ($base + "/" + .fileName)})' "$manifest_path" > "$deploy_manifest"
+
+          endpoint_url="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+
+          # 切り替え途中に 404 が発生しないよう、必ず .db.zst を先に 3 つすべて上げる
+          for file_name in "${files[@]}"; do
+            aws --endpoint-url "$endpoint_url" s3 cp \
+              "${artifact_dir}/${file_name}" \
+              "s3://${R2_BUCKET}/${R2_PREFIX}/${release}/${file_name}" \
+              --content-type "application/zstd" \
+              --cache-control "public, max-age=31536000, immutable" \
+              --no-progress
+          done
+
+          # 3 パックすべて成功した最後に manifest.json を差し替える
+          manifest_key="${R2_PREFIX}/v${schema_version}/manifest.json"
+          aws --endpoint-url "$endpoint_url" s3 cp \
+            "$deploy_manifest" \
+            "s3://${R2_BUCKET}/${manifest_key}" \
+            --content-type "application/json; charset=utf-8" \
+            --cache-control "public, max-age=300" \
+            --no-progress
+
+          manifest_url="${PUBLIC_BASE_URL}/${manifest_key}"
+          echo "manifest_url=${manifest_url}" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Cloudflare R2 デプロイ完了"
+            echo ""
+            echo "- **manifest URL**: ${manifest_url}"
+            echo "- **Overture Maps リリース**: \`${release}\`"
+            echo ""
+            echo "| ファイル | 公開 URL | SHA-256 |"
+            echo "| --- | --- | --- |"
+            for i in "${!files[@]}"; do
+              echo "| \`${files[$i]}\` | ${pack_base_url}/${files[$i]} | \`${hashes[$i]}\` |"
+            done
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
