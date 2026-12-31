@@ -112,7 +112,7 @@ python tools\geocoding\mdpg.py -v
 | `--output-dir <dir>` | `--build-all-presets` 時の出力先ディレクトリ（必須） |
 | `--base-url <url>` | `manifest.json` の各パック `url` に使うベース URL（任意。未指定時は `url` キーを省略） |
 | `--skip-existing` | `--build-all-presets` 時に既存ファイルがあるパックの再ビルドをスキップして `manifest.json` を再生成する |
-| `--release <tag>` | Overture Maps リリース名（省略時は STAC カタログの `latest`） |
+| `--release <tag>` | Overture Maps リリース名（省略時は S3 バケットから最新リリースを自動取得、失敗時は STAC カタログへフォールバック） |
 | `--countries <JP,US,...>` | 抽出する国コードのカンマ区切り（省略時は全世界） |
 | `--subtypes <list>` | 対象の `subtype` のカンマ区切り（省略時は `microhood` まで含む全階層） |
 | `--geometry-mode <territorial\|land>` | 同一 `division_id` で複数ジオメトリがあるときの優先（既定: `territorial`） |
@@ -144,7 +144,7 @@ python tools\geocoding\mdpg.py -v
 - **ジョブ構成**: 秘密情報を持たない `build` ジョブでビルドと検証（`mdpg.py -v`、`.db.zst` ストリーミング展開・SHA-256 照合、`query_geocoding_db.py --strict`）を行い、検証済み成果物だけを artifact 経由で `deploy` ジョブ（`geocoding` Environment）へ渡してアップロードします。
 - **入力パラメータ（`workflow_dispatch`）**:
   - `dry_run`（既定 `true`）: オンにするとビルド・検証のみ実行し、R2 へはアップロードしません（任意のブランチから実行可）。本番反映時はオフにします。
-  - `release`（既定 空）: Overture Maps リリース名。空の場合は STAC カタログの `latest` を取得します。
+  - `release`（既定 空）: Overture Maps リリース名。空の場合は S3 バケットから最新リリースを自動取得します。
   - `countries`（既定 空）: テスト用の国コード絞り込み（例: `JP`）。`dry_run=true` のときのみ指定できます。
 - **本番デプロイの許可ブランチ**: `dry_run=false` は `develop` または `master` ブランチからのみ実行できます。
 

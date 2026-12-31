@@ -12,7 +12,7 @@ on:
         type: boolean
         default: true
       release:
-        description: Overture Maps リリース名（空なら STAC カタログの latest）
+        description: Overture Maps リリース名（空なら最新リリースを自動取得）
         type: string
         default: ''
       countries:
