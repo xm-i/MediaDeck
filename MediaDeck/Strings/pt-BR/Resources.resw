@@ -5598,4 +5598,16 @@ Switch display language.</value>
   <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
     <value>Abrir Geodados</value>
   </data>
+  <data name="AddressRepository_SortOrder_NorthToSouth" xml:space="preserve">
+    <value>De norte a sul</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Count" xml:space="preserve">
+    <value>Quantidade</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
+    <value>Ordenar: {0}</value>
+  </data>
 </root>

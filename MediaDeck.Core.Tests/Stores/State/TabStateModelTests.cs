@@ -99,6 +99,7 @@ public class TabStateModelTests {
 		defaultTab.LeftPaneWidth.Value = 320;
 		defaultTab.RightPaneWidth.Value = 380;
 		defaultTab.RepositoryPaneHeight.Value = 400;
+		defaultTab.AddressRepositorySortOrder.Value = AddressRepositorySortOrder.Count;
 		defaultTab.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		defaultTab.IsTagRepositoryGrouped.Value = false;
 		defaultTab.ShowViewHistoryDuplicates.Value = true;
@@ -116,6 +117,7 @@ public class TabStateModelTests {
 		newTab.LeftPaneWidth.Value.ShouldBe(320);
 		newTab.RightPaneWidth.Value.ShouldBe(380);
 		newTab.RepositoryPaneHeight.Value.ShouldBe(400);
+		newTab.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.Count);
 		newTab.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		newTab.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 		newTab.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
@@ -186,6 +188,7 @@ public class TabStateModelTests {
 		original.LeftPaneWidth.Value = 350;
 		original.IsRepositoryPaneOpen.Value = false;
 		original.IsFilterPaneOpen.Value = true;
+		original.AddressRepositorySortOrder.Value = AddressRepositorySortOrder.Name;
 		original.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		original.IsTagRepositoryGrouped.Value = false;
 		original.ShowViewHistoryDuplicates.Value = true;
@@ -211,6 +214,7 @@ public class TabStateModelTests {
 		restored.LeftPaneWidth.Value.ShouldBe(350);
 		restored.IsRepositoryPaneOpen.Value.ShouldBeFalse();
 		restored.IsFilterPaneOpen.Value.ShouldBeTrue();
+		restored.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.Name);
 		restored.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		restored.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 		restored.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
@@ -268,7 +272,9 @@ public class TabStateModelTests {
 	}
 
 	/// <summary>
-	/// <see cref="RepositoryType.Address"/> と <see cref="TabStateModel.ExpandedAddressPaths"/> が JSON で往復できることを検証します。
+	/// <see cref="RepositoryType.Address"/>、<see cref="TabStateModel.ExpandedAddressPaths"/>、
+	/// および <see cref="TabStateModel.AddressRepositorySortOrder"/> が JSON で往復できること、
+	/// 項目がない古い JSON では既定値（<see cref="AddressRepositorySortOrder.NorthToSouth"/>）になることを検証します。
 	/// </summary>
 	[Fact]
 	public void TabStateModel_AddressRepositoryAndExpandedPaths_RoundTrip() {
@@ -281,6 +287,7 @@ public class TabStateModelTests {
 
 		var original = sp.GetRequiredService<TabStateModel>();
 		original.ActiveRepository.Value = RepositoryType.Address;
+		original.AddressRepositorySortOrder.Value = AddressRepositorySortOrder.Count;
 		original.ExpandedAddressPaths.AddRange(["country:日本", "country:日本/region:東京"]);
 
 		var json = JsonSerializer.Serialize(TabStateModelForJson.CreateJson(original), StateJsonSerializerContext.Default.TabStateModelForJson);
@@ -288,6 +295,15 @@ public class TabStateModelTests {
 		var restored = TabStateModelForJson.CreateModel(restoredDto, sp);
 
 		restored.ActiveRepository.Value.ShouldBe(RepositoryType.Address);
+		restored.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.Count);
 		restored.ExpandedAddressPaths.ShouldBe(["country:日本", "country:日本/region:東京"]);
+
+		var legacyJson = JsonSerializer.SerializeToNode(TabStateModelForJson.CreateJson(original), StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull().AsObject();
+		var sortOrderKey = legacyJson.Select(x => x.Key).Single(x => x.Equals(nameof(TabStateModel.AddressRepositorySortOrder), StringComparison.OrdinalIgnoreCase));
+		legacyJson.Remove(sortOrderKey).ShouldBeTrue();
+		var legacyRestored = TabStateModelForJson.CreateModel(
+			legacyJson.Deserialize(StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull(),
+			sp);
+		legacyRestored.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
 	}
 }

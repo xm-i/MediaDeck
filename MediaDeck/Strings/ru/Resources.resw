@@ -5904,4 +5904,16 @@ Switch display language.</value>
   <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
     <value>Открыть геоданные</value>
   </data>
+  <data name="AddressRepository_SortOrder_NorthToSouth" xml:space="preserve">
+    <value>С севера на юг</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Count" xml:space="preserve">
+    <value>По количеству</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Name" xml:space="preserve">
+    <value>По имени</value>
+  </data>
+  <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
+    <value>Сортировка: {0}</value>
+  </data>
 </root>

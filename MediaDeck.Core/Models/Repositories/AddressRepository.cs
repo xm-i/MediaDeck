@@ -2,6 +2,7 @@ using System.Text;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
@@ -31,6 +32,8 @@ public class AddressRepository : RepositoryBase {
 	private readonly AsyncLock _asyncLock = new();
 	private readonly TreeExpansionTracker _expansionTracker;
 	private string? _currentSnapshotSignature;
+	private List<PositionEntry>? _cachedEntries;
+	private AddressRepositorySortOrder? _currentSortOrder;
 
 	/// <summary>
 	/// <see cref="AddressRepository"/> クラスの新しいインスタンスを初期化します。
@@ -59,6 +62,16 @@ public class AddressRepository : RepositoryBase {
 		this.SubscribeReload(FileNotifications.FileReanalyzed.Select(_ => Unit.Default), TimeSpan.FromSeconds(1));
 		this.SubscribeReload(FileNotifications.ReanalysisBatchCompleted, TimeSpan.FromMilliseconds(500));
 		this.SubscribeReload(FileNotifications.PositionsUpdated, TimeSpan.FromMilliseconds(300));
+		this._tabState.AddressRepositorySortOrder
+			.Skip(1)
+			.SubscribeAwait(async (sortOrder, ct) => {
+				try {
+					await this.ReorderAsync(sortOrder, ct).ConfigureAwait(false);
+				} catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+					// 破棄によるキャンセルは無視する
+				}
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -66,6 +79,15 @@ public class AddressRepository : RepositoryBase {
 	/// </summary>
 	public ReactiveProperty<AddressObject> RootAddress {
 		get;
+	}
+
+	/// <summary>
+	/// ツリー表示の並び順を取得します。
+	/// </summary>
+	public ReactiveProperty<AddressRepositorySortOrder> SortOrder {
+		get {
+			return this._tabState.AddressRepositorySortOrder;
+		}
 	}
 
 	/// <summary>
@@ -86,6 +108,7 @@ public class AddressRepository : RepositoryBase {
 		cancellationToken.ThrowIfCancellationRequested();
 
 		var loadResult = await Task.Run(async () => {
+			var sortOrder = this._tabState.AddressRepositorySortOrder.Value;
 			await using var db = await this._dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 			var itemCounts = await db.MediaItems
 				.AsNoTracking()
@@ -97,10 +120,11 @@ public class AddressRepository : RepositoryBase {
 
 			if (itemCounts.Count == 0) {
 				var emptySignature = string.Empty;
-				if (string.Equals(this._currentSnapshotSignature, emptySignature, StringComparison.Ordinal)) {
-					return new AddressLoadResult(false, emptySignature, null);
+				if (string.Equals(this._currentSnapshotSignature, emptySignature, StringComparison.Ordinal)
+					&& this._currentSortOrder == sortOrder) {
+					return new AddressLoadResult(false, emptySignature, sortOrder, [], null);
 				}
-				return new AddressLoadResult(true, emptySignature, CreateEmptyRoot());
+				return new AddressLoadResult(true, emptySignature, sortOrder, [], CreateEmptyRoot());
 			}
 
 			var countByCoord = itemCounts.ToDictionary(x => (x.Latitude, x.Longitude), x => x.Count);
@@ -125,12 +149,13 @@ public class AddressRepository : RepositoryBase {
 			}
 
 			var signature = BuildSignature(entries);
-			if (string.Equals(this._currentSnapshotSignature, signature, StringComparison.Ordinal)) {
-				return new AddressLoadResult(false, signature, null);
+			if (string.Equals(this._currentSnapshotSignature, signature, StringComparison.Ordinal)
+				&& this._currentSortOrder == sortOrder) {
+				return new AddressLoadResult(false, signature, sortOrder, entries, null);
 			}
 
-			var root = this.BuildAddressTree(entries);
-			return new AddressLoadResult(true, signature, root);
+			var root = this.BuildAddressTree(entries, sortOrder);
+			return new AddressLoadResult(true, signature, sortOrder, entries, root);
 		}, cancellationToken).ConfigureAwait(false);
 
 		if (!loadResult.Changed) {
@@ -149,17 +174,70 @@ public class AddressRepository : RepositoryBase {
 			return;
 		}
 
+		await this.ApplyLoadedTreeOnUiAsync(
+			loadResult.Signature,
+			loadResult.SortOrder,
+			loadResult.Entries,
+			loadResult.RootAddress!,
+			cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// キャッシュ済みの座標・住所スナップショットを使って、DB を再読み込みせずにツリーの並び順を更新します。
+	/// </summary>
+	/// <param name="sortOrder">適用する並び順。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>並び替え処理を表すタスク。</returns>
+	private async Task ReorderAsync(AddressRepositorySortOrder sortOrder, CancellationToken cancellationToken) {
 		if (this.DisposeState != DisposeState.NotDisposed) {
 			return;
 		}
 		cancellationToken.ThrowIfCancellationRequested();
 
-		var newRoot = loadResult.RootAddress!;
+		using var _ = await this._asyncLock.LockAsync(cancellationToken).ConfigureAwait(false);
+		if (this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		cancellationToken.ThrowIfCancellationRequested();
+
+		if (this._cachedEntries is not { } entries || this._currentSortOrder == sortOrder) {
+			return;
+		}
+		if (entries.Count == 0) {
+			this._currentSortOrder = sortOrder;
+			return;
+		}
+
+		var newRoot = await Task.Run(() => this.BuildAddressTree(entries, sortOrder), cancellationToken).ConfigureAwait(false);
+		await this.ApplyLoadedTreeOnUiAsync(
+			this._currentSnapshotSignature ?? string.Empty,
+			sortOrder,
+			entries,
+			newRoot,
+			cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 構築済みツリーとキャッシュ状態を UI スレッド上で反映します。
+	/// </summary>
+	private async Task ApplyLoadedTreeOnUiAsync(
+		string signature,
+		AddressRepositorySortOrder sortOrder,
+		List<PositionEntry> entries,
+		AddressObject newRoot,
+		CancellationToken cancellationToken) {
+		if (this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		cancellationToken.ThrowIfCancellationRequested();
+
 		await this._uiDispatcher.RunAsync(() => {
 			if (this.DisposeState != DisposeState.NotDisposed || cancellationToken.IsCancellationRequested) {
 				return;
 			}
-			this._currentSnapshotSignature = loadResult.Signature;
+			this._currentSnapshotSignature = signature;
+			this._currentSortOrder = sortOrder;
+			this._cachedEntries = entries;
 			var currentRoot = this.RootAddress.Value;
 			if (currentRoot is not { ChildAddresses.Count: > 0 }) {
 				this._expansionTracker.Apply(newRoot);
@@ -224,11 +302,11 @@ public class AddressRepository : RepositoryBase {
 	/// <summary>
 	/// 座標ごとの住所階層とファイル件数からツリー全体を構築します。
 	/// </summary>
-	private AddressObject BuildAddressTree(List<PositionEntry> entries) {
+	private AddressObject BuildAddressTree(List<PositionEntry> entries, AddressRepositorySortOrder sortOrder) {
 		var rootAddress = new Address();
 		var rootPath = string.Empty;
 		var normalEntries = entries.Where(e => e.Addresses.Length > 0).ToArray();
-		var children = BuildNormalChildren(null, rootPath, rootAddress, normalEntries, depth: 0);
+		var children = BuildNormalChildren(null, rootPath, rootAddress, normalEntries, depth: 0, sortOrder);
 
 		var unacquiredCount = entries.Where(e => e.Addresses.Length == 0 && !e.IsAcquired).Sum(e => e.FileCount);
 		if (unacquiredCount > 0) {
@@ -256,28 +334,82 @@ public class AddressRepository : RepositoryBase {
 		string parentPath,
 		Address parentAddress,
 		PositionEntry[] entries,
-		int depth) {
-		return entries
+		int depth,
+		AddressRepositorySortOrder sortOrder) {
+		var grouped = entries
 			.Where(e => e.Addresses.Length > depth)
 			.GroupBy(e => e.Addresses[depth])
-			.OrderBy(g => g.Key.Name, StringComparer.CurrentCultureIgnoreCase)
-			.ThenBy(g => g.Key.Type, StringComparer.Ordinal)
 			.Select(group => {
-				var nodePath = AddressObject.BuildNormalNodePath(parentPath, group.Key.Type, group.Key.Name);
+				var groupEntries = group.ToArray();
+				var fileCount = groupEntries.Sum(e => e.FileCount);
+				var (averageLatitude, averageLongitude) = ComputeWeightedCoordinates(groupEntries, fileCount);
+				return new AddressGroupSummary(
+					group.Key.Type,
+					group.Key.Name,
+					fileCount,
+					averageLatitude,
+					averageLongitude,
+					groupEntries);
+			});
+
+		return SortGroups(grouped, sortOrder)
+			.Select(summary => {
+				var nodePath = AddressObject.BuildNormalNodePath(parentPath, summary.Type, summary.Name);
 				var address = new Address {
 					Parent = parentAddress,
-					Type = group.Key.Type,
-					Name = group.Key.Name,
+					Type = summary.Type,
+					Name = summary.Name,
 				};
-				var groupEntries = group.ToArray();
-				var node = new AddressObject(parentObject, nodePath, address, group.Key.Name, groupEntries.Sum(e => e.FileCount), []);
-				var grandchildren = BuildNormalChildren(node, nodePath, address, groupEntries, depth + 1);
+				var node = new AddressObject(parentObject, nodePath, address, summary.Name, summary.FileCount, []);
+				var grandchildren = BuildNormalChildren(node, nodePath, address, summary.Entries, depth + 1, sortOrder);
 				foreach (var child in grandchildren) {
 					node.ChildAddresses.Add(child);
 				}
 				return node;
 			})
 			.ToList();
+	}
+
+	/// <summary>
+	/// 指定された並び順で住所グループ一覧を並べ替えます。
+	/// </summary>
+	private static IOrderedEnumerable<AddressGroupSummary> SortGroups(
+		IEnumerable<AddressGroupSummary> groups,
+		AddressRepositorySortOrder sortOrder) {
+		return sortOrder switch {
+			AddressRepositorySortOrder.Count => groups
+				.OrderByDescending(g => g.FileCount)
+				.ThenByDescending(g => g.AverageLatitude)
+				.ThenByDescending(g => g.AverageLongitude)
+				.ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(g => g.Type, StringComparer.Ordinal),
+			AddressRepositorySortOrder.Name => groups
+				.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(g => g.Type, StringComparer.Ordinal),
+			_ => groups
+				.OrderByDescending(g => g.AverageLatitude)
+				.ThenByDescending(g => g.AverageLongitude)
+				.ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+				.ThenBy(g => g.Type, StringComparer.Ordinal),
+		};
+	}
+
+	/// <summary>
+	/// ファイル件数で重み付けした代表緯度・代表経度を計算します。
+	/// </summary>
+	private static (double AverageLatitude, double AverageLongitude) ComputeWeightedCoordinates(
+		PositionEntry[] entries,
+		long totalWeight) {
+		if (totalWeight <= 0) {
+			return (0.0, 0.0);
+		}
+		var weightedLatSum = 0.0;
+		var weightedLonSum = 0.0;
+		foreach (var entry in entries) {
+			weightedLatSum += entry.Latitude * entry.FileCount;
+			weightedLonSum += entry.Longitude * entry.FileCount;
+		}
+		return (weightedLatSum / totalWeight, weightedLonSum / totalWeight);
 	}
 
 	/// <summary>
@@ -373,7 +505,23 @@ public class AddressRepository : RepositoryBase {
 		(string Type, string Name)[] Addresses);
 
 	/// <summary>
+	/// 並べ替え用の住所グループ集計情報。
+	/// </summary>
+	private readonly record struct AddressGroupSummary(
+		string Type,
+		string Name,
+		long FileCount,
+		double AverageLatitude,
+		double AverageLongitude,
+		PositionEntry[] Entries);
+
+	/// <summary>
 	/// バックグラウンド読み込み処理の結果。
 	/// </summary>
-	private readonly record struct AddressLoadResult(bool Changed, string Signature, AddressObject? RootAddress);
+	private readonly record struct AddressLoadResult(
+		bool Changed,
+		string Signature,
+		AddressRepositorySortOrder SortOrder,
+		List<PositionEntry> Entries,
+		AddressObject? RootAddress);
 }

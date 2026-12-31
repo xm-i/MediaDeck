@@ -114,6 +114,14 @@ public class DefaultTabStateModel(SearchStateModel searchState, ViewerStateModel
 	} = new(260);
 
 	/// <summary>
+	/// 場所（住所）リポジトリのツリー表示の並び順
+	/// </summary>
+	public ReactiveProperty<AddressRepositorySortOrder> AddressRepositorySortOrder {
+		get;
+		set;
+	} = new(Enum.AddressRepositorySortOrder.NorthToSouth);
+
+	/// <summary>
 	/// タグリポジトリのタグ一覧の並び順
 	/// </summary>
 	public ReactiveProperty<TagRepositorySortOrder> TagRepositorySortOrder {

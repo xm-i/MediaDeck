@@ -1,3 +1,5 @@
+using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files.SearchConditions;
@@ -13,6 +15,7 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 [Inject(InjectServiceLifetime.Scoped)]
 public class AddressRepositoryViewModel : RepositoryViewModelBase {
 	private readonly AddressRepository _addressRepository;
+	private readonly IStringProvider _stringProvider;
 	private readonly SearchConditionManagerViewModel? _searchConditionManagerViewModel;
 
 	/// <summary>
@@ -27,7 +30,16 @@ public class AddressRepositoryViewModel : RepositoryViewModelBase {
 		SearchConditionManagerViewModel? searchConditionManagerViewModel = null)
 		: base(RepositoryType.Address, stringProvider.GetString("Repository_Tab_Address"), addressRepository) {
 		this._addressRepository = addressRepository;
+		this._stringProvider = stringProvider;
 		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
+
+		this.SortOrder = addressRepository.SortOrder
+			.ToTwoWayBindableReactiveProperty(addressRepository.SortOrder.Value, this.CompositeDisposable)
+			.AddTo(this.CompositeDisposable);
+		this.SortOrderToolTip = this.SortOrder
+			.Select(order => this._stringProvider.GetString("AddressRepository_SortButtonToolTipFormat", this.GetSortOrderDisplayName(order)))
+			.ToBindableReactiveProperty(this._stringProvider.GetString("AddressRepository_SortButtonToolTipFormat", this.GetSortOrderDisplayName(this.SortOrder.Value)))
+			.AddTo(this.CompositeDisposable);
 
 		var rootObservable = addressRepository.RootAddress.AsObservable();
 		if (SynchronizationContext.Current != null) {
@@ -59,6 +71,20 @@ public class AddressRepositoryViewModel : RepositoryViewModelBase {
 				this._addressRepository.SetAddressCondition(address);
 			})
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// ツリー表示の並び順を取得します。
+	/// </summary>
+	public BindableReactiveProperty<AddressRepositorySortOrder> SortOrder {
+		get;
+	}
+
+	/// <summary>
+	/// 並び順切り替えボタンのツールチップ文字列を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> SortOrderToolTip {
+		get;
 	}
 
 	/// <summary>
@@ -103,6 +129,19 @@ public class AddressRepositoryViewModel : RepositoryViewModelBase {
 	/// </summary>
 	public ReactiveCommand SetRepositoryConditionCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 並び順の表示名を取得します。
+	/// </summary>
+	/// <param name="sortOrder">並び順。</param>
+	/// <returns>表示用の並び順名。</returns>
+	public string GetSortOrderDisplayName(AddressRepositorySortOrder sortOrder) {
+		return sortOrder switch {
+			AddressRepositorySortOrder.Count => this._stringProvider.GetString("AddressRepository_SortOrder_Count"),
+			AddressRepositorySortOrder.Name => this._stringProvider.GetString("AddressRepository_SortOrder_Name"),
+			_ => this._stringProvider.GetString("AddressRepository_SortOrder_NorthToSouth"),
+		};
 	}
 
 	/// <summary>

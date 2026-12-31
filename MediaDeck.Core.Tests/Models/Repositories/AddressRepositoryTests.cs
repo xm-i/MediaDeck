@@ -1,4 +1,5 @@
 using MediaDeck.Composition.Database;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
@@ -60,6 +61,7 @@ public sealed class AddressRepositoryTests : IDisposable {
 
 		var root = sut.RootAddress.Value.ShouldNotBeNull();
 		root.FileCount.ShouldBe(5);
+		// 既定は北から順（NY 40.75 → 日本 35.68）、特殊ノードは末尾固定
 		root.ChildAddresses.Select(x => (x.NodePath, x.DisplayName, x.FileCount)).ShouldBe([
 			("country:United States", "United States", 1L),
 			("country:日本", "日本", 2L),
@@ -180,6 +182,87 @@ public sealed class AddressRepositoryTests : IDisposable {
 		sut.SetAddressCondition(osaka, SearchConditionRowTarget.ForNewRow());
 		SearchConditionRows.GetRowCount(conditions).ShouldBe(2);
 		conditions.OfType<AddressSearchCondition>().Select(x => x.Address.Name).ShouldBe(["東京", "大阪"]);
+	}
+
+	/// <summary>
+	/// <see cref="AddressRepositorySortOrder"/> の既定値（北から順）および件数順・名前順への切り替えで、
+	/// 既存ノードインスタンスと展開状態が維持されること、特殊ノードが末尾に固定されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Load_AndSortOrderSwitch_SortsByNorthToSouthCountAndName() {
+		var dbFactory = this.CreateDbFactory();
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			// North (38.0, 139.0): 1件 / East (35.0, 140.0): 2件 / West (35.0, 135.0): 2件 / South (33.0, 131.0): 4件
+			// 子階層も北から順・件数順・名前順で並ぶことを確認する
+			db.Positions.AddRange(
+				CreatePosition(38.0, 139.0, true, ("country", "CountryA"), ("region", "Delta")),
+				CreatePosition(35.0, 140.0, true, ("country", "CountryA"), ("region", "Alpha")),
+				CreatePosition(35.0, 135.0, true, ("country", "CountryA"), ("region", "Charlie")),
+				CreatePosition(33.0, 131.0, true, ("country", "CountryA"), ("region", "Bravo")),
+				CreatePosition(34.0, 136.0, true, ("country", "CountryA"), ("region", "Alpha"), ("locality", "SouthWard")),
+				CreatePosition(36.0, 136.0, true, ("country", "CountryA"), ("region", "Alpha"), ("locality", "NorthWard")),
+				CreatePosition(10.0, 10.0, false));
+			db.MediaItems.AddRange(
+				CreateMediaItem(1, 38.0, 139.0),
+				CreateMediaItem(2, 35.0, 140.0),
+				CreateMediaItem(3, 35.0, 140.0),
+				CreateMediaItem(4, 35.0, 135.0),
+				CreateMediaItem(5, 35.0, 135.0),
+				CreateMediaItem(6, 33.0, 131.0),
+				CreateMediaItem(7, 33.0, 131.0),
+				CreateMediaItem(8, 33.0, 131.0),
+				CreateMediaItem(9, 33.0, 131.0),
+				CreateMediaItem(10, 34.0, 136.0),
+				CreateMediaItem(11, 36.0, 136.0),
+				CreateMediaItem(12, 10.0, 10.0));
+			await db.SaveChangesAsync();
+		}
+
+		using var sut = CreateSut(dbFactory, out _, out _);
+		await sut.Load();
+
+		sut.SortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
+		var root = sut.RootAddress.Value.ShouldNotBeNull();
+		var country = root.ChildAddresses[0];
+		var alpha = country.ChildAddresses.Single(x => x.DisplayName == "Alpha");
+		// Alpha は (35.0*2 + 34.0 + 36.0)/4 = 35.0, 経度 (140.0*2 + 136.0 + 136.0)/4 = 138.0（East寄り）
+		// Charlie は 35.0, 経度 135.0（West寄り）のため、同緯度では Alpha -> Charlie の順
+		country.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["Delta", "Alpha", "Charlie", "Bravo"]);
+		alpha.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["NorthWard", "SouthWard"]);
+		root.ChildAddresses.Select(x => x.NodePath).ShouldBe(["country:CountryA", AddressObject.UnacquiredNodePath]);
+
+		// 展開状態とノードインスタンスの維持を確認しながら件数順へ切り替え
+		country.IsExpanded = true;
+		alpha.IsExpanded = true;
+		await SwitchSortOrderAndWaitAsync(sut, AddressRepositorySortOrder.Count);
+
+		sut.RootAddress.Value.ChildAddresses[0].ShouldBeSameAs(country);
+		country.IsExpanded.ShouldBeTrue();
+		alpha.IsExpanded.ShouldBeTrue();
+		// 件数順: Bravo (4) = Alpha (4) -> 同数は北から順 (Alpha 35.0 > Bravo 33.0)、次に Charlie (2)、Delta (1)
+		country.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["Alpha", "Bravo", "Charlie", "Delta"]);
+		alpha.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["NorthWard", "SouthWard"]);
+		root.ChildAddresses.Select(x => x.NodePath).ShouldBe(["country:CountryA", AddressObject.UnacquiredNodePath]);
+
+		// 名前順へ切り替え
+		await SwitchSortOrderAndWaitAsync(sut, AddressRepositorySortOrder.Name);
+
+		sut.RootAddress.Value.ChildAddresses[0].ShouldBeSameAs(country);
+		country.IsExpanded.ShouldBeTrue();
+		alpha.IsExpanded.ShouldBeTrue();
+		country.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["Alpha", "Bravo", "Charlie", "Delta"]);
+		alpha.ChildAddresses.Select(x => x.DisplayName).ShouldBe(["NorthWard", "SouthWard"]);
+		root.ChildAddresses.Select(x => x.NodePath).ShouldBe(["country:CountryA", AddressObject.UnacquiredNodePath]);
+	}
+
+	/// <summary>
+	/// 並び順を変更し、<see cref="AddressRepository.RootAddress"/> の再通知完了まで決定的に待機します。
+	/// </summary>
+	private static async Task SwitchSortOrderAndWaitAsync(AddressRepository sut, AddressRepositorySortOrder sortOrder) {
+		var reordered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var sub = sut.RootAddress.Skip(1).Subscribe(_ => reordered.TrySetResult());
+		sut.SortOrder.Value = sortOrder;
+		await reordered.Task.WaitAsync(TestTimeouts.Wait);
 	}
 
 	/// <summary>

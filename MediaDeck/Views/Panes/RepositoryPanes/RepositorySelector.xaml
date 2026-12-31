@@ -63,6 +63,18 @@
 					<FontIcon Glyph="&#xE713;"
 						FontSize="{StaticResource IconSizeSmall}" />
 				</Button>
+				<Button x:Name="AddressSortButton"
+					Visibility="{x:Bind AddressSortButtonVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, ViewModel.AddressRepositoryViewModel.IsEmpty.Value), Mode=OneWay}"
+					ToolTipService.ToolTip="{x:Bind ViewModel.AddressRepositoryViewModel.SortOrderToolTip.Value, Mode=OneWay}"
+					AutomationProperties.Name="{x:Bind ViewModel.AddressRepositoryViewModel.SortOrderToolTip.Value, Mode=OneWay}" >
+					<FontIcon Glyph="&#xE8CB;"
+						FontSize="{StaticResource IconSizeSmall}" />
+					<Button.Flyout>
+						<MenuFlyout x:Name="AddressSortMenu"
+							Placement="BottomEdgeAlignedRight"
+							Opening="AddressSortMenu_Opening" />
+					</Button.Flyout>
+				</Button>
 				<Button
 					x:Uid="Repository_GeocodingMaintenance"
 					Visibility="{x:Bind RepositoryVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, stateModel:RepositoryType.Address), Mode=OneWay}"

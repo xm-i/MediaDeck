@@ -555,6 +555,8 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.SearchState.GroupDirection.Value = System.ComponentModel.ListSortDirection.Ascending;
 		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
 		tabState2.ViewerState.GroupJumpPaneWidth.Value = 290;
+		tabState2.AddressRepositorySortOrder.Value = AddressRepositorySortOrder.Count;
+		tabState2.AddressRepositorySortOrder.Value = AddressRepositorySortOrder.NorthToSouth;
 		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Count;
 		tabState2.IsTagRepositoryGrouped.Value = false;
@@ -567,6 +569,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
+		defaultTabState.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
 		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
 		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeTrue();
 		defaultTabState.ShowViewHistoryDuplicates.Value.ShouldBeFalse();
@@ -580,6 +583,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeTrue();
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(200);
+		defaultTabState.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
 		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
 		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeTrue();
 
@@ -592,6 +596,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = true;
 		tabState2.ViewerState.IsGroupJumpPaneOpen.Value = false;
 		tabState2.ViewerState.GroupJumpPaneWidth.Value = 275;
+		tabState2.AddressRepositorySortOrder.Value = AddressRepositorySortOrder.Count;
 		tabState2.TagRepositorySortOrder.Value = TagRepositorySortOrder.Name;
 		tabState2.IsTagRepositoryGrouped.Value = true;
 		tabState2.IsTagRepositoryGrouped.Value = false;
@@ -602,6 +607,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		defaultTabState.SearchState.GroupDirection.Value.ShouldBe(System.ComponentModel.ListSortDirection.Descending);
 		defaultTabState.ViewerState.IsGroupJumpPaneOpen.Value.ShouldBeFalse();
 		defaultTabState.ViewerState.GroupJumpPaneWidth.Value.ShouldBe(275);
+		defaultTabState.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.Count);
 		defaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Name);
 		defaultTabState.IsTagRepositoryGrouped.Value.ShouldBeFalse();
 		defaultTabState.ShowViewHistoryDuplicates.Value.ShouldBeTrue();
