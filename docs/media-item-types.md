@@ -122,6 +122,7 @@
 - 再生エンジンは `FlyleafLib.Controls.WinUI`（`FlyleafEngineService` で初回再生まで遅延ロード、60 秒アイドルで解放）。プレイヤーは動画を切り替えても使い回すため、`VideoPlayerControl` が動画を開くたびに再生速度・ループ・拡大率・表示位置を既定に戻します。
 - 映像をクリックすると、再生と一時停止が切り替わります（`VideoDetailViewerPreviewControlView`）。あわせて、右ペインのプレビュー以外では Flyleaf の部品がフォーカスを受け取り、割り当てのあるキーをアプリより先に処理します。アプリの操作とぶつからないように、キー割り当ては `VideoPlayerControl.AllowedKeyBindingActions`（再生 / 一時停止・ミュート・音量・先頭と最後への移動・再生速度）だけを残します。
 - 動画を開けなかったときは `VideoPlayerControl.OpenFailed` で知らせ、詳細ビューアがアプリ内の通知を出します。
+- プレイヤーは一時停止や再生終了のあとも動画を開いたままにし、FFmpeg は削除の共有を許可せずにファイルを開くため、その間は Windows でファイルの名前の変更や移動ができません。`VideoPlayerControl` は動画を開いている間だけ `IOpenFileReleaseService` に登録し、`FileRelocator`（名前の変更・移動）と `FileRecycler`（ごみ箱へ移動）が、ファイルを動かす前に閉じさせます。閉じたあとは、同じ位置から再生できる待機状態に戻ります。解析などで短い間だけ動画を開く ffprobe と ffmpeg とぶつかったときは、`FileRelocator` が 3 秒ほど試し直します。
 - **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
 - **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
 - 一括再生成は「秒指定」または「% 指定」（既定 20%）。
@@ -139,7 +140,7 @@
 - 文字コードの印がない ZIP のエントリ名は、`ZipEntryNameEncoding` で UTF-8 として正しければ UTF-8、それ以外は Windows の言語の文字コード（日本語なら Shift_JIS）で読みます。macOS が入れる付加情報（`__MACOSX/` と `._` で始まるファイル）は、すべての形式で除きます。
 - エントリ順は `ArchiveEntryNameComparer` による自然順ソート。画像エントリは `IMediaItemTypeService.IsTargetPath(fileName, MediaType.Image)` で判定します。
 - `ArchiveFiles.ThumbnailEntry` は番号ではなく**エントリ名**で保存します。外部実行時に `StartPosition` がエントリ名で渡された場合は、自然順の 1 始まりページ番号へ変換して `{page}` に渡します。
-- 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。Windows が標準で読めない形式のページ（HEIC・PSD・TGA など）は、読めなかったときにだけ `DisplayableJpegConverter` で JPEG に変換して表示し、キャッシュも変換後の内容に置き換えます。透明度の情報を持つページには市松模様を敷きます。ページごとのサムネイルはないため、`ImageFileReader.HasAlphaChannel` でページの内容から判定します。JPEG に変換したページは、透明な部分が白くなります。読めないページでは、PDF と同じく「このページを表示できません」と表示し、1 ページ目が壊れていてもほかのページへめくれます。
+- 詳細ビューアは `ArchivePageReader` / `ArchivePageCache`（LRU 最大 7 ページ・64 MiB）と 15 秒アイドル解放を使用します。`.7z` や `.rar` は開いている間に名前の変更や移動ができないため、動画のプレイヤーと同じく `IOpenFileReleaseService` に登録し、ファイルを動かす前にリーダーを閉じます。Windows が標準で読めない形式のページ（HEIC・PSD・TGA など）は、読めなかったときにだけ `DisplayableJpegConverter` で JPEG に変換して表示し、キャッシュも変換後の内容に置き換えます。透明度の情報を持つページには市松模様を敷きます。ページごとのサムネイルはないため、`ImageFileReader.HasAlphaChannel` でページの内容から判定します。JPEG に変換したページは、透明な部分が白くなります。読めないページでは、PDF と同じく「このページを表示できません」と表示し、1 ページ目が壊れていてもほかのページへめくれます。
 
 ### 4.5 `FolderGroup`
 

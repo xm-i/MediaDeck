@@ -14,6 +14,7 @@ namespace MediaDeck.Core.Models.Files;
 /// </summary>
 /// <param name="filesManager">データベースからの削除に使うファイルマネージャー。</param>
 /// <param name="recycleBinService">ごみ箱への移動サービス。</param>
+/// <param name="openFileReleaseService">アプリ自身が開いているファイルを閉じるサービス。</param>
 /// <param name="fileChangeTracker">ファイル変更の追跡。削除したアイテムを未処理の変更から外すために使う。</param>
 /// <param name="notificationDispatcher">通知ディスパッチャー。</param>
 /// <param name="stringProvider">文字列リソース。</param>
@@ -22,12 +23,14 @@ namespace MediaDeck.Core.Models.Files;
 public class FileRecycler(
 	FilesManager filesManager,
 	IRecycleBinService recycleBinService,
+	IOpenFileReleaseService openFileReleaseService,
 	FileChangeTracker fileChangeTracker,
 	AppNotificationDispatcher notificationDispatcher,
 	IStringProvider stringProvider,
 	ILogger<FileRecycler> logger) {
 	private readonly FilesManager _filesManager = filesManager;
 	private readonly IRecycleBinService _recycleBinService = recycleBinService;
+	private readonly IOpenFileReleaseService _openFileReleaseService = openFileReleaseService;
 	private readonly FileChangeTracker _fileChangeTracker = fileChangeTracker;
 	private readonly AppNotificationDispatcher _notificationDispatcher = notificationDispatcher;
 	private readonly IStringProvider _stringProvider = stringProvider;
@@ -72,6 +75,7 @@ public class FileRecycler(
 			.Where(File.Exists)
 			.Distinct(StringComparer.OrdinalIgnoreCase)
 			.ToArray();
+		await this._openFileReleaseService.ReleaseAsync(existingPaths);
 		// シェルの警告ダイアログ（ごみ箱へ送れない場所の完全削除の確認）を正しく出すため、呼び出し元（UI スレッド）で実行する
 		var recycledPaths = new HashSet<string>(this._recycleBinService.MoveToRecycleBin(existingPaths), StringComparer.OrdinalIgnoreCase);
 		var failedCount = existingPaths.Length - recycledPaths.Count;

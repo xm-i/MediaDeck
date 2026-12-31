@@ -13,12 +13,22 @@ public static class FileHashUtility {
 	private const int MaxBytesToHash = 1024 * 1024;
 
 	/// <summary>
+	/// 読み込むためにファイルを開く。
+	/// 大きなファイルでは計算に時間がかかるため、その間もファイルの名前の変更や移動ができるように、削除の共有を許可する
+	/// </summary>
+	/// <param name="filePath">ファイルパス</param>
+	/// <returns>開いたストリーム</returns>
+	private static FileStream OpenForHash(string filePath) {
+		return new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+	}
+
+	/// <summary>
 	/// ファイルの先頭1MBからSHA256ハッシュを計算する
 	/// </summary>
 	/// <param name="filePath">ファイルパス</param>
 	/// <returns>ハッシュ文字列（16進数）</returns>
 	public static string ComputeFileHash(string filePath) {
-		using var fs = File.OpenRead(filePath);
+		using var fs = OpenForHash(filePath);
 		return ComputeFileHashCore(fs, fs.Length);
 	}
 
@@ -53,7 +63,7 @@ public static class FileHashUtility {
 	/// <param name="cancellationToken">キャンセルトークン（大きなファイルの途中でも中断できるよう、読み取り単位ごとに確認する）</param>
 	/// <returns>ハッシュ文字列（16進数）</returns>
 	public static string ComputeFullFileHash(string filePath, CancellationToken cancellationToken = default) {
-		using var fs = File.OpenRead(filePath);
+		using var fs = OpenForHash(filePath);
 		using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
 		var buffer = ArrayPool<byte>.Shared.Rent(MaxBytesToHash);
 		try {

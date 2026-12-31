@@ -25,6 +25,9 @@ public class FileRelocator {
 	/// <summary>移動したファイルを DB へ反映する間隔。</summary>
 	private static readonly TimeSpan MoveBatchDuration = TimeSpan.FromSeconds(1);
 
+	/// <summary>使用中のファイルの移動を試す回数。</summary>
+	private const int MoveAttemptCount = 30;
+
 	private static readonly SearchValues<char> InvalidFileNameChars = SearchValues.Create("<>:\"/\\|?*");
 
 	private static readonly HashSet<string> ReservedFileNames = new(
@@ -34,6 +37,7 @@ public class FileRelocator {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly FileChangeMonitorService _fileChangeMonitorService;
 	private readonly FolderManagerConfigModel _folderManagerConfig;
+	private readonly IOpenFileReleaseService _openFileReleaseService;
 	private readonly AppNotificationDispatcher _notificationDispatcher;
 	private readonly IStringProvider _stringProvider;
 	private readonly ILogger<FileRelocator> _logger;
@@ -44,6 +48,7 @@ public class FileRelocator {
 	/// <param name="dbFactory">変更先のパスの登録を確認する DB コンテキストファクトリー。</param>
 	/// <param name="fileChangeMonitorService">変更を DB へ反映するファイル変更監視サービス。</param>
 	/// <param name="folderManagerConfig">登録済みフォルダの設定。</param>
+	/// <param name="openFileReleaseService">アプリ自身が開いているファイルを閉じるサービス。</param>
 	/// <param name="notificationDispatcher">通知ディスパッチャー。</param>
 	/// <param name="stringProvider">文字列リソース。</param>
 	/// <param name="logger">ロガー。</param>
@@ -51,16 +56,34 @@ public class FileRelocator {
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		FileChangeMonitorService fileChangeMonitorService,
 		FolderManagerConfigModel folderManagerConfig,
+		IOpenFileReleaseService openFileReleaseService,
 		AppNotificationDispatcher notificationDispatcher,
 		IStringProvider stringProvider,
 		ILogger<FileRelocator> logger) {
 		this._dbFactory = dbFactory;
 		this._fileChangeMonitorService = fileChangeMonitorService;
 		this._folderManagerConfig = folderManagerConfig;
+		this._openFileReleaseService = openFileReleaseService;
 		this._notificationDispatcher = notificationDispatcher;
 		this._stringProvider = stringProvider;
 		this._logger = logger;
 	}
+
+	/// <summary>
+	/// ファイルを移動する処理を取得または設定します（テストで差し替えるため）。
+	/// </summary>
+	internal Action<string, string> MoveFile {
+		get;
+		set;
+	} = File.Move;
+
+	/// <summary>
+	/// 使用中のファイルの移動を、次に試すまで待つ時間を取得または設定します（テストで差し替えるため）。
+	/// </summary>
+	internal TimeSpan MoveRetryDelay {
+		get;
+		set;
+	} = TimeSpan.FromMilliseconds(100);
 
 	/// <summary>
 	/// 登録済みフォルダのパス一覧を取得します。移動先として選べるのはこの中だけです。
@@ -197,8 +220,9 @@ public class FileRelocator {
 			return FileRenameResult.AlreadyRegistered;
 		}
 
+		await this._openFileReleaseService.ReleaseAsync([oldPath]).ConfigureAwait(false);
 		try {
-			await Task.Run(() => File.Move(oldPath, newPath)).ConfigureAwait(false);
+			await Task.Run(() => this.MoveFileWithRetryAsync(oldPath, newPath)).ConfigureAwait(false);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			this._logger.LogWarning(ex, "ファイル名を変更できませんでした。Path={Path}", oldPath);
 			return FileRenameResult.Failed;
@@ -208,6 +232,25 @@ public class FileRelocator {
 			return FileRenameResult.Success;
 		}
 		return FileRenameResult.Failed;
+	}
+
+	/// <summary>
+	/// ファイルを移動します。ほかの処理が使用中の場合は、すぐに終わることが多いため、3 秒ほどのあいだ間隔を空けて試し直します。
+	/// アプリの裏の処理では、動画の解析とサムネイルの作成に使う ffprobe と ffmpeg が、短い間だけ動画を開きます。
+	/// </summary>
+	/// <param name="oldPath">移動元のパス。</param>
+	/// <param name="newPath">移動先のパス。</param>
+	private async Task MoveFileWithRetryAsync(string oldPath, string newPath) {
+		for (var attempt = 1; ; attempt++) {
+			try {
+				this.MoveFile(oldPath, newPath);
+				return;
+			} catch (IOException ex) when (attempt < MoveAttemptCount && FileLockUtility.IsSharingViolation(ex)) {
+				await Task.Delay(this.MoveRetryDelay).ConfigureAwait(false);
+				// 待っている間に開かれることも、閉じたときに開いている途中だったものが、あとから開き終わることもある
+				await this._openFileReleaseService.ReleaseAsync([oldPath]).ConfigureAwait(false);
+			}
+		}
 	}
 
 	/// <summary>
@@ -255,13 +298,14 @@ public class FileRelocator {
 
 		var registeredItems = await this.GetRegisteredItemsAsync([.. targets.Select(x => GetDestinationPath(x, destinationFolder))]).ConfigureAwait(false);
 		var registeredPaths = registeredItems.Select(x => x.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+		await this._openFileReleaseService.ReleaseAsync(targets.Select(x => x.FilePath)).ConfigureAwait(false);
 		var movedCount = 0;
 		var skippedCount = 0;
 		var failedCount = 0;
 		var remaining = new Queue<IMediaItemModel>(targets);
 		while (remaining.Count > 0) {
 			// 別のドライブへの移動は時間がかかる。途中でアプリが終了しても、移動し終えたファイルの登録が古いパスのまま残らないよう、少しずつ反映する
-			var (changes, skipped, failed) = await Task.Run(() => this.MoveFiles(remaining, destinationFolder, registeredPaths)).ConfigureAwait(false);
+			var (changes, skipped, failed) = await Task.Run(() => this.MoveFilesAsync(remaining, destinationFolder, registeredPaths)).ConfigureAwait(false);
 			skippedCount += skipped;
 			failedCount += failed;
 			if (changes.Count == 0) {
@@ -287,7 +331,7 @@ public class FileRelocator {
 	/// <param name="destinationFolder">移動先フォルダのパス。</param>
 	/// <param name="registeredPaths">移動先のうち、DB に登録されているパス。</param>
 	/// <returns>反映する変更、飛ばした件数、失敗した件数。</returns>
-	private (List<FileChangeItem> Changes, int Skipped, int Failed) MoveFiles(Queue<IMediaItemModel> remaining, string destinationFolder, HashSet<string> registeredPaths) {
+	private async Task<(List<FileChangeItem> Changes, int Skipped, int Failed)> MoveFilesAsync(Queue<IMediaItemModel> remaining, string destinationFolder, HashSet<string> registeredPaths) {
 		var changes = new List<FileChangeItem>();
 		var skipped = 0;
 		var failed = 0;
@@ -303,7 +347,7 @@ public class FileRelocator {
 				continue;
 			}
 			try {
-				File.Move(oldPath, newPath);
+				await this.MoveFileWithRetryAsync(oldPath, newPath).ConfigureAwait(false);
 				changes.Add(CreateChangeItem(item.Id, oldPath, newPath));
 			} catch (Exception ex) {
 				// 想定外の例外でも中断せず、移動済みのファイルを DB へ反映できるようにする

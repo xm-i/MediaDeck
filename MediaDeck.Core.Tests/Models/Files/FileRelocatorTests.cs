@@ -32,6 +32,8 @@ public sealed class FileRelocatorTests : IDisposable {
 	private readonly FileChangeTracker _tracker;
 	private readonly FileRegistrar _fileRegistrar;
 	private readonly FileChangeMonitorService _monitor;
+	private readonly Mock<IOpenFileReleaseService> _openFileReleaseService = new();
+	private readonly List<string[]> _releasedPaths = [];
 	private readonly FileRelocator _relocator;
 
 	/// <summary>
@@ -61,7 +63,11 @@ public sealed class FileRelocatorTests : IDisposable {
 
 		var folderManagerConfig = new FolderManagerConfigModel();
 		folderManagerConfig.Folders.Add(new FolderModel { FolderPath = this._libraryDir });
-		this._relocator = new FileRelocator(this._dbFactory, this._monitor, folderManagerConfig, this._notificationDispatcher, new StubStringProvider(), NullLogger<FileRelocator>.Instance);
+		this._openFileReleaseService
+			.Setup(x => x.ReleaseAsync(It.IsAny<IEnumerable<string>>()))
+			.Callback<IEnumerable<string>>(x => this._releasedPaths.Add([.. x]))
+			.Returns(Task.CompletedTask);
+		this._relocator = new FileRelocator(this._dbFactory, this._monitor, folderManagerConfig, this._openFileReleaseService.Object, this._notificationDispatcher, new StubStringProvider(), NullLogger<FileRelocator>.Instance);
 	}
 
 	/// <summary>
@@ -148,6 +154,108 @@ public sealed class FileRelocatorTests : IDisposable {
 		item.FilePath.ShouldBe(newPath);
 		item.DirectoryPath.ShouldBe(this._libraryDir);
 		item.Rate.ShouldBe(4);
+	}
+
+	/// <summary>
+	/// 名前を変更する前に、アプリ自身が開いているファイルを閉じさせることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAsync_ReleasesOpenFileBeforeMoving() {
+		var oldPath = this.CreateFile("old.mp4");
+		await this.AddMediaItemAsync(1, oldPath, MediaType.Video);
+		var releasedCountAtMove = -1;
+		this._relocator.MoveFile = (from, to) => {
+			releasedCountAtMove = this._releasedPaths.Count;
+			File.Move(from, to);
+		};
+
+		var result = await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Video), "new.mp4");
+
+		result.ShouldBe(FileRenameResult.Success);
+		releasedCountAtMove.ShouldBe(1);
+		this._releasedPaths.ShouldHaveSingleItem().ShouldBe([oldPath]);
+	}
+
+	/// <summary>
+	/// 裏の処理がファイルを使用中のときは、使い終わるまで試し直し、そのたびにアプリ自身が開いているファイルを閉じさせることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAsync_WhenFileIsInUse_RetriesUntilReleased() {
+		var oldPath = this.CreateFile("old.mp4");
+		await this.AddMediaItemAsync(1, oldPath, MediaType.Video);
+		var attempts = this.BlockMoves(3);
+
+		var result = await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Video), "new.mp4");
+
+		result.ShouldBe(FileRenameResult.Success);
+		attempts().ShouldBe(4);
+		this._releasedPaths.Count.ShouldBe(4);
+		(await this.GetMediaItemAsync(1)).FilePath.ShouldBe(Path.Combine(this._libraryDir, "new.mp4"));
+	}
+
+	/// <summary>
+	/// 使用中のままのファイルはあきらめて失敗とし、使用中以外のエラーでは試し直さないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RenameAsync_GivesUpWhenFileStaysInUse_AndDoesNotRetryOtherErrors() {
+		var oldPath = this.CreateFile("old.mp4");
+		await this.AddMediaItemAsync(1, oldPath, MediaType.Video);
+		var attempts = this.BlockMoves(int.MaxValue);
+
+		(await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Video), "new.mp4")).ShouldBe(FileRenameResult.Failed);
+
+		attempts().ShouldBe(30);
+		File.Exists(oldPath).ShouldBeTrue();
+		(await this.GetMediaItemAsync(1)).FilePath.ShouldBe(oldPath);
+
+		var deniedAttempts = 0;
+		this._relocator.MoveFile = (_, _) => {
+			deniedAttempts++;
+			throw new UnauthorizedAccessException();
+		};
+		(await this._relocator.RenameAsync(CreateModel(1, oldPath, MediaType.Video), "new.mp4")).ShouldBe(FileRenameResult.Failed);
+		deniedAttempts.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 移動する前に、対象のファイルをまとめて閉じさせ、使用中のファイルは試し直すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MoveAsync_ReleasesOpenFilesAndRetriesFileInUse() {
+		var destination = Path.Combine(this._libraryDir, "dest");
+		Directory.CreateDirectory(destination);
+		var first = this.CreateFile("a.mp4");
+		var second = this.CreateFile("b.mp4");
+		await this.AddMediaItemAsync(1, first, MediaType.Video);
+		await this.AddMediaItemAsync(2, second, MediaType.Video);
+		var attempts = this.BlockMoves(2);
+
+		var result = await this._relocator.MoveAsync(
+			[CreateModel(1, first, MediaType.Video), CreateModel(2, second, MediaType.Video)],
+			destination);
+
+		result.ShouldBe(new FileMoveResult(2, 0, 0));
+		attempts().ShouldBe(4);
+		this._releasedPaths[0].ShouldBe([first, second]);
+		this._releasedPaths.Skip(1).ShouldAllBe(x => x.SequenceEqual(new[] { first }));
+	}
+
+	/// <summary>
+	/// 最初の指定した回数だけ、使用中のエラー（共有違反）で移動を失敗させます。
+	/// </summary>
+	/// <param name="count">失敗させる回数。</param>
+	/// <returns>移動を試した回数を取得するデリゲート。</returns>
+	private Func<int> BlockMoves(int count) {
+		var attempts = 0;
+		this._relocator.MoveRetryDelay = TimeSpan.Zero;
+		this._relocator.MoveFile = (from, to) => {
+			attempts++;
+			if (attempts <= count) {
+				throw new IOException("in use", unchecked((int)0x80070020));
+			}
+			File.Move(from, to);
+		};
+		return () => attempts;
 	}
 
 	/// <summary>

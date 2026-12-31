@@ -26,6 +26,7 @@ public sealed class FileRecyclerTests : IDisposable {
 	private readonly IDisposable _subscription;
 	private readonly FileChangeTracker _tracker;
 	private readonly Mock<IRecycleBinService> _recycleBinMock = new();
+	private readonly Mock<IOpenFileReleaseService> _openFileReleaseService = new();
 	private readonly FileRecycler _recycler;
 
 	/// <summary>
@@ -37,7 +38,7 @@ public sealed class FileRecyclerTests : IDisposable {
 		this._subscription = this._notificationDispatcher.Notify.Subscribe(this._notifications.Add);
 		this._tracker = new FileChangeTracker(this._dbFactory, NullLogger<FileChangeTracker>.Instance, TestConfigModelFactory.Create());
 		var filesManager = new FilesManager(this._dbFactory, this._notificationDispatcher, new DatabaseWriteCoordinator(), new StubStringProvider(), new Mock<IFilePathService>().Object, TestTagUsageCountUpdater.Create());
-		this._recycler = new FileRecycler(filesManager, this._recycleBinMock.Object, this._tracker, this._notificationDispatcher, new StubStringProvider(), NullLogger<FileRecycler>.Instance);
+		this._recycler = new FileRecycler(filesManager, this._recycleBinMock.Object, this._openFileReleaseService.Object, this._tracker, this._notificationDispatcher, new StubStringProvider(), NullLogger<FileRecycler>.Instance);
 	}
 
 	/// <summary>
@@ -50,6 +51,27 @@ public sealed class FileRecyclerTests : IDisposable {
 		if (Directory.Exists(this._tempDir)) {
 			TestFiles.DeleteDirectory(this._tempDir);
 		}
+	}
+
+	/// <summary>
+	/// ごみ箱へ移動する前に、アプリ自身が開いているファイルを閉じさせることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MoveToRecycleBinAsync_ReleasesOpenFilesBeforeMoving() {
+		var path = this.CreateFile("video.mp4");
+		var calls = new List<string>();
+		this._openFileReleaseService
+			.Setup(x => x.ReleaseAsync(It.IsAny<IEnumerable<string>>()))
+			.Callback<IEnumerable<string>>(x => calls.Add($"release:{string.Join(',', x)}"))
+			.Returns(Task.CompletedTask);
+		this._recycleBinMock
+			.Setup(x => x.MoveToRecycleBin(It.IsAny<IReadOnlyList<string>>()))
+			.Callback(() => calls.Add("recycle"))
+			.Returns([]);
+
+		await this._recycler.MoveToRecycleBinAsync([CreateModel(1, path, MediaType.Video)]);
+
+		calls.ShouldBe([$"release:{path}", "recycle"]);
 	}
 
 	/// <summary>
