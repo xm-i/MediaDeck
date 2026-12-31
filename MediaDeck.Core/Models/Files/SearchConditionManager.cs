@@ -15,6 +15,7 @@ public class SearchConditionManager : ModelBase {
 	private readonly ITagsManager _tagsManager;
 	private readonly FolderRepository _folderRepository;
 	private readonly AlbumRepository _albumRepository;
+	private readonly AddressRepository? _addressRepository;
 	private readonly RecentSearchConditionHistory _recentConditions;
 	private readonly CustomPropertiesManager? _customProperties;
 
@@ -28,6 +29,9 @@ public class SearchConditionManager : ModelBase {
 
 	/// <summary>候補のアルバムのパスごとの、サブアルバムを含むファイル数</summary>
 	private readonly Dictionary<string, long> _albumFileCounts = new(StringComparer.Ordinal);
+
+	/// <summary>候補の住所の識別子ごとの、配下を含むファイル数</summary>
+	private readonly Dictionary<string, long> _addressFileCounts = new(StringComparer.Ordinal);
 
 	/// <summary>利用者の操作で検索条件が変わったときの通知の発行元</summary>
 	private readonly Subject<Unit> _committed = new();
@@ -45,6 +49,7 @@ public class SearchConditionManager : ModelBase {
 	/// <param name="recentConditions">検索欄で最近使った条件の履歴。</param>
 	/// <param name="tabState">タブ状態モデル。</param>
 	/// <param name="customProperties">カスタムプロパティの候補の取得元。省略した場合、カスタムプロパティは候補に出さない。</param>
+	/// <param name="addressRepository">場所（住所）の候補の取得元。省略した場合、住所は候補に出さない。</param>
 	public SearchConditionManager(
 		ISearchConditionNotificationDispatcher dispatcher,
 		ITagsManager tagsManager,
@@ -52,10 +57,12 @@ public class SearchConditionManager : ModelBase {
 		AlbumRepository albumRepository,
 		RecentSearchConditionHistory recentConditions,
 		TabStateModel tabState,
-		CustomPropertiesManager? customProperties = null) {
+		CustomPropertiesManager? customProperties = null,
+		AddressRepository? addressRepository = null) {
 		this._tagsManager = tagsManager;
 		this._folderRepository = folderRepository;
 		this._albumRepository = albumRepository;
+		this._addressRepository = addressRepository;
 		this._recentConditions = recentConditions;
 		this._customProperties = customProperties;
 
@@ -121,6 +128,12 @@ public class SearchConditionManager : ModelBase {
 			.AddTo(this.CompositeDisposable);
 
 		this._albumRepository.RootAlbum
+			.Subscribe(_ => {
+				this.UpdateCandidates();
+			})
+			.AddTo(this.CompositeDisposable);
+
+		this._addressRepository?.RootAddress
 			.Subscribe(_ => {
 				this.UpdateCandidates();
 			})
@@ -223,6 +236,7 @@ public class SearchConditionManager : ModelBase {
 			TagSearchCondition tag => this._tagsManager.FindTagById(tag.TagId)?.UsageCount.Value,
 			FolderSearchCondition folder when this._folderFileCounts.TryGetValue(folder.FolderPath, out var count) => count,
 			AlbumSearchCondition album when this._albumFileCounts.TryGetValue(album.AlbumPath, out var count) => count,
+			AddressSearchCondition address when this._addressFileCounts.TryGetValue(address.GetIdentity(), out var count) => count,
 			_ => null,
 		};
 	}
@@ -263,6 +277,16 @@ public class SearchConditionManager : ModelBase {
 		foreach (var album in this._albumRepository.GetAllAlbums().Where(x => x.IsNotSmart)) {
 			this._albumFileCounts[album.AlbumPath] = album.FileCount;
 			candidates.Add(new AlbumSearchCondition { AlbumPath = album.AlbumPath, IncludeSubAlbums = true });
+		}
+
+		// 場所（住所）候補の追加
+		this._addressFileCounts.Clear();
+		if (this._addressRepository is { } addressRepository) {
+			foreach (var addressNode in addressRepository.GetAllAddresses()) {
+				var condition = new AddressSearchCondition { Address = addressNode.Address, IncludeSubDirectories = true };
+				this._addressFileCounts[condition.GetIdentity()] = addressNode.FileCount;
+				candidates.Add(condition);
+			}
 		}
 
 		// カスタムプロパティの prop. サジェストスタブを登録する

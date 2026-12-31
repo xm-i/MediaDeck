@@ -266,4 +266,28 @@ public class TabStateModelTests {
 			return TabStateModelForJson.CreateModel(json.Deserialize(StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull(), sp);
 		}
 	}
+
+	/// <summary>
+	/// <see cref="RepositoryType.Address"/> と <see cref="TabStateModel.ExpandedAddressPaths"/> が JSON で往復できることを検証します。
+	/// </summary>
+	[Fact]
+	public void TabStateModel_AddressRepositoryAndExpandedPaths_RoundTrip() {
+		var services = new ServiceCollection();
+		services.AddTransient<TabStateModel>();
+		services.AddTransient<SearchStateModel>();
+		services.AddTransient<ViewerStateModel>();
+		services.AddTransient<ListViewerColumnStateModel>();
+		using var sp = services.BuildServiceProvider();
+
+		var original = sp.GetRequiredService<TabStateModel>();
+		original.ActiveRepository.Value = RepositoryType.Address;
+		original.ExpandedAddressPaths.AddRange(["country:日本", "country:日本/region:東京"]);
+
+		var json = JsonSerializer.Serialize(TabStateModelForJson.CreateJson(original), StateJsonSerializerContext.Default.TabStateModelForJson);
+		var restoredDto = JsonSerializer.Deserialize(json, StateJsonSerializerContext.Default.TabStateModelForJson).ShouldNotBeNull();
+		var restored = TabStateModelForJson.CreateModel(restoredDto, sp);
+
+		restored.ActiveRepository.Value.ShouldBe(RepositoryType.Address);
+		restored.ExpandedAddressPaths.ShouldBe(["country:日本", "country:日本/region:東京"]);
+	}
 }

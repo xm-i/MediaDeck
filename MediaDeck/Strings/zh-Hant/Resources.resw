@@ -5427,4 +5427,22 @@ Switch display language.</value>
   <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
     <value>重新取得</value>
   </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>地點</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>管理地理資料</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>沒有包含位置資訊的媒體</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>登錄包含 GPS 座標的相片或影片，或從地圖設定位置後，將會顯示在此處。請在維護視窗的「地理資料」分頁安裝地理資料庫以解析地址。</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>仍有尚未取得地址的座標。請在維護視窗的「地理資料」分頁安裝地理資料庫並執行批次反向地理編碼。</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>開啟地理資料</value>
+  </data>
 </root>

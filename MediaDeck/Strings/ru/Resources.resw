@@ -5886,4 +5886,22 @@ Switch display language.</value>
   <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
     <value>Переопределить</value>
   </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>Место</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Управление геоданными</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Нет медиафайлов с геолокацией</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Добавьте фото или видео с GPS-координатами либо укажите местоположение на карте, чтобы они появились здесь. Установите географическую базу данных на вкладке «Геоданные» в окне обслуживания для определения адресов.</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>Для некоторых координат адрес еще не определен. Установите географическую базу данных и выполните пакетное обратное геокодирование на вкладке «Геоданные» в окне обслуживания.</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>Открыть геоданные</value>
+  </data>
 </root>

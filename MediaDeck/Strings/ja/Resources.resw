@@ -5427,4 +5427,22 @@ Switch display language.</value>
   <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
     <value>再取得</value>
   </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>地理データの管理</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>位置情報のあるメディアがありません</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>GPS 座標付きの写真・動画を登録するか、地図から位置情報を設定するとここに表示されます。住所の取得にはメンテナンス画面の「地理データ」タブで地理データベースを導入してください。</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>まだ住所が取得されていない座標があります。メンテナンス画面の「地理データ」タブで地理データベースを導入し、一括逆ジオコーディングを実行できます。</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>地理データを開く</value>
+  </data>
 </root>

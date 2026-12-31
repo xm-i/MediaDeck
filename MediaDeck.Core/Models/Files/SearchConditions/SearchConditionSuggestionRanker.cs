@@ -21,6 +21,9 @@ public static class SearchConditionSuggestionRanker {
 	/// <summary>出すフォルダの数の上限</summary>
 	public const int MaxFolders = 5;
 
+	/// <summary>出す場所（住所）の数の上限</summary>
+	public const int MaxAddresses = 5;
+
 	/// <summary>出すプロパティの数の上限（<see cref="PropertySearchCondition.Prefix"/> から入力した場合は、一覧として使えるよう上限なし）</summary>
 	public const int MaxProperties = 5;
 
@@ -164,7 +167,8 @@ public static class SearchConditionSuggestionRanker {
 			MetadataSearchCondition => 3,
 			AlbumSearchCondition => 4,
 			FolderSearchCondition => 5,
-			_ => 6,
+			AddressSearchCondition => 6,
+			_ => 7,
 		};
 	}
 
@@ -178,6 +182,7 @@ public static class SearchConditionSuggestionRanker {
 			TagSearchCondition tag => tag.TagName ?? string.Empty,
 			AlbumSearchCondition album => album.AlbumPath,
 			FolderSearchCondition folder => folder.FolderPath,
+			AddressSearchCondition address => SearchConditionExtensions.GetIdentity(address),
 			_ => string.Empty,
 		};
 	}
@@ -193,6 +198,7 @@ public static class SearchConditionSuggestionRanker {
 			TagSearchCondition => MaxTags,
 			PropertySearchCondition or CustomPropertySearchCondition => listsAllProperties ? int.MaxValue : MaxProperties,
 			AlbumSearchCondition => MaxAlbums,
+			AddressSearchCondition => MaxAddresses,
 			_ => MaxFolders,
 		};
 	}

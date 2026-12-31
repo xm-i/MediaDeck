@@ -5580,4 +5580,22 @@ Switch display language.</value>
   <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
     <value>Risolvi tutte</value>
   </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>Luogo</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Gestisci geodati</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Nessun elemento con posizione</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Aggiungere foto o video con coordinate GPS oppure impostare una posizione dalla mappa per visualizzarli qui. Installare il database geografico nella scheda “Geodati” di Manutenzione per risolvere gli indirizzi.</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>Alcune coordinate non hanno ancora un indirizzo. Installare il database geografico ed eseguire la geocodifica inversa in blocco nella scheda “Geodati” di Manutenzione.</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>Apri Geodati</value>
+  </data>
 </root>

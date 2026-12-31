@@ -8,12 +8,19 @@ public class RepositorySelector {
 	/// <param name="folderRepository">フォルダリポジトリ。</param>
 	/// <param name="albumRepository">アルバムリポジトリ。</param>
 	/// <param name="tagRepository">タグリポジトリ。</param>
+	/// <param name="addressRepository">場所（住所）リポジトリ。</param>
 	/// <param name="viewHistoryRepository">閲覧履歴のリポジトリ。</param>
-	public RepositorySelector(FolderRepository folderRepository, AlbumRepository albumRepository, TagRepository tagRepository, ViewHistoryRepository viewHistoryRepository) {
+	public RepositorySelector(
+		FolderRepository folderRepository,
+		AlbumRepository albumRepository,
+		TagRepository tagRepository,
+		AddressRepository addressRepository,
+		ViewHistoryRepository viewHistoryRepository) {
 		this.Repositories = [
 			folderRepository,
 			albumRepository,
 			tagRepository,
+			addressRepository,
 			viewHistoryRepository
 		];
 		this.SelectedRepository.Value = folderRepository;

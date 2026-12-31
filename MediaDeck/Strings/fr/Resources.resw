@@ -5580,4 +5580,22 @@ Switch display language.</value>
   <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
     <value>Résoudre à nouveau</value>
   </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>Lieu</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Gérer les géodonnées</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Aucun média avec localisation</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Ajoutez des photos ou vidéos avec des coordonnées GPS ou définissez une position sur la carte pour les afficher ici. Installez la base de données géographique dans l’onglet « Géodonnées » de Maintenance pour résoudre les adresses.</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>Certaines coordonnées n’ont pas encore d’adresse. Installez la base de données géographique et lancez le géocodage inverse par lots dans l’onglet « Géodonnées » de Maintenance.</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>Ouvrir Géodonnées</value>
+  </data>
 </root>

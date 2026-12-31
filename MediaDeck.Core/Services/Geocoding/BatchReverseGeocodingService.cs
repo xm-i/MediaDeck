@@ -3,6 +3,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.Core.Services.Geocoding;
@@ -202,6 +203,10 @@ public sealed class BatchReverseGeocodingService : ServiceBase, IBatchReverseGeo
 				this._runLock.Release();
 			} catch (ObjectDisposedException) {
 				// 破棄済みの場合は無視する
+			}
+
+			if (processedCount > 0) {
+				FileNotifications.PositionsUpdated.OnNext(Unit.Default);
 			}
 		}
 	}

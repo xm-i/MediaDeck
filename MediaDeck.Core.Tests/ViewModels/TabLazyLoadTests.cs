@@ -695,7 +695,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		// 表示名は固定の英語ではなく、表示言語のリソースから取得する
 		leftPane.Items.Select(x => x.Name).ShouldBe([
-			"Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag", "Repository_Tab_History",
+			"Repository_Tab_Folder", "Repository_Tab_Album", "Repository_Tab_Tag", "Repository_Tab_Address", "Repository_Tab_History",
 			"Sort_Header.Text", "Group_Header.Text", "Filter_Header.Text"
 		]);
 		GetOpenIndexes(leftPane).ShouldBe([1]);
@@ -755,38 +755,38 @@ public sealed class TabLazyLoadTests : IDisposable {
 		var windowState = env.CreateWindowState([tabState], tabState.TabId);
 		using var vm = env.CreateMainWindowViewModel(windowState);
 		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
-		leftPane.Items.Select(x => x.StartsSection).ShouldBe([false, false, false, false, true, false, false]);
-		leftPane.Items[6].ToolTip.Value.ShouldStartWith("LeftPane_OpenConditionToolTipFormat");
+		leftPane.Items.Select(x => x.StartsSection).ShouldBe([false, false, false, false, false, true, false, false]);
+		leftPane.Items[7].ToolTip.Value.ShouldStartWith("LeftPane_OpenConditionToolTipFormat");
 
-		leftPane.Items[4].ToggleCommand.Execute(Unit.Default);
-		leftPane.Items[6].ToggleCommand.Execute(Unit.Default);
+		leftPane.Items[5].ToggleCommand.Execute(Unit.Default);
+		leftPane.Items[7].ToggleCommand.Execute(Unit.Default);
 
-		GetOpenIndexes(leftPane).ShouldBe([0, 4, 6]);
+		GetOpenIndexes(leftPane).ShouldBe([0, 5, 7]);
 		leftPane.Layout.Value.ShouldBe(new LeftPaneLayout(true, true, false, true));
-		leftPane.Items[6].ToolTip.Value.ShouldStartWith("LeftPane_CloseToolTipFormat");
+		leftPane.Items[7].ToolTip.Value.ShouldStartWith("LeftPane_CloseToolTipFormat");
 		(tabState.IsSortPaneOpen.Value, tabState.IsGroupPaneOpen.Value, tabState.IsFilterPaneOpen.Value).ShouldBe((true, false, true));
 
 		// リポジトリの切り替えは、下の段に影響しない
 		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane).ShouldBe([2, 4, 6]);
+		GetOpenIndexes(leftPane).ShouldBe([2, 5, 7]);
 
 		// 上の段だけを閉じる
 		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane).ShouldBe([4, 6]);
+		GetOpenIndexes(leftPane).ShouldBe([5, 7]);
 		tabState.IsLeftPaneOpen.Value.ShouldBeTrue();
 		tabState.IsRepositoryPaneOpen.Value.ShouldBeFalse();
 
 		// 残りも閉じると、左ペインごと隠れる
-		leftPane.Items[4].ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane).ShouldBe([6]);
-		leftPane.Items[6].ToggleCommand.Execute(Unit.Default);
+		leftPane.Items[5].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([7]);
+		leftPane.Items[7].ToggleCommand.Execute(Unit.Default);
 		GetOpenIndexes(leftPane).ShouldBeEmpty();
 		tabState.IsLeftPaneOpen.Value.ShouldBeFalse();
 		tabState.IsFilterPaneOpen.Value.ShouldBeFalse();
 
 		// 閉じた上の段は、下の段のアイコンを押しても開かない
-		leftPane.Items[5].ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane).ShouldBe([5]);
+		leftPane.Items[6].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([6]);
 	}
 
 	/// <summary>
@@ -807,7 +807,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		leftPane.Items[0].ToggleCommand.Execute(Unit.Default);
 
-		GetOpenIndexes(leftPane).ShouldBe([0, 6]);
+		GetOpenIndexes(leftPane).ShouldBe([0, 7]);
 		tabState.IsRepositoryPaneOpen.Value.ShouldBeTrue();
 	}
 
@@ -821,7 +821,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		var windowState = env.CreateWindowState([tabState], tabState.TabId);
 		using var vm = env.CreateMainWindowViewModel(windowState);
 		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
-		GetOpenIndexes(leftPane).ShouldBe([0, 6]);
+		GetOpenIndexes(leftPane).ShouldBe([0, 7]);
 
 		leftPane.ToggleCommand.Execute(Unit.Default);
 
@@ -830,12 +830,12 @@ public sealed class TabLazyLoadTests : IDisposable {
 		tabState.IsFilterPaneOpen.Value.ShouldBeTrue();
 
 		leftPane.ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane).ShouldBe([0, 6]);
+		GetOpenIndexes(leftPane).ShouldBe([0, 7]);
 
 		// 隠している間にアイコンを押すと、隠す前に出していたものに、押したものを足して開く
 		leftPane.ToggleCommand.Execute(Unit.Default);
-		leftPane.Items[4].ToggleCommand.Execute(Unit.Default);
-		GetOpenIndexes(leftPane).ShouldBe([0, 4, 6]);
+		leftPane.Items[5].ToggleCommand.Execute(Unit.Default);
+		GetOpenIndexes(leftPane).ShouldBe([0, 5, 7]);
 	}
 
 	/// <summary>
@@ -853,9 +853,9 @@ public sealed class TabLazyLoadTests : IDisposable {
 		vm.SelectedTab.Value = vm.Tabs.Last();
 		var leftPane2 = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
 
-		leftPane1.Items[6].ToggleCommand.Execute(Unit.Default);
+		leftPane1.Items[7].ToggleCommand.Execute(Unit.Default);
 
-		GetOpenIndexes(leftPane1).ShouldBe([0, 6]);
+		GetOpenIndexes(leftPane1).ShouldBe([0, 7]);
 		GetOpenIndexes(leftPane2).ShouldBe([0]);
 		defaultTabState.IsFilterPaneOpen.Value.ShouldBeTrue();
 	}
@@ -925,7 +925,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		content.FilterSelectorViewModel.SelectedConditions.Value = [null!, null!];
 
-		items.Select(x => x.ActiveCount.Value).ShouldBe([0, 0, 0, 0, 0, 0, 2]);
+		items.Select(x => x.ActiveCount.Value).ShouldBe([0, 0, 0, 0, 0, 0, 0, 2]);
 	}
 
 	/// <summary>
@@ -993,6 +993,9 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 		tabState.ActiveRepository.Value = RepositoryType.Folder;
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.FolderRepositoryViewModel);
+
+		tabState.ActiveRepository.Value = RepositoryType.Address;
+		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.AddressRepositoryViewModel);
 
 		tabState.ActiveRepository.Value = RepositoryType.History;
 		repoSelector.SelectedRepositoryPane.Value.ShouldBeSameAs(repoSelector.ViewHistoryRepositoryViewModel);

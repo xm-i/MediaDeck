@@ -5578,4 +5578,22 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
     <value>Re-resolve</value>
   </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Manage geodata</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>No media with location data</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Register photos or videos with GPS coordinates, or set locations from the map to see them here. Install the geographic database in the "Geodata" tab of Maintenance to resolve addresses.</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>Some coordinates do not have addresses yet. Install the geographic database and run batch reverse geocoding in the "Geodata" tab of Maintenance.</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>Open Geodata</value>
+  </data>
 </root>

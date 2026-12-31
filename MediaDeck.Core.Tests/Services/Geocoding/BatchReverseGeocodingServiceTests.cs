@@ -12,6 +12,7 @@ namespace MediaDeck.Core.Tests.Services.Geocoding;
 /// <summary>
 /// <see cref="BatchReverseGeocodingService"/> の単体テスト。
 /// </summary>
+[Collection(FileNotificationsCollection.Name)]
 public sealed class BatchReverseGeocodingServiceTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly Mock<IReverseGeocodingService> _reverseGeocoding = new();

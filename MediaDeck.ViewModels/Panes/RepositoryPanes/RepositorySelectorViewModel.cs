@@ -17,6 +17,7 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// <param name="folderRepositoryViewModel">フォルダリポジトリ ViewModel。</param>
 	/// <param name="albumRepositoryViewModel">アルバムリポジトリ ViewModel。</param>
 	/// <param name="tagRepositoryViewModel">タグリポジトリ ViewModel。</param>
+	/// <param name="addressRepositoryViewModel">場所（住所）リポジトリ ViewModel。</param>
 	/// <param name="viewHistoryRepositoryViewModel">閲覧履歴の ViewModel。</param>
 	public RepositorySelectorViewModel(
 		TabStateModel tabState,
@@ -24,13 +25,15 @@ public class RepositorySelectorViewModel : ViewModelBase {
 		FolderRepositoryViewModel folderRepositoryViewModel,
 		AlbumRepositoryViewModel albumRepositoryViewModel,
 		TagRepositoryViewModel tagRepositoryViewModel,
+		AddressRepositoryViewModel addressRepositoryViewModel,
 		ViewHistoryRepositoryViewModel viewHistoryRepositoryViewModel) {
 		this.FolderRepositoryViewModel = folderRepositoryViewModel;
 		this.AlbumRepositoryViewModel = albumRepositoryViewModel;
 		this.TagRepositoryViewModel = tagRepositoryViewModel;
+		this.AddressRepositoryViewModel = addressRepositoryViewModel;
 		this.ViewHistoryRepositoryViewModel = viewHistoryRepositoryViewModel;
 
-		this.Repositories = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel, viewHistoryRepositoryViewModel];
+		this.Repositories = [folderRepositoryViewModel, albumRepositoryViewModel, tagRepositoryViewModel, addressRepositoryViewModel, viewHistoryRepositoryViewModel];
 
 		this.SelectedRepositoryPane = tabState.ActiveRepository
 			.Select(type => this.Repositories.FirstOrDefault(x => x.RepositoryType == type) ?? folderRepositoryViewModel)
@@ -87,6 +90,13 @@ public class RepositorySelectorViewModel : ViewModelBase {
 	/// タグリポジトリの ViewModel を取得します。
 	/// </summary>
 	public TagRepositoryViewModel TagRepositoryViewModel {
+		get;
+	}
+
+	/// <summary>
+	/// 場所（住所）リポジトリの ViewModel を取得します。
+	/// </summary>
+	public AddressRepositoryViewModel AddressRepositoryViewModel {
 		get;
 	}
 

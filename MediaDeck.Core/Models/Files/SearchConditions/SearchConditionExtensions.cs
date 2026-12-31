@@ -26,8 +26,43 @@ public static class SearchConditionExtensions {
 	public static string GetIdentity(this ISearchCondition condition) {
 		return condition switch {
 			TagSearchCondition tag => $"tag:{tag.TagId}{(tag.IsExcluded ? ":not" : string.Empty)}",
+			AddressSearchCondition address => BuildAddressIdentity(address),
 			_ => $"{condition.GetType().FullName}:{condition.DisplayText}"
 		};
+	}
+
+	/// <summary>
+	/// 住所検索条件の階層全体・特殊状態・除外有無を含めた一意識別子を組み立てます。
+	/// </summary>
+	private static string BuildAddressIdentity(AddressSearchCondition condition) {
+		var suffix = condition.IsExcluded ? ":not" : string.Empty;
+		if (condition.Address.IsYet) {
+			return $"address:$unacquired{suffix}";
+		}
+		if (condition.Address.IsFailure) {
+			return $"address:$unavailable{suffix}";
+		}
+
+		var parts = new List<string>();
+		var current = condition.Address;
+		while (current is { Type: not null } && current.Name is not null) {
+			var type = EscapeAddressSegment(current.Type);
+			var name = EscapeAddressSegment(current.Name);
+			parts.Add($"{type}:{name}");
+			current = current.Parent;
+		}
+		parts.Reverse();
+		return $"address:{string.Join('/', parts)}{suffix}";
+	}
+
+	/// <summary>
+	/// 住所識別子の区切り文字をエスケープします。
+	/// </summary>
+	private static string EscapeAddressSegment(string value) {
+		return value
+			.Replace("\\", "\\\\", StringComparison.Ordinal)
+			.Replace("/", "\\/", StringComparison.Ordinal)
+			.Replace(":", "\\:", StringComparison.Ordinal);
 	}
 
 	/// <summary>

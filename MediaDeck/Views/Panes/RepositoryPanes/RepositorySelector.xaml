@@ -63,6 +63,13 @@
 					<FontIcon Glyph="&#xE713;"
 						FontSize="{StaticResource IconSizeSmall}" />
 				</Button>
+				<Button
+					x:Uid="Repository_GeocodingMaintenance"
+					Visibility="{x:Bind RepositoryVisibility(ViewModel.SelectedRepositoryPane.Value.RepositoryType, stateModel:RepositoryType.Address), Mode=OneWay}"
+					Click="OpenGeocodingMaintenanceButton_Click" >
+					<FontIcon Glyph="&#xE713;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
 			</StackPanel>
 		</vControls:PaneHeaderControl>
 
@@ -82,6 +89,10 @@
 				</controls:Case>
 				<controls:Case Value="Tag" >
 					<local:TagRepository ViewModel="{x:Bind ViewModel.TagRepositoryViewModel,Mode=OneWay}"
+						Padding="8" />
+				</controls:Case>
+				<controls:Case Value="Address" >
+					<local:AddressRepository ViewModel="{x:Bind ViewModel.AddressRepositoryViewModel,Mode=OneWay}"
 						Padding="8" />
 				</controls:Case>
 				<controls:Case Value="History" >

@@ -51,6 +51,7 @@ public class RepositoryViewModelBase(RepositoryType repositoryType, string name,
 			RepositoryType.Folder => "\uE8B7",
 			RepositoryType.Album => "\uE8F1",
 			RepositoryType.Tag => "\uE8EC",
+			RepositoryType.Address => "\uE707",
 			RepositoryType.History => "\uE81C",
 			_ => throw new ArgumentOutOfRangeException(nameof(repositoryType), repositoryType, null)
 		};

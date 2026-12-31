@@ -5580,4 +5580,22 @@ Switch display language.</value>
   <data name="Maintenance_GeocodingBatchRunAllDialog_PrimaryButton" xml:space="preserve">
     <value>Neu auflösen</value>
   </data>
+  <data name="Repository_Tab_Address" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="Repository_GeocodingMaintenance.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Geodaten verwalten</value>
+  </data>
+  <data name="AddressRepository_EmptyTitle.Text" xml:space="preserve">
+    <value>Keine Medien mit Standortdaten</value>
+  </data>
+  <data name="AddressRepository_EmptyDescription.Text" xml:space="preserve">
+    <value>Fügen Sie Fotos oder Videos mit GPS-Koordinaten hinzu oder legen Sie Standorte auf der Karte fest, damit sie hier erscheinen. Installieren Sie die Geodatenbank auf der Registerkarte „Geodaten“ in der Wartung, um Adressen aufzulösen.</value>
+  </data>
+  <data name="AddressRepository_OnlyUnacquiredHint.Text" xml:space="preserve">
+    <value>Einige Koordinaten haben noch keine Adresse. Installieren Sie die Geodatenbank auf der Registerkarte „Geodaten“ in der Wartung und führen Sie das Stapel-Reverse-Geocoding aus.</value>
+  </data>
+  <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
+    <value>Geodaten öffnen</value>
+  </data>
 </root>
