@@ -52,7 +52,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 
 	/// <summary>
 	/// 操作ボタンを表示せず、シークバーだけを表示するかどうかを取得または設定します。
-	/// 有効時は映像領域のクリック（タップ）で再生と一時停止を切り替えます。
+	/// 有効時は Flyleaf 側のマウス操作も止め、映像のクリックでフォーカスがプレイヤーへ移らないようにします。
 	/// </summary>
 	public bool IsSeekBarOnly {
 		get {
@@ -118,14 +118,11 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	}
 
 	/// <summary>
-	/// シークバー専用モードのときに、映像領域のクリック（タップ）で再生と一時停止を切り替えます。
+	/// 映像領域のクリック（タップ）で再生と一時停止を切り替えます。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">タップイベント引数。</param>
 	private void VideoArea_Tapped(object sender, TappedRoutedEventArgs e) {
-		if (!this.IsSeekBarOnly) {
-			return;
-		}
 		this.PlayerControl.TogglePlayPause();
 		e.Handled = true;
 	}
