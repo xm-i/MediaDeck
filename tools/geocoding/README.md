@@ -59,11 +59,11 @@ python tools\geocoding\mdpg.py -v
 .\.venv\Scripts\python tools\geocoding\build_geocoding_db.py `
   --build-all-presets `
   --output-dir .\dist `
-  --cache-dir .\cache `
-  --base-url "https://data.example.com/geocoding"
+  --cache-dir .\cache
 ```
 
 - `--compress` を省略すると、`--build-all-presets` では既定で `zstd`（レベル 19）で圧縮されます。
+- `--base-url` は任意の配布 URL 埋め込み用オプションです（GitHub Actions の R2 デプロイ時はアップロード時に自動付与されます）。
 - 途中から再開したい場合や、既存ファイルから `manifest.json` だけを作り直したい場合は `--skip-existing` を付けます。
 
 ```powershell
@@ -71,7 +71,6 @@ python tools\geocoding\mdpg.py -v
   --build-all-presets `
   --output-dir .\dist `
   --cache-dir .\cache `
-  --base-url "https://data.example.com/geocoding" `
   --skip-existing
 ```
 
@@ -130,10 +129,58 @@ python tools\geocoding\mdpg.py -v
 # 統計表示と全世界 12 都市セルフテスト
 .\.venv\Scripts\python tools\geocoding\query_geocoding_db.py .\dist\geocoding-world-standard.db --stats --self-test world
 
+# CI と同等の厳格検証（基本整合性＋日本・全世界セルフテスト、違反時は終了コード 1）
+.\.venv\Scripts\python tools\geocoding\query_geocoding_db.py .\dist\geocoding-world-standard.db --stats --self-test all --strict
+
 # 単一座標検索（対応 11 言語から任意に指定可）
 .\.venv\Scripts\python tools\geocoding\query_geocoding_db.py .\dist\geocoding-world-standard.db `
   --lat 35.6812 --lon 139.7671 --langs ja,en,zh-Hans,ko,de
 ```
+
+## GitHub Actions によるビルド・Cloudflare R2 デプロイ
+
+手動実行ワークフロー（`.github/workflows/geocoding-db.yml`）を使って、GitHub Actions 上で 3 パックのビルド・検証・Cloudflare R2 へのデプロイを行えます。
+
+- **ジョブ構成**: 秘密情報を持たない `build` ジョブでビルドと検証（`mdpg.py -v`、`.db.zst` ストリーミング展開・SHA-256 照合、`query_geocoding_db.py --strict`）を行い、検証済み成果物だけを artifact 経由で `deploy` ジョブ（`geocoding` Environment）へ渡してアップロードします。
+- **入力パラメータ（`workflow_dispatch`）**:
+  - `dry_run`（既定 `true`）: オンにするとビルド・検証のみ実行し、R2 へはアップロードしません（任意のブランチから実行可）。本番反映時はオフにします。
+  - `release`（既定 空）: Overture Maps リリース名。空の場合は STAC カタログの `latest` を取得します。
+  - `countries`（既定 空）: テスト用の国コード絞り込み（例: `JP`）。`dry_run=true` のときのみ指定できます。
+- **本番デプロイの許可ブランチ**: `dry_run=false` は `develop` または `master` ブランチからのみ実行できます。
+
+### R2 バケット内の配置とキャッシュ設定
+
+```text
+<bucket>/
+└── geocoding/
+    ├── <release>/                                 # Cache-Control: public, max-age=31536000, immutable
+    │   ├── geocoding-world-standard.db.zst
+    │   ├── geocoding-world-detailed-compact.db.zst
+    │   └── geocoding-world-detailed-high.db.zst
+    └── v1/
+        └── manifest.json                          # Cache-Control: public, max-age=300
+```
+
+アップロード時は切り替え途中の 404 を防ぐため、3 つの `.db.zst` をすべてアップロードし終えた**最後**に `geocoding/v1/manifest.json` を上書きします（各パックの `url` はデプロイ時に自動付与されます）。
+新しいリリースへ切り替えて十分時間が経ったら、古い `geocoding/<release>/` フォルダは削除できます。
+
+### GitHub Environment（`geocoding`）の設定
+
+リポジトリの **Settings → Environments** で `geocoding` 環境を作成し、以下を設定してください。
+
+- **Deployment branches and tags**: `develop` と `master` のみを許可
+- **Environment secrets（3 件）**:
+  - `R2_ACCOUNT_ID`: Cloudflare アカウント ID
+  - `R2_ACCESS_KEY_ID`: R2 API トークンの Access Key ID（対象バケット限定の **Object Read & Write** 権限を推奨）
+  - `R2_SECRET_ACCESS_KEY`: R2 API トークンの Secret Access Key
+- **Environment variables（2 件）**:
+  - `R2_BUCKET`: 対象 R2 バケット名
+  - `R2_PUBLIC_BASE_URL`: バケットの公開ルート URL（例: `https://data.xm-i.net`。末尾の `/` および `/geocoding` は含めない）
+
+### 実行手順
+
+1. **初回テスト（dry-run）**: Actions の **Geocoding DB** → **Run workflow** で `dry_run=true`・`countries=JP` を指定して実行し、ビルド・厳格検証・artifact 作成が通ることを確認します。
+2. **本番デプロイ**: `develop` または `master` ブランチを選び、`dry_run=false`・`countries` 空欄（必要に応じて `release` を固定）で実行します。完了するとジョブの Summary に `manifest.json` と各パックの公開 URL・SHA-256 が出力されます。
 
 ## `manifest.json` 仕様
 
@@ -141,7 +188,7 @@ python tools\geocoding\mdpg.py -v
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 1,
   "geometryFormat": "MDPG1",
   "overtureRelease": "2026-12-16.0",
   "generatedAt": "2026-12-31T02:03:09+00:00",
@@ -170,7 +217,7 @@ python tools\geocoding\mdpg.py -v
 
 ※ `--compress none` のときは `fileName` が `.db` 名になり、`downloadBytes` / `downloadSha256` は非圧縮値と同じになります。`--base-url` 未指定時は `url` キーを含めません。
 
-## SQLite スキーマ（`geocoding.db` / `schema_version = 2`）
+## SQLite スキーマ（`geocoding.db` / `schema_version = 1`）
 
 ページサイズは `8192` バイトです。検索で使わない列（`overture_id`, `has_polygon`）や不要インデックスを除き、`polygons.id` を「`subtype_rank DESC, area_deg2 ASC, division_id ASC`」順で採番しています（検索時は `ORDER BY p.id ASC` だけで最詳細・最小面積順になります）。
 

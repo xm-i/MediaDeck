@@ -42,7 +42,7 @@ import mdpg  # noqa: E402
 
 STAC_CATALOG_URL = "https://stac.overturemaps.org/catalog.json"
 S3_BUCKET_PREFIX = "s3://overturemaps-us-west-2/release"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 1
 DIVISION_COORD_SCALE = 100_000
 PAGE_SIZE = 8192
 GEOMETRY_FORMAT = "MDPG1"

@@ -402,6 +402,34 @@ class GeocodingDb:
             pt_cnt = self.conn.execute("SELECT COUNT(*) FROM division_points").fetchone()[0]
             print(f"division_points 行数: {pt_cnt:,}")
 
+    def verify_basic_integrity(self) -> list[str]:
+        """スキーマ・形式メタデータと主要テーブル件数の整合性を検証する。"""
+        errors: list[str] = []
+        schema_version = self.meta.get("schema_version")
+        if schema_version != "1":
+            errors.append(f"schema_version が想定外です: {schema_version!r} (期待値: '1')")
+
+        geometry_format = self.meta.get("geometry_format")
+        if geometry_format != "MDPG1":
+            errors.append(f"geometry_format が想定外です: {geometry_format!r} (期待値: 'MDPG1')")
+
+        try:
+            divisions_cnt = int(self.conn.execute("SELECT COUNT(*) FROM divisions").fetchone()[0])
+            polygons_cnt = int(self.conn.execute("SELECT COUNT(*) FROM polygons").fetchone()[0])
+            rtree_cnt = int(self.conn.execute("SELECT COUNT(*) FROM polygons_rtree").fetchone()[0])
+        except sqlite3.Error as exc:
+            errors.append(f"基本テーブルの件数取得に失敗しました: {exc}")
+            return errors
+
+        if divisions_cnt <= 0:
+            errors.append(f"divisions テーブルが空です: {divisions_cnt}")
+        if polygons_cnt <= 0:
+            errors.append(f"polygons テーブルが空です: {polygons_cnt}")
+        if rtree_cnt != polygons_cnt:
+            errors.append(f"polygons_rtree 件数 ({rtree_cnt:,}) が polygons 件数 ({polygons_cnt:,}) と一致しません")
+
+        return errors
+
 
 def format_result(db: GeocodingDb, result: LookupResult, langs: list[str]) -> list[str]:
     """検索結果を表示用の行リストに整形する。"""
@@ -422,6 +450,74 @@ def format_result(db: GeocodingDb, result: LookupResult, langs: list[str]) -> li
     return lines
 
 
+def run_self_test(
+    db: GeocodingDb,
+    suite: str,
+    langs: list[str],
+    fallback_radius_deg: float,
+    strict: bool,
+) -> list[str]:
+    """指定スイートのセルフテストとレイテンシ計測を実行し、strict 時の検証エラー一覧を返す。"""
+    points = JP_SELF_TEST_POINTS if suite == "jp" else WORLD_SELF_TEST_POINTS
+    print(f"\n=== セルフテスト ({suite}) ===")
+    times_ms: list[float] = []
+    errors: list[str] = []
+    region_ids_by_label: dict[str, int] = {}
+
+    for label, lat, lon in points:
+        print(f"\n● {label} ({lat}, {lon})")
+        result = db.reverse_geocode(lat, lon, fallback_radius_deg)
+        times_ms.append(result.elapsed_ms)
+        for line in format_result(db, result, langs):
+            print(line)
+
+        if not strict:
+            continue
+
+        if not result.hierarchy:
+            errors.append(f"[{suite}] {label}: 該当する行政区画が見つかりませんでした")
+            continue
+        if result.is_fallback:
+            errors.append(f"[{suite}] {label}: ポリゴン直接ヒットではなくフォールバックになりました")
+        if len(result.hierarchy) < 2:
+            errors.append(f"[{suite}] {label}: 階層の深さが不足しています ({len(result.hierarchy)})")
+        if result.hierarchy[0].subtype not in ("country", "dependency"):
+            errors.append(
+                f"[{suite}] {label}: 先頭階層が country/dependency ではありません ({result.hierarchy[0].subtype})"
+            )
+
+        for lang in langs:
+            for div in result.hierarchy:
+                localized = db.get_localized_name(div, lang)
+                if not localized or not localized.strip():
+                    errors.append(f"[{suite}] {label}: 言語 {lang} の名称が空です (division_id={div.id})")
+
+        if suite == "jp":
+            if result.hierarchy[0].country_code != "JP":
+                errors.append(
+                    f"[{suite}] {label}: 先頭階層の country_code が JP ではありません ({result.hierarchy[0].country_code!r})"
+                )
+            if label in ("多摩川・東京都大田区側", "多摩川・神奈川県川崎市側"):
+                region = next((d for d in result.hierarchy if d.subtype == "region"), None)
+                if region is None:
+                    errors.append(f"[{suite}] {label}: region（都道府県）階層が見つかりません")
+                else:
+                    region_ids_by_label[label] = region.id
+
+    if strict and suite == "jp":
+        ota_region = region_ids_by_label.get("多摩川・東京都大田区側")
+        kawasaki_region = region_ids_by_label.get("多摩川・神奈川県川崎市側")
+        if ota_region is not None and kawasaki_region is not None and ota_region == kawasaki_region:
+            errors.append(
+                f"[{suite}] 多摩川の両岸が同じ region に判定されました (id={ota_region})"
+            )
+
+    avg_ms = sum(times_ms) / len(times_ms)
+    max_ms = max(times_ms)
+    print(f"\nレイテンシ: 平均 {avg_ms:.2f} ms / 最大 {max_ms:.2f} ms ({len(times_ms)} 地点)")
+    return errors
+
+
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     """CLI 引数をパースする。"""
     parser = argparse.ArgumentParser(
@@ -434,9 +530,14 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--stats", action="store_true", help="統計情報を表示する")
     parser.add_argument(
         "--self-test",
-        choices=("jp", "world"),
+        choices=("jp", "world", "all"),
         default=None,
-        help="代表座標でのセルフテストとレイテンシ計測を実行する",
+        help="代表座標でのセルフテストとレイテンシ計測を実行する（all は jp と world の両方）",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="メタデータ・テーブル整合性・セルフテスト条件を厳格に検証し、違反時は終了コード 1 を返す",
     )
     parser.add_argument(
         "--fallback-radius-deg",
@@ -451,10 +552,14 @@ def main(argv: Iterable[str] | None = None) -> int:
     """エントリポイント。"""
     args = parse_args(argv)
     langs = [x.strip() for x in args.langs.split(",") if x.strip()]
+    errors: list[str] = []
 
     with GeocodingDb(args.db) as db:
         if args.stats:
             db.print_stats()
+
+        if args.strict:
+            errors.extend(db.verify_basic_integrity())
 
         if args.lat is not None and args.lon is not None:
             print(f"\n=== 検索: ({args.lat}, {args.lon}) ===")
@@ -463,18 +568,15 @@ def main(argv: Iterable[str] | None = None) -> int:
                 print(line)
 
         if args.self_test is not None:
-            points = JP_SELF_TEST_POINTS if args.self_test == "jp" else WORLD_SELF_TEST_POINTS
-            print(f"\n=== セルフテスト ({args.self_test}) ===")
-            times_ms: list[float] = []
-            for label, lat, lon in points:
-                print(f"\n● {label} ({lat}, {lon})")
-                result = db.reverse_geocode(lat, lon, args.fallback_radius_deg)
-                times_ms.append(result.elapsed_ms)
-                for line in format_result(db, result, langs):
-                    print(line)
-            avg_ms = sum(times_ms) / len(times_ms)
-            max_ms = max(times_ms)
-            print(f"\nレイテンシ: 平均 {avg_ms:.2f} ms / 最大 {max_ms:.2f} ms ({len(times_ms)} 地点)")
+            suites = ("jp", "world") if args.self_test == "all" else (args.self_test,)
+            for suite in suites:
+                errors.extend(run_self_test(db, suite, langs, args.fallback_radius_deg, args.strict))
+
+    if errors:
+        print("\n=== 厳格検証エラー ===", file=sys.stderr)
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
 
     return 0
 
