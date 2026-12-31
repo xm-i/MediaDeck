@@ -279,12 +279,37 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 指定されたメディア種別に対応する外部実行プログラム一覧を取得します。
+	/// 右クリックメニューの「開く」に並べる開き方を取得します。
+	/// 既定のプログラム（ダブルクリックで開くもの）を先頭にし、ほかは登録した順に並べます。
 	/// </summary>
-	/// <param name="mediaType">メディア種別。</param>
-	/// <returns>実行プログラム設定一覧。</returns>
-	public IReadOnlyList<IExecutionProgramObjectModel> GetExternalPrograms(MediaType mediaType) {
-		return this._executionConfig.GetPrograms(mediaType);
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>開き方の一覧。プログラムを登録していないメディア種別では空。</returns>
+	public IReadOnlyList<OpenMenuChoice> GetOpenChoices(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		var defaultProgram = this._executionConfig.GetDefaultProgram(file.MediaType);
+		return [.. this._executionConfig.GetPrograms(file.MediaType)
+			.Select(x => new OpenMenuChoice(x, file.FileModel.OpensInMediaDeck(x), ReferenceEquals(x, defaultProgram)))
+			.OrderByDescending(x => x.IsDefault)];
+	}
+
+	/// <summary>
+	/// 右クリックメニューの「サムネイルの位置から再生」「サムネイルのページから表示」に並べる開き方を取得します。
+	/// 「開く」と同じ順に並べます。外部プログラムは、起動引数で開始位置を渡せるものだけを対象にします。
+	/// MediaDeck の中で開く方法はいつでも選べるため、登録がなければ最後に加えます。
+	/// </summary>
+	/// <param name="file">対象のメディアアイテム。</param>
+	/// <returns>開き方の一覧。サムネイルの位置を持たないメディア種別では空。</returns>
+	public IReadOnlyList<OpenMenuChoice> GetThumbnailPositionChoices(IMediaItemViewModel file) {
+		ArgumentNullException.ThrowIfNull(file);
+		if (!HasThumbnailPosition(file.MediaType)) {
+			return [];
+		}
+		var choices = this.GetOpenChoices(file);
+		// プログラムを登録していないメディア種別は、ダブルクリックでも MediaDeck の中で開く
+		return [.. choices
+			.Append(new OpenMenuChoice(null, true, choices.Count == 0))
+			.Where(x => x.IsInMediaDeck || (x.Program is { } program && file.FileModel.CanPassStartPosition(program)))
+			.DistinctBy(x => x.IsInMediaDeck ? null : x.Program)];
 	}
 
 	/// <summary>

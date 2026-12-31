@@ -33,4 +33,12 @@ public interface IExecutionProgramObjectModel {
     public ReactiveProperty<bool> IsDefault {
         get;
     }
+
+    /// <summary>
+    /// 利用者に見せるツールの名前を返します。
+    /// </summary>
+    /// <returns>ツールの名前。名前を決められない場合は空文字列</returns>
+    public string GetDisplayName() {
+        return this.Name.Value;
+    }
 }

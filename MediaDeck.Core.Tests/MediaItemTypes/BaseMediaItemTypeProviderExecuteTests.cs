@@ -2,6 +2,7 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Exceptions;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.FolderGroup;
 using MediaDeck.MediaItemTypes.FolderGroup.Models;
@@ -55,6 +56,24 @@ public class BaseMediaItemTypeProviderExecuteTests {
 		} finally {
 			System.Globalization.CultureInfo.CurrentCulture = previous;
 		}
+	}
+
+	/// <summary>
+	/// 利用者に見せる名前には、付けた名前、なければプログラムのファイル名を使い、どちらもないときは空にすることを検証します。
+	/// </summary>
+	/// <param name="name">付けた名前。</param>
+	/// <param name="fileName">プログラムのファイル名。パスを入れていない場合は null。</param>
+	/// <param name="expected">期待する名前。</param>
+	[Theory]
+	[InlineData("動画プレーヤー", "mpv.exe", "動画プレーヤー")]
+	[InlineData(" ", "mpv.exe", "mpv.exe")]
+	[InlineData("", null, "")]
+	public void GetDisplayName_FallsBackToFileName(string name, string? fileName, string expected) {
+		var program = new DefaultExecutionProgramObjectModel();
+		program.Name.Value = name;
+		program.Path.Value = fileName is null ? null! : Path.Combine(Path.GetTempPath(), fileName);
+
+		((IExecutionProgramObjectModel)program).GetDisplayName().ShouldBe(expected);
 	}
 
 	/// <summary>

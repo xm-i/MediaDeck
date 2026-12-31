@@ -1347,13 +1347,13 @@ Restart the app for the change to take effect.</value>
     <value>Startposition der Wiedergabe als Stunden:Minuten:Sekunden (z. B. 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms} und {time} können nur in "Argumente mit Position" verwendet werden. Programme mit diesen Argumenten werden beim Öffnen ab einer Startposition verwendet (z. B. "Ab Miniaturbildposition öffnen" im Kontextmenü eines Videos). Beispiele: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms} und {time} können nur in "Argumente mit Position" verwendet werden. Programme mit diesen Argumenten werden beim Öffnen ab einer Startposition verwendet (z. B. "Ab Position der Miniaturansicht abspielen" im Kontextmenü eines Videos). Beispiele: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <data name="Execution_Help_Page.Text" xml:space="preserve">
     <value>Nummer der Startseite, ab 1 gezählt (z. B. 12)</value>
   </data>
   <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>* {page} kann nur in "Argumente mit Position" verwendet werden. Wenn Sie im Kontextmenü eines PDFs oder Archivs "Mit ... ab Seite der Miniaturansicht öffnen" wählen, wird es durch die Seitennummer der Miniaturansicht ersetzt. Bei Archiven ist das die Position des Bildes in der Sortierung nach Namen. Beispiel: SumatraPDF: -page {page} {path}</value>
+    <value>* {page} kann nur in "Argumente mit Position" verwendet werden. Wenn Sie im Kontextmenü eines PDFs oder Archivs unter "Ab Seite der Miniaturansicht anzeigen" das Programm wählen, wird es durch die Seitennummer der Miniaturansicht ersetzt. Bei Archiven ist das die Position des Bildes in der Sortierung nach Namen. Beispiel: SumatraPDF: -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -2781,6 +2781,12 @@ Switch display language.</value>
   </data>
 
   <!-- Viewer Context Menu & Dialogs -->
+  <data name="Viewer_ContextOpen" xml:space="preserve">
+    <value>Öffnen mit</value>
+  </data>
+  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
+    <value>Externes Programm</value>
+  </data>
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>Mit externem Programm öffnen</value>
   </data>
@@ -2802,20 +2808,8 @@ Switch display language.</value>
   <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
     <value>Ab Position der Miniaturansicht abspielen</value>
   </data>
-  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
-    <value>Mit externem Programm ab Position der Miniaturansicht öffnen</value>
-  </data>
-  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
-    <value>Mit {0} ab Position der Miniaturansicht öffnen</value>
-  </data>
   <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
     <value>Ab Seite der Miniaturansicht anzeigen</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
-    <value>Mit externem Programm ab Seite der Miniaturansicht öffnen</value>
-  </data>
-  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
-    <value>Mit {0} ab Seite der Miniaturansicht öffnen</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Ordner öffnen</value>
