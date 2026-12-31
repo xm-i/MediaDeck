@@ -152,7 +152,7 @@ jobs:
 
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
           schema_version = manifest.get("schemaVersion")
-          if type(schema_version) is not int or schema_version != 2:
+          if type(schema_version) is not int or schema_version != 1:
               raise SystemExit(f"schemaVersion が想定外です: {schema_version!r}")
 
           release = manifest.get("overtureRelease")
@@ -361,7 +361,7 @@ jobs:
           fi
 
           jq -e '
-            .schemaVersion == 2
+            .schemaVersion == 1
             and (.overtureRelease | type == "string")
             and (.packs | type == "array")
             and (.packs | length == 3)

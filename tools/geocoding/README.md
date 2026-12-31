@@ -157,11 +157,11 @@ python tools\geocoding\mdpg.py -v
     │   ├── geocoding-world-standard.db.zst
     │   ├── geocoding-world-detailed-compact.db.zst
     │   └── geocoding-world-detailed-high.db.zst
-    └── v2/
+    └── v1/
         └── manifest.json                          # Cache-Control: public, max-age=300
 ```
 
-アップロード時は切り替え途中の 404 を防ぐため、3 つの `.db.zst` をすべてアップロードし終えた**最後**に `geocoding/v2/manifest.json` を上書きします（各パックの `url` はデプロイ時に自動付与されます）。
+アップロード時は切り替え途中の 404 を防ぐため、3 つの `.db.zst` をすべてアップロードし終えた**最後**に `geocoding/v1/manifest.json` を上書きします（各パックの `url` はデプロイ時に自動付与されます）。
 新しいリリースへ切り替えて十分時間が経ったら、古い `geocoding/<release>/` フォルダは削除できます。
 
 ### GitHub Environment（`geocoding`）の設定
@@ -188,7 +188,7 @@ python tools\geocoding\mdpg.py -v
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 1,
   "geometryFormat": "MDPG1",
   "overtureRelease": "2026-12-16.0",
   "generatedAt": "2026-12-31T02:03:09+00:00",
@@ -217,7 +217,7 @@ python tools\geocoding\mdpg.py -v
 
 ※ `--compress none` のときは `fileName` が `.db` 名になり、`downloadBytes` / `downloadSha256` は非圧縮値と同じになります。`--base-url` 未指定時は `url` キーを含めません。
 
-## SQLite スキーマ（`geocoding.db` / `schema_version = 2`）
+## SQLite スキーマ（`geocoding.db` / `schema_version = 1`）
 
 ページサイズは `8192` バイトです。検索で使わない列（`overture_id`, `has_polygon`）や不要インデックスを除き、`polygons.id` を「`subtype_rank DESC, area_deg2 ASC, division_id ASC`」順で採番しています（検索時は `ORDER BY p.id ASC` だけで最詳細・最小面積順になります）。
 

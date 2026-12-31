@@ -406,8 +406,8 @@ class GeocodingDb:
         """スキーマ・形式メタデータと主要テーブル件数の整合性を検証する。"""
         errors: list[str] = []
         schema_version = self.meta.get("schema_version")
-        if schema_version != "2":
-            errors.append(f"schema_version が想定外です: {schema_version!r} (期待値: '2')")
+        if schema_version != "1":
+            errors.append(f"schema_version が想定外です: {schema_version!r} (期待値: '1')")
 
         geometry_format = self.meta.get("geometry_format")
         if geometry_format != "MDPG1":
