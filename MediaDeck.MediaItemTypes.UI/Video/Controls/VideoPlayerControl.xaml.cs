@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using FlyleafLib.MediaPlayer;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.UI.Base.Controls;
@@ -61,6 +63,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private XamlRoot? _attachedXamlRoot;
 	private CancellationTokenSource? _loadCts;
 	private Player? _ownedPlayer;
+	private readonly SerialDisposable _fileReleaseRegistration = new();
 	private long _inflightPlayerOpenVersion;
 	private int _curTimeNotifyPending;
 	private bool _isUserInteractingWithSlider;
@@ -846,6 +849,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		if (this.Player is { IsDisposed: false } existingPlayer && existingPlayer.Status != Status.Stopped) {
 			existingPlayer.Stop();
 		}
+		this._fileReleaseRegistration.Disposable = null;
 
 		this._openCoordinator.PrepareDeferred(filePath, knownDuration, startPosition);
 		this.ScheduleIdlePlayerRelease();
@@ -960,6 +964,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 
 		player.Config.Playback.AutoPlay = request.AutoPlay;
 		this._inflightPlayerOpenVersion = request.Version;
+		this._fileReleaseRegistration.Disposable = Ioc.Default.GetService<IOpenFileReleaseService>()?.Register(this.CloseFile);
 
 		try {
 			player.OpenAsync(request.FilePath);
@@ -1008,9 +1013,31 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		if (this.Player is { IsDisposed: false } player && player.Status != Status.Stopped) {
 			player.Stop();
 		}
+		this._fileReleaseRegistration.Disposable = null;
 
 		this.ScheduleIdlePlayerRelease();
 		this.NotifyPlaybackPropertiesChanged();
+	}
+
+	/// <summary>
+	/// 指定したファイルを開いていれば閉じ、同じ位置から再生できる待機状態に戻します。
+	/// プレイヤーは一時停止や再生終了のあとも動画を開いたままにし、その間はファイルの名前の変更や移動ができないため、
+	/// 動画を開いている間だけ <see cref="IOpenFileReleaseService"/> に登録しておき、その前に呼び出してもらいます。
+	/// </summary>
+	/// <param name="filePaths">閉じるファイルのパス。</param>
+	private void CloseFile(IReadOnlySet<string> filePaths) {
+		if (this._currentFilePath is not { } filePath
+			|| !filePaths.Contains(filePath)
+			|| this._openCoordinator.State is not (VideoPlayerLoadState.Opening or VideoPlayerLoadState.Opened)) {
+			return;
+		}
+		var duration = TimeSpan.FromTicks(this.DisplayDurationTicks);
+		var position = TimeSpan.FromTicks(this.Player?.Status == Status.Ended ? 0 : this.DisplayCurTimeTicks);
+		var speed = this.Speed;
+		var isLoop = this.LoopPlayback;
+		this.PrepareDeferredOpen(filePath, duration, position);
+		this.Speed = speed;
+		this.LoopPlayback = isLoop;
 	}
 
 	/// <summary>
@@ -1559,6 +1586,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		this.CompletePlaybackPositionReport();
 		this._isLoaded = false;
 		this._isUnloaded = true;
+		this._fileReleaseRegistration.Disposable = null;
 		this._openCoordinator.Stop();
 		this.StopIdlePlayerReleaseTimer();
 		this.StopThumbnailResizeDebounceTimer();
@@ -1666,6 +1694,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		this._isDisposed = true;
 		this._isLoaded = false;
 		this._isUnloaded = true;
+		this._fileReleaseRegistration.Dispose();
 		this._openCoordinator.Stop();
 		this.StopIdlePlayerReleaseTimer();
 		this.StopThumbnailResizeDebounceTimer();

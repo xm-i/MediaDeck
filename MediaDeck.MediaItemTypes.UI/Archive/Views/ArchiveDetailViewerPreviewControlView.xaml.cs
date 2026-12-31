@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.MediaItemTypes.Archive;
 using MediaDeck.MediaItemTypes.Archive.Models;
 using MediaDeck.MediaItemTypes.Base.Models;
@@ -31,6 +32,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 
 	private readonly ArchivePageReader? _pageReader = Ioc.Default.GetService<ArchivePageReader>();
 	private readonly ILogger<ArchiveDetailViewerPreviewControlView>? _logger = Ioc.Default.GetService<ILogger<ArchiveDetailViewerPreviewControlView>>();
+	private readonly SerialDisposable _fileReleaseRegistration = new();
 	private ArchivePageSession? _session;
 	private CancellationTokenSource? _loadCts;
 	private CancellationTokenSource? _prefetchCts;
@@ -258,6 +260,12 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		this.DisposeSession();
 		var session = this._pageReader.CreateSession(filePath);
 		this._session = session;
+		// 7z などを開いている間はファイルの名前の変更や移動ができないため、その前に閉じる
+		this._fileReleaseRegistration.Disposable = Ioc.Default.GetService<IOpenFileReleaseService>()?.Register(filePaths => {
+			if (filePaths.Contains(session.FilePath)) {
+				session.ReleaseReader();
+			}
+		});
 		this._isOpeningArchive = true;
 		var token = this.RestartLoading();
 		_ = this.OpenAndShowInitialPageAsync(session, token);
@@ -645,6 +653,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	private void DisposeSession() {
 		if (this._session is { } session) {
 			this._session = null;
+			this._fileReleaseRegistration.Disposable = null;
 			session.Dispose();
 		}
 	}
