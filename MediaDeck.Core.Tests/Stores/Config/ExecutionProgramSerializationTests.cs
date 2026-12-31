@@ -59,15 +59,48 @@ public sealed class ExecutionProgramSerializationTests : IDisposable {
 	/// <summary>
 	/// 標準の設定も、すべての項目が保存・復元されることを検証します。
 	/// </summary>
-	[Fact]
-	public void Default_RoundTrip_KeepsAllProperties() {
+	/// <param name="executionType">実行方法。</param>
+	[Theory]
+	[InlineData(ExecutionType.Internal)]
+	[InlineData(ExecutionType.External)]
+	public void Default_RoundTrip_KeepsAllProperties(ExecutionType executionType) {
 		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
 		SetCommonProperties(model);
+		model.ExecutionType.Value = executionType;
 
 		var restored = this.RoundTrip(model).ShouldBeOfType<DefaultExecutionProgramObjectModel>();
 
 		restored.MediaType.ShouldBe(MediaType.Video);
+		restored.ExecutionType.Value.ShouldBe(executionType);
 		ShouldHaveCommonProperties(restored);
+	}
+
+	/// <summary>
+	/// 「実行方法」がない以前の設定は、外部プログラムのまま読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public void Default_Deserialize_WithoutExecutionType_IsExternal() {
+		const string json = """
+			{
+			  "ExecutionPrograms": [
+			    {
+			      "___Type": "default",
+			      "MediaType": 1,
+			      "Name": "Tool",
+			      "IsDefault": true,
+			      "Path": "C:\\Tools\\tool.exe",
+			      "Args": "",
+			      "PositionArgs": ""
+			    }
+			  ]
+			}
+			""";
+
+		var restored = this.Deserialize(json).ShouldBeOfType<DefaultExecutionProgramObjectModel>();
+
+		restored.ExecutionType.Value.ShouldBe(ExecutionType.External);
+		restored.IsInternal.ShouldBeFalse();
+		restored.HasPath.ShouldBeTrue();
 	}
 
 	/// <summary>

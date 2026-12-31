@@ -29,6 +29,7 @@ public class ViewerSelectorViewModel : ViewModelBase {
 	/// <param name="mapViewerViewModel">地図の ViewModel。</param>
 	/// <param name="calendarViewerViewModel">カレンダーの ViewModel。</param>
 	/// <param name="comparison">画像を並べて比較する画面の ViewModel。</param>
+	/// <param name="internalViewer">内部ビューアの ViewModel。</param>
 	/// <param name="uiConfig">UI 設定モデル。</param>
 	public ViewerSelectorViewModel(
 		TabStateModel tabState,
@@ -41,6 +42,7 @@ public class ViewerSelectorViewModel : ViewModelBase {
 		MapViewerViewModel mapViewerViewModel,
 		CalendarViewerViewModel calendarViewerViewModel,
 		ImageComparisonViewModel comparison,
+		InternalViewerViewModel internalViewer,
 		UiConfigModel uiConfig) {
 		this._uiConfig = uiConfig;
 		this.MediaContentLibraryViewModel = mediaContentLibraryViewModel;
@@ -112,6 +114,8 @@ public class ViewerSelectorViewModel : ViewModelBase {
 
 		this.Comparison = comparison.AddTo(this.CompositeDisposable);
 		this.SubscribeComparison();
+		this.InternalViewer = internalViewer.AddTo(this.CompositeDisposable);
+		this.SubscribeInternalViewer();
 
 		this.VisibleViewerPaneViewModels = this._visibleViewerPanes
 			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
@@ -172,6 +176,29 @@ public class ViewerSelectorViewModel : ViewModelBase {
 			.Where(e => e.Action == NotifyCollectionChangedAction.Reset)
 			.Subscribe(_ => this.Comparison.End())
 			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 内部ビューアを、一覧のビューや比較画面の切り替えに合わせて閉じます。
+	/// </summary>
+	private void SubscribeInternalViewer() {
+		// 表示するビューアを切り替えたら、切り替えた先が内部ビューアに隠れたままにならないように閉じる
+		this.SelectedViewerPane
+			.Skip(1)
+			.Subscribe(_ => this.InternalViewer.CloseViewer())
+			.AddTo(this.CompositeDisposable);
+		// 比較中に閲覧履歴などから開いたら、比較を終える
+		this.InternalViewer.IsOpen
+			.Where(isOpen => isOpen)
+			.Subscribe(_ => this.Comparison.End())
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 内部ビューアの ViewModel を取得します。開いている間は、一覧の上に重ねて表示します。
+	/// </summary>
+	public InternalViewerViewModel InternalViewer {
+		get;
 	}
 
 	/// <summary>

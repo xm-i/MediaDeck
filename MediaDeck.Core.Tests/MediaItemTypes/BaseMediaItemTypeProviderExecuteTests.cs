@@ -74,6 +74,33 @@ public class BaseMediaItemTypeProviderExecuteTests {
 	}
 
 	/// <summary>
+	/// 設定がない場合と「MediaDeck 内で開く」の場合は内部ビューアで開き、外部プログラムの場合は開かないと判定することを検証します。
+	/// 引数に実行プログラムを渡さない場合は、既定のプログラムで判定します。
+	/// </summary>
+	[Fact]
+	public async Task OpensInViewer_FollowsDefaultProgram() {
+		var services = new ServiceCollection();
+		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
+		services.AddSingleton<IStringProvider, StubStringProvider>();
+		await using var sp = services.BuildServiceProvider();
+		var config = sp.GetRequiredService<MediaDeck.Composition.Stores.Config.Model.ConfigModel>();
+		var provider = new ImageMediaItemTypeProvider(config);
+		provider.OpensInViewer().ShouldBeTrue("設定がないとき");
+
+		var program = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Image };
+		program.Path.Value = @"C:\Tools\tool.exe";
+		program.PositionArgs.Value = "{path}";
+		program.IsDefault.Value = true;
+		config.ExecutionConfig.ExecutionPrograms.Add(program);
+		provider.OpensInViewer().ShouldBeFalse("外部プログラムが既定のとき");
+
+		program.ExecutionType.Value = ExecutionType.Internal;
+		provider.OpensInViewer().ShouldBeTrue("MediaDeck 内が既定のとき");
+		provider.OpensInViewer(program).ShouldBeTrue();
+		provider.CanPassStartPosition(program).ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// 起動するプログラムが指定されていて、位置を指定して開くときの引数が設定されている場合だけ、開始位置を渡せると判定することを検証します。
 	/// </summary>
 	/// <param name="path">起動するプログラムのパス。</param>

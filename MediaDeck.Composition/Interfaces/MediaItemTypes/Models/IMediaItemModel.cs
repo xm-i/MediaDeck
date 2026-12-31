@@ -334,6 +334,15 @@ public interface IMediaItemModel : IDisposable {
 	}
 
 	/// <summary>
+	/// 指定した実行プログラムが、外部のアプリではなく MediaDeck の中で開くものかどうかを判定します。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <returns>MediaDeck の中で開く場合は <c>true</c>。既定では外部のアプリで開く。</returns>
+	public bool OpensInMediaDeck(IExecutionProgramObjectModel program) {
+		return false;
+	}
+
+	/// <summary>
 	/// モデルのプロパティ変更を購読者へ通知します。
 	/// </summary>
 	public void NotifyChanged();

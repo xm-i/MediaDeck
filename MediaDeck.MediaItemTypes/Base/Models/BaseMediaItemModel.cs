@@ -365,13 +365,11 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	public async Task ExecuteFileAsync() {
-		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider);
-		await this.OnExecutedAsync(null);
+		await this.ExecuteFileCoreAsync(null, null);
 	}
 
 	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program) {
-		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program);
-		await this.OnExecutedAsync(program);
+		await this.ExecuteFileCoreAsync(program, null);
 	}
 
 	/// <inheritdoc />
@@ -380,20 +378,46 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <inheritdoc />
+	public bool OpensInMediaDeck(IExecutionProgramObjectModel program) {
+		return this._mediaItemTypeProvider.OpensInViewer(program) || this._mediaItemTypeProvider.OpensInApp(program);
+	}
+
+	/// <inheritdoc />
 	public async Task ExecuteFileAsync(IExecutionProgramObjectModel program, StartPosition startPosition) {
-		await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program, startPosition);
-		await this.OnExecutedAsync(program);
+		await this.ExecuteFileCoreAsync(program, startPosition);
 	}
 
 	/// <summary>
-	/// 開いたあとに、使用回数と閲覧履歴へ反映します。フォルダグループを MediaDeck の中で開いた場合は、中のファイルを見たときに記録するため、履歴には残しません。
+	/// 内部ビューアか実行プログラムで開き、使用回数と閲覧履歴へ反映します。
+	/// MediaDeck の中で開いた場合は、中でファイルを一定の時間見たときに記録するため、ここでは履歴に残しません。
 	/// </summary>
-	/// <param name="program">使った実行プログラム。null の場合は既定のプログラム</param>
-	private async Task OnExecutedAsync(IExecutionProgramObjectModel? program) {
-		if (!this._mediaItemTypeProvider.OpensInApp(program)) {
-			this._scopedServiceProvider.GetRequiredService<IMediaViewHistoryService>().Record(this, MediaViewSource.ExternalProgram);
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <param name="startPosition">開始位置。ない場合は null</param>
+	private async Task ExecuteFileCoreAsync(IExecutionProgramObjectModel? program, StartPosition? startPosition) {
+		if (!this.TryOpenInViewer(program)) {
+			await this._mediaItemTypeProvider.ExecuteAsync(this.FilePath, this._scopedServiceProvider, program, startPosition);
+			if (!this._mediaItemTypeProvider.OpensInApp(program)) {
+				this._scopedServiceProvider.GetRequiredService<IMediaViewHistoryService>().Record(this, MediaViewSource.ExternalProgram);
+			}
 		}
 		await this.IncrementUsageCountAsync();
+	}
+
+	/// <summary>
+	/// 実行方法が内部ビューアの場合に、内部ビューアで開きます。
+	/// </summary>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <returns>内部ビューアで開いた場合は <c>true</c>。外部で開く設定の場合と、内部ビューアのない画面の場合は <c>false</c>。</returns>
+	/// <exception cref="FileNotFoundException">ファイルが存在しない場合。</exception>
+	private bool TryOpenInViewer(IExecutionProgramObjectModel? program) {
+		if (!this._mediaItemTypeProvider.OpensInViewer(program)) {
+			return false;
+		}
+		if (!this._mediaItemTypeProvider.GetPathStatus(this.FilePath).Exists) {
+			// 例外のメッセージは開発者向け（ログ用）のため英語にする。画面には呼び出し側がリソースの文言を出す
+			throw new FileNotFoundException("The file to open was not found.", this.FilePath);
+		}
+		return this._scopedServiceProvider.GetRequiredService<IInternalViewerLauncher>().TryOpen(this);
 	}
 
 	/// <inheritdoc />

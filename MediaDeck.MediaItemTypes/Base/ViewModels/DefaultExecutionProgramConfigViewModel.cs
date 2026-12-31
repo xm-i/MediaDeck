@@ -9,7 +9,7 @@ using MediaDeck.MediaItemTypes.Base.Models;
 namespace MediaDeck.MediaItemTypes.Base.ViewModels;
 
 /// <summary>
-/// 標準的な（パスと引数）実行設定用の ViewModel。
+/// 標準的な（実行方法・パス・引数）実行設定用の ViewModel。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionProgramConfigViewModel {
@@ -40,6 +40,51 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 	public BindableReactiveProperty<bool> IsDefault {
 		get {
 			return this._isDefault ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	/// <summary>
+	/// 選べる実行方法の一覧。
+	/// </summary>
+	public ExecutionType[] ExecutionTypeConditions { get; } = Enum.GetValues<ExecutionType>();
+
+	private BindableReactiveProperty<ExecutionType>? _executionType;
+	/// <summary>
+	/// 実行方法。
+	/// </summary>
+	public BindableReactiveProperty<ExecutionType> ExecutionType {
+		get {
+			return this._executionType ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<bool>? _isExternal;
+	/// <summary>
+	/// 実行方法が「外部プログラムで開く」かどうか。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsExternal {
+		get {
+			return this._isExternal ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<bool>? _showsPositionArgs;
+	/// <summary>
+	/// 位置を指定して開くときの引数の設定欄を出すかどうか。対象のメディア種別で、外部プログラムで開くときだけ出します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowsPositionArgs {
+		get {
+			return this._showsPositionArgs ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<bool>? _isInternal;
+	/// <summary>
+	/// 実行方法が「MediaDeck 内で開く」かどうか。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsInternal {
+		get {
+			return this._isInternal ?? throw this.CreateNotInitializedException();
 		}
 	}
 
@@ -138,6 +183,19 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 		this.MediaType = model.MediaType;
 		this._name = model.Name.ToTwoWayBindableReactiveProperty(string.Empty, this.CompositeDisposable).AddTo(this.CompositeDisposable);
 		this._isDefault = model.IsDefault.ToTwoWayBindableReactiveProperty(false, this.CompositeDisposable).AddTo(this.CompositeDisposable);
+		this._executionType = model.ExecutionType.ToTwoWayBindableReactiveProperty(Composition.Enum.ExecutionType.External, this.CompositeDisposable).AddTo(this.CompositeDisposable);
+		this._isExternal = this._executionType
+			.Select(x => x == Composition.Enum.ExecutionType.External)
+			.ToBindableReactiveProperty(!model.IsInternal)
+			.AddTo(this.CompositeDisposable);
+		this._isInternal = this._executionType
+			.Select(x => x == Composition.Enum.ExecutionType.Internal)
+			.ToBindableReactiveProperty(model.IsInternal)
+			.AddTo(this.CompositeDisposable);
+		this._showsPositionArgs = this._isExternal
+			.Select(x => x && this.SupportsPositionArgs)
+			.ToBindableReactiveProperty(!model.IsInternal && this.SupportsPositionArgs)
+			.AddTo(this.CompositeDisposable);
 		this._path = model.Path.ToTwoWayBindableReactiveProperty(string.Empty, this.CompositeDisposable).AddTo(this.CompositeDisposable);
 		this._args = model.Args.ToTwoWayBindableReactiveProperty(string.Empty, this.CompositeDisposable).AddTo(this.CompositeDisposable);
 		this._positionArgs = model.PositionArgs.ToTwoWayBindableReactiveProperty(string.Empty, this.CompositeDisposable).AddTo(this.CompositeDisposable);

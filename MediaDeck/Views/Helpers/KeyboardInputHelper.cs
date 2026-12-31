@@ -1,3 +1,4 @@
+using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -40,6 +41,26 @@ internal static class KeyboardInputHelper {
 	public static bool HasOpenPopup(XamlRoot? xamlRoot, Popup? hostPopup = null) {
 		return xamlRoot is not null
 			&& VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot).Any(x => x.Child is not ToolTip && !Equals(x, hostPopup));
+	}
+
+	/// <summary>
+	/// 押されたキーが評価を付けるキー（1～5、未評価に戻す 0。テンキーも可）のとき、付ける評価を取得します。
+	/// 処理済みの入力、押しっぱなしの繰り返し、修飾キーとの組み合わせ、文字の入力中、ダイアログやメニューの表示中は対象外です。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <param name="xamlRoot">キー入力を受け取る画面の <see cref="XamlRoot"/>。</param>
+	/// <param name="hostPopup">キー入力を受け取る画面自身を表示しているポップアップ（全画面表示）。ない場合は <c>null</c>。</param>
+	/// <returns>付ける評価。対象外の場合は <c>null</c>。</returns>
+	public static int? GetPressedRate(KeyRoutedEventArgs e, XamlRoot? xamlRoot, Popup? hostPopup = null) {
+		if (e.Handled
+			|| e.KeyStatus.WasKeyDown
+			|| RateShortcutViewModel.GetRate((int)e.Key) is not { } rate
+			|| IsModifierKeyDown()
+			|| IsTextInput(e.OriginalSource)
+			|| HasOpenPopup(xamlRoot, hostPopup)) {
+			return null;
+		}
+		return rate;
 	}
 
 	/// <summary>

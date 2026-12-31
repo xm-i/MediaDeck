@@ -288,30 +288,39 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	}
 
 	/// <summary>
-	/// サムネイルの位置から再生すると、再生要求を置いてから対象を選択し、詳細ビューアへ切り替えることを検証します。
+	/// サムネイルの位置から再生すると、元のビューアを変えずに内部ビューアで開き、詳細ビューアの表示を外してから再生要求を置くことを検証します。
+	/// 詳細ビューアを隠していても開けます。
 	/// </summary>
-	[Fact]
-	public void OpenFromThumbnailPosition_Video_SetsPendingRequestSelectsFileAndSwitchesToDetail() {
+	/// <param name="viewerType">元のビューア。</param>
+	/// <param name="showsDetail">詳細ビューアを表示する設定かどうか。</param>
+	[Theory]
+	[InlineData(ViewerType.Wrap, true)]
+	[InlineData(ViewerType.Wrap, false)]
+	[InlineData(ViewerType.Detail, true)]
+	public void OpenFromThumbnailPosition_Video_OpensInternalViewerThenSetsRequest(ViewerType viewerType, bool showsDetail) {
 		using var env = new TestEnvironment();
+		env.GetService<UiConfigModel>().ShowDetailViewer.Value = showsDetail;
+		env.TabState.ViewerState.ActiveViewer.Value = viewerType;
+		var selector = env.GetService<ViewerSelectorViewModel>();
 		using var vm = env.CreateViewModel();
+		var library = vm.MediaContentLibraryViewModel;
 		var other = CreateMediaItem(@"C:\media\other.jpg");
-		vm.MediaContentLibraryViewModel.SelectedFiles.Value = [other];
-		vm.MediaContentLibraryViewModel.SelectedFile.Value = other;
+		library.SelectedFiles.Value = [other];
+		library.SelectedFile.Value = other;
 		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, 42);
-		PreviewStartRequest? requestWhenSelected = null;
-		using var subscription = vm.MediaContentLibraryViewModel.SelectedFile
-			.Where(x => ReferenceEquals(x, item))
-			.Subscribe(_ => requestWhenSelected = vm.MediaContentLibraryViewModel.PendingPreviewStart.Value);
+		var isDetailActiveOnRequest = true;
+		using var subscription = library.PendingPreviewStart
+			.Where(x => x is not null)
+			.Subscribe(_ => isDetailActiveOnRequest = selector.DetailViewerViewModel.Preview.IsActive.Value);
 
-		var accepted = vm.OpenFromThumbnailPosition(item);
+		vm.OpenFromThumbnailPosition(item).ShouldBeTrue();
 
-		accepted.ShouldBeTrue();
-		// 選択が変わった時点で要求が置かれていること（詳細ビューアが選択の変化で要求を拾うため）
-		requestWhenSelected.ShouldBe(new PreviewStartRequest(item, StartPosition.FromTime(TimeSpan.FromSeconds(42))));
-		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBe(new PreviewStartRequest(item, StartPosition.FromTime(TimeSpan.FromSeconds(42))));
-		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeSameAs(item);
-		vm.MediaContentLibraryViewModel.SelectedFiles.Value.ShouldBe([item]);
-		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Detail);
+		selector.InternalViewer.IsOpen.Value.ShouldBeTrue();
+		selector.InternalViewer.Preview.SelectedFile.Value.ShouldBeSameAs(item);
+		library.PendingPreviewStart.Value.ShouldBe(new PreviewStartRequest(item, StartPosition.FromTime(TimeSpan.FromSeconds(42))));
+		isDetailActiveOnRequest.ShouldBeFalse("詳細ビューアが先に要求を拾うと、内部ビューアで先頭から始まる");
+		library.SelectedFiles.Value.ShouldBe([item]);
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerType);
 	}
 
 	/// <summary>
@@ -324,27 +333,6 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
 		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, null);
 
-		vm.OpenFromThumbnailPosition(item).ShouldBeFalse();
-
-		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBeNull();
-		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeNull();
-		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerBefore);
-	}
-
-	/// <summary>
-	/// 詳細ビューアを隠しているときは、サムネイルの位置から開けず、要求も選択も表示も変えないことを検証します。
-	/// </summary>
-	[Fact]
-	public void OpenFromThumbnailPosition_DetailViewerIsHidden_ReturnsFalseAndChangesNothing() {
-		using var env = new TestEnvironment();
-		using var vm = env.CreateViewModel();
-		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
-		var item = CreateMediaItemWithThumbnailTime(@"C:\media\movie.mp4", MediaType.Video, 42);
-		vm.CanOpenFromThumbnailPositionInViewer(MediaType.Video).ShouldBeTrue();
-		vm.CanOpenFromThumbnailPositionInViewer(MediaType.Image).ShouldBeFalse();
-		env.GetService<UiConfigModel>().ShowDetailViewer.Value = false;
-
-		vm.CanOpenFromThumbnailPositionInViewer(MediaType.Video).ShouldBeFalse();
 		vm.OpenFromThumbnailPosition(item).ShouldBeFalse();
 
 		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBeNull();
@@ -423,30 +411,30 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	}
 
 	/// <summary>
-	/// PDF はサムネイルのページを、アーカイブはサムネイルのエントリを詳細ビューアで表示する要求を置き、
+	/// PDF はサムネイルのページを、アーカイブはサムネイルのエントリを内部ビューアで表示する要求を置き、
 	/// サムネイルのページが記録されていない PDF では要求を置かないことを検証します。
 	/// </summary>
 	[Fact]
 	public void OpenFromThumbnailPosition_PdfSetsPageRequest_ArchiveSetsEntryRequest() {
 		using var env = new TestEnvironment();
 		using var vm = env.CreateViewModel();
-		var viewerBefore = env.TabState.ViewerState.ActiveViewer.Value;
+		var viewer = env.GetService<InternalViewerViewModel>();
 		// サムネイルのページが記録されていない PDF は要求を置かない
 		vm.OpenFromThumbnailPosition(CreatePagedMediaItem(MediaType.Pdf, null, null)).ShouldBeFalse();
 		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBeNull();
-		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(viewerBefore);
+		viewer.IsOpen.Value.ShouldBeFalse();
 
 		var pdf = CreatePagedMediaItem(MediaType.Pdf, 3, null);
 		vm.OpenFromThumbnailPosition(pdf).ShouldBeTrue();
 		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBe(new PreviewStartRequest(pdf, StartPosition.FromPage(3)));
 		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeSameAs(pdf);
-		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Detail);
+		viewer.Preview.SelectedFile.Value.ShouldBeSameAs(pdf);
 
 		var archive = CreatePagedMediaItem(MediaType.Archive, null, "page010.png");
 		vm.OpenFromThumbnailPosition(archive).ShouldBeTrue();
 		vm.MediaContentLibraryViewModel.PendingPreviewStart.Value.ShouldBe(new PreviewStartRequest(archive, StartPosition.FromEntry("page010.png")));
 		vm.MediaContentLibraryViewModel.SelectedFile.Value.ShouldBeSameAs(archive);
-		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Detail);
+		viewer.Preview.SelectedFile.Value.ShouldBeSameAs(archive);
 	}
 
 	/// <summary>
@@ -514,6 +502,7 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
+		IInternalViewerLauncher internalViewerLauncher,
 		ImageComparisonViewModel comparison)
 		: ViewerPaneViewModelBase(
 			ViewerType.Wrap,
@@ -526,6 +515,7 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 			uiConfig,
 			clipboardService,
 			fileRecycler,
+			internalViewerLauncher,
 			comparison: comparison);
 
 	private sealed class TestEnvironment : IDisposable {

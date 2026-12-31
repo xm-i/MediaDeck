@@ -316,16 +316,10 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// 1 回の入力を二重に処理しないよう、付けたときは処理済みにし、処理済みの入力は受け付けません。
 	/// </summary>
 	/// <param name="e">キー入力のイベント引数。</param>
-	/// <param name="hostPopup">ビューア自身を表示しているポップアップ（全画面表示）。ない場合は <c>null</c>。</param>
 	/// <returns>評価を付けた場合は <c>true</c>。</returns>
-	protected bool TryHandleRateKey(KeyRoutedEventArgs e, Popup? hostPopup = null) {
-		if (e.Handled
-			|| e.KeyStatus.WasKeyDown
-			|| RateShortcutViewModel.GetRate((int)e.Key) is not { } rate
+	protected bool TryHandleRateKey(KeyRoutedEventArgs e) {
+		if (KeyboardInputHelper.GetPressedRate(e, this.XamlRoot) is not { } rate
 			|| this.ViewModel?.RateShortcut is not { } rateShortcut
-			|| KeyboardInputHelper.IsModifierKeyDown()
-			|| KeyboardInputHelper.IsTextInput(e.OriginalSource)
-			|| KeyboardInputHelper.HasOpenPopup(this.XamlRoot, hostPopup)
 			|| this.ApplyRate(rateShortcut, rate) is not { } feedback) {
 			return false;
 		}
@@ -423,9 +417,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private void AddOpenAndLinkSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
 		var programs = this.ViewModel!.GetExternalPrograms(targetFile.MediaType);
 		foreach (var program in programs) {
-			var name = string.IsNullOrWhiteSpace(program.Name.Value)
-				? this._stringProvider.GetString("Viewer_ContextOpenWithExternal")
-				: this._stringProvider.GetString("Viewer_ContextOpenWithFormat", program.Name.Value);
+			var name = this.GetOpenWithText(program, targetFile);
 			var displayText = program.IsDefault.Value
 				? this._stringProvider.GetString("Viewer_ContextDefaultFormat", name)
 				: name;
@@ -472,11 +464,26 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
+	/// 実行プログラムで開くメニュー項目の表示文字列を取得します。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	/// <returns>メニュー項目の表示文字列。</returns>
+	private string GetOpenWithText(IExecutionProgramObjectModel program, IMediaItemViewModel targetFile) {
+		if (targetFile.FileModel.OpensInMediaDeck(program)) {
+			return this._stringProvider.GetString("Viewer_ContextOpenInMediaDeck");
+		}
+		return string.IsNullOrWhiteSpace(program.Name.Value)
+			? this._stringProvider.GetString("Viewer_ContextOpenWithExternal")
+			: this._stringProvider.GetString("Viewer_ContextOpenWithFormat", program.Name.Value);
+	}
+
+	/// <summary>
 	/// サムネイルの位置を持つメディア種別（動画・PDF・アーカイブ）のとき、サムネイルの位置から開くメニュー項目を追加します。
 	/// 動画は「サムネイルの位置から再生」と「〈プログラム名〉でサムネイルの位置から開く」、
 	/// PDF とアーカイブは「サムネイルのページから表示」と「〈プログラム名〉でサムネイルのページから開く」を追加します。
 	/// 外部プログラムは、起動引数で開始位置を渡せるものだけを対象にします。
-	/// サムネイルの位置が記録されていない場合は、項目を無効にします。詳細ビューアを隠している場合は、詳細ビューアで開く項目を追加しません。
+	/// サムネイルの位置が記録されていない場合は、項目を無効にします。
 	/// </summary>
 	/// <param name="menuFlyout">追加先のメニュー。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
@@ -489,14 +496,12 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		var isVideo = mediaType == MediaType.Video;
 		var hasThumbnailPosition = ViewerPaneViewModelBase.GetThumbnailPosition(targetFile) is not null;
 
-		if (this.ViewModel?.CanOpenFromThumbnailPositionInViewer(mediaType) == true) {
-			var playItem = CreateMenuItem(
-				this._stringProvider.GetString(isVideo ? "Viewer_ContextPlayFromThumbnail" : "Viewer_ContextShowFromThumbnailPage"),
-				PlayFromThumbnailIconGlyph,
-				(_, _) => this.ViewModel?.OpenFromThumbnailPosition(targetFile));
-			playItem.IsEnabled = hasThumbnailPosition;
-			menuFlyout.Items.Add(playItem);
-		}
+		var playItem = CreateMenuItem(
+			this._stringProvider.GetString(isVideo ? "Viewer_ContextPlayFromThumbnail" : "Viewer_ContextShowFromThumbnailPage"),
+			PlayFromThumbnailIconGlyph,
+			(_, _) => this.ViewModel?.OpenFromThumbnailPosition(targetFile));
+		playItem.IsEnabled = hasThumbnailPosition;
+		menuFlyout.Items.Add(playItem);
 
 		foreach (var program in programs) {
 			if (!targetFile.FileModel.CanPassStartPosition(program)) {
@@ -741,7 +746,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		}
 		var viewModel = this.ViewModel;
 		await FileExecutionHelper.ExecuteSafelyAsync(() => {
-			var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile);
+			var targetFiles = viewModel.ResolveExecutionTargetFiles(program, targetFile);
 			return viewModel.ExecuteFilesAsync(program, targetFiles);
 		});
 	}

@@ -20,11 +20,15 @@ public sealed partial class ExecutionConfigPage : ExecutionConfigPageBase {
 	/// <summary>
 	/// プログラムカードの見出し文字列を生成します。
 	/// </summary>
+	/// <param name="isInternal">MediaDeck の中で開く設定かどうか。</param>
 	/// <param name="name">ツール名。</param>
 	/// <param name="path">実行ファイルパス。</param>
 	/// <param name="mediaType">メディアタイプ。</param>
 	/// <returns>見出しに表示する文字列。</returns>
-	public static string FormatProgramTitle(string? name, string? path, MediaType mediaType) {
+	public static string FormatProgramTitle(bool isInternal, string? name, string? path, MediaType mediaType) {
+		if (isInternal) {
+			return Ioc.Default.GetRequiredService<IStringProvider>().GetString($"Execution_ExecutionType_{nameof(ExecutionType.Internal)}");
+		}
 		if (!string.IsNullOrWhiteSpace(name)) {
 			return name;
 		}
@@ -44,11 +48,12 @@ public sealed partial class ExecutionConfigPage : ExecutionConfigPageBase {
 	/// <summary>
 	/// プログラムカードの補足文字列を生成します。
 	/// </summary>
+	/// <param name="isInternal">MediaDeck の中で開く設定かどうか。</param>
 	/// <param name="path">実行ファイルパス。</param>
 	/// <param name="mediaType">メディアタイプ。</param>
 	/// <returns>補足に表示する文字列。</returns>
-	public static string FormatProgramSubtitle(string? path, MediaType mediaType) {
-		if (!string.IsNullOrWhiteSpace(path)) {
+	public static string FormatProgramSubtitle(bool isInternal, string? path, MediaType mediaType) {
+		if (!isInternal && !string.IsNullOrWhiteSpace(path)) {
 			return path;
 		}
 		return GetMediaTypeDisplayName(mediaType);

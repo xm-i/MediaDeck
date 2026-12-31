@@ -33,10 +33,19 @@ public interface IMediaItemTypeProvider {
 	}
 
 	/// <summary>
-	/// 外部のアプリではなく、MediaDeck の中で開くかどうかを判定します。
+	/// 内部ビューアで開くかどうかを判定します。
 	/// </summary>
 	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
-	/// <returns>MediaDeck の中で開く場合は <c>true</c>。既定では外部のアプリで開く</returns>
+	/// <returns>内部ビューアで開く場合は <c>true</c>。既定では内部ビューアで開かない</returns>
+	public bool OpensInViewer(Models.IExecutionProgramObjectModel? program = null) {
+		return false;
+	}
+
+	/// <summary>
+	/// 外部のアプリでも内部ビューアでもなく、<see cref="ExecuteAsync"/> が MediaDeck の一覧に中身を表示するかどうかを判定します（フォルダグループ）。
+	/// </summary>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <returns>一覧に中身を表示する場合は <c>true</c>。既定では表示しない</returns>
 	public bool OpensInApp(Models.IExecutionProgramObjectModel? program = null) {
 		return false;
 	}

@@ -1276,6 +1276,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>このプログラムを削除</value>
   </data>
+  <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>このプログラムを削除</value>
+  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>プログラムを追加</value>
   </data>
@@ -2726,6 +2729,15 @@ Switch display language.</value>
   <!-- Viewer Context Menu & Dialogs -->
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>外部プログラムで開く</value>
+  </data>
+  <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
+    <value>MediaDeck 内で開く</value>
+  </data>
+  <data name="InternalViewer_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>元の表示に戻る (Esc)</value>
+  </data>
+  <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>元の表示に戻る</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>{0} で開く</value>
@@ -4905,7 +4917,7 @@ Switch display language.</value>
     <value>外部プログラムは登録されていません</value>
   </data>
   <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>上の「プログラムを追加」から、メディアを開く外部プログラムを登録できます。</value>
+    <value>登録がないメディアは MediaDeck 内で開きます。外部プログラムで開くには、上の「プログラムを追加」から登録してください。</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>起動引数で使用できるプレースホルダーの一覧を確認できます。</value>

@@ -28,6 +28,7 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="executionConfig">外部実行設定モデル</param>
 	/// <param name="clipboardService">クリップボード操作サービス</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス</param>
+	/// <param name="internalViewerLauncher">内部ビューアを開くための窓口</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス</param>
 	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel</param>
 	/// <param name="comparison">画像を並べて比較する画面の ViewModel</param>
@@ -45,6 +46,7 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 		ExecutionConfigModel executionConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
+		IInternalViewerLauncher internalViewerLauncher,
 		FileReanalyzer fileReanalyzer,
 		RateShortcutViewModel rateShortcut,
 		ImageComparisonViewModel comparison,
@@ -54,7 +56,7 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 		MediaCardItemFormatter cardItemFormatter,
 		ITagsManager tagsManager,
 		CustomPropertiesManager customProperties)
-		: base(ViewerType.Wrap, "Wrap", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut, comparison) {
+		: base(ViewerType.Wrap, "Wrap", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, internalViewerLauncher, fileReanalyzer, rateShortcut, comparison) {
 		this._uiConfig = uiConfig;
 		this._thumbnailConfig = thumbnailConfig;
 		this.CardContentWidth = this.ItemSize

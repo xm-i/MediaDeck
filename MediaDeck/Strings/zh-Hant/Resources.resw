@@ -1276,6 +1276,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>移除此程式</value>
   </data>
+  <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>移除此程式</value>
+  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>新增程式</value>
   </data>
@@ -2726,6 +2729,15 @@ Switch display language.</value>
   <!-- Viewer Context Menu & Dialogs -->
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>以外部程式開啟</value>
+  </data>
+  <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
+    <value>在 MediaDeck 中開啟</value>
+  </data>
+  <data name="InternalViewer_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>返回原本的檢視 (Esc)</value>
+  </data>
+  <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>返回原本的檢視</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>以 {0} 開啟</value>
@@ -4905,7 +4917,7 @@ Switch display language.</value>
     <value>尚未登錄外部程式</value>
   </data>
   <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>可從上方的「新增程式」登錄用來開啟媒體的外部程式。</value>
+    <value>未登錄程式的媒體會在 MediaDeck 中開啟。若要用外部程式開啟，請從上方的「新增程式」登錄。</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>檢視可用於啟動參數的預留位置清單。</value>

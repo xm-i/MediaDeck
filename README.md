@@ -157,11 +157,12 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `F5` | Slideshow from the current file in the detail viewer (`Space` to pause, `Esc` to end) |
 | `PageUp` / `PageDown` | Turn the pages of a PDF or a ZIP / 7z / RAR archive in the detail viewer (the mouse wheel works too) |
 | `←` / `→` | Switch the image to rate and tag in the comparison view (`Esc` to close) |
+| `Esc` | Return to the list from a file opened inside MediaDeck (the detail viewer keys work there too) |
 | `1`–`5` / `0` | Rate the selected files / set them back to unrated in the grid, the list, the detail viewer (including full screen and slideshow) and the comparison view (the numeric keypad works too) |
 
 ## Settings and command-line options
 
-Settings are created on first launch and can be changed in the app: scanned folders and file types, loading batch sizes, external programs per media type (for example VLC), thumbnail display and size, accent color, and display language.
+Settings are created on first launch and can be changed in the app: scanned folders and file types, loading batch sizes, external programs per media type (for example VLC), thumbnail display and size, accent color, and display language. Files open inside MediaDeck unless an external program is set as the default for the media type.
 
 To keep the library in a specific folder (the settings, state files, thumbnails and database are stored under it), start MediaDeck with `--base`:
 

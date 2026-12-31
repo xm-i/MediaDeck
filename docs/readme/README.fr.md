@@ -157,11 +157,12 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 | `F5` | Diaporama à partir du fichier actuel dans la visionneuse de détails (`Espace` pour mettre en pause, `Échap` pour quitter) |
 | `PageUp` / `PageDown` | Tourner les pages d’un PDF ou d’une archive ZIP / 7z / RAR dans la visionneuse de détails (la molette de la souris fonctionne aussi) |
 | `←` / `→` | Changer l’image à classer et à étiqueter dans la vue de comparaison (`Échap` pour fermer) |
+| `Échap` | Revenir à la liste depuis un fichier ouvert dans MediaDeck (les touches de la visionneuse de détails y fonctionnent aussi) |
 | `1`–`5` / `0` | Classer les fichiers sélectionnés / les remettre sans classement dans la grille, la liste, la visionneuse de détails (y compris en plein écran et en diaporama) et la vue de comparaison (le pavé numérique fonctionne aussi) |
 
 ## Paramètres et options de ligne de commande
 
-Les paramètres sont créés au premier lancement et modifiables dans l’application : dossiers et types de fichiers analysés, nombre d’éléments par chargement, programmes externes par type de média (par exemple VLC), affichage et taille des miniatures, couleur d’accentuation et langue d’affichage.
+Les paramètres sont créés au premier lancement et modifiables dans l’application : dossiers et types de fichiers analysés, nombre d’éléments par chargement, programmes externes par type de média (par exemple VLC), affichage et taille des miniatures, couleur d’accentuation et langue d’affichage. Les fichiers s’ouvrent dans MediaDeck, sauf si un programme externe est défini par défaut pour le type de média.
 
 Pour placer la bibliothèque dans un dossier précis (les paramètres, les fichiers d’état, les miniatures et la base de données y sont enregistrés), lancez MediaDeck avec `--base` :
 

@@ -1366,6 +1366,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить эту программу</value>
   </data>
+  <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Удалить эту программу</value>
+  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>Добавить программу</value>
   </data>
@@ -2888,6 +2891,15 @@ Switch display language.</value>
   <!-- Viewer Context Menu & Dialogs -->
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>Открыть во внешней программе</value>
+  </data>
+  <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
+    <value>Открыть в MediaDeck</value>
+  </data>
+  <data name="InternalViewer_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Вернуться к предыдущему виду (Esc)</value>
+  </data>
+  <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Вернуться к предыдущему виду</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Открыть с помощью {0}</value>
@@ -5319,7 +5331,7 @@ Switch display language.</value>
     <value>Внешние программы не добавлены</value>
   </data>
   <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>Используйте «Добавить программу» выше, чтобы добавить внешнюю программу для открытия медиафайлов.</value>
+    <value>Медиафайлы, для которых программа не добавлена, открываются в MediaDeck. Чтобы использовать внешнюю программу, добавьте её с помощью «Добавить программу» выше.</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Просмотр списка заполнителей, доступных в аргументах запуска.</value>

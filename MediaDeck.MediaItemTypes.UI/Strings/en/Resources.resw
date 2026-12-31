@@ -83,6 +83,9 @@
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
     <value>Open this folder in the MediaDeck library view.</value>
   </data>
+  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
+    <value>Shows the file large inside MediaDeck, on top of the list. Press Esc to go back.</value>
+  </data>
   <!-- Execution config labels -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
     <value>Tool name</value>

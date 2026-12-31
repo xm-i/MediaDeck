@@ -29,6 +29,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	private readonly UiConfigModel _uiConfig;
 	private readonly IClipboardService _clipboardService;
 	private readonly FileRecycler _fileRecycler;
+	private readonly IInternalViewerLauncher _internalViewerLauncher;
 	private readonly FileReanalyzer? _fileReanalyzer;
 	private readonly TabStateModel _tabState;
 	private readonly ImageComparisonViewModel? _comparison;
@@ -47,6 +48,7 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="internalViewerLauncher">内部ビューアを開くための窓口。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス（省略可）。</param>
 	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。キーで評価を付けられないビューアでは省略します。</param>
 	/// <param name="comparison">画像を並べて比較する画面の ViewModel。複数の画像を選んで比較を始められないビューアでは省略します。</param>
@@ -61,11 +63,13 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
+		IInternalViewerLauncher internalViewerLauncher,
 		FileReanalyzer? fileReanalyzer = null,
 		RateShortcutViewModel? rateShortcut = null,
 		ImageComparisonViewModel? comparison = null) {
 		this._filesManager = filesManager;
 		this._fileRecycler = fileRecycler;
+		this._internalViewerLauncher = internalViewerLauncher;
 		this._fileReanalyzer = fileReanalyzer;
 		this._tabState = tabState;
 		this._executionConfig = executionConfig;
@@ -284,6 +288,18 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 右クリックメニューから実行プログラムで開く対象のファイルを決定します。
+	/// 外部プログラムでは選択中のファイルをまとめて開き、MediaDeck の中には 1 件しか表示できないため、右クリックしたファイルだけを開きます。
+	/// </summary>
+	/// <param name="program">実行プログラム設定。</param>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	/// <returns>開く対象のファイル。</returns>
+	public IMediaItemViewModel[] ResolveExecutionTargetFiles(IExecutionProgramObjectModel program, IMediaItemViewModel targetFile) {
+		ArgumentNullException.ThrowIfNull(targetFile);
+		return targetFile.FileModel.OpensInMediaDeck(program) ? [targetFile] : this.ResolveContextMenuTargetFiles(targetFile);
+	}
+
+	/// <summary>
 	/// 指定した実行プログラムで対象ファイルを順次実行します。
 	/// </summary>
 	/// <param name="program">実行プログラム設定。</param>
@@ -353,32 +369,22 @@ public abstract class ViewerPaneViewModelBase : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 詳細ビューアでサムネイルの位置から表示できるメディア種別かどうかを判定します。
-	/// 動画は再生位置へ、アーカイブと PDF はページへ移動できます。
-	/// </summary>
-	/// <param name="mediaType">メディア種別。</param>
-	/// <returns>詳細ビューアでサムネイルの位置から表示できる場合は <c>true</c>。設定で詳細ビューアを隠している場合は、種別にかかわらず <c>false</c>。</returns>
-	public bool CanOpenFromThumbnailPositionInViewer(MediaType mediaType) {
-		return mediaType is MediaType.Video or MediaType.Pdf or MediaType.Archive
-			&& this._uiConfig.IsViewerVisible(ViewerType.Detail);
-	}
-
-	/// <summary>
-	/// 詳細ビューアに切り替え、サムネイルの位置から表示します。動画はその位置から再生し、PDF とアーカイブはそのページを表示します。
+	/// 内部ビューアを重ねて開き、サムネイルの位置から表示します。動画はその位置から再生し、PDF とアーカイブはそのページを表示します。
 	/// </summary>
 	/// <param name="file">対象のメディアアイテム。</param>
-	/// <returns>要求を受け付けた場合は <c>true</c>。詳細ビューアで扱えない種別の場合や、詳細ビューアを隠している場合、サムネイルの位置が分からない場合は <c>false</c>。</returns>
+	/// <returns>開いた場合は <c>true</c>。サムネイルの位置を持たない種別の場合や、サムネイルの位置が分からない場合は <c>false</c>。</returns>
 	public bool OpenFromThumbnailPosition(IMediaItemViewModel file) {
 		ArgumentNullException.ThrowIfNull(file);
-		if (!this.CanOpenFromThumbnailPositionInViewer(file.MediaType) || GetThumbnailPosition(file) is not { } position) {
+		if (GetThumbnailPosition(file) is not { } position) {
 			return false;
 		}
-		// 選択より先に要求を置き、詳細ビューアが選択の変化でプレビューを表示したときに要求を拾えるようにする
 		var library = this.MediaContentLibraryViewModel;
+		library.SelectSingleFile(file);
+		if (!this._internalViewerLauncher.TryOpen(file.FileModel)) {
+			return false;
+		}
+		// 詳細ビューアが先に要求を拾わないよう、内部ビューアを重ねて詳細ビューアの表示を外してから要求を置く
 		library.PendingPreviewStart.Value = new PreviewStartRequest(file, position);
-		library.SelectedFiles.Value = [file];
-		library.SelectedFile.Value = file;
-		this._tabState.ViewerState.ActiveViewer.Value = ViewerType.Detail;
 		return true;
 	}
 

@@ -70,6 +70,23 @@ public class DefaultExecutionProgramConfigViewModelTests {
 	}
 
 	/// <summary>
+	/// 実行方法を「MediaDeck 内で開く」にすると、設定のモデルに反映され、外部プログラムの設定欄を隠すことを検証します。
+	/// </summary>
+	[Fact]
+	public void ExecutionType_Internal_WritesBackAndHidesExternalSettings() {
+		using var sp = new ServiceCollection().BuildServiceProvider();
+		using var viewModel = new DefaultExecutionProgramConfigViewModel(new ExecutionConfigModel(sp), new Mock<IFilePickerService>().Object);
+		var model = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
+		viewModel.Initialize(model);
+		(viewModel.IsExternal.Value, viewModel.IsInternal.Value, viewModel.ShowsPositionArgs.Value).ShouldBe((true, false, true));
+
+		viewModel.ExecutionType.Value = ExecutionType.Internal;
+
+		model.ExecutionType.Value.ShouldBe(ExecutionType.Internal);
+		(viewModel.IsExternal.Value, viewModel.IsInternal.Value, viewModel.ShowsPositionArgs.Value).ShouldBe((false, true, false));
+	}
+
+	/// <summary>
 	/// 起動引数が設定されているのに <c>{path}</c> がない場合だけエラー表示の状態になり、書き換えると追従することを検証します。
 	/// 空欄の場合はパスが自動的に渡されるため、エラーにしません。
 	/// </summary>

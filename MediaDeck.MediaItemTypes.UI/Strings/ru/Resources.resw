@@ -83,6 +83,9 @@
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
     <value>Папка будет открыта в окне библиотеки MediaDeck.</value>
   </data>
+  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
+    <value>Показывает файл крупно внутри MediaDeck поверх списка. Нажмите Esc, чтобы вернуться.</value>
+  </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
     <value>Имя программы</value>

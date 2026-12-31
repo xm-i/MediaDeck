@@ -7,7 +7,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 namespace MediaDeck.MediaItemTypes.Base.Models;
 
 /// <summary>
-/// 標準的な外部プログラム実行設定（パスと引数）を保持するオブジェクト。
+/// 標準的な実行設定（実行方法と、外部プログラムのパス・引数）を保持するオブジェクト。
 /// </summary>
 [GenerateJsonConfigDto]
 [JsonConfigDerivedType("default")]
@@ -24,6 +24,11 @@ public class DefaultExecutionProgramObjectModel : IExecutionProgramObjectModel {
 	// 既定ツールフラグ
 	public ReactiveProperty<bool> IsDefault { get; } = new(false);
 
+	/// <summary>
+	/// 実行方法。「MediaDeck 内で開く」の場合、<see cref="Path"/> と引数は使わない。
+	/// </summary>
+	public ReactiveProperty<ExecutionType> ExecutionType { get; } = new(Composition.Enum.ExecutionType.External);
+
 	public ReactiveProperty<string> Path { get; } = new();
 
 	public ReactiveProperty<string> Args { get; } = new();
@@ -33,6 +38,15 @@ public class DefaultExecutionProgramObjectModel : IExecutionProgramObjectModel {
 	/// 空の場合、このプログラムは位置を指定して開く対象にしない。
 	/// </summary>
 	public ReactiveProperty<string> PositionArgs { get; } = new(string.Empty);
+
+	/// <summary>
+	/// 実行方法が「MediaDeck 内で開く」かどうか。
+	/// </summary>
+	public bool IsInternal {
+		get {
+			return this.ExecutionType.Value == Composition.Enum.ExecutionType.Internal;
+		}
+	}
 
 	/// <summary>
 	/// 起動するプログラムのパス（<see cref="Path"/>）が設定されているかどうか。

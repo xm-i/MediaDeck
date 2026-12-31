@@ -11,8 +11,6 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewModel {
-	private readonly DetailViewHistoryRecorder _viewHistoryRecorder;
-
 	/// <summary>
 	/// <see cref="DetailViewerViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
@@ -24,10 +22,11 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="internalViewerLauncher">内部ビューアを開くための窓口。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
-	/// <param name="slideshow">スライドショーの ViewModel。</param>
 	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
-	/// <param name="viewHistoryRecorder">表示したファイルを履歴に記録するクラス。</param>
+	/// <param name="preview">ファイルを大きく表示するプレビューの ViewModel。</param>
+	/// <param name="internalViewer">内部ビューアの ViewModel。</param>
 	public DetailViewerViewModel(
 		FilesManager filesManager,
 		MediaContentLibraryViewModel mediaContentLibraryViewModel,
@@ -37,13 +36,13 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
+		IInternalViewerLauncher internalViewerLauncher,
 		FileReanalyzer fileReanalyzer,
-		SlideshowViewModel slideshow,
 		RateShortcutViewModel rateShortcut,
-		DetailViewHistoryRecorder viewHistoryRecorder)
-		: base(ViewerType.Detail, "Detail", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer, rateShortcut) {
-		this._viewHistoryRecorder = viewHistoryRecorder;
-		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
+		MediaPreviewViewModel preview,
+		InternalViewerViewModel internalViewer)
+		: base(ViewerType.Detail, "Detail", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, internalViewerLauncher, fileReanalyzer, rateShortcut) {
+		this.Preview = preview.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
 		this.SelectedFileThumbnailFilePath = new BindableReactiveProperty<string?>(null).AddTo(this.CompositeDisposable);
@@ -53,6 +52,9 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 			this.SelectedFilePath.Value = x?.FilePath;
 			this.SelectedFileThumbnailFilePath.Value = x?.ThumbnailFilePath.Value;
 		}).AddTo(this.CompositeDisposable);
+
+		// 内部ビューアを上に重ねている間は、動画が二重に再生されないように表示を止める
+		this.Preview.SetSource(this.SelectedFile, internalViewer.IsOpen.Select(isOpen => !isOpen));
 
 		// 何も選択せずに開いたときは、先頭のファイルを選んで表示する
 		this.IsSelected
@@ -67,9 +69,9 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	}
 
 	/// <summary>
-	/// スライドショーの ViewModel を取得します。
+	/// ファイルを大きく表示するプレビューの ViewModel を取得します。
 	/// </summary>
-	public SlideshowViewModel Slideshow {
+	public MediaPreviewViewModel Preview {
 		get;
 	}
 
@@ -86,14 +88,5 @@ public class DetailViewerViewModel : ViewerPaneViewModelBase, IDetailViewerViewM
 	/// <inheritdoc/>
 	public BindableReactiveProperty<string?> SelectedFileThumbnailFilePath {
 		get;
-	}
-
-	/// <summary>
-	/// 表示したファイルを履歴に記録し始めます。
-	/// 起動時に復元された裏のタブなど、表示していないファイルを記録しないよう、View が表示されたときに呼び出します。
-	/// </summary>
-	/// <returns>記録を止める <see cref="IDisposable"/>。View が表示されなくなったときに破棄します。</returns>
-	public IDisposable StartRecordingViews() {
-		return this._viewHistoryRecorder.Start(this.SelectedFile);
 	}
 }
