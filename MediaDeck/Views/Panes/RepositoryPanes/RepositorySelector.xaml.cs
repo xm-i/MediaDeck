@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
@@ -6,6 +7,7 @@ using MediaDeck.ViewModels.Tools;
 using MediaDeck.Views.FolderManager;
 using MediaDeck.Views.Tools;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
@@ -96,6 +98,38 @@ public sealed partial class RepositorySelector {
 			RepositoryType.History => showDuplicates,
 			_ => false,
 		};
+	}
+
+	/// <summary>
+	/// 場所（住所）ペインの並び替えボタンの表示状態を返します（x:Bind 用）。
+	/// </summary>
+	/// <param name="type">開いているリポジトリの種別。</param>
+	/// <param name="isAddressEmpty">場所の一覧が空かどうか。</param>
+	/// <returns>ボタンの表示状態。</returns>
+	private Visibility AddressSortButtonVisibility(RepositoryType type, bool isAddressEmpty) {
+		return type == RepositoryType.Address && !isAddressEmpty ? Visibility.Visible : Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// 場所（住所）ペインの並び順メニューを開くときに、現在の並び順をチェック状態で項目へ反映します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void AddressSortMenu_Opening(object sender, object e) {
+		this.AddressSortMenu.Items.Clear();
+		if (this.ViewModel?.AddressRepositoryViewModel is not { } vm) {
+			return;
+		}
+
+		foreach (var order in new[] { AddressRepositorySortOrder.NorthToSouth, AddressRepositorySortOrder.Count, AddressRepositorySortOrder.Name }) {
+			var item = new RadioMenuFlyoutItem {
+				Text = vm.GetSortOrderDisplayName(order),
+				GroupName = "AddressRepositorySortOrder",
+				IsChecked = vm.SortOrder.Value == order,
+			};
+			item.Click += (_, _) => vm.SortOrder.Value = order;
+			this.AddressSortMenu.Items.Add(item);
+		}
 	}
 
 	/// <summary>

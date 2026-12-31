@@ -151,6 +151,14 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 	} = [];
 
 	/// <summary>
+	/// 場所（住所）リポジトリのツリー表示の並び順
+	/// </summary>
+	public ReactiveProperty<AddressRepositorySortOrder> AddressRepositorySortOrder {
+		get;
+		set;
+	} = new(Enum.AddressRepositorySortOrder.NorthToSouth);
+
+	/// <summary>
 	/// タグリポジトリのタグ一覧の並び順
 	/// </summary>
 	public ReactiveProperty<TagRepositorySortOrder> TagRepositorySortOrder {
@@ -193,6 +201,7 @@ public class TabStateModel(IServiceProvider serviceProvider, SearchStateModel se
 		this.IsRightPaneOpen.Value = defaultTab.IsRightPaneOpen.Value;
 		this.RepositoryPaneHeight.Value = defaultTab.RepositoryPaneHeight.Value;
 		this.DetailTagsPaneHeight.Value = defaultTab.DetailTagsPaneHeight.Value;
+		this.AddressRepositorySortOrder.Value = defaultTab.AddressRepositorySortOrder.Value;
 		this.TagRepositorySortOrder.Value = defaultTab.TagRepositorySortOrder.Value;
 		this.IsTagRepositoryGrouped.Value = defaultTab.IsTagRepositoryGrouped.Value;
 		this.ShowViewHistoryDuplicates.Value = defaultTab.ShowViewHistoryDuplicates.Value;

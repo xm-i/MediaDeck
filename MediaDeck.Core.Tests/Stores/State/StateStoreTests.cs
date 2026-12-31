@@ -302,6 +302,7 @@ public sealed class StateStoreTests : IDisposable {
 			var appState = stateStore.RootState.AppState;
 
 			appState.DefaultTabState.LeftPaneWidth.Value.ShouldBe(300);
+			appState.DefaultTabState.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
 			appState.DefaultTabState.TagRepositorySortOrder.Value.ShouldBe(TagRepositorySortOrder.Count);
 			appState.DefaultTabState.IsTagRepositoryGrouped.Value.ShouldBeTrue();
 			var detail = appState.GetOrCreateVideoPlayerAudioState(VideoPlayerContextIds.DetailViewer);

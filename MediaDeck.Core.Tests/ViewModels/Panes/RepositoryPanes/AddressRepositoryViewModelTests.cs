@@ -1,3 +1,5 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Threading;
@@ -22,6 +24,7 @@ namespace MediaDeck.Core.Tests.ViewModels.Panes.RepositoryPanes;
 public sealed class AddressRepositoryViewModelTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly Subject<Action<ObservableList<ISearchCondition>>> _updateRequest = new();
+	private readonly TabStateModel _tabState;
 	private readonly AddressRepository _repository;
 	private readonly AddressRepositoryViewModel _viewModel;
 
@@ -33,14 +36,14 @@ public sealed class AddressRepositoryViewModelTests : IDisposable {
 		dispatcherMock.Setup(x => x.UpdateRequest).Returns(this._updateRequest);
 		var services = new ServiceCollection();
 		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
-		var tabState = services.BuildServiceProvider().GetRequiredService<TabStateModel>();
+		this._tabState = services.BuildServiceProvider().GetRequiredService<TabStateModel>();
 		var stringProvider = new StubStringProvider();
 		var uiDispatcher = new Mock<IUiDispatcher>();
 		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => {
 			a();
 			return Task.CompletedTask;
 		});
-		this._repository = new AddressRepository(this._dbFactory, dispatcherMock.Object, tabState, uiDispatcher.Object, stringProvider);
+		this._repository = new AddressRepository(this._dbFactory, dispatcherMock.Object, this._tabState, uiDispatcher.Object, stringProvider);
 		this._viewModel = new AddressRepositoryViewModel(this._repository, stringProvider);
 	}
 
@@ -92,5 +95,40 @@ public sealed class AddressRepositoryViewModelTests : IDisposable {
 		var applied = conditions.OfType<AddressSearchCondition>().ShouldHaveSingleItem();
 		applied.Address.Name.ShouldBe("日本");
 		applied.IncludeSubDirectories.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 並び順の初期値（北から順）、タブ状態との双方向反映、ツールチップ更新、表示名取得（未定義値フォールバック含む）を検証します。
+	/// </summary>
+	[Fact]
+	public void SortOrder_SyncsWithTabStateAndUpdatesToolTipAndDisplayName() {
+		var formattingStringProvider = new Mock<IStringProvider>();
+		formattingStringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(key => key);
+		formattingStringProvider
+			.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object[]>()))
+			.Returns<string, object[]>((key, args) => $"{key}({string.Join(", ", args)})");
+
+		using var formattedVm = new AddressRepositoryViewModel(this._repository, formattingStringProvider.Object);
+		formattedVm.SortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
+		this._tabState.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.NorthToSouth);
+		formattedVm.GetSortOrderDisplayName(AddressRepositorySortOrder.NorthToSouth).ShouldBe("AddressRepository_SortOrder_NorthToSouth");
+		formattedVm.GetSortOrderDisplayName(AddressRepositorySortOrder.Count).ShouldBe("AddressRepository_SortOrder_Count");
+		formattedVm.GetSortOrderDisplayName(AddressRepositorySortOrder.Name).ShouldBe("AddressRepository_SortOrder_Name");
+		formattedVm.GetSortOrderDisplayName((AddressRepositorySortOrder)999).ShouldBe("AddressRepository_SortOrder_NorthToSouth");
+
+		var toolTipUpdates = new List<string>();
+		using var sub = formattedVm.SortOrderToolTip.Subscribe(toolTipUpdates.Add);
+
+		formattedVm.SortOrder.Value = AddressRepositorySortOrder.Count;
+		this._tabState.AddressRepositorySortOrder.Value.ShouldBe(AddressRepositorySortOrder.Count);
+
+		this._tabState.AddressRepositorySortOrder.Value = AddressRepositorySortOrder.Name;
+		formattedVm.SortOrder.Value.ShouldBe(AddressRepositorySortOrder.Name);
+
+		toolTipUpdates.ShouldBe([
+			"AddressRepository_SortButtonToolTipFormat(AddressRepository_SortOrder_NorthToSouth)",
+			"AddressRepository_SortButtonToolTipFormat(AddressRepository_SortOrder_Count)",
+			"AddressRepository_SortButtonToolTipFormat(AddressRepository_SortOrder_Name)",
+		]);
 	}
 }

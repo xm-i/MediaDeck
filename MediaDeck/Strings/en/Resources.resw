@@ -5596,4 +5596,16 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
     <value>Open Geodata</value>
   </data>
+  <data name="AddressRepository_SortOrder_NorthToSouth" xml:space="preserve">
+    <value>North to south</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Count" xml:space="preserve">
+    <value>Item count</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
+    <value>Sort: {0}</value>
+  </data>
 </root>

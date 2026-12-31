@@ -5445,4 +5445,16 @@ Switch display language.</value>
   <data name="AddressRepository_OpenGeocodingMaintenance.Text" xml:space="preserve">
     <value>開啟地理資料</value>
   </data>
+  <data name="AddressRepository_SortOrder_NorthToSouth" xml:space="preserve">
+    <value>由北到南</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Count" xml:space="preserve">
+    <value>依數量</value>
+  </data>
+  <data name="AddressRepository_SortOrder_Name" xml:space="preserve">
+    <value>依名稱</value>
+  </data>
+  <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
+    <value>排序方式: {0}</value>
+  </data>
 </root>
