@@ -120,7 +120,7 @@
 - 記録した画素を横に伸ばして表示する動画（1440x1080 を 16:9 で表示する録画番組など）のサムネイルは、伸ばした縦横比で作ります（`GetCaptureSize`）。`MediaItems` の幅と高さは、記録された画素数のままです。
 - 撮影日時は、iPhone などが記録する `com.apple.quicktime.creationdate`（撮影した場所の時刻）を優先し、なければ `creation_time`（UTC）をローカル時刻に直して使います。
 - 再生エンジンは `FlyleafLib.Controls.WinUI`（`FlyleafEngineService` で初回再生まで遅延ロード、60 秒アイドルで解放）。プレイヤーは動画を切り替えても使い回すため、`VideoPlayerControl` が動画を開くたびに再生速度・ループ・拡大率・表示位置を既定に戻します。
-- 映像をクリックすると Flyleaf の部品がフォーカスを受け取り、割り当てのあるキーをアプリより先に処理します。アプリの操作とぶつからないように、キー割り当ては `VideoPlayerControl.AllowedKeyBindingActions`（再生 / 一時停止・ミュート・音量・先頭と最後への移動・再生速度）だけを残します。
+- 映像をクリックすると、再生と一時停止が切り替わります（`VideoDetailViewerPreviewControlView`）。あわせて、右ペインのプレビュー以外では Flyleaf の部品がフォーカスを受け取り、割り当てのあるキーをアプリより先に処理します。アプリの操作とぶつからないように、キー割り当ては `VideoPlayerControl.AllowedKeyBindingActions`（再生 / 一時停止・ミュート・音量・先頭と最後への移動・再生速度）だけを残します。
 - 動画を開けなかったときは `VideoPlayerControl.OpenFailed` で知らせ、詳細ビューアがアプリ内の通知を出します。
 - **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
 - **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
