@@ -6,6 +6,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 using Moq;
 using ObservableCollections;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files;
@@ -16,6 +17,7 @@ namespace MediaDeck.Core.Tests.Models.Files;
 [Collection(FileNotificationsCollection.Name)]
 public sealed class RecentSearchConditionHistoryTests : IDisposable {
 	private readonly ObservableList<ITagModel> _tags = [];
+	private readonly Subject<TagMergedEvent> _tagMerged = new();
 	private readonly ITagsManager _tagsManager;
 	private readonly AppStateModel _appState = new(new DefaultTabStateModel(new SearchStateModel(), new ViewerStateModel()));
 	private readonly RecentSearchConditionHistory _sut;
@@ -26,6 +28,7 @@ public sealed class RecentSearchConditionHistoryTests : IDisposable {
 	public RecentSearchConditionHistoryTests() {
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.Setup(x => x.Tags).Returns(this._tags);
+		tagsManager.Setup(x => x.TagMerged).Returns(this._tagMerged);
 		tagsManager.Setup(x => x.FindTagById(It.IsAny<int>())).Returns<int>(id => this._tags.FirstOrDefault(x => x.TagId == id));
 		this._tagsManager = tagsManager.Object;
 		this._sut = new RecentSearchConditionHistory(this._appState, this._tagsManager);
@@ -34,6 +37,7 @@ public sealed class RecentSearchConditionHistoryTests : IDisposable {
 	/// <inheritdoc />
 	public void Dispose() {
 		this._sut.Dispose();
+		this._tagMerged.Dispose();
 	}
 
 	/// <summary>
@@ -95,6 +99,25 @@ public sealed class RecentSearchConditionHistoryTests : IDisposable {
 		this._sut.Entries.ShouldHaveSingleItem().ShouldNotBeSameAs(condition);
 		this.EntryTexts().ShouldBe(["TagName=cat"]);
 		condition.RepresentativeText.ShouldBe("neko");
+	}
+
+	/// <summary>
+	/// 統合されたタグの条件は統合先のタグの条件になり、同じ条件が重なるときは新しいほうだけを残すことを確認します。
+	/// </summary>
+	[Fact]
+	public void Entries_FollowTagMerge() {
+		var source = Mock.Of<ITagModel>(x => x.TagId == 1 && x.TagName == "neko");
+		var target = Mock.Of<ITagModel>(x => x.TagId == 2 && x.TagName == "cat");
+		this._tags.AddRange([source, target]);
+		this._sut.Add(new TagSearchCondition(this._tagsManager) { TagId = 2 });
+		this._sut.Add(new TagSearchCondition(this._tagsManager) { TagId = 1, IsExcluded = true });
+		this._sut.Add(new TagSearchCondition(this._tagsManager) { TagId = 1 });
+		this._sut.Add(new WordSearchCondition { Word = "sea" });
+
+		this._tagMerged.OnNext(new TagMergedEvent(source, target));
+		this._tags.Remove(source);
+
+		this.EntryTexts().ShouldBe(["Word=sea", "TagName=cat", "NOT TagName=cat"]);
 	}
 
 	/// <summary>

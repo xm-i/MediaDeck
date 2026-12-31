@@ -116,6 +116,12 @@ public class TagModel : ModelBase, ITagModel {
 	}
 
 	/// <inheritdoc />
+	public ITagModel? MergedInto {
+		get;
+		set;
+	}
+
+	/// <inheritdoc />
 	public Observable<Unit> Changed {
 		get {
 			return this._changed.AsObservable();

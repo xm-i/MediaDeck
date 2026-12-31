@@ -1883,6 +1883,12 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_DeleteTag.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить этот тег</value>
   </data>
+  <data name="TagManager_MergeTag.Text" xml:space="preserve">
+    <value>Объединить с другим тегом</value>
+  </data>
+  <data name="TagManager_MergeTagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Назначает файлам с этим тегом другой тег и добавляет название и произношение этого тега в псевдонимы другого. Сам этот тег удаляется.</value>
+  </data>
   <!-- フォルダマネージャー -->
   <data name="FolderManager_WindowTitle" xml:space="preserve">
     <value>Управление папками</value>
@@ -2602,6 +2608,81 @@ Switch display language.</value>
   </data>
   <data name="TagCategoryEditDialog_DetailInput.PlaceholderText" xml:space="preserve">
     <value>Введите описание</value>
+  </data>
+  <data name="TagMergeDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Объединить</value>
+  </data>
+  <data name="TagMergeDialog.CloseButtonText" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="TagMergeDialog_TitleFormat" xml:space="preserve">
+    <value>Объединить «{0}» с другим тегом</value>
+  </data>
+  <data name="TagMergeDialog_TargetLabel.Text" xml:space="preserve">
+    <value>Целевой тег</value>
+  </data>
+  <data name="TagMergeDialog_TargetInput.PlaceholderText" xml:space="preserve">
+    <value>Найдите целевой тег</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHeader.Text" xml:space="preserve">
+    <value>Результат объединения</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHint.Text" xml:space="preserve">
+    <value>Выберите тег, чтобы увидеть здесь результат объединения.</value>
+  </data>
+  <data name="TagMergeDialog_SourceHeader.Text" xml:space="preserve">
+    <value>Удаляемый тег</value>
+  </data>
+  <data name="TagMergeDialog_TargetHeader.Text" xml:space="preserve">
+    <value>Остающийся тег (цветом выделены изменения)</value>
+  </data>
+  <data name="TagMergeDialog_Ruby" xml:space="preserve">
+    <value>Произношение</value>
+  </data>
+  <data name="TagMergeDialog_Category" xml:space="preserve">
+    <value>Категория</value>
+  </data>
+  <data name="TagMergeDialog_ParentTag" xml:space="preserve">
+    <value>Родительский тег</value>
+  </data>
+  <data name="TagMergeDialog_Detail" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="TagMergeDialog_Aliases" xml:space="preserve">
+    <value>Псевдонимы</value>
+  </data>
+  <data name="TagMergeDialog_ChildTags" xml:space="preserve">
+    <value>Дочерние теги</value>
+  </data>
+  <data name="TagMergeDialog_Files" xml:space="preserve">
+    <value>Файлы</value>
+  </data>
+  <data name="TagMergeDialog_None" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="TagMergeDialog_RubyFormat" xml:space="preserve">
+    <value>Произношение: {0}</value>
+  </data>
+  <data name="TagMergeDialog_ChangeFormat" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_One" xml:space="preserve">
+    <value>{0} файл имеет оба тега</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_Few" xml:space="preserve">
+    <value>{0} файла имеют оба тега</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_Many" xml:space="preserve">
+    <value>{0} файлов имеют оба тега</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_Other" xml:space="preserve">
+    <value>{0} файлов имеют оба тега</value>
+  </data>
+  <data name="TagMergeDialog_ReparentedChildNote" xml:space="preserve">
+    <value>Тег «{0}» находится в иерархии выше тега «{1}», поэтому он не станет дочерним для «{1}».</value>
+  </data>
+  <data name="TagMergeDialog_IrreversibleNote.Text" xml:space="preserve">
+    <value>Это действие нельзя отменить.</value>
   </data>
   <!-- サムネイル一括再生成 / サムネイル選択 -->
   <data name="BulkThumbnailRegeneration_WindowTitle" xml:space="preserve">

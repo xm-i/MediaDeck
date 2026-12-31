@@ -58,6 +58,12 @@ public class TagCategoryViewModel : ViewModelBase {
 				this.RefreshTagCandidateFilter();
 			}).AddTo(this.CompositeDisposable);
 
+		// 統合先のタグは、エイリアスが増えて絞り込みに一致するようになることがある
+		tagsManager.TagMerged?
+			.Where(x => x.Target.TagCategoryId == tagCategory.TagCategoryId && this.FilterText.Value.Length > 0)
+			.Subscribe(_ => this.RefreshTagCandidateFilter())
+			.AddTo(this.CompositeDisposable);
+
 		tagCategory.Changed?.Subscribe(_ => {
 			this.SyncFromModel();
 		}).AddTo(this.CompositeDisposable);

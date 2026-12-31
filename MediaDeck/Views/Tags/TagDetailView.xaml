@@ -4,6 +4,7 @@
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Tags"
 	xmlns:tags="using:MediaDeck.ViewModels.Tags"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
@@ -109,7 +110,7 @@
 										FontSize="{StaticResource IconSizeXSmall}" />
 								</AutoSuggestBox.QueryIcon>
 								<AutoSuggestBox.ItemTemplate>
-									<DataTemplate x:DataType="tags:ParentTagCandidate" >
+									<DataTemplate x:DataType="tags:TagCandidate" >
 										<StackPanel Padding="2,4"
 											Spacing="1" >
 											<TextBlock Text="{x:Bind TagName}"
@@ -207,16 +208,17 @@
 			</ScrollViewer>
 
 			<!-- ボタンエリア -->
-			<Grid Grid.Row="2" >
+			<Grid Grid.Row="2"
+				ColumnSpacing="8" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="Auto" />
 					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
 
 				<!-- エイリアス追加ボタン -->
 				<Button x:Uid="TagManager_AddAliasButton"
 					Grid.Column="0"
+					VerticalAlignment="Top"
 					Command="{x:Bind ViewModel.AddTagAliasCommand, Mode=OneWay}" >
 					<StackPanel Orientation="Horizontal"
 						Spacing="8" >
@@ -226,14 +228,31 @@
 					</StackPanel>
 				</Button>
 
-				<!-- タグ削除ボタン -->
-				<Button Grid.Column="2"
-					Click="DeleteTagButton_Click" >
-					<StackPanel Orientation="Horizontal" Spacing="8">
-						<FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-						<TextBlock x:Uid="TagManager_DeleteTag" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-					</StackPanel>
-				</Button>
+				<!-- 文言の長い言語で 1 行に収まらないときは、折り返す -->
+				<toolkit:WrapPanel Grid.Column="1"
+					HorizontalAlignment="Right"
+					HorizontalSpacing="8"
+					VerticalSpacing="8" >
+					<!-- 別のタグに統合するボタン -->
+					<Button x:Name="MergeTagButton"
+						x:Uid="TagManager_MergeTagButton"
+						Click="MergeTagButton_Click" >
+						<StackPanel Orientation="Horizontal"
+							Spacing="8" >
+							<FontIcon Glyph="&#xEA3C;"
+								FontSize="{StaticResource IconSizeXSmall}" />
+							<TextBlock x:Uid="TagManager_MergeTag" />
+						</StackPanel>
+					</Button>
+
+					<!-- タグ削除ボタン -->
+					<Button Click="DeleteTagButton_Click" >
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<FontIcon Glyph="&#xE74D;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+							<TextBlock x:Uid="TagManager_DeleteTag" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+						</StackPanel>
+					</Button>
+				</toolkit:WrapPanel>
 			</Grid>
 		</Grid>
 	</Border>

@@ -1805,6 +1805,12 @@ Per avviare con un database vuoto, spostare “{1}”, “{1}-wal” e “{1}-sh
   <data name="TagManager_DeleteTag.ToolTipService.ToolTip" xml:space="preserve">
     <value>Elimina questo tag</value>
   </data>
+  <data name="TagManager_MergeTag.Text" xml:space="preserve">
+    <value>Unisci a un altro tag</value>
+  </data>
+  <data name="TagManager_MergeTagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Assegna un altro tag ai file con questo tag e aggiunge il nome e la pronuncia di questo tag agli alias dell'altro. Questo tag viene poi eliminato.</value>
+  </data>
   <!-- フォルダマネージャー -->
   <data name="FolderManager_WindowTitle" xml:space="preserve">
     <value>Gestione cartelle</value>
@@ -2512,6 +2518,75 @@ Switch display language.</value>
   </data>
   <data name="TagCategoryEditDialog_DetailInput.PlaceholderText" xml:space="preserve">
     <value>Immettere una descrizione</value>
+  </data>
+  <data name="TagMergeDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Unisci</value>
+  </data>
+  <data name="TagMergeDialog.CloseButtonText" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="TagMergeDialog_TitleFormat" xml:space="preserve">
+    <value>Unisci “{0}” a un altro tag</value>
+  </data>
+  <data name="TagMergeDialog_TargetLabel.Text" xml:space="preserve">
+    <value>Tag di destinazione</value>
+  </data>
+  <data name="TagMergeDialog_TargetInput.PlaceholderText" xml:space="preserve">
+    <value>Cerca il tag di destinazione</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHeader.Text" xml:space="preserve">
+    <value>Anteprima del risultato</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHint.Text" xml:space="preserve">
+    <value>Scegliere un tag per visualizzare qui un'anteprima del risultato.</value>
+  </data>
+  <data name="TagMergeDialog_SourceHeader.Text" xml:space="preserve">
+    <value>Tag che viene eliminato</value>
+  </data>
+  <data name="TagMergeDialog_TargetHeader.Text" xml:space="preserve">
+    <value>Tag che rimane (cambiano le parti colorate)</value>
+  </data>
+  <data name="TagMergeDialog_Ruby" xml:space="preserve">
+    <value>Pronuncia</value>
+  </data>
+  <data name="TagMergeDialog_Category" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="TagMergeDialog_ParentTag" xml:space="preserve">
+    <value>Tag padre</value>
+  </data>
+  <data name="TagMergeDialog_Detail" xml:space="preserve">
+    <value>Descrizione</value>
+  </data>
+  <data name="TagMergeDialog_Aliases" xml:space="preserve">
+    <value>Alias</value>
+  </data>
+  <data name="TagMergeDialog_ChildTags" xml:space="preserve">
+    <value>Tag figli</value>
+  </data>
+  <data name="TagMergeDialog_Files" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="TagMergeDialog_None" xml:space="preserve">
+    <value>Non presente</value>
+  </data>
+  <data name="TagMergeDialog_RubyFormat" xml:space="preserve">
+    <value>Pronuncia: {0}</value>
+  </data>
+  <data name="TagMergeDialog_ChangeFormat" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_One" xml:space="preserve">
+    <value>{0} file ha entrambi i tag</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_Other" xml:space="preserve">
+    <value>{0} file hanno entrambi i tag</value>
+  </data>
+  <data name="TagMergeDialog_ReparentedChildNote" xml:space="preserve">
+    <value>“{0}” si trova sopra “{1}” nella gerarchia, quindi non diventerà un tag figlio di “{1}”.</value>
+  </data>
+  <data name="TagMergeDialog_IrreversibleNote.Text" xml:space="preserve">
+    <value>Questa operazione non può essere annullata.</value>
   </data>
   <!-- サムネイル一括再生成 / サムネイル選択 -->
   <data name="BulkThumbnailRegeneration_WindowTitle" xml:space="preserve">

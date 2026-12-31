@@ -1766,6 +1766,12 @@ Restart the app for the change to take effect.</value>
   <data name="TagManager_DeleteTag.ToolTipService.ToolTip" xml:space="preserve">
     <value>刪除此標籤</value>
   </data>
+  <data name="TagManager_MergeTag.Text" xml:space="preserve">
+    <value>合併到其他標籤</value>
+  </data>
+  <data name="TagManager_MergeTagButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>將加上此標籤的檔案改用另一個標籤，並將此標籤的名稱和讀音加入該標籤的別名。此標籤會被刪除。</value>
+  </data>
   <!-- フォルダマネージャー -->
   <data name="FolderManager_WindowTitle" xml:space="preserve">
     <value>資料夾管理</value>
@@ -2467,6 +2473,72 @@ Switch display language.</value>
   </data>
   <data name="TagCategoryEditDialog_DetailInput.PlaceholderText" xml:space="preserve">
     <value>輸入描述</value>
+  </data>
+  <data name="TagMergeDialog.PrimaryButtonText" xml:space="preserve">
+    <value>合併</value>
+  </data>
+  <data name="TagMergeDialog.CloseButtonText" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="TagMergeDialog_TitleFormat" xml:space="preserve">
+    <value>將「{0}」合併到其他標籤</value>
+  </data>
+  <data name="TagMergeDialog_TargetLabel.Text" xml:space="preserve">
+    <value>目標標籤</value>
+  </data>
+  <data name="TagMergeDialog_TargetInput.PlaceholderText" xml:space="preserve">
+    <value>搜尋目標標籤</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHeader.Text" xml:space="preserve">
+    <value>合併後的預覽</value>
+  </data>
+  <data name="TagMergeDialog_PreviewHint.Text" xml:space="preserve">
+    <value>選擇標籤後，此處會顯示合併後的預覽。</value>
+  </data>
+  <data name="TagMergeDialog_SourceHeader.Text" xml:space="preserve">
+    <value>將被刪除的標籤</value>
+  </data>
+  <data name="TagMergeDialog_TargetHeader.Text" xml:space="preserve">
+    <value>保留的標籤（有顏色的部分會變更）</value>
+  </data>
+  <data name="TagMergeDialog_Ruby" xml:space="preserve">
+    <value>讀音</value>
+  </data>
+  <data name="TagMergeDialog_Category" xml:space="preserve">
+    <value>類別</value>
+  </data>
+  <data name="TagMergeDialog_ParentTag" xml:space="preserve">
+    <value>上層標籤</value>
+  </data>
+  <data name="TagMergeDialog_Detail" xml:space="preserve">
+    <value>描述</value>
+  </data>
+  <data name="TagMergeDialog_Aliases" xml:space="preserve">
+    <value>別名</value>
+  </data>
+  <data name="TagMergeDialog_ChildTags" xml:space="preserve">
+    <value>子標籤</value>
+  </data>
+  <data name="TagMergeDialog_Files" xml:space="preserve">
+    <value>檔案</value>
+  </data>
+  <data name="TagMergeDialog_None" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="TagMergeDialog_RubyFormat" xml:space="preserve">
+    <value>讀音: {0}</value>
+  </data>
+  <data name="TagMergeDialog_ChangeFormat" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="TagMergeDialog_SharedFilesFormat_Other" xml:space="preserve">
+    <value>{0} 個檔案已加上這兩個標籤</value>
+  </data>
+  <data name="TagMergeDialog_ReparentedChildNote" xml:space="preserve">
+    <value>「{0}」在階層中位於「{1}」之上，因此不會成為「{1}」的子標籤。</value>
+  </data>
+  <data name="TagMergeDialog_IrreversibleNote.Text" xml:space="preserve">
+    <value>此動作無法復原。</value>
   </data>
   <!-- サムネイル一括再生成 / サムネイル選択 -->
   <data name="BulkThumbnailRegeneration_WindowTitle" xml:space="preserve">

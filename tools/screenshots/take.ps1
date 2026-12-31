@@ -399,6 +399,21 @@ $selectTag = {
   Invoke-Element (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
 }
 
+# タグ管理で「ネコ」を選び、別のタグに統合するダイアログを開く。統合先の候補は、ダイアログが開くと出る
+$openTagMerge = {
+  Invoke-Element (Get-Owner (Get-Element '動物' -Root $window -Type $types::Text) $types::ListItem)
+  Invoke-Element (Get-Owner (Get-Element 'ネコ（3）' -Root $window -Type $types::Text) $types::ListItem)
+  Invoke-Element (Get-Element 'MergeTagButton' -Root $window -Type $types::Button)
+  $null = Get-Element 'SuggestionsList'
+}
+
+# 統合先に「猫」を選び、統合後のイメージが出るのを待つ
+$selectMergeTarget = {
+  [System.Windows.Forms.SendKeys]::SendWait('猫')
+  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  $null = Get-Element $texts['TagMergeDialog_SourceHeader.Text'] -Root $window
+}
+
 # カスタムプロパティ管理で、プロパティを選ぶ
 $selectProperty = { param([string]$Name) Invoke-Element (Get-Owner (Get-Element $Name -Root $window -Type $types::Text) $types::ListItem) }
 
@@ -415,6 +430,8 @@ $windows = [ordered]@{
       Set-SuggestFocus 'ParentTagSuggestBox' $window
       $null = Get-Element 'SuggestionsList'
     } }
+  'tag-manager-merge' = @{ Open = { Invoke-Menu 'NavMenu_TagManager' }; Prepare = { & $openTagMerge; & $selectMergeTarget } }
+  'tag-manager-merge-suggestions' = @{ Open = { Invoke-Menu 'NavMenu_TagManager' }; Prepare = $openTagMerge }
   'custom-property-manager' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' } }
   'custom-property-manager-number' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '価格' } }
   'custom-property-manager-choice' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '用途' } }
@@ -1004,6 +1021,16 @@ Step 'main-history-more' {
     $list.FindAll($descendants, $listItem) | Where-Object { $_.Current.Name -like '海.png *' -and -not $_.Current.IsOffscreen } | Select-Object -First 1
   }
   Save-Picture 'main-history-more' $main
+}
+# 統合すると、元のタグが消え、統合先のタグが選ばれて、エイリアスに元の名前が加わっている。タグが減るため最後に撮る
+Step 'tag-manager-merged' {
+  $window = Open-Window { Invoke-Menu 'NavMenu_TagManager' }
+  & $openTagMerge
+  & $selectMergeTarget
+  Invoke-Element (Get-Element $texts['TagMergeDialog.PrimaryButtonText'] -Root $window -Type $types::Button)
+  $null = Wait-For 'ダイアログが閉じること' { -not (Find-Element $texts['TagMergeDialog.PrimaryButtonText'] -Root $window -Type $types::Button) }
+  $null = Get-Element '猫（4）' -Root $window -Type $types::Text
+  Save-Picture 'tag-manager-merged' $window
 }
 # 値の入ったプロパティを削除するときは、値の入ったファイルの件数を示して確認する。すべて削除すると、最初の 1 つを作る案内に変わる
 Step 'custom-property-manager-empty' {

@@ -56,6 +56,15 @@ public interface ITagsManager {
 	}
 
 	/// <summary>
+	/// タグが別のタグに統合されたことを通知するストリーム。
+	/// データベースへの反映が終わったあと、消えるタグが <see cref="Tags"/> から取り除かれる前に通知する。
+	/// 消えるタグを指しているものは、ここで統合先のタグに付け替える（取り除かれたあとの通知では、削除されたものとして扱われる）
+	/// </summary>
+	public Observable<TagMergedEvent> TagMerged {
+		get;
+	}
+
+	/// <summary>
 	/// 指定したタグ自身と、その子孫タグの ID を取得する
 	/// </summary>
 	/// <param name="tagId">起点のタグ ID</param>
@@ -162,6 +171,25 @@ public interface ITagsManager {
 	/// <param name="aliases">別名リスト</param>
 	/// <returns>タグ名の検証結果。<see cref="TagNameValidationResult.Valid"/> 以外の場合、名前は変更されていない</returns>
 	public Task<TagNameValidationResult> UpdateTagAsync(ITagModel tagModel, ITagCategoryModel targetCategory, string tagName, string? ruby, string detail, IEnumerable<ITagAliasModel> aliases);
+
+	/// <summary>
+	/// タグを統合すると何が変わるかを取得する。データベースは変更しない
+	/// </summary>
+	/// <param name="source">統合されて消えるタグ</param>
+	/// <param name="target">統合先のタグ</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>統合で変わる内容。統合できない組み合わせの場合は null</returns>
+	public Task<TagMergePreview?> CreateMergePreviewAsync(ITagModel source, ITagModel target, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// <paramref name="source"/> を <paramref name="target"/> に統合する。
+	/// ファイルに付いたタグと子タグを <paramref name="target"/> へ付け替え、名前・読み・エイリアスを <paramref name="target"/> のエイリアスに加えて、<paramref name="source"/> を削除する。
+	/// 保存されている検索条件の中のタグも付け替える
+	/// </summary>
+	/// <param name="source">統合されて消えるタグ</param>
+	/// <param name="target">統合先のタグ</param>
+	/// <returns>統合した場合は true。同じタグや、すでに削除されたタグを指定した場合は false</returns>
+	public Task<bool> MergeTagAsync(ITagModel source, ITagModel target);
 
 	/// <summary>
 	/// タグをシステムから完全に削除する。子タグは削除するタグの親へ付け替える

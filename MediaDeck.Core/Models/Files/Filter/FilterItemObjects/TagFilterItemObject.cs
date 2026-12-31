@@ -78,4 +78,26 @@ public class TagFilterItemObject : IFilterItemObject {
 			}
 		}
 	}
+
+	/// <summary>
+	/// 保存されているフィルター条件の、統合されて消えるタグを、統合先のタグに付け替えます。
+	/// 同じ条件が 1 つのフィルターの中に重なる場合は 1 つにまとめます。
+	/// </summary>
+	/// <param name="filterObjects">フィルター条件</param>
+	/// <param name="sourceTagId">統合されて消えるタグの ID</param>
+	/// <param name="target">統合先のタグ</param>
+	public static void ReplaceMergedTag(IEnumerable<FilterObject> filterObjects, int sourceTagId, ITagModel target) {
+		foreach (var items in filterObjects.Select(x => x.FilterItemObjects)) {
+			for (var i = items.Count - 1; i >= 0; i--) {
+				if (items[i] is not TagFilterItemObject item || item.TagId != sourceTagId) {
+					continue;
+				}
+				if (items.OfType<TagFilterItemObject>().Any(x => x.TagId == target.TagId && x.SearchType == item.SearchType)) {
+					items.RemoveAt(i);
+				} else {
+					items[i] = new TagFilterItemObject { TagId = target.TagId, TagName = target.TagName, SearchType = item.SearchType };
+				}
+			}
+		}
+	}
 }

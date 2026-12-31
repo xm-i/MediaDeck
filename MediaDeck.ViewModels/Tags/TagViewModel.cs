@@ -1,7 +1,6 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces.Tags;
-using MediaDeck.Core.Models.Tags;
 
 namespace MediaDeck.ViewModels.Tags;
 
@@ -77,6 +76,12 @@ public class TagViewModel : ViewModelBase, ITagAliasOwner {
 				.ToUnit()
 				.Merge(tagsManager.TagHierarchyChanged)
 				.Subscribe(_ => this.ParentTagName.Value = this.FindParentTagName())
+				.AddTo(this.CompositeDisposable);
+
+			// 別のタグがこのタグに統合されると、エイリアスが増える。古い一覧のまま保存して消してしまわないように作り直す
+			tagsManager.TagMerged?
+				.Where(x => x.Target == tag)
+				.Subscribe(_ => this.ReloadTagAliases())
 				.AddTo(this.CompositeDisposable);
 
 			this.ClearParentTagCommand.SubscribeAwait(async (_, ct) => {
@@ -263,6 +268,16 @@ public class TagViewModel : ViewModelBase, ITagAliasOwner {
 	}
 
 	/// <summary>
+	/// 入力してからまだ保存していない変更があれば、待たずに保存します。
+	/// </summary>
+	/// <returns>保存の完了を待機するタスク</returns>
+	public async Task SavePendingChangesAsync() {
+		if (this._hasUnsavedChanges) {
+			await this.SaveChangesAsync();
+		}
+	}
+
+	/// <summary>
 	/// タグ一覧の木表示での位置（深さと、最上位のときに表示する祖先のパス）を更新します。
 	/// </summary>
 	/// <param name="depth">木の深さ（最上位は 0）</param>
@@ -286,17 +301,12 @@ public class TagViewModel : ViewModelBase, ITagAliasOwner {
 	/// 親タグの候補として、入力した文字に一致し、親にしても循環しないタグを取得します。
 	/// </summary>
 	/// <param name="text">絞り込み文字列</param>
-	/// <param name="maxCount">最大件数</param>
 	/// <returns>候補のタグ</returns>
-	public IReadOnlyList<ParentTagCandidate> GetParentTagCandidates(string? text, int maxCount = 20) {
-		var filter = text?.Trim() ?? string.Empty;
-		return [.. this._tagsManager.Tags
-			.Where(x => x != this.Model && x.TagId != this.Model.ParentTagId)
-			.Where(x => filter.Length == 0 || x.MatchesFilter(filter, out _))
-			.Where(x => this._tagsManager.CanSetParentTag(this.Model, x))
-			.OrderByDescending(x => x.UsageCount.Value)
-			.Take(maxCount)
-			.Select(x => new ParentTagCandidate(x, string.Join(" › ", this._tagsManager.GetAncestorTags(x).Reverse().Select(a => a.TagName))))];
+	public IReadOnlyList<TagCandidate> GetParentTagCandidates(string? text) {
+		return TagCandidate.Find(
+			this._tagsManager,
+			text,
+			x => x != this.Model && x.TagId != this.Model.ParentTagId && this._tagsManager.CanSetParentTag(this.Model, x));
 	}
 
 	/// <summary>
@@ -318,6 +328,18 @@ public class TagViewModel : ViewModelBase, ITagAliasOwner {
 	/// <inheritdoc/>
 	public void NotifyTagAliasChanged() {
 		this.RequestSave();
+	}
+
+	/// <summary>
+	/// エイリアスの一覧を、モデルの今のエイリアスで作り直します。
+	/// </summary>
+	private void ReloadTagAliases() {
+		var oldAliases = this._tagAliases.ToArray();
+		this._tagAliases.Clear();
+		this._tagAliases.AddRange(this.Model.TagAliases.Select(x => new TagAliasViewModel(x, this)));
+		foreach (var alias in oldAliases) {
+			alias.Dispose();
+		}
 	}
 
 	private void SyncFromModel() {

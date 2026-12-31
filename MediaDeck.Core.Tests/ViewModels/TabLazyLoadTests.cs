@@ -7,11 +7,13 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Interfaces.Threading;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.DisplayItems;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Stores.State;
 using MediaDeck.MediaItemTypes.Pdf.Models;
@@ -681,6 +683,34 @@ public sealed class TabLazyLoadTests : IDisposable {
 
 			Should.Throw<ObjectDisposedException>(() => tabState1.ServiceProvider.GetRequiredService<TabStateModel>());
 			Should.Throw<ObjectDisposedException>(() => tabState2.ServiceProvider.GetRequiredService<TabStateModel>());
+		} finally {
+			pathProvider.Cleanup();
+		}
+	}
+
+	/// <summary>
+	/// まだ読み込んでいないタブの検索条件も、タグを統合すると統合先のタグの条件に変わることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task TagMerged_ReplacesConditionsOfUnloadedTab() {
+		using var dbFactory = new SqliteTestDbFactory();
+		var pathProvider = new StubAppPathProvider();
+		try {
+			var services = new ServiceCollection();
+			ConfigureCommonServices(services, dbFactory, pathProvider);
+			await using var rootProvider = services.BuildServiceProvider();
+			var tagsManager = rootProvider.GetRequiredService<ITagsManager>();
+			await tagsManager.InitializeAsync();
+			var source = (await tagsManager.CreateTagImmediatelyAsync(null, "neko", null, "", [])).ShouldNotBeNull();
+			var target = (await tagsManager.CreateTagImmediatelyAsync(null, "cat", null, "", [])).ShouldNotBeNull();
+			var tabScopeFactory = rootProvider.GetRequiredService<ITabScopeFactory>();
+			var tab = tabScopeFactory.CreateTabState("Tab");
+			tab.SearchState.SearchCondition.Add(new TagSearchCondition(tagsManager) { TagId = source.TagId, IsExcluded = true });
+
+			(await tagsManager.MergeTagAsync(source, target)).ShouldBeTrue();
+
+			var condition = tab.SearchState.SearchCondition.ShouldHaveSingleItem().ShouldBeOfType<TagSearchCondition>();
+			(condition.TagId, condition.IsExcluded).ShouldBe((target.TagId, true));
 		} finally {
 			pathProvider.Cleanup();
 		}

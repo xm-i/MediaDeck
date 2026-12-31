@@ -110,6 +110,12 @@ public class SearchConditionManager : ModelBase {
 			.Subscribe(x => dispatcher.RewriteRequest.OnNext(list => TagSearchCondition.RemoveDeletedTag(list, x.Value.TagId)))
 			.AddTo(this.CompositeDisposable);
 
+		// 統合されたタグの条件は、削除されたものとして取り除かれる前に統合先のタグに付け替えて、検索し直す
+		this._tagsManager.TagMerged?
+			.Where(x => this.SearchConditions.OfType<TagSearchCondition>().Any(c => c.TagId == x.Source.TagId))
+			.Subscribe(x => dispatcher.RewriteRequest.OnNext(list => TagSearchCondition.ReplaceMergedTag(list, x.Source.TagId, x.Target.TagId)))
+			.AddTo(this.CompositeDisposable);
+
 		// カスタムプロパティの変更を候補に反映し、削除されたカスタムプロパティや選択肢の条件を取り除いて検索し直す
 		this._customProperties?.Definitions
 			.Skip(1)

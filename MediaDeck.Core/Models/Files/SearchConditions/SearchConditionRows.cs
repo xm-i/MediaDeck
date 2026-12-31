@@ -60,6 +60,36 @@ public static class SearchConditionRows {
 	}
 
 	/// <summary>
+	/// 同じ行の中で重なる条件と、前の行と同じ内容の行を取り除きます。検索結果は変わりません。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧（直接書き換えます）</param>
+	public static void RemoveDuplicates(IList<ISearchCondition> conditions) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		var rows = new List<HashSet<string>>();
+		for (var rowIndex = 0; rowIndex < GetRowCount(conditions); rowIndex++) {
+			var (start, length) = GetRowRange(conditions, rowIndex);
+			var row = new HashSet<string>(StringComparer.Ordinal);
+			for (var i = start; i < start + length;) {
+				if (row.Add(conditions[i].GetIdentity())) {
+					i++;
+				} else {
+					conditions.RemoveAt(i);
+					length--;
+				}
+			}
+			if (rows.Exists(x => x.SetEquals(row))) {
+				// 空になった行の区切りは、最後にまとめて取り除く
+				for (; length > 0; length--) {
+					conditions.RemoveAt(start);
+				}
+			} else {
+				rows.Add(row);
+			}
+		}
+		Normalize(conditions);
+	}
+
+	/// <summary>
 	/// 指定した行の末尾に条件を追加するときの位置を取得します。行が足りない場合は区切りを足して新しい行の位置を返します。
 	/// </summary>
 	/// <param name="conditions">検索条件の一覧（行が足りない場合は区切りを追加します）</param>

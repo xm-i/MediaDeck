@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Tags;
 using Moq;
 using ObservableCollections;
 using R3;
@@ -105,6 +106,39 @@ public sealed class TagsDetailModelTests : IDisposable {
 
 		this._sut.Tags.ShouldHaveSingleItem().Value.ShouldBe(tag.Object);
 		tags.ShouldBe([tag.Object]);
+	}
+
+	/// <summary>
+	/// 表示中のファイルに付いたタグを統合すると、統合先のタグが付いた表示に変わることを検証します。
+	/// 選択していない間に統合されたタグも、あとから選んだときに統合先のタグになります。
+	/// </summary>
+	[Fact]
+	public void TagMerged_ShowsTargetTagInsteadOfSource() {
+		var tags = new ObservableList<ITagModel>();
+		var tagsManager = new Mock<ITagsManager>();
+		tagsManager.Setup(x => x.Tags).Returns(tags);
+		using var tagMerged = new Subject<TagMergedEvent>();
+		tagsManager.Setup(x => x.TagMerged).Returns(tagMerged);
+		using var sut = new TagsDetailModel(tagsManager.Object);
+		var source = new TagModel { TagId = 1, TagName = "neko" };
+		using var target = new TagModel { TagId = 2, TagName = "cat" };
+		tags.AddRange([source, target]);
+		var selected = Mock.Of<IMediaItemModel>(x => x.Tags == new List<ITagModel> { source });
+		var selectedWithBoth = Mock.Of<IMediaItemModel>(x => x.Tags == new List<ITagModel> { target, source });
+		var notSelected = Mock.Of<IMediaItemModel>(x => x.Tags == new List<ITagModel> { source });
+		sut.Refresh([selected, selectedWithBoth]);
+
+		source.MergedInto = target;
+		tagMerged.OnNext(new TagMergedEvent(source, target));
+		tags.Remove(source);
+		source.Dispose();
+
+		var shown = sut.Tags.ShouldHaveSingleItem();
+		(shown.Value, shown.Count).ShouldBe((target, 2));
+		selectedWithBoth.Tags.ShouldBe([target]);
+
+		sut.Refresh([notSelected]);
+		sut.Tags.ShouldHaveSingleItem().Value.ShouldBe(target);
 	}
 
 	/// <summary>

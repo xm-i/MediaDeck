@@ -46,6 +46,15 @@ public sealed partial class TagDetailView {
 	/// </summary>
 	public event EventHandler? DeleteTagRequested;
 
+	/// <summary>
+	/// 別のタグへの統合が要求されたときに発生するイベント。
+	/// </summary>
+	public event EventHandler? MergeTagRequested;
+
+	private void MergeTagButton_Click(object sender, RoutedEventArgs e) {
+		this.MergeTagRequested?.Invoke(this, EventArgs.Empty);
+	}
+
 	private void DeleteTagButton_Click(object sender, RoutedEventArgs e) {
 		this.DeleteTagRequested?.Invoke(this, EventArgs.Empty);
 	}
@@ -71,7 +80,7 @@ public sealed partial class TagDetailView {
 	}
 
 	private void ParentTagSuggestBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args) {
-		if (args.SelectedItem is ParentTagCandidate candidate) {
+		if (args.SelectedItem is TagCandidate candidate) {
 			sender.Text = candidate.TagName;
 		}
 	}
@@ -82,7 +91,7 @@ public sealed partial class TagDetailView {
 			return;
 		}
 		// 候補を選ばずに Enter した場合は、入力と同じ名前の候補を使う
-		var candidate = args.ChosenSuggestion as ParentTagCandidate
+		var candidate = args.ChosenSuggestion as TagCandidate
 			?? viewModel.GetParentTagCandidates(args.QueryText).FirstOrDefault(x => x.TagName == args.QueryText.Trim());
 		if (candidate == null) {
 			return;
@@ -90,7 +99,7 @@ public sealed partial class TagDetailView {
 		await UiActionHelper.RunSafelyAsync(() => this.SetParentTagAsync(viewModel, candidate), "親タグの設定");
 	}
 
-	private async Task SetParentTagAsync(TagViewModel viewModel, ParentTagCandidate candidate) {
+	private async Task SetParentTagAsync(TagViewModel viewModel, TagCandidate candidate) {
 		await viewModel.SetParentTagAsync(candidate.Model);
 		this.ParentTagSuggestBox.Text = viewModel.ParentTagName.Value ?? string.Empty;
 	}

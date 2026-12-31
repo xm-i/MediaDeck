@@ -201,6 +201,37 @@ public sealed partial class TagManagerView {
 		}
 	}
 
+	private async void TagDetailView_MergeTagRequested(object? sender, EventArgs e) {
+		await UiActionHelper.RunSafelyAsync(this.ShowMergeTagDialogAsync, "タグの統合");
+	}
+
+	/// <summary>
+	/// 選択中のタグを別のタグに統合するダイアログを表示し、統合した場合は統合先のタグを選択します。
+	/// </summary>
+	private async Task ShowMergeTagDialogAsync() {
+		var xamlRoot = this.XamlRoot ?? this.Content?.XamlRoot;
+		if (xamlRoot == null || this.ViewModel?.SelectedTagCategory.Value?.SelectedTag.Value is not { } source || this._isDialogOpen) {
+			return;
+		}
+
+		this._isDialogOpen = true;
+		try {
+			// 入力したばかりの名前や説明も、ダイアログの表示と統合の結果に反映されるようにする
+			await source.SavePendingChangesAsync();
+
+			var dialog = Ioc.Default.GetRequiredService<TagMergeDialog>();
+			dialog.XamlRoot = xamlRoot;
+			dialog.ViewModel.Initialize(source.Model);
+			await ContentDialogGuard.ShowAsync(dialog);
+
+			if (dialog.ViewModel.MergedTarget is { } target) {
+				this.ViewModel.SelectTag(target.TagId);
+			}
+		} finally {
+			this._isDialogOpen = false;
+		}
+	}
+
 	private async void TagDetailView_DeleteTagRequested(object? sender, EventArgs e) {
 		await UiActionHelper.RunSafelyAsync(this.ConfirmAndDeleteSelectedTagAsync, "タグの削除");
 	}

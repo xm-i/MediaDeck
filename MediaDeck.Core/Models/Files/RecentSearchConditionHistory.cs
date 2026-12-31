@@ -38,6 +38,10 @@ public class RecentSearchConditionHistory : ModelBase {
 		tagsManager.Tags.ObserveRemove()
 			.Subscribe(x => TagSearchCondition.RemoveDeletedTag(this._entries, x.Value.TagId))
 			.AddTo(this.CompositeDisposable);
+		// 統合されたタグは、削除されたものとして取り除かれる前に、統合先のタグに付け替える
+		tagsManager.TagMerged?
+			.Subscribe(x => TagSearchCondition.ReplaceMergedTag(this._entries, x.Source.TagId, x.Target.TagId))
+			.AddTo(this.CompositeDisposable);
 		customProperties?.Definitions
 			.Skip(1)
 			.Subscribe(_ => CustomPropertySearchCondition.RemoveUnavailable(this._entries))
