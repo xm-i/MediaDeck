@@ -1306,6 +1306,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Quitar este programa</value>
   </data>
+  <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Quitar este programa</value>
+  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>Agregar programa</value>
   </data>
@@ -2780,6 +2783,15 @@ Switch display language.</value>
   <!-- Viewer Context Menu & Dialogs -->
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>Abrir con un programa externo</value>
+  </data>
+  <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
+    <value>Abrir en MediaDeck</value>
+  </data>
+  <data name="InternalViewer_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Volver a la vista anterior (Esc)</value>
+  </data>
+  <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Volver a la vista anterior</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Abrir con {0}</value>
@@ -5043,7 +5055,7 @@ Switch display language.</value>
     <value>No hay programas externos registrados</value>
   </data>
   <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>Puede usar «Agregar programa» arriba para registrar un programa externo con el que abrir archivos multimedia.</value>
+    <value>Los archivos multimedia sin un programa registrado se abren en MediaDeck. Para usar un programa externo, regístrelo con «Agregar programa» arriba.</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>Consulte los marcadores de posición disponibles para los argumentos de inicio.</value>

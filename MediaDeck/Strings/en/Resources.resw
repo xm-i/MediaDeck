@@ -1305,6 +1305,9 @@
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Remove this program</value>
   </data>
+  <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Remove this program</value>
+  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>Add program</value>
   </data>
@@ -2778,6 +2781,15 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <!-- Viewer Context Menu & Dialogs -->
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>Open with external program</value>
+  </data>
+  <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
+    <value>Open in MediaDeck</value>
+  </data>
+  <data name="InternalViewer_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Back to the previous view (Esc)</value>
+  </data>
+  <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Back to the previous view</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Open with {0}</value>
@@ -5041,7 +5053,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>No external programs registered</value>
   </data>
   <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>Use "Add program" above to register an external program for opening media.</value>
+    <value>Media with no registered program opens inside MediaDeck. To use an external program, register it with "Add program" above.</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>View the placeholders you can use in launch arguments.</value>

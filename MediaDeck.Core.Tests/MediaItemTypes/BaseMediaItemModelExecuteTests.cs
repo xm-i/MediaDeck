@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Core.Services;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.FolderGroup;
 using MediaDeck.MediaItemTypes.FolderGroup.Models;
@@ -20,6 +21,7 @@ namespace MediaDeck.Core.Tests.MediaItemTypes;
 public sealed class BaseMediaItemModelExecuteTests {
 	private readonly Mock<IMediaItemTypeProvider> _provider = new();
 	private readonly Mock<IMediaViewHistoryService> _viewHistory = new();
+	private readonly InternalViewerLauncher _launcher = new();
 
 	/// <summary>
 	/// 外部のアプリで開いたときは、開き方にかかわらず履歴に記録することを検証します。
@@ -54,6 +56,52 @@ public sealed class BaseMediaItemModelExecuteTests {
 	}
 
 	/// <summary>
+	/// 内部ビューアで開く設定のときは、外部のアプリを起動せず、見る前なので履歴にも記録しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteFileAsync_InViewer_OpensWithoutLaunchingOrRecording() {
+		using var model = this.CreateModel();
+		this.SetupViewer(exists: true);
+		var opened = new List<IMediaItemModel>();
+		using var registration = this._launcher.Register(opened.Add);
+
+		await model.ExecuteFileAsync();
+
+		opened.ShouldHaveSingleItem().ShouldBeSameAs(model);
+		this._provider.Verify(x => x.ExecuteAsync(It.IsAny<string>(), It.IsAny<IServiceProvider>(), It.IsAny<IExecutionProgramObjectModel?>(), It.IsAny<StartPosition?>()), Times.Never);
+		this._viewHistory.VerifyNoOtherCalls();
+	}
+
+	/// <summary>
+	/// 内部ビューアのない画面（重複の検出など）では、これまでどおり外部のアプリで開くことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteFileAsync_InViewerWithoutViewer_FallsBackToExternal() {
+		using var model = this.CreateModel();
+		this.SetupViewer(exists: true);
+		this._launcher.Register(_ => { }).Dispose();
+
+		await model.ExecuteFileAsync();
+
+		this._viewHistory.Verify(x => x.Record(model, MediaViewSource.ExternalProgram), Times.Once);
+	}
+
+	/// <summary>
+	/// ファイルが見つからないときは内部ビューアを開かず、外部のアプリで開くときと同じ例外にすることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExecuteFileAsync_InViewerMissingFile_Throws() {
+		using var model = this.CreateModel();
+		this.SetupViewer(exists: false);
+		var opened = new List<IMediaItemModel>();
+		using var registration = this._launcher.Register(opened.Add);
+
+		await Should.ThrowAsync<FileNotFoundException>(() => model.ExecuteFileAsync());
+
+		opened.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// フォルダグループは、実行方法が「MediaDeck 内で開く」のときだけ、アプリの中で開くと判定することを検証します。
 	/// </summary>
 	/// <param name="executionType">実行方法</param>
@@ -73,6 +121,15 @@ public sealed class BaseMediaItemModelExecuteTests {
 	}
 
 	/// <summary>
+	/// 内部ビューアで開く設定にします。
+	/// </summary>
+	/// <param name="exists">ファイルが存在するかどうか</param>
+	private void SetupViewer(bool exists) {
+		this._provider.Setup(x => x.OpensInViewer(It.IsAny<IExecutionProgramObjectModel?>())).Returns(true);
+		this._provider.Setup(x => x.GetPathStatus(It.IsAny<string>())).Returns(new MediaItemPathStatus(exists, 0, default, default, default));
+	}
+
+	/// <summary>
 	/// 開く処理と履歴の記録をモックにしたモデルを作ります。
 	/// </summary>
 	/// <returns>モデル</returns>
@@ -80,6 +137,7 @@ public sealed class BaseMediaItemModelExecuteTests {
 		var services = new ServiceCollection();
 		services.AddSingleton<IStringProvider, StubStringProvider>();
 		services.AddSingleton(this._viewHistory.Object);
+		services.AddSingleton<IInternalViewerLauncher>(this._launcher);
 		this._provider.Setup(x => x.ExecuteAsync(It.IsAny<string>(), It.IsAny<IServiceProvider>(), It.IsAny<IExecutionProgramObjectModel?>(), It.IsAny<StartPosition?>()))
 			.Returns(Task.CompletedTask);
 		var model = new TestModel(this._provider.Object, services.BuildServiceProvider());

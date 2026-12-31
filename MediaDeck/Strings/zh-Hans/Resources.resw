@@ -1276,6 +1276,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>移除此程序</value>
   </data>
+  <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>移除此程序</value>
+  </data>
   <data name="Execution_AddProgramButton.Text" xml:space="preserve">
     <value>添加程序</value>
   </data>
@@ -2726,6 +2729,15 @@ Switch display language.</value>
   <!-- Viewer Context Menu & Dialogs -->
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>使用外部程序打开</value>
+  </data>
+  <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
+    <value>在 MediaDeck 中打开</value>
+  </data>
+  <data name="InternalViewer_CloseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>返回原来的视图 (Esc)</value>
+  </data>
+  <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>返回原来的视图</value>
   </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>使用 {0} 打开</value>
@@ -4905,7 +4917,7 @@ Switch display language.</value>
     <value>尚未添加外部程序</value>
   </data>
   <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>可通过上方的“添加程序”来添加用于打开媒体的外部程序。</value>
+    <value>未添加程序的媒体会在 MediaDeck 中打开。若要用外部程序打开，请通过上方的“添加程序”进行添加。</value>
   </data>
   <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
     <value>查看可用于启动参数的占位符列表。</value>

@@ -369,6 +369,11 @@ $overlays = [ordered]@{
     Invoke-Click (Get-Element '三角形.png' -Root $main -Type $types::ListItem) -Right
     Invoke-Element (Get-Element $texts['Viewer_ContextCompare'] -Type $types::MenuItem)
   }
+  'main-internal-viewer' = {
+    $item = Get-Element $image -Root $main -Type $types::ListItem
+    Invoke-Click $item; Invoke-Click $item
+    $null = Get-Element $texts['InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $main -Type $types::Button
+  }
 }
 
 # 中央の一覧のファイルにフォーカスを移す。候補の出る入力欄に残したまま Esc を押すと、消した文字が戻り、あとの画面に写ってしまう
@@ -837,6 +842,23 @@ foreach ($theme in $Themes) {
     $null = Wait-For 'お気に入りではないファイルの一覧' { (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) -and -not (Find-Element $image -Root $main -Type $types::ListItem) }
     Save-Picture 'main-property-searched-boolean' $main
     Clear-SearchCondition
+  }
+
+  # 外部プログラムを 1 件足し、実行方法を「MediaDeck 内で開く」に変えたときの設定欄を撮る。ほかの画面に影響しないように、最後に消す
+  Step 'config-execution' {
+    $window = Open-Window { Invoke-Menu 'NavMenu_Config' }
+    Invoke-Click (Get-Element $texts['Config_Execution_Name'] -Root $window -Type $types::ListItem)
+    # 左の見出しもボタンと同じ文字なので、あとにあるボタンのほうを押す
+    $null = Get-Element $texts['Execution_AddProgramButton.Text'] -Root $window -Type $types::Text
+    Invoke-Click ($automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.AndCondition]::new(
+      [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Execution_AddProgramButton.Text']),
+      [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Text))) | Select-Object -Last 1)
+    $type = Get-Element '実行方法' -Root $window -Type $types::ComboBox
+    Save-Picture 'config-execution-external' $window
+    Invoke-Element $type
+    Invoke-Element (Get-Element $texts['Execution_ExecutionType_Internal'] -Type $types::ListItem)
+    Save-Picture 'config-execution-internal' $window
+    Invoke-Element (Get-Element $texts['Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $window -Type $types::Button)
   }
 
   # 設定は、左の一覧にあるページをすべて撮る

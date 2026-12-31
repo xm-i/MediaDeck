@@ -61,8 +61,8 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 		EnsureTargetExists(filePath);
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 
-		// 追加しただけでパスを入れていないプログラムは、設定していないものとして関連付けで開く
-		if (program is not Models.DefaultExecutionProgramObjectModel { HasPath: true } defaultProgram) {
+		// 追加しただけでパスを入れていないプログラムと、内部ビューアのない画面で開く「MediaDeck 内で開く」設定は、関連付けで開く
+		if (program is not Models.DefaultExecutionProgramObjectModel { IsInternal: false, HasPath: true } defaultProgram) {
 			ShellUtility.ShellExecute(filePath);
 		} else {
 			var arguments = defaultProgram.BuildArguments(filePath, startPosition);
@@ -79,12 +79,30 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 	/// <param name="program">実行プログラム設定</param>
 	/// <returns>開始位置を渡せる場合は <c>true</c>。</returns>
 	public virtual bool CanPassStartPosition(IExecutionProgramObjectModel program) {
-		return program is Models.DefaultExecutionProgramObjectModel { HasPath: true, HasPositionArgs: true };
+		return program is Models.DefaultExecutionProgramObjectModel { IsInternal: false, HasPath: true, HasPositionArgs: true };
+	}
+
+	/// <summary>
+	/// 内部ビューアで開くかどうかを判定します。プレビューを表示できない種別（不明なファイル）は、内部ビューアでは開きません。
+	/// </summary>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <returns>内部ビューアで開く場合は <c>true</c>。</returns>
+	public virtual bool OpensInViewer(IExecutionProgramObjectModel? program = null) {
+		return this.MediaType != MediaType.Unknown && this.IsInternalProgram(program);
 	}
 
 	/// <inheritdoc />
 	public virtual bool OpensInApp(IExecutionProgramObjectModel? program = null) {
 		return false;
+	}
+
+	/// <summary>
+	/// 実行方法が「MediaDeck 内で開く」かどうかを判定します。実行プログラムを 1 件も登録していない場合も、MediaDeck 内で開きます。
+	/// </summary>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <returns>MediaDeck 内で開く場合は <c>true</c>。</returns>
+	protected bool IsInternalProgram(IExecutionProgramObjectModel? program) {
+		return (program ?? this._config.ExecutionConfig.GetDefaultProgram(this.MediaType)) is null or Models.DefaultExecutionProgramObjectModel { IsInternal: true };
 	}
 
 	/// <summary>

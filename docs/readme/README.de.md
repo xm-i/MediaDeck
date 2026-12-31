@@ -157,11 +157,12 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 | `F5` | Diashow ab der aktuellen Datei in der Detailanzeige (`Leertaste` zum Anhalten, `Esc` zum Beenden) |
 | `PageUp` / `PageDown` | Seiten eines PDFs oder ZIP-/7z-/RAR-Archivs in der Detailanzeige umblättern (auch mit dem Mausrad) |
 | `←` / `→` | In der Vergleichsansicht das Bild wechseln, das bewertet und mit Tags versehen wird (Schließen mit `Esc`) |
+| `Esc` | Von einer in MediaDeck geöffneten Datei zur Liste zurückkehren (dort gelten auch die Tasten der Detailanzeige) |
 | `1`–`5` / `0` | Ausgewählte Dateien im Raster, in der Liste, in der Detailanzeige (auch im Vollbild und in der Diashow) und in der Vergleichsansicht bewerten / auf „Nicht bewertet“ zurücksetzen (auch mit dem Ziffernblock) |
 
 ## Einstellungen und Befehlszeilenoptionen
 
-Die Einstellungen werden beim ersten Start angelegt und lassen sich in der App ändern: gescannte Ordner und Dateitypen, Anzahl der auf einmal geladenen Elemente, externe Programme je Medientyp (zum Beispiel VLC), Anzeige und Größe der Miniaturansichten, Akzentfarbe und Anzeigesprache.
+Die Einstellungen werden beim ersten Start angelegt und lassen sich in der App ändern: gescannte Ordner und Dateitypen, Anzahl der auf einmal geladenen Elemente, externe Programme je Medientyp (zum Beispiel VLC), Anzeige und Größe der Miniaturansichten, Akzentfarbe und Anzeigesprache. Dateien werden in MediaDeck geöffnet, sofern für den Medientyp kein externes Programm als Standard festgelegt ist.
 
 Um die Bibliothek in einem bestimmten Ordner abzulegen (Einstellungen, Statusdateien, Miniaturansichten und Datenbank werden darin gespeichert), starten Sie MediaDeck mit `--base`:
 

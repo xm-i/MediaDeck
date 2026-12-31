@@ -21,6 +21,13 @@ public interface IExecutionProgramConfigViewModel {
 	}
 
 	/// <summary>
+	/// 実行方法が「MediaDeck 内で開く」かどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> IsInternal {
+		get;
+	}
+
+	/// <summary>
 	/// 実行ファイルのパス
 	/// </summary>
 	public BindableReactiveProperty<string> Path {

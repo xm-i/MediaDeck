@@ -69,6 +69,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	/// <param name="uiConfig">UI 設定モデル。</param>
 	/// <param name="clipboardService">クリップボード操作サービス。</param>
 	/// <param name="fileRecycler">ファイルをごみ箱へ移動するサービス。</param>
+	/// <param name="internalViewerLauncher">内部ビューアを開くための窓口。</param>
 	/// <param name="fileReanalyzer">ファイルを再解析するサービス。</param>
 	/// <param name="library">メディアライブラリ（適用中の検索条件を取得するために使う）。</param>
 	/// <param name="filesLoader">日ごとの件数の集計に使うローダー。</param>
@@ -86,6 +87,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		UiConfigModel uiConfig,
 		IClipboardService clipboardService,
 		FileRecycler fileRecycler,
+		IInternalViewerLauncher internalViewerLauncher,
 		FileReanalyzer fileReanalyzer,
 		MediaContentLibrary library,
 		FilesLoader filesLoader,
@@ -94,7 +96,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 		LibraryFileSelector fileSelector,
 		ILogger<CalendarViewerViewModel> logger,
 		TimeProvider? timeProvider = null)
-		: base(ViewerType.Calendar, "Calendar", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, fileReanalyzer) {
+		: base(ViewerType.Calendar, "Calendar", filesManager, mediaContentLibraryViewModel, searchConditionManagerViewModel, tabState, executionConfig, uiConfig, clipboardService, fileRecycler, internalViewerLauncher, fileReanalyzer) {
 		this._tabState = tabState;
 		this._library = library;
 		this._filesLoader = filesLoader;

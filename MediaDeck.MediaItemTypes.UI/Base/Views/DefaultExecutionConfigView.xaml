@@ -5,29 +5,66 @@
 	xmlns:local="using:MediaDeck.MediaItemTypes.UI.Base.Views"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:ctConverters="using:CommunityToolkit.WinUI.Converters"
+	xmlns:converters="using:MediaDeck.MediaItemTypes.UI.Base.Converters"
 	mc:Ignorable="d" >
 
-	<Grid RowSpacing="12" ColumnSpacing="16" ColumnDefinitions="Auto,*" >
-		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto" />
-			<RowDefinition Height="Auto" />
-			<RowDefinition Height="Auto" />
-			<RowDefinition Height="Auto" />
-			<RowDefinition Height="Auto" />
-		</Grid.RowDefinitions>
+	<UserControl.Resources>
+		<ctConverters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+		<converters:ExecutionTypeToDisplayNameConverter x:Key="ExecutionTypeToDisplayNameConverter" />
+	</UserControl.Resources>
 
-		<TextBlock Grid.Row="0" Grid.Column="0" x:Uid="ExecConfig_ToolNameLabel" VerticalAlignment="Center" />
-		<TextBox Grid.Row="0" Grid.Column="1" MinWidth="120" Text="{x:Bind ViewModel.Name.Value, Mode=TwoWay}" x:Uid="ExecConfig_ToolName" />
+	<!-- 項目を隠したときに行の間隔だけが残らないよう、行の間隔は各項目の余白で空ける -->
+	<Grid ColumnSpacing="16" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" >
+		<TextBlock Grid.Row="0" Grid.Column="0" x:Name="ExecutionTypeLabelText" x:Uid="ExecConfig_ExecutionTypeLabel" VerticalAlignment="Center" />
+		<ComboBox Grid.Row="0" Grid.Column="1"
+			AutomationProperties.LabeledBy="{x:Bind ExecutionTypeLabelText}"
+			HorizontalAlignment="Stretch"
+			ItemsSource="{x:Bind ViewModel.ExecutionTypeConditions, Mode=OneWay}"
+			SelectedItem="{x:Bind ViewModel.ExecutionType.Value, Mode=TwoWay}" >
+			<!-- 列挙値の名前ではなく、各言語の表示名を出す。項目そのものを変換するため {Binding} を使う -->
+			<ComboBox.ItemTemplate>
+				<DataTemplate>
+					<TextBlock Text="{Binding Converter={StaticResource ExecutionTypeToDisplayNameConverter}}" />
+				</DataTemplate>
+			</ComboBox.ItemTemplate>
+		</ComboBox>
 
-		<TextBlock Grid.Row="1" Grid.Column="0" x:Uid="ExecConfig_FilePathLabel" VerticalAlignment="Center" />
-		<Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" >
+		<TextBlock Grid.Row="1" Grid.Column="0" Margin="0,12,0,0" x:Name="IsDefaultLabelText" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" />
+		<ToggleSwitch Grid.Row="1" Grid.Column="1" Margin="0,12,0,0"
+			AutomationProperties.LabeledBy="{x:Bind IsDefaultLabelText}"
+			x:Uid="ExecConfig_IsDefault"
+			MinWidth="0"
+			OnContent=""
+			OffContent=""
+			VerticalAlignment="Center"
+			IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" />
+
+		<!-- 「MediaDeck 内で開く」のときは、外部プログラムの項目の代わりに説明を出す -->
+		<TextBlock Grid.Row="2" Grid.Column="1" Margin="0,12,0,0" x:Uid="ExecConfig_InternalViewerDescription"
+			Style="{StaticResource CaptionTextBlockStyle}"
+			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+			TextWrapping="Wrap"
+			Visibility="{x:Bind ViewModel.IsInternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+		<TextBlock Grid.Row="2" Grid.Column="0" Margin="0,12,0,0" x:Uid="ExecConfig_ToolNameLabel" VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		<TextBox Grid.Row="2" Grid.Column="1" Margin="0,12,0,0" MinWidth="120" Text="{x:Bind ViewModel.Name.Value, Mode=TwoWay}" x:Uid="ExecConfig_ToolName"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+		<TextBlock Grid.Row="3" Grid.Column="0" Margin="0,12,0,0" x:Uid="ExecConfig_FilePathLabel" VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		<Grid Grid.Row="3" Grid.Column="1" Margin="0,12,0,0" ColumnDefinitions="*,Auto" ColumnSpacing="8"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 			<TextBox Grid.Column="0" MinWidth="160" Text="{x:Bind ViewModel.Path.Value, Mode=TwoWay}" x:Uid="ExecConfig_FilePath" />
 			<Button Grid.Column="1" x:Uid="ExecConfig_BrowseFileButton" Command="{x:Bind ViewModel.BrowseFileCommand}" VerticalAlignment="Center" />
 		</Grid>
 
-		<TextBlock Grid.Row="2" Grid.Column="0" x:Uid="ExecConfig_ArgsLabel" VerticalAlignment="Center" />
+		<TextBlock Grid.Row="4" Grid.Column="0" Margin="0,12,0,0" x:Uid="ExecConfig_ArgsLabel" VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 		<!-- 起動引数。設定しているのに {path} がない場合は、ファイルが渡らないことをエラーとして表示する -->
-		<StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" >
+		<StackPanel Grid.Row="4" Grid.Column="1" Margin="0,12,0,0" Spacing="4"
+			Visibility="{x:Bind ViewModel.IsExternal.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 			<TextBox MinWidth="160" Text="{x:Bind ViewModel.Args.Value, Mode=TwoWay}" x:Uid="ExecConfig_Args" />
 			<TextBlock x:Uid="ExecConfig_ArgsMissingPathError"
 				Style="{StaticResource CaptionTextBlockStyle}"
@@ -37,10 +74,10 @@
 		</StackPanel>
 
 		<!-- 位置を指定して開くときの引数。空のときは通常の引数を見本として薄く表示する -->
-		<TextBlock Grid.Row="3" Grid.Column="0" x:Uid="ExecConfig_PositionArgsLabel" VerticalAlignment="Center"
-			Visibility="{x:Bind ViewModel.SupportsPositionArgs, Mode=OneWay}" />
-		<StackPanel Grid.Row="3" Grid.Column="1" Spacing="4"
-			Visibility="{x:Bind ViewModel.SupportsPositionArgs, Mode=OneWay}" >
+		<TextBlock Grid.Row="5" Grid.Column="0" Margin="0,12,0,0" x:Uid="ExecConfig_PositionArgsLabel" VerticalAlignment="Center"
+			Visibility="{x:Bind ViewModel.ShowsPositionArgs.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+		<StackPanel Grid.Row="5" Grid.Column="1" Margin="0,12,0,0" Spacing="4"
+			Visibility="{x:Bind ViewModel.ShowsPositionArgs.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 			<TextBox MinWidth="160" Text="{x:Bind ViewModel.PositionArgs.Value, Mode=TwoWay}"
 				PlaceholderText="{x:Bind ViewModel.PositionArgsPlaceholder.Value, Mode=OneWay}"
 				x:Uid="ExecConfig_PositionArgs" />
@@ -50,15 +87,5 @@
 				TextWrapping="Wrap"
 				Visibility="{x:Bind ViewModel.IsPositionArgsMissingPath.Value, Mode=OneWay}" />
 		</StackPanel>
-
-		<TextBlock Grid.Row="4" Grid.Column="0" x:Name="IsDefaultLabelText" x:Uid="ExecConfig_IsDefaultLabel" VerticalAlignment="Center" />
-		<ToggleSwitch Grid.Row="4" Grid.Column="1"
-			AutomationProperties.LabeledBy="{x:Bind IsDefaultLabelText}"
-			x:Uid="ExecConfig_IsDefault"
-			MinWidth="0"
-			OnContent=""
-			OffContent=""
-			VerticalAlignment="Center"
-			IsOn="{x:Bind ViewModel.IsDefault.Value, Mode=TwoWay}" />
 	</Grid>
 </local:DefaultExecutionConfigViewUserControl>

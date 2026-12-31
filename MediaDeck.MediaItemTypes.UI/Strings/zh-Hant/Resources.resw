@@ -83,6 +83,9 @@
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
     <value>在 MediaDeck 的媒體櫃畫面中開啟此資料夾。</value>
   </data>
+  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
+    <value>在 MediaDeck 中覆蓋於清單之上放大顯示。按 Esc 鍵返回原本的檢視。</value>
+  </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
     <value>工具名稱</value>

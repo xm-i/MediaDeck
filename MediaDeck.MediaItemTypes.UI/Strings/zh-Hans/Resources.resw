@@ -83,6 +83,9 @@
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
     <value>在 MediaDeck 的媒体库视图中打开此文件夹。</value>
   </data>
+  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
+    <value>在 MediaDeck 中覆盖于列表之上放大显示。按 Esc 键返回原来的视图。</value>
+  </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
     <value>工具名称</value>

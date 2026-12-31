@@ -83,6 +83,9 @@
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
     <value>MediaDeck 라이브러리 화면에서 이 폴더를 엽니다.</value>
   </data>
+  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
+    <value>목록 위에 겹쳐서 MediaDeck 안에서 크게 표시합니다. Esc 키를 누르면 원래 보기로 돌아갑니다.</value>
+  </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
     <value>도구 이름</value>

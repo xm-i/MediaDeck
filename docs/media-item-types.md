@@ -55,7 +55,7 @@
 
 専用の UI プロバイダーインターフェースはなく、`MediaDeck/Views/Resources/` の 4 つの `DataTemplateSelector` と `Resources.xaml` で `MediaType` ごとの XAML View を選択します。
 
-1. `MediaItemDetailTemplateSelector`: 詳細ビューア（`*DetailViewerPreviewControlView`）
+1. `MediaItemDetailTemplateSelector`: 詳細ビューアと内部ビューア（共通部品の `MediaPreviewView` で表示。`*DetailViewerPreviewControlView`）
 2. `MediaItemThumbnailPickerTemplateSelector`: サムネイル選択（`*ThumbnailPickerView`）
 3. `MediaItemExecutionConfigTemplateSelector`: 実行設定（`DefaultExecutionConfigView` / `FolderGroupExecutionConfigView`）
 4. `BulkThumbnailConfigTemplateSelector`: 一括サムネイル生成設定（`*BulkThumbnailConfigView`）
@@ -70,7 +70,7 @@
 
 ### 3.1 `MediaDeck.MediaItemTypes/Base/`
 
-- **`BaseMediaItemTypeProvider`**: `ScanConfig.TargetExtensions` による拡張子照合、`FileInfo` ベースの状態取得、`DefaultExecutionProgramObjectModel.BuildArguments` による起動。
+- **`BaseMediaItemTypeProvider`**: `ScanConfig.TargetExtensions` による拡張子照合、`FileInfo` ベースの状態取得、`DefaultExecutionProgramObjectModel.BuildArguments` による起動。既定のプログラムがない場合と、`ExecutionType.Internal` のプログラムでは、`OpensInViewer` が真になり、起動せずに内部ビューア（`IInternalViewerLauncher`）で開きます。
 - **`BaseMediaItemFactory<...>`**: DB レコードからモデルへの共通反映（`LargeThumbnailFilePath` 解決含む）。固有列は `ApplyMediaTypeSpecificProperties` をオーバーライドします。
 - **`BaseMediaItemModel`**: `Initialize`, `Changed` 通知、`ExecuteFileAsync`（起動後に使用回数加算）。
 - **`BaseMediaItemOperator` / `MediaItemAnalysisResult`**: 共通の DB 登録・重複/例外時の生成済みサムネイル削除・`Positions` 作成・`MediaCaptureInfoReader.ApplyTo`・`IFileHashUpdaterService.EnqueueHashUpdate`・祖先パス `IN` 照合による `GetIsUnderFolderGroup`・読み込みエラー登録（`RegisterFallbackErrorItemAsync`）・再解析（`ReanalyzeMediaItemAsync`: 成功時は登録済みのサムネイル・手動 GPS・`ThumbnailTime` 等を保持し、サムネイルが無い場合だけ作成）。
@@ -152,7 +152,7 @@
   - 登録キューは並行数 1 で「配下ファイル → 直下ディレクトリ」の投入順に依存します（[background-tasks.md](background-tasks.md)）。
   - 一括サムネイル再生成は `ThumbnailRegenerationBatch` で `FolderGroup` を最後に並べ替えます。
   - 配下登録時の `GetIsUnderFolderGroup`、`FolderGroup` 登録時の配下一括更新、削除時の `FilesManager.RemoveFilesAsync` 再計算で `IsUnderFolderGroup` を維持します。
-- 実行設定は `FolderGroupExecutionProgramObjectModel`（`[JsonConfigDerivedType("folder_group")]`）で、`ExecutionType.Internal` なら MediaDeck 内でフォルダ検索として開きます。
+- 実行設定は `FolderGroupExecutionProgramObjectModel`（`[JsonConfigDerivedType("folder_group")]`）で、既定のプログラムがない場合と `ExecutionType.Internal` の場合は MediaDeck 内でフォルダ検索として開きます。
 
 ### 4.6 `Unknown`
 
@@ -187,7 +187,7 @@
 4. **`MediaDeck.Store`**: 固有 `IExecutionProgramObjectModel` 派生型を追加した場合は `ConfigJsonSerializerContext.cs` に `[JsonSerializable]` を追記。
 5. **`MediaDeck.Core`**: `MediaItemListQuery.cs`、`FilterItemDisplayHelper.cs`、`MediaTypeFilterItemObject.cs`、`MediaCardItemFormatter.cs`（種類のグリフ）、必要に応じ `FileChangeReconciler.cs` / `FileChangeTracker.cs`。
 6. **`MediaDeck.ViewModels`**: `MediaTypeFilterCreatorViewModel.cs`、`ScanConfigPageViewModel.cs`、`PropertiesDetailViewModel.cs`、`BulkThumbnailConfigSectionViewModel.cs`、`ThumbnailPickerSelectorViewModel.cs`、`ViewerPaneViewModelBase.cs`。
-7. **`MediaDeck`**: 4 つの `DataTemplateSelector`、`Resources.xaml`、`MediaTypeToIconGlyphConverter.cs`、`DetailViewer.xaml.cs`（`SupportsDeferredPreview`）。
+7. **`MediaDeck`**: 4 つの `DataTemplateSelector`、`Resources.xaml`、`MediaTypeToIconGlyphConverter.cs`、`DetailPreviewHostHelper.cs`（`SupportsDeferredPreview`）。
 8. **`MediaDeck.WebViewer`**: `MediaContentTypes.cs`、`WebViewerEndpoints.cs`、`WebViewerService.cs`、`wwwroot/index.html`、`wwwroot/app.js`。
 9. **11 言語 `.resw`**: `MediaDeck/Strings/*`（`Group_MediaType_*`, `FilterCreator_MediaType_*`, `FilterItem_MediaType_*`, `WebViewerWeb_Type*` 等）および `MediaDeck.MediaItemTypes.UI/Strings/*`。
 10. **テスト**: `MediaDeck.Core.Tests/MediaItemTypes/MediaItemInstanceLifetimeTests.cs` への追加と、Operator / Regenerator / Picker / BulkConfig の単体テスト追加。

@@ -83,6 +83,9 @@
   <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
     <value>Öffnet diesen Ordner in der Bibliotheksansicht von MediaDeck.</value>
   </data>
+  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
+    <value>Zeigt die Datei groß in MediaDeck über der Liste an. Mit Esc kehren Sie zurück.</value>
+  </data>
   <!-- 実行プログラム設定ラベル -->
   <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
     <value>Toolname</value>

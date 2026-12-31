@@ -341,8 +341,20 @@ public class MediaContentLibraryViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 詳細ビューアがまだ処理していない「指定位置から表示」の要求（動画の再生位置、アーカイブのページ）を取得します。
-	/// 詳細ビューアは対象のメディアアイテムをプレビューに表示したときにこの要求を実行し、null に戻します。
+	/// 一覧のファイルを 1 件だけ選択した状態にします。
+	/// </summary>
+	/// <param name="file">選択するファイル。</param>
+	public void SelectSingleFile(IMediaItemViewModel file) {
+		this.SelectedFile.Value = file;
+		// 一覧を表示しているときは、一覧の選択が変わった通知ですでに 1 件になっている
+		if (this.SelectedFiles.Value is not [var selected] || !ReferenceEquals(selected, file)) {
+			this.SelectedFiles.Value = [file];
+		}
+	}
+
+	/// <summary>
+	/// プレビューがまだ処理していない「指定位置から表示」の要求（動画の再生位置、アーカイブのページ）を取得します。
+	/// 詳細ビューアか内部ビューアのプレビューは、対象のメディアアイテムを表示したときにこの要求を実行し、null に戻します。
 	/// </summary>
 	public ReactiveProperty<PreviewStartRequest?> PendingPreviewStart {
 		get;

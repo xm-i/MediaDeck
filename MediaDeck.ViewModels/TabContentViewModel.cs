@@ -182,10 +182,11 @@ public class TabContentViewModel : ViewModelBase {
 				this.DetailSelectorViewModel.SetTargetItems(x);
 			}).AddTo(this.CompositeDisposable);
 
-		// 詳細ビューアと画像の比較画面ではすでに大きく表示しているため、詳細ペインのプレビューは隠す
+		// 詳細ビューア・画像の比較画面・内部ビューアではすでに大きく表示しているため、詳細ペインのプレビューは隠す
 		this.ViewerSelectorViewModel.SelectedViewerPane
 			.Select(pane => pane?.ViewerType == ViewerType.Detail)
 			.CombineLatest(this.ViewerSelectorViewModel.Comparison.IsComparing, (isDetail, isComparing) => isDetail || isComparing)
+			.CombineLatest(this.ViewerSelectorViewModel.InternalViewer.IsOpen, (isShownLarge, isOpen) => isShownLarge || isOpen)
 			.Subscribe(suppressed => this.DetailSelectorViewModel.IsPreviewSuppressed.Value = suppressed)
 			.AddTo(this.CompositeDisposable);
 

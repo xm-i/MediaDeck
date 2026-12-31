@@ -157,11 +157,12 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 | `F5` | Apresentação de slides a partir do arquivo atual no visualizador de detalhes (`Space` para pausar, `Esc` para encerrar) |
 | `PageUp` / `PageDown` | Virar as páginas de um PDF ou de um arquivo ZIP / 7z / RAR no visualizador de detalhes (a roda do mouse também funciona) |
 | `←` / `→` | Alternar a imagem a classificar e marcar na exibição de comparação (`Esc` para fechar) |
+| `Esc` | Voltar à lista a partir de um arquivo aberto no MediaDeck (as teclas do visualizador de detalhes também funcionam) |
 | `1`–`5` / `0` | Classificar os arquivos selecionados / deixá-los sem classificação na grade, na lista, no visualizador de detalhes (inclusive em tela cheia e na apresentação de slides) e na exibição de comparação (o teclado numérico também funciona) |
 
 ## Configurações e opções de linha de comando
 
-As configurações são criadas na primeira inicialização e podem ser alteradas no aplicativo: pastas e tipos de arquivo verificados, quantidade de itens por carregamento, programas externos por tipo de mídia (por exemplo, VLC), exibição e tamanho das miniaturas, cor de destaque e idioma de exibição.
+As configurações são criadas na primeira inicialização e podem ser alteradas no aplicativo: pastas e tipos de arquivo verificados, quantidade de itens por carregamento, programas externos por tipo de mídia (por exemplo, VLC), exibição e tamanho das miniaturas, cor de destaque e idioma de exibição. Os arquivos são abertos no MediaDeck, a menos que um programa externo seja o padrão para o tipo de mídia.
 
 Para manter a biblioteca em uma pasta específica (as configurações, os arquivos de estado, as miniaturas e o banco de dados ficam dentro dela), inicie o MediaDeck com `--base`:
 

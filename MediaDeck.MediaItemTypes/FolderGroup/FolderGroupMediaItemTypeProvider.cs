@@ -9,7 +9,6 @@ using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.MediaItemTypes.Base;
-using MediaDeck.MediaItemTypes.FolderGroup.Models;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MediaDeck.MediaItemTypes.FolderGroup;
@@ -46,9 +45,18 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 		return false;
 	}
 
+	/// <summary>
+	/// フォルダーは内部ビューアではなく、一覧に中身を表示します。
+	/// </summary>
+	/// <param name="program">使う実行プログラム。null の場合は既定のプログラム</param>
+	/// <returns>常に <c>false</c>。</returns>
+	public override bool OpensInViewer(IExecutionProgramObjectModel? program = null) {
+		return false;
+	}
+
 	/// <inheritdoc />
 	public override bool OpensInApp(IExecutionProgramObjectModel? program = null) {
-		return (program ?? this._config.ExecutionConfig.GetDefaultProgram(this.MediaType)) is FolderGroupExecutionProgramObjectModel { ExecutionType.Value: ExecutionType.Internal };
+		return this.IsInternalProgram(program);
 	}
 
 	/// <summary>
@@ -61,7 +69,7 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 	/// <param name="startPosition">開始位置。外部プログラムで開く場合は基底実装へ引き継ぐ（フォルダーでは通常 null）</param>
 	public override Task ExecuteAsync(string filePath, IServiceProvider scopedServiceProvider, IExecutionProgramObjectModel? program = null, StartPosition? startPosition = null) {
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
-		// 実行方法が Internal の場合
+		// 実行方法が Internal の場合（設定がない場合を含む）
 		if (this.OpensInApp(program)) {
 			// 現在のフォルダ条件を削除し、対象のパスを検索トークンとして追加する
 			var searchDispatcher = scopedServiceProvider.GetRequiredService<ISearchConditionNotificationDispatcher>();
@@ -78,7 +86,7 @@ public class FolderGroupMediaItemTypeProvider : BaseMediaItemTypeProvider {
 			return Task.CompletedTask;
 		}
 
-		// それ以外（External または設定なし）はベースクラスのロジック（外部起動）を使用
+		// それ以外（External）はベースクラスのロジック（外部起動）を使用
 		return base.ExecuteAsync(filePath, scopedServiceProvider, program, startPosition);
 	}
 

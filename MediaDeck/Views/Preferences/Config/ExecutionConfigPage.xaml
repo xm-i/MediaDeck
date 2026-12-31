@@ -203,7 +203,7 @@
 							</toolkit:SettingsExpander.HeaderIcon>
 							<toolkit:SettingsExpander.Header>
 								<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" >
-									<TextBlock Text="{x:Bind local:ExecutionConfigPage.FormatProgramTitle(Name.Value, Path.Value, MediaType), Mode=OneWay}"
+									<TextBlock Text="{x:Bind local:ExecutionConfigPage.FormatProgramTitle(IsInternal.Value, Name.Value, Path.Value, MediaType), Mode=OneWay}"
 										TextWrapping="Wrap"
 										VerticalAlignment="Center" />
 									<Border Style="{StaticResource ConfigDefaultBadgeStyle}"
@@ -216,7 +216,7 @@
 								</StackPanel>
 							</toolkit:SettingsExpander.Header>
 							<toolkit:SettingsExpander.Description>
-								<TextBlock Text="{x:Bind local:ExecutionConfigPage.FormatProgramSubtitle(Path.Value, MediaType), Mode=OneWay}"
+								<TextBlock Text="{x:Bind local:ExecutionConfigPage.FormatProgramSubtitle(IsInternal.Value, Path.Value, MediaType), Mode=OneWay}"
 									Style="{StaticResource ConfigSectionDescriptionStyle}" />
 							</toolkit:SettingsExpander.Description>
 							<Button VerticalAlignment="Center"
