@@ -23,11 +23,15 @@ import json
 import math
 import os
 import pathlib
+import re
 import sqlite3
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from typing import Iterable
 
 import duckdb
@@ -42,6 +46,9 @@ import mdpg  # noqa: E402
 
 STAC_CATALOG_URL = "https://stac.overturemaps.org/catalog.json"
 S3_BUCKET_PREFIX = "s3://overturemaps-us-west-2/release"
+S3_HTTP_ENDPOINT = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com"
+_S3_XML_NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+_RELEASE_TAG_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.(\d+)$")
 SCHEMA_VERSION = 1
 DIVISION_COORD_SCALE = 100_000
 PAGE_SIZE = 8192
@@ -137,18 +144,143 @@ def log(message: str) -> None:
     print(f"[{now}] {message}", flush=True)
 
 
-def fetch_latest_release() -> str:
-    """Overture Maps の STAC カタログから最新リリース名を取得する。"""
+def _s3_list_objects_v2(
+    prefix: str,
+    delimiter: str = "",
+    max_keys: int = 1000,
+    continuation_token: str | None = None,
+) -> tuple[list[str], list[str], str | None]:
+    """Overture Maps の公開 S3 バケットに ListObjectsV2 リクエストを送り、プレフィックス・キー・次ページトークンを返す。"""
+    params: dict[str, str] = {
+        "list-type": "2",
+        "prefix": prefix,
+        "max-keys": str(max_keys),
+    }
+    if delimiter:
+        params["delimiter"] = delimiter
+    if continuation_token:
+        params["continuation-token"] = continuation_token
+
+    url = f"{S3_HTTP_ENDPOINT}/?{urllib.parse.urlencode(params)}"
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "MediaDeck-GeocodingBuilder/1.0"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        xml_data = resp.read()
+
+    root = ET.fromstring(xml_data)
+    prefixes = [
+        el.text
+        for el in root.findall(".//s3:CommonPrefixes/s3:Prefix", _S3_XML_NS)
+        if el.text
+    ]
+    keys = [
+        el.text
+        for el in root.findall(".//s3:Contents/s3:Key", _S3_XML_NS)
+        if el.text
+    ]
+    truncated_el = root.find("s3:IsTruncated", _S3_XML_NS)
+    next_token_el = root.find("s3:NextContinuationToken", _S3_XML_NS)
+    next_token = (
+        next_token_el.text
+        if truncated_el is not None and truncated_el.text == "true" and next_token_el is not None and next_token_el.text
+        else None
+    )
+    return prefixes, keys, next_token
+
+
+def _s3_has_divisions_release(release: str) -> bool:
+    """指定リリースに division_area と division の両オブジェクトが存在するか確認する。"""
+    for type_name in ("division_area", "division"):
+        prefix = f"release/{release}/theme=divisions/type={type_name}/"
+        _, keys, _ = _s3_list_objects_v2(prefix=prefix, max_keys=1)
+        if not keys:
+            return False
+    return True
+
+
+def _parse_release_sort_key(tag: str) -> tuple[str, int] | None:
+    """リリース名（YYYY-MM-DD.N）を数値比較可能なソートキーへ変換する。"""
+    match = _RELEASE_TAG_RE.match(tag)
+    if not match:
+        return None
+    return match.group(1), int(match.group(2))
+
+
+def _fetch_latest_release_from_s3() -> str:
+    """Overture Maps の S3 バケットから divisions 公開済みの最新リリース名を取得する。"""
+    candidates: list[tuple[tuple[str, int], str]] = []
+    seen: set[str] = set()
+    token: str | None = None
+
+    while True:
+        prefixes, _, token = _s3_list_objects_v2(
+            prefix="release/",
+            delimiter="/",
+            max_keys=1000,
+            continuation_token=token,
+        )
+        for prefix in prefixes:
+            if not prefix.startswith("release/"):
+                continue
+            tag = prefix[len("release/") :].rstrip("/")
+            if tag in seen:
+                continue
+            sort_key = _parse_release_sort_key(tag)
+            if sort_key is None:
+                continue
+            seen.add(tag)
+            candidates.append((sort_key, tag))
+        if token is None:
+            break
+
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    for _, tag in candidates:
+        if _s3_has_divisions_release(tag):
+            return tag
+
+    raise RuntimeError("S3 バケット内に有効な divisions リリースが見つかりませんでした。")
+
+
+def _fetch_latest_release_from_stac() -> str:
+    """Overture Maps の STAC カタログから最新リリース名を取得する（429 / 5xx 時は簡易リトライ付き）。"""
     req = urllib.request.Request(
         STAC_CATALOG_URL,
         headers={"User-Agent": "MediaDeck-GeocodingBuilder/1.0"},
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.load(resp)
+    retry_delays = (2, 5)
+    for attempt in range(len(retry_delays) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.load(resp)
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 500, 502, 503, 504) and attempt < len(retry_delays):
+                delay = retry_delays[attempt]
+                log(f"STAC カタログ取得が HTTP {exc.code} で失敗したため {delay} 秒後に再試行します...")
+                time.sleep(delay)
+                continue
+            raise
+
     latest = data.get("latest")
     if not latest or not isinstance(latest, str):
         raise RuntimeError(f"STAC カタログから latest リリース名を取得できませんでした: {data.keys()}")
     return latest
+
+
+def fetch_latest_release() -> str:
+    """最新リリース名を S3 バケットから直接取得し、失敗時のみ STAC カタログへフォールバックする。"""
+    try:
+        return _fetch_latest_release_from_s3()
+    except (urllib.error.URLError, ET.ParseError, RuntimeError, OSError) as s3_exc:
+        log(f"警告: S3 バケットからの最新リリース取得に失敗しました ({s3_exc})。STAC カタログへフォールバックします。")
+        try:
+            return _fetch_latest_release_from_stac()
+        except Exception as stac_exc:
+            raise RuntimeError(
+                f"最新リリース名の取得に失敗しました (S3: {s3_exc} / STAC: {stac_exc})"
+            ) from stac_exc
 
 
 def sql_quote(value: str) -> str:
@@ -1281,7 +1413,7 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="--build-all-presets 時に既存ファイルがあるパックの再ビルドをスキップして manifest.json に反映する",
     )
-    parser.add_argument("--release", default=None, help="Overture Maps リリース名（省略時は STAC カタログの latest）")
+    parser.add_argument("--release", default=None, help="Overture Maps リリース名（省略時は S3 バケットから最新リリースを自動取得）")
     parser.add_argument("--countries", default=None, help="抽出する ISO 3166-1 alpha-2 国コード（カンマ区切り、省略時は全世界）")
     parser.add_argument("--subtypes", default=None, help="抽出する subtype（カンマ区切り、省略時は全 subtype）")
     parser.add_argument(
