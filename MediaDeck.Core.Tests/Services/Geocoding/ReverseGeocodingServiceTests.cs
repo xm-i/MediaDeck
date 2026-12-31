@@ -159,6 +159,45 @@ public sealed class ReverseGeocodingServiceTests : IDisposable {
 		second.DisplayName.ShouldBe("NewUpdatedJapan");
 	}
 
+	/// <summary>
+	/// <see cref="ReverseGeocodingService.SuspendDatabaseAccess"/> 実行中は接続が解放されて再オープンが抑止され、
+	/// ネスト・二重 <see cref="IDisposable.Dispose"/> を経て解除すると新しい DB で検索できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SuspendDatabaseAccess_ClosesConnectionAndBlocksReopenUntilDisposed() {
+		this.CreateTestDatabase("1", includePointsTable: false, conn => {
+			InsertSubtypes(conn, (1, "country"));
+			InsertDivision(conn, 1, null, 1, "JP", "BeforeSuspend", "BeforeSuspend", 35.68, 139.76);
+			InsertPolygon(conn, 1, 1, 10_000, 139.0, 140.0, 35.0, 36.0);
+		});
+
+		var before = (await this._sut.ReverseGeocodeAsync(35.68, 139.76, "en")).ShouldNotBeNull();
+		before.DisplayName.ShouldBe("BeforeSuspend");
+
+		var outerSuspension = this._sut.SuspendDatabaseAccess();
+		var innerSuspension = this._sut.SuspendDatabaseAccess();
+
+		(await this._sut.ReverseGeocodeAsync(35.68, 139.76, "en")).ShouldBeNull();
+
+		TestFiles.Delete(this._pathProvider.GeocodingDatabaseFilePath);
+		this.CreateTestDatabase("1", includePointsTable: false, conn => {
+			InsertSubtypes(conn, (1, "country"));
+			InsertDivision(conn, 1, null, 1, "JP", "AfterSuspendUpdated", "AfterSuspendUpdated", 35.68, 139.76);
+			InsertPolygon(conn, 1, 1, 10_000, 139.0, 140.0, 35.0, 36.0);
+		});
+
+		// 内側を二重 Dispose しても外側の抑止が有効なまま
+		innerSuspension.Dispose();
+		innerSuspension.Dispose();
+		(await this._sut.ReverseGeocodeAsync(35.68, 139.76, "en")).ShouldBeNull();
+
+		outerSuspension.Dispose();
+		outerSuspension.Dispose();
+
+		var after = (await this._sut.ReverseGeocodeAsync(35.68, 139.76, "en")).ShouldNotBeNull();
+		after.DisplayName.ShouldBe("AfterSuspendUpdated");
+	}
+
 	private void CreateSampleJapanDatabase() {
 		this.CreateTestDatabase("1", includePointsTable: false, conn => {
 			InsertSubtypes(conn, (1, "country"), (3, "region"), (5, "county"), (7, "locality"));

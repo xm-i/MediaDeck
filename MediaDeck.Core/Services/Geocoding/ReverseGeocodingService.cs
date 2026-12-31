@@ -21,6 +21,7 @@ public sealed class ReverseGeocodingService : ServiceBase, IReverseGeocodingServ
 	private readonly ILogger<ReverseGeocodingService> _logger;
 	private readonly Lock _gate = new();
 	private OpenedDatabase? _opened;
+	private int _suspendDepth;
 
 	/// <summary>
 	/// <see cref="ReverseGeocodingService"/> クラスの新しいインスタンスを初期化します。
@@ -61,6 +62,29 @@ public sealed class ReverseGeocodingService : ServiceBase, IReverseGeocodingServ
 	}
 
 	/// <inheritdoc />
+	public IDisposable SuspendDatabaseAccess() {
+		OpenedDatabase? toDispose;
+		lock (this._gate) {
+			this._suspendDepth++;
+			toDispose = this._opened;
+			this._opened = null;
+		}
+		toDispose?.Dispose();
+		return new DatabaseAccessSuspension(this);
+	}
+
+	/// <summary>
+	/// アクセス抑止を 1 段階解除します。
+	/// </summary>
+	private void ResumeDatabaseAccess() {
+		lock (this._gate) {
+			if (this._suspendDepth > 0) {
+				this._suspendDepth--;
+			}
+		}
+	}
+
+	/// <inheritdoc />
 	protected override void Dispose(bool disposing) {
 		if (disposing) {
 			this.ReleaseDatabaseConnection();
@@ -78,6 +102,9 @@ public sealed class ReverseGeocodingService : ServiceBase, IReverseGeocodingServ
 		CancellationToken cancellationToken) {
 		lock (this._gate) {
 			cancellationToken.ThrowIfCancellationRequested();
+			if (this._suspendDepth > 0) {
+				return null;
+			}
 			var db = this.EnsureOpenedDatabase();
 			if (db is null) {
 				return null;
@@ -506,6 +533,19 @@ public sealed class ReverseGeocodingService : ServiceBase, IReverseGeocodingServ
 		/// <inheritdoc />
 		public void Dispose() {
 			this.Connection.Dispose();
+		}
+	}
+
+	/// <summary>
+	/// <see cref="SuspendDatabaseAccess"/> によるアクセス抑止のスコープを表します。
+	/// </summary>
+	private sealed class DatabaseAccessSuspension(ReverseGeocodingService owner) : IDisposable {
+		private ReverseGeocodingService? _owner = owner;
+
+		/// <inheritdoc />
+		public void Dispose() {
+			var target = Interlocked.Exchange(ref this._owner, null);
+			target?.ResumeDatabaseAccess();
 		}
 	}
 

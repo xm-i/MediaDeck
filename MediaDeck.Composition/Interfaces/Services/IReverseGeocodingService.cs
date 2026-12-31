@@ -46,4 +46,11 @@ public interface IReverseGeocodingService : IServiceBase {
 	/// 開いている地理データベースの接続を解放し、ファイルの差し替え・削除を行える状態にします。
 	/// </summary>
 	public void ReleaseDatabaseConnection();
+
+	/// <summary>
+	/// 地理データベースへのアクセスを一時的に抑止し、既存の接続を解放します。
+	/// 返された <see cref="IDisposable"/> を破棄するまで、並行する検索要求による再オープンは行われません。
+	/// </summary>
+	/// <returns>アクセス抑止を解除する <see cref="IDisposable"/>。</returns>
+	public IDisposable SuspendDatabaseAccess();
 }
