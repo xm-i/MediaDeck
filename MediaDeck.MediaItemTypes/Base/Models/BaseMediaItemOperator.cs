@@ -161,6 +161,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	protected readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	protected readonly IFileHashUpdaterService _updateFileHashBackgroundService;
 	protected readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly IReverseGeocodingService? _reverseGeocodingService;
 
 	/// <summary>
 	/// コンストラクタ
@@ -169,14 +170,17 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	/// <param name="updateFileHashBackgroundService">ハッシュ更新サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込みコーディネーター</param>
 	/// <param name="targetMediaType">対象メディア種別</param>
+	/// <param name="reverseGeocodingService">オフライン逆ジオコーディングサービス（省略時は逆ジオコーディングを行わない）</param>
 	protected BaseMediaItemOperator(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IFileHashUpdaterService updateFileHashBackgroundService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
-		MediaType targetMediaType) {
+		MediaType targetMediaType,
+		IReverseGeocodingService? reverseGeocodingService = null) {
 		this._dbFactory = dbFactory;
 		this._updateFileHashBackgroundService = updateFileHashBackgroundService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
+		this._reverseGeocodingService = reverseGeocodingService;
 		this.TargetMediaType = targetMediaType;
 	}
 
@@ -432,9 +436,13 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	/// </summary>
 	/// <param name="filePath">対象パス</param>
 	/// <param name="analysis">解析結果</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム。既に登録されていた場合は <c>null</c></returns>
-	protected async Task<MediaItem?> RegisterFromAnalysisAsync(string filePath, MediaItemAnalysisResult analysis) {
+	protected async Task<MediaItem?> RegisterFromAnalysisAsync(string filePath, MediaItemAnalysisResult analysis, CancellationToken cancellationToken = default) {
 		var (directoryPath, fileSize, creationTime, modifiedTime, lastAccessTime, isExists) = this.GetFileSystemBasicInfo(filePath);
+		var geocodeResult = analysis.Latitude is { } geoLat && analysis.Longitude is { } geoLon
+			? await PositionGeocodingHelper.ResolveIfNeededAsync(this._dbFactory, this._reverseGeocodingService, geoLat, geoLon, cancellationToken)
+			: null;
 		var mf = new MediaItem {
 			MediaType = this.TargetMediaType,
 			DirectoryPath = directoryPath,
@@ -474,9 +482,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			this.FilePathService,
 			beforeSave: async (db, ct) => {
 				if (analysis.Latitude is { } lat && analysis.Longitude is { } lon) {
-					if (await db.Positions.FindAsync([lat, lon], ct) is null) {
-						await db.Positions.AddAsync(new Position { Latitude = lat, Longitude = lon }, ct);
-					}
+					await PositionGeocodingHelper.UpsertPositionAsync(db, lat, lon, geocodeResult, ct);
 				}
 			},
 			afterSave: analysis.AfterSave,
@@ -573,6 +579,10 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			return existing;
 		}
 
+		var geocodeResult = analysis.Latitude is { } geoLat && analysis.Longitude is { } geoLon
+			? await PositionGeocodingHelper.ResolveIfNeededAsync(this._dbFactory, this._reverseGeocodingService, geoLat, geoLon, cancellationToken)
+			: null;
+
 		var isThumbnailApplied = false;
 		var isSaved = false;
 		MediaItem? updatedItem;
@@ -628,9 +638,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				}
 
 				if (analysis.Latitude is { } lat && analysis.Longitude is { } lon) {
-					if (await db.Positions.FindAsync([lat, lon], ct) is null) {
-						await db.Positions.AddAsync(new Position { Latitude = lat, Longitude = lon }, ct);
-					}
+					await PositionGeocodingHelper.UpsertPositionAsync(db, lat, lon, geocodeResult, ct);
 				}
 
 				await db.SaveChangesAsync(ct);

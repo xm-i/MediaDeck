@@ -229,6 +229,90 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 画像登録時に逆ジオコーディング結果が <c>Positions</c> および <c>PositionAddresses</c>（昇順）に保存され、
+	/// 同一座標 2 枚目の登録では逆ジオコーディングが再実行されないこと、および検索条件でヒットすることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_SavesGeocodingResult_AndSkipsSecondLookupForSameCoordinate() {
+		var geocodingService = new Mock<IReverseGeocodingService>();
+		geocodingService
+			.Setup(x => x.ReverseGeocodeAsync(It.IsAny<double>(), It.IsAny<double>(), null, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(new ReverseGeocodingResult(
+				"日本 東京 千代田区",
+				[
+					new ReverseGeocodingAddress("country", "日本"),
+					new ReverseGeocodingAddress("region", "東京"),
+					new ReverseGeocodingAddress("locality", "千代田区"),
+				],
+				IsFallback: false));
+
+		var sut = this.CreateOperator(this.CreateFilePathServiceMock().Object, CreatePassThroughCoordinator(), geocodingService.Object);
+		var img1Path = this.CreateJpegWithGps("geo1.jpg");
+		var img2Path = this.CreateJpegWithGps("geo2.jpg");
+
+		(await sut.RegisterMediaItemAsync(img1Path)).ShouldNotBeNull();
+		(await sut.RegisterMediaItemAsync(img2Path)).ShouldNotBeNull();
+
+		geocodingService.Verify(
+			x => x.ReverseGeocodeAsync(It.IsAny<double>(), It.IsAny<double>(), null, It.IsAny<CancellationToken>()),
+			Times.Once);
+
+		await using var db = new MediaDeckDbContext(this._dbOptions);
+		var position = await db.Positions.Include(p => p.Addresses).SingleAsync();
+		position.IsAcquired.ShouldBeTrue();
+		position.DisplayName.ShouldBe("日本 東京 千代田区");
+		position.Addresses.OrderBy(a => a.SequenceNumber).Select(a => (a.SequenceNumber, a.Type, a.Name)).ShouldBe([
+			(0, "country", "日本"),
+			(1, "region", "東京"),
+			(2, "locality", "千代田区"),
+		]);
+
+		var wordCondition = new MediaDeck.Core.Models.Files.SearchConditions.WordSearchCondition { Word = "千代田区" };
+		(await db.MediaItems.Where(wordCondition.WherePredicate!).CountAsync()).ShouldBe(2);
+
+		var root = new MediaDeck.Core.Models.Maps.Address([position]);
+		var localityNode = root.Children.Single().Children.Single().Children.Single();
+		var addressCondition = new MediaDeck.Core.Models.Files.SearchConditions.AddressSearchCondition { Address = localityNode };
+		(await db.MediaItems.Where(addressCondition.WherePredicate!).CountAsync()).ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 初回 <c>geocoding.db</c> 未配置（<see langword="null"/>）で未取得として保存された座標に対し、
+	/// 2 枚目の登録時に結果が補完されること、および該当なし（空結果）は取得済みとして保存されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterMediaItemAsync_BackfillsUnacquiredPosition_AndMarksNoHitAsAcquired() {
+		var geocodingService = new Mock<IReverseGeocodingService>();
+		geocodingService
+			.SetupSequence(x => x.ReverseGeocodeAsync(It.IsAny<double>(), It.IsAny<double>(), null, It.IsAny<CancellationToken>()))
+			.ReturnsAsync((ReverseGeocodingResult?)null)
+			.ReturnsAsync(new ReverseGeocodingResult(null, [], IsFallback: false));
+
+		var sut = this.CreateOperator(this.CreateFilePathServiceMock().Object, CreatePassThroughCoordinator(), geocodingService.Object);
+		var img1Path = this.CreateJpegWithGps("backfill1.jpg");
+		var img2Path = this.CreateJpegWithGps("backfill2.jpg");
+
+		(await sut.RegisterMediaItemAsync(img1Path)).ShouldNotBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var position = await db.Positions.SingleAsync();
+			position.IsAcquired.ShouldBeFalse();
+			position.DisplayName.ShouldBeNull();
+		}
+
+		(await sut.RegisterMediaItemAsync(img2Path)).ShouldNotBeNull();
+		await using (var db = new MediaDeckDbContext(this._dbOptions)) {
+			var position = await db.Positions.Include(p => p.Addresses).SingleAsync();
+			position.IsAcquired.ShouldBeTrue();
+			position.DisplayName.ShouldBeNull();
+			position.Addresses.ShouldBeEmpty();
+		}
+
+		geocodingService.Verify(
+			x => x.ReverseGeocodeAsync(It.IsAny<double>(), It.IsAny<double>(), null, It.IsAny<CancellationToken>()),
+			Times.Exactly(2));
+	}
+
+	/// <summary>
 	/// <c>CreateLargeThumbnail = true</c> の場合でも画像アイテムは大きいサムネイルを作成せず <c>LargeThumbnailSize</c> が <c>null</c> であることを検証します。
 	/// </summary>
 	[Fact]
@@ -635,7 +719,10 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 	/// <summary>
 	/// 指定したファイルパスサービスと書き込みコーディネーターでテスト対象を作成します。
 	/// </summary>
-	private ImageMediaItemOperator CreateOperator(IFilePathService filePathService, IDatabaseWriteCoordinator coordinator) {
+	private ImageMediaItemOperator CreateOperator(
+		IFilePathService filePathService,
+		IDatabaseWriteCoordinator coordinator,
+		IReverseGeocodingService? reverseGeocodingService = null) {
 		var dbFactory = new Mock<IDbContextFactory<MediaDeckDbContext>>();
 		dbFactory
 			.Setup(x => x.CreateDbContextAsync(It.IsAny<CancellationToken>()))
@@ -646,7 +733,16 @@ public sealed class ImageMediaItemOperatorTests : IDisposable {
 			dbFactory.Object,
 			new Mock<IFileHashUpdaterService>().Object,
 			coordinator,
-			new Mock<ILogger<ImageMediaItemOperator>>().Object);
+			new Mock<ILogger<ImageMediaItemOperator>>().Object,
+			reverseGeocodingService);
+	}
+
+	private static IDatabaseWriteCoordinator CreatePassThroughCoordinator() {
+		var coordinator = new Mock<IDatabaseWriteCoordinator>();
+		coordinator
+			.Setup(x => x.ExecuteAsync(It.IsAny<Func<CancellationToken, Task<MediaItem?>>>(), It.IsAny<CancellationToken>()))
+			.Returns((Func<CancellationToken, Task<MediaItem?>> op, CancellationToken ct) => op(ct));
+		return coordinator.Object;
 	}
 
 	private static byte[] CreateBlackPng(uint width, uint height) {

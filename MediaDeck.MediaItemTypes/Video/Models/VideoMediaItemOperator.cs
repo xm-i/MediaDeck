@@ -55,14 +55,16 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	/// <param name="dbFactory">DbContextファクトリ</param>
 	/// <param name="updateFileHashBackgroundService">ハッシュ更新サービス</param>
 	/// <param name="databaseWriteCoordinator">データベース書き込みコーディネーター</param>
+	/// <param name="reverseGeocodingService">オフライン逆ジオコーディングサービス（省略時は逆ジオコーディングを行わない）</param>
 	public VideoMediaItemOperator(
 		IFilePathService filePathService,
 		ILogger<VideoMediaItemOperator> logger,
 		ConfigModel config,
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IFileHashUpdaterService updateFileHashBackgroundService,
-		IDatabaseWriteCoordinator databaseWriteCoordinator)
-		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Video) {
+		IDatabaseWriteCoordinator databaseWriteCoordinator,
+		IReverseGeocodingService? reverseGeocodingService = null)
+		: base(dbFactory, updateFileHashBackgroundService, databaseWriteCoordinator, MediaType.Video, reverseGeocodingService) {
 		this._config = config;
 		this._filePathService = filePathService;
 		this._logger = logger;
@@ -109,7 +111,7 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 		}
 
 		var analysis = await this.AnalyzeMediaItemAsync(filePath, createThumbnail: true, cancellationToken);
-		return analysis is null ? null : await this.RegisterFromAnalysisAsync(filePath, analysis);
+		return analysis is null ? null : await this.RegisterFromAnalysisAsync(filePath, analysis, cancellationToken);
 	}
 
 	/// <inheritdoc />

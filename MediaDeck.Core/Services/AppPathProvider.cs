@@ -34,4 +34,11 @@ public class AppPathProvider : IAppPathProvider {
 			return FilePathConstants.DatabaseFilePath;
 		}
 	}
+
+	/// <inheritdoc />
+	public string GeocodingDatabaseFilePath {
+		get {
+			return FilePathConstants.GeocodingDatabaseFilePath;
+		}
+	}
 }

@@ -3,7 +3,6 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Objects;
-using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
 
@@ -23,6 +22,7 @@ public class MediaItemLocationEditor {
 	private readonly ILocationFactory _locationFactory;
 	private readonly AppNotificationDispatcher _notificationDispatcher;
 	private readonly IStringProvider _stringProvider;
+	private readonly IReverseGeocodingService? _reverseGeocodingService;
 
 	/// <summary>
 	/// <see cref="MediaItemLocationEditor"/> クラスの新しいインスタンスを初期化します。
@@ -32,17 +32,20 @@ public class MediaItemLocationEditor {
 	/// <param name="locationFactory">位置情報ファクトリー。</param>
 	/// <param name="notificationDispatcher">通知ディスパッチャー。</param>
 	/// <param name="stringProvider">文字列リソース。</param>
+	/// <param name="reverseGeocodingService">オフライン逆ジオコーディングサービス（省略時は逆ジオコーディングを行わない）。</param>
 	public MediaItemLocationEditor(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		ILocationFactory locationFactory,
 		AppNotificationDispatcher notificationDispatcher,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		IReverseGeocodingService? reverseGeocodingService = null) {
 		this._dbFactory = dbFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._locationFactory = locationFactory;
 		this._notificationDispatcher = notificationDispatcher;
 		this._stringProvider = stringProvider;
+		this._reverseGeocodingService = reverseGeocodingService;
 	}
 
 	/// <summary>
@@ -72,15 +75,16 @@ public class MediaItemLocationEditor {
 			return 0;
 		}
 		longitude = GeoBoundsSearchCondition.NormalizeLongitude(longitude);
+		var geocodeResult = await PositionGeocodingHelper
+			.ResolveIfNeededAsync(this._dbFactory, this._reverseGeocodingService, latitude, longitude, cancellationToken)
+			.ConfigureAwait(false);
 
 		var updated = await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			await using var transaction = await db.Database.BeginTransactionAsync(ct);
-			// MediaItem の緯度・経度は Position への外部キーのため、先に Position を用意する
-			if (await db.Positions.FindAsync([latitude, longitude], ct) is null) {
-				await db.Positions.AddAsync(new Position { Latitude = latitude, Longitude = longitude }, ct);
-				await db.SaveChangesAsync(ct);
-			}
+			// MediaItem の緯度・経度は Position への外部キーのため、先に Position（および住所）を用意する
+			await PositionGeocodingHelper.UpsertPositionAsync(db, latitude, longitude, geocodeResult, ct);
+			await db.SaveChangesAsync(ct);
 			var count = 0;
 			foreach (var chunk in ids.Chunk(DatabaseQueryLimits.IdChunkSize)) {
 				count += await db.MediaItems

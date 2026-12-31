@@ -39,4 +39,11 @@ public interface IAppPathProvider {
 	public string DatabaseFilePath {
 		get;
 	}
+
+	/// <summary>
+	/// オフライン逆ジオコーディング用データベースファイルのパス
+	/// </summary>
+	public string GeocodingDatabaseFilePath {
+		get;
+	}
 }
