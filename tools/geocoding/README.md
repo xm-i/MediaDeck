@@ -4,6 +4,7 @@
 MediaDeck のオフライン逆ジオコーディング用 SQLite DB (`geocoding.db`) を構築・検証するスクリプト一式です。
 
 SpatiaLite などのネイティブ拡張に依存せず、SQLite 標準の `rtree` 仮想テーブルと軽量ポリゴンバイナリ形式（`MDPG1`）だけで検索できます。
+アプリ側の検索処理は共通で、使用する `.db` ファイルを差し替えるだけで 4 つの公式パックを切り替えられます（座標スケールは DB 内の `meta.coord_scale` を参照）。
 
 ## ファイル構成
 
@@ -11,13 +12,29 @@ SpatiaLite などのネイティブ拡張に依存せず、SQLite 標準の `rtr
 | --- | --- |
 | `requirements.txt` | 必要な Python パッケージ（`duckdb`, `zstandard`） |
 | `mdpg.py` | WKB Polygon パーサおよび `MDPG1` エンコード／デコード／Ray-casting 包含判定のリファレンス実装（単体テスト内蔵） |
-| `build_geocoding_db.py` | Overture Maps `divisions` から `geocoding.db` を生成する CLI |
+| `build_geocoding_db.py` | Overture Maps `divisions` から `geocoding.db`（および `manifest.json`）を生成する CLI |
 | `query_geocoding_db.py` | 生成した `geocoding.db` の統計確認・単一座標検索・セルフテスト／レイテンシ計測 CLI |
+
+## 公式パック（4 プリセット）
+
+全世界のキャッシュ Parquet 1 セットから、以下の 4 パックを生成できます（数値はリリース `2026-12-16.0`・`zstd` レベル 19 での実測値）。
+
+| プリセット（`pack_id`） | 対象階層 | `coord_scale` / `tolerance_scale` | 展開サイズ (`.db`) | 圧縮サイズ (`.db.zst`) | 行政区画数 / ポリゴン数 | 既定ファイル名 |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| `world-lite`<br>（全世界・軽量） | `country` 〜 `locality`<br>（市区町村まで） | `10000` (≒11m) / `2.0` | 178.38 MB | 117.47 MB | 622,763 / 758,314 | `geocoding-world-lite.db` |
+| `world-standard`<br>（全世界・標準） | `country` 〜 `macrohood`<br>（市区町村・政令指定都市の区まで） | `10000` (≒11m) / `2.0` | 186.26 MB | 122.24 MB | 670,222 / 807,564 | `geocoding-world-standard.db` |
+| `world-detailed-compact`<br>（全世界・詳細・低精度） | 全階層（`microhood` まで） | `10000` (≒11m) / `2.0` | 256.69 MB | 163.72 MB | 1,085,945 / 1,237,515 | `geocoding-world-detailed-compact.db` |
+| `world-detailed-high`<br>（全世界・詳細・高精度） | 全階層（`microhood` まで） | `100000` (≒1.1m) / `1.0` | 405.12 MB | 276.21 MB | 1,085,945 / 1,248,087 | `geocoding-world-detailed-high.db` |
+
+※ 検索レイテンシ（Python・`--self-test` 実測）: `world-lite` は world 平均 8.45 ms / jp 平均 3.14 ms、`world-standard` は world 平均 8.84 ms / jp 平均 3.61 ms、`world-detailed-compact` は world 平均 9.00 ms / jp 平均 3.85 ms、`world-detailed-high` は world 平均 11.19 ms / jp 平均 4.62 ms。
+※ `world-lite` の対象 `subtype`: `country, dependency, macroregion, region, macrocounty, county, localadmin, locality`。
+※ `world-standard` の対象 `subtype`: 上記に加えて `borough, macrohood`。
+※ `world-detailed-compact` は量子化により極小ポリゴン 324 件（全体の 0.03%、主に `microhood`）が退化スキップされます。`world-lite` / `world-standard` は `macrohood` のデータ自体が軽量なため、サイズ差は圧縮後で約 4.8 MB です。
 
 ## ライセンス
 
 元データである Overture Maps の `divisions` テーマは **ODbL 1.0**（© OpenStreetMap contributors / Overture Maps Foundation）です。
-生成した `geocoding.db` をアプリに同梱・配布する場合は、クレジット表記と ODbL 1.0 の条件（派生データベースまたは生成スクリプトの公開）を満たしてください。
+生成した `geocoding.db` を配布する場合は、クレジット表記と ODbL 1.0 の条件（派生データベースまたは生成スクリプトの公開）を満たしてください。
 
 ## セットアップ
 
@@ -36,7 +53,45 @@ python -m venv .venv
 python tools\geocoding\mdpg.py -v
 ```
 
-### 日本だけテストビルド
+### 4 パック一括ビルド＋`manifest.json` 生成（推奨）
+
+`--cache-dir` を指定すると、S3 からの取得は全階層分 1 回だけで済み、4 パックすべてでキャッシュを共有します。
+
+```powershell
+.\.venv\Scripts\python tools\geocoding\build_geocoding_db.py `
+  --build-all-presets `
+  --output-dir .\dist `
+  --cache-dir .\cache `
+  --base-url "https://data.example.com/geocoding"
+```
+
+- `--compress` を省略すると、`--build-all-presets` では既定で `zstd`（レベル 19）で圧縮されます。
+- 途中から再開したい場合や、既存ファイルから `manifest.json` だけを作り直したい場合は `--skip-existing` を付けます。
+
+```powershell
+.\.venv\Scripts\python tools\geocoding\build_geocoding_db.py `
+  --build-all-presets `
+  --output-dir .\dist `
+  --cache-dir .\cache `
+  --base-url "https://data.example.com/geocoding" `
+  --skip-existing
+```
+
+- 一部のプリセットだけ作りたい場合は `--presets world-standard,world-detailed-compact` のように指定します。
+
+### 単体プリセットビルド
+
+```powershell
+.\.venv\Scripts\python tools\geocoding\build_geocoding_db.py `
+  --preset world-standard `
+  --output .\geocoding-world-standard.db `
+  --cache-dir .\cache `
+  --compress zstd
+```
+
+※ `--preset` と一緒に `--subtypes` / `--coord-scale` / `--tolerance-scale` / `--geometry-mode` / `--include-points` を指定すると上書きできます（その場合、未指定の `meta.pack_id` は `custom` になります）。
+
+### 日本だけテストビルド / カスタムビルド
 
 ```powershell
 .\.venv\Scripts\python tools\geocoding\build_geocoding_db.py `
@@ -46,41 +101,97 @@ python tools\geocoding\mdpg.py -v
   --compress zstd
 ```
 
-### 全世界・全階層ビルド
-
-```powershell
-.\.venv\Scripts\python tools\geocoding\build_geocoding_db.py `
-  --output geocoding.db `
-  --cache-dir .\cache `
-  --compress zstd
-```
+※ 既に `all`（全階層）キャッシュが `--cache-dir` にある場合は、`--subtypes` を絞っても S3 から再取得せずローカルで絞り込みます。
 
 ### 主なオプション（`build_geocoding_db.py`）
 
 | オプション | 説明 |
 | --- | --- |
-| `--output <path>` | 出力 SQLite ファイルパス（必須） |
+| `--output <path>` | 単体ビルド時の出力 SQLite ファイルパス（`--build-all-presets` と排他） |
+| `--preset <name>` | 単体ビルド時に適用するプリセット（`world-lite` / `world-standard` / `world-detailed-compact` / `world-detailed-high`） |
+| `--pack-id <id>` | `meta.pack_id` に記録する識別子（省略時はプリセット名、上書きあり・未指定時は `custom`） |
+| `--build-all-presets` | 公式プリセットを一括ビルドし、`manifest.json` を生成する |
+| `--presets <list>` | `--build-all-presets` 時に生成するプリセットのカンマ区切り（既定: 4 パックすべて） |
+| `--output-dir <dir>` | `--build-all-presets` 時の出力先ディレクトリ（必須） |
+| `--base-url <url>` | `manifest.json` の各パック `url` に使うベース URL（任意。未指定時は `url` キーを省略） |
+| `--skip-existing` | `--build-all-presets` 時に既存ファイルがあるパックの再ビルドをスキップして `manifest.json` を再生成する |
 | `--release <tag>` | Overture Maps リリース名（省略時は STAC カタログの `latest`） |
 | `--countries <JP,US,...>` | 抽出する国コードのカンマ区切り（省略時は全世界） |
 | `--subtypes <list>` | 対象の `subtype` のカンマ区切り（省略時は `microhood` まで含む全階層） |
 | `--geometry-mode <territorial\|land>` | 同一 `division_id` で複数ジオメトリがあるときの優先（既定: `territorial`） |
 | `--tolerance-scale <float>` | 階層別簡略化トレランス倍率（既定: `1.0`、`0` で簡略化なし） |
-| `--include-points` | ポリゴンを持たない `division`（代表点のみ）も `division_points` へ含める |
+| `--coord-scale <int>` | `MDPG1` ポリゴン座標の量子化スケール（既定: `100000` ≒ 1.1m、`10000` ≒ 11m） |
+| `--include-points` / `--no-include-points` | ポリゴンを持たない `division`（代表点のみ）を `division_points` へ含めるかどうか（既定: 含めない） |
 | `--cache-dir <dir>` | DuckDB で抽出した中間 Parquet の保存・再利用先 |
-| `--compress <none\|zstd\|gzip>` | 出力 DB の圧縮版（`.zst` / `.gz`）も生成する |
+| `--compress <none\|zstd\|gzip>` | 出力 DB の圧縮方式（既定: 単体ビルド時は `none`、`--build-all-presets` 時は `zstd`） |
+| `--zstd-level <int>` | `--compress zstd` 時の圧縮レベル（1〜22、既定: `19`） |
 
 ### 検証・セルフテスト（`query_geocoding_db.py`）
 
 ```powershell
-# 統計表示と日本向けセルフテスト
-.\.venv\Scripts\python tools\geocoding\query_geocoding_db.py geocoding-jp.db --stats --self-test jp
+# 統計表示と全世界 12 都市セルフテスト
+.\.venv\Scripts\python tools\geocoding\query_geocoding_db.py .\dist\geocoding-world-standard.db --stats --self-test world
 
 # 単一座標検索（対応 11 言語から任意に指定可）
-.\.venv\Scripts\python tools\geocoding\query_geocoding_db.py geocoding-jp.db `
+.\.venv\Scripts\python tools\geocoding\query_geocoding_db.py .\dist\geocoding-world-standard.db `
   --lat 35.6812 --lon 139.7671 --langs ja,en,zh-Hans,ko,de
 ```
 
-## SQLite スキーマ（`geocoding.db`）
+## `manifest.json` 仕様
+
+`--build-all-presets` 実行時に出力ディレクトリへ生成されます。アプリ側はこれを読むだけで、パック一覧・サイズ・更新有無・ダウンロード検証（SHA-256）を動的に扱えます。
+
+```json
+{
+  "schemaVersion": 2,
+  "geometryFormat": "MDPG1",
+  "overtureRelease": "2026-12-16.0",
+  "generatedAt": "2026-12-31T02:03:09+00:00",
+  "license": "ODbL-1.0 (Overture Maps Foundation / OpenStreetMap contributors)",
+  "packs": [
+    {
+      "id": "world-lite",
+      "countries": "ALL",
+      "subtypes": "country,dependency,macroregion,region,macrocounty,county,localadmin,locality",
+      "coordScale": 10000,
+      "toleranceScale": 2.0,
+      "geometryMode": "territorial",
+      "divisionsCount": 622763,
+      "polygonsCount": 758314,
+      "compression": "zstd",
+      "fileName": "geocoding-world-lite.db.zst",
+      "downloadBytes": 123177579,
+      "downloadSha256": "...",
+      "uncompressedBytes": 187039744,
+      "uncompressedSha256": "...",
+      "url": "https://data.example.com/geocoding/geocoding-world-lite.db.zst"
+    },
+    {
+      "id": "world-standard",
+      "countries": "ALL",
+      "subtypes": "country,dependency,macroregion,region,macrocounty,county,localadmin,locality,borough,macrohood",
+      "coordScale": 10000,
+      "toleranceScale": 2.0,
+      "geometryMode": "territorial",
+      "divisionsCount": 670222,
+      "polygonsCount": 807564,
+      "compression": "zstd",
+      "fileName": "geocoding-world-standard.db.zst",
+      "downloadBytes": 128176752,
+      "downloadSha256": "...",
+      "uncompressedBytes": 195305472,
+      "uncompressedSha256": "...",
+      "url": "https://data.example.com/geocoding/geocoding-world-standard.db.zst"
+    }
+  ]
+}
+```
+
+※ `--compress none` のときは `fileName` が `.db` 名になり、`downloadBytes` / `downloadSha256` は非圧縮値と同じになります。`--base-url` 未指定時は `url` キーを含めません。
+
+## SQLite スキーマ（`geocoding.db` / `schema_version = 2`）
+
+ページサイズは `8192` バイトです。検索で使わない列（`overture_id`, `has_polygon`）や不要インデックスを除き、`polygons.id` を「`subtype_rank DESC, area_deg2 ASC, division_id ASC`」順で採番しています（検索時は `ORDER BY p.id ASC` だけで最詳細・最小面積順になります）。
 
 ```sql
 CREATE TABLE meta (
@@ -88,20 +199,21 @@ CREATE TABLE meta (
     value TEXT NOT NULL
 ) WITHOUT ROWID;
 
+CREATE TABLE subtypes (
+    rank INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE
+) WITHOUT ROWID;
+
 CREATE TABLE divisions (
     id           INTEGER PRIMARY KEY,
-    overture_id  TEXT NOT NULL UNIQUE,
     parent_id    INTEGER,
-    subtype      TEXT NOT NULL,
     subtype_rank INTEGER NOT NULL,
     country_code TEXT,
     primary_name TEXT NOT NULL,
     en_name      TEXT,
-    lat          REAL,
-    lon          REAL,
-    has_polygon  INTEGER NOT NULL DEFAULT 0
+    lat_e5       INTEGER,
+    lon_e5       INTEGER
 );
-CREATE INDEX ix_divisions_parent ON divisions(parent_id);
 
 CREATE TABLE division_names (
     division_id  INTEGER NOT NULL,
@@ -113,18 +225,17 @@ CREATE TABLE division_names (
 CREATE TABLE polygons (
     id           INTEGER PRIMARY KEY,
     division_id  INTEGER NOT NULL,
-    subtype_rank INTEGER NOT NULL,
-    area_deg2    REAL NOT NULL,
     geom         BLOB NOT NULL
 );
-CREATE INDEX ix_polygons_division ON polygons(division_id);
 
 CREATE VIRTUAL TABLE polygons_rtree USING rtree(
     id, min_lon, max_lon, min_lat, max_lat
 );
 ```
 
-`--include-points` 指定時は `division_points` と `division_points_rtree` も追加されます。
+- `meta` には `pack_id`、`schema_version`、`geometry_format`、`coord_scale`、`division_coord_scale`、`page_size`、`overture_release`、`built_at`、`countries`、`subtypes`、`geometry_mode`、`tolerance_scale`、`include_points`、`license` を記録します。
+- `divisions.lat_e5` / `lon_e5` は常に `100_000` 倍（`round(lat * 100_000)`）で格納されます（`MDPG1` ポリゴンの `--coord-scale` とは独立です）。
+- `--include-points` 指定時は `division_points`（`lon_e5`, `lat_e5`）と `division_points_rtree` も追加されます。
 
 ### 対象 11 言語と名前解決
 
@@ -140,12 +251,12 @@ MediaDeck が対応する 11 言語（`en`, `ja`, `zh-Hans`, `zh-Hant`, `ko`, `d
 
 ## `MDPG1` バイナリフォーマット仕様
 
-座標スケール `COORD_SCALE = 100_000`（0.00001° ≒ 1.1m）。
+座標スケールは `meta.coord_scale` に記録されます（既定 `100_000` = 0.00001° ≒ 1.1m、`--coord-scale 10000` なら 0.0001° ≒ 11m）。
 
 1. `ring_count`: unsigned LEB128 (varint)。先頭が外輪、2 番目以降が穴。
 2. 各リング:
    - `point_count`: unsigned LEB128 (varint)。閉じ点（末尾 == 先頭）は含めない。
    - `point_count` 個の `(lon, lat)` 頂点:
-     - 整数化した座標 `qx = round(lon * 100_000)`, `qy = round(lat * 100_000)` について、`prev_lon = 0, prev_lat = 0` からの差分 `dlon = qx - prev_lon`, `dlat = qy - prev_lat` を計算
+     - 整数化した座標 `qx = round(lon * coord_scale)`, `qy = round(lat * coord_scale)` について、`prev_lon = 0, prev_lat = 0` からの差分 `dlon = qx - prev_lon`, `dlat = qy - prev_lat` を計算
      - 各差分を ZigZag エンコード（`v >= 0 ? v << 1 : ((-v << 1) - 1)`）し、unsigned LEB128 (varint) で書き出す
-3. 点包含判定は `qx = lon * 100_000`, `qy = lat * 100_000` に対し、外輪に含まれ、かつどの穴にも含まれないことを Ray-casting 法で判定する（`mdpg.py` の `point_in_ring` / `point_in_mdpg1` を参照）。
+3. 点包含判定は `qx = lon * coord_scale`, `qy = lat * coord_scale` に対し、外輪に含まれ、かつどの穴にも含まれないことを Ray-casting 法で判定する（`mdpg.py` の `point_in_ring` / `point_in_mdpg1` を参照）。
