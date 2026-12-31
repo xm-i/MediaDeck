@@ -1407,13 +1407,13 @@ Restart the app for the change to take effect.</value>
     <value>Начальная позиция воспроизведения в формате часы:минуты:секунды (например, 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms} и {time} можно использовать только в поле «Аргументы с позицией». Программы с заданными аргументами используются при открытии с начальной позиции (например, «Открыть с позиции миниатюры» в контекстном меню видео). Примеры: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms} и {time} можно использовать только в поле «Аргументы с позицией». Программы с заданными аргументами используются при открытии с начальной позиции (например, «Воспроизвести с позиции эскиза» в контекстном меню видео). Примеры: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <data name="Execution_Help_Page.Text" xml:space="preserve">
     <value>Номер начальной страницы, считая с 1 (например, 12)</value>
   </data>
   <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>* {page} можно использовать только в поле «Аргументы с позицией». При выборе «Открыть с помощью ... со страницы эскиза» в контекстном меню PDF или архива он заменяется номером страницы эскиза. Для архивов это позиция изображения при сортировке по имени. Пример: SumatraPDF: -page {page} {path}</value>
+    <value>* {page} можно использовать только в поле «Аргументы с позицией». При выборе программы в пункте «Показать со страницы эскиза» контекстного меню PDF или архива он заменяется номером страницы эскиза. Для архивов это позиция изображения при сортировке по имени. Пример: SumatraPDF: -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -2889,6 +2889,12 @@ Switch display language.</value>
   </data>
 
   <!-- Viewer Context Menu & Dialogs -->
+  <data name="Viewer_ContextOpen" xml:space="preserve">
+    <value>Открыть с помощью</value>
+  </data>
+  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
+    <value>Внешняя программа</value>
+  </data>
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>Открыть во внешней программе</value>
   </data>
@@ -2910,20 +2916,8 @@ Switch display language.</value>
   <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
     <value>Воспроизвести с позиции эскиза</value>
   </data>
-  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
-    <value>Открыть во внешней программе с позиции эскиза</value>
-  </data>
-  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
-    <value>Открыть с помощью {0} с позиции эскиза</value>
-  </data>
   <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
     <value>Показать со страницы эскиза</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
-    <value>Открыть во внешней программе со страницы эскиза</value>
-  </data>
-  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
-    <value>Открыть с помощью {0} со страницы эскиза</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Открыть папку</value>

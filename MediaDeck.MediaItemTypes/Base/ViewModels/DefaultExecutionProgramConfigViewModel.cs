@@ -104,7 +104,7 @@ public class DefaultExecutionProgramConfigViewModel : ViewModelBase, IExecutionP
 
 	private BindableReactiveProperty<string>? _positionArgs;
 	/// <summary>
-	/// 位置を指定して開くとき（動画の「サムネイルの位置から開く」、PDF・アーカイブの「サムネイルのページから開く」など）に使う起動引数。
+	/// 位置を指定して開くとき（動画の「サムネイルの位置から再生」、PDF・アーカイブの「サムネイルのページから表示」など）に使う起動引数。
 	/// </summary>
 	public BindableReactiveProperty<string> PositionArgs {
 		get {

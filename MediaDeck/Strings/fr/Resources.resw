@@ -1347,13 +1347,13 @@ Restart the app for the change to take effect.</value>
     <value>Position de début de lecture en heures:minutes:secondes (ex. : 00:01:23.500)</value>
   </data>
   <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms} et {time} ne peuvent être utilisés que dans « Arguments avec position ». Les programmes qui définissent ces arguments sont utilisés pour ouvrir à une position de début (par exemple « Ouvrir à la position de la miniature » dans le menu contextuel d'une vidéo). Exemples : mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
+    <value>* {seconds}, {ms} et {time} ne peuvent être utilisés que dans « Arguments avec position ». Les programmes qui définissent ces arguments sont utilisés pour ouvrir à une position de début (par exemple « Lire à partir de la position de la miniature » dans le menu contextuel d'une vidéo). Exemples : mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
   </data>
   <data name="Execution_Help_Page.Text" xml:space="preserve">
     <value>Numéro de la page de début, à partir de 1 (ex. : 12)</value>
   </data>
   <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>* {page} ne peut être utilisé que dans « Arguments avec position ». Il est remplacé par le numéro de page de la miniature lorsque vous choisissez « Ouvrir avec ... à partir de la page de la miniature » dans le menu contextuel d'un PDF ou d'une archive. Pour les archives, c'est la position de l'image triée par nom. Exemple : SumatraPDF: -page {page} {path}</value>
+    <value>* {page} ne peut être utilisé que dans « Arguments avec position ». Il est remplacé par le numéro de page de la miniature lorsque vous choisissez le programme sous « Afficher à partir de la page de la miniature » dans le menu contextuel d'un PDF ou d'une archive. Pour les archives, c'est la position de l'image triée par nom. Exemple : SumatraPDF: -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -2781,6 +2781,12 @@ Switch display language.</value>
   </data>
 
   <!-- Viewer Context Menu & Dialogs -->
+  <data name="Viewer_ContextOpen" xml:space="preserve">
+    <value>Ouvrir avec</value>
+  </data>
+  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
+    <value>Programme externe</value>
+  </data>
   <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
     <value>Ouvrir avec un programme externe</value>
   </data>
@@ -2802,20 +2808,8 @@ Switch display language.</value>
   <data name="Viewer_ContextPlayFromThumbnail" xml:space="preserve">
     <value>Lire à partir de la position de la miniature</value>
   </data>
-  <data name="Viewer_ContextOpenWithExternalFromThumbnail" xml:space="preserve">
-    <value>Ouvrir avec un programme externe à partir de la position de la miniature</value>
-  </data>
-  <data name="Viewer_ContextOpenWithFromThumbnailFormat" xml:space="preserve">
-    <value>Ouvrir avec {0} à partir de la position de la miniature</value>
-  </data>
   <data name="Viewer_ContextShowFromThumbnailPage" xml:space="preserve">
     <value>Afficher à partir de la page de la miniature</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternalFromThumbnailPage" xml:space="preserve">
-    <value>Ouvrir avec un programme externe à partir de la page de la miniature</value>
-  </data>
-  <data name="Viewer_ContextOpenWithFromThumbnailPageFormat" xml:space="preserve">
-    <value>Ouvrir avec {0} à partir de la page de la miniature</value>
   </data>
   <data name="Viewer_ContextOpenFolder" xml:space="preserve">
     <value>Ouvrir le dossier</value>

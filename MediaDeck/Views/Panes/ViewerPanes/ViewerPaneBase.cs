@@ -415,20 +415,9 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	/// <param name="menuFlyout">追加先のメニュー。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
 	private void AddOpenAndLinkSection(MenuFlyout menuFlyout, IMediaItemViewModel targetFile) {
-		var programs = this.ViewModel!.GetExternalPrograms(targetFile.MediaType);
-		foreach (var program in programs) {
-			var name = this.GetOpenWithText(program, targetFile);
-			var displayText = program.IsDefault.Value
-				? this._stringProvider.GetString("Viewer_ContextDefaultFormat", name)
-				: name;
-			var capturedProgram = program;
-			menuFlyout.Items.Add(CreateMenuItem(
-				displayText,
-				OpenWithIconGlyph,
-				async (_, _) => await this.ExecuteExternalProgramAsync(capturedProgram, targetFile)));
-		}
-
-		this.AddPlayFromThumbnailItems(menuFlyout, targetFile, programs);
+		var viewModel = this.ViewModel!;
+		this.AddOpenItem(menuFlyout, viewModel.GetOpenChoices(targetFile), targetFile);
+		this.AddOpenFromThumbnailPositionItem(menuFlyout, viewModel.GetThumbnailPositionChoices(targetFile), targetFile);
 
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextOpenFolder"),
@@ -454,8 +443,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		}
 
 		// 比較できる組み合わせ（画像を 2～4 枚選択）のときだけ出す
-		var targetFiles = this.ViewModel.ResolveContextMenuTargetFiles(targetFile);
-		if (this.ViewModel.CanCompareFiles(targetFiles)) {
+		var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile);
+		if (viewModel.CanCompareFiles(targetFiles)) {
 			menuFlyout.Items.Add(CreateMenuItem(
 				this._stringProvider.GetString("Viewer_ContextCompare"),
 				CompareIconGlyph,
@@ -464,74 +453,77 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
-	/// 実行プログラムで開くメニュー項目の表示文字列を取得します。
-	/// </summary>
-	/// <param name="program">実行プログラム設定。</param>
-	/// <param name="targetFile">対象のメディアアイテム。</param>
-	/// <returns>メニュー項目の表示文字列。</returns>
-	private string GetOpenWithText(IExecutionProgramObjectModel program, IMediaItemViewModel targetFile) {
-		if (targetFile.FileModel.OpensInMediaDeck(program)) {
-			return this._stringProvider.GetString("Viewer_ContextOpenInMediaDeck");
-		}
-		return string.IsNullOrWhiteSpace(program.Name.Value)
-			? this._stringProvider.GetString("Viewer_ContextOpenWithExternal")
-			: this._stringProvider.GetString("Viewer_ContextOpenWithFormat", program.Name.Value);
-	}
-
-	/// <summary>
-	/// サムネイルの位置を持つメディア種別（動画・PDF・アーカイブ）のとき、サムネイルの位置から開くメニュー項目を追加します。
-	/// 動画は「サムネイルの位置から再生」と「〈プログラム名〉でサムネイルの位置から開く」、
-	/// PDF とアーカイブは「サムネイルのページから表示」と「〈プログラム名〉でサムネイルのページから開く」を追加します。
-	/// 外部プログラムは、起動引数で開始位置を渡せるものだけを対象にします。
-	/// サムネイルの位置が記録されていない場合は、項目を無効にします。
+	/// 登録したプログラムで開くメニュー項目を追加します。開き方が 2 つ以上あるときは、「開く」のサブメニューにまとめます。
 	/// </summary>
 	/// <param name="menuFlyout">追加先のメニュー。</param>
+	/// <param name="choices">開き方の一覧。空の場合は何も追加しません。</param>
 	/// <param name="targetFile">対象のメディアアイテム。</param>
-	/// <param name="programs">対象のメディア種別の外部プログラム一覧。</param>
-	private void AddPlayFromThumbnailItems(MenuFlyout menuFlyout, IMediaItemViewModel targetFile, IReadOnlyList<IExecutionProgramObjectModel> programs) {
-		var mediaType = targetFile.MediaType;
-		if (!ViewerPaneViewModelBase.HasThumbnailPosition(mediaType)) {
+	private void AddOpenItem(MenuFlyout menuFlyout, IReadOnlyList<OpenMenuChoice> choices, IMediaItemViewModel targetFile) {
+		if (choices.Count == 0) {
 			return;
 		}
-		var isVideo = mediaType == MediaType.Video;
-		var hasThumbnailPosition = ViewerPaneViewModelBase.GetThumbnailPosition(targetFile) is not null;
-
-		var playItem = CreateMenuItem(
-			this._stringProvider.GetString(isVideo ? "Viewer_ContextPlayFromThumbnail" : "Viewer_ContextShowFromThumbnailPage"),
-			PlayFromThumbnailIconGlyph,
-			(_, _) => this.ViewModel?.OpenFromThumbnailPosition(targetFile));
-		playItem.IsEnabled = hasThumbnailPosition;
-		menuFlyout.Items.Add(playItem);
-
-		foreach (var program in programs) {
-			if (!targetFile.FileModel.CanPassStartPosition(program)) {
-				continue;
-			}
-			var text = this.GetOpenFromThumbnailPositionText(program, isVideo);
-			var capturedProgram = program;
-			var openItem = CreateMenuItem(
-				text,
-				OpenWithIconGlyph,
-				async (_, _) => await this.ExecuteExternalProgramFromThumbnailPositionAsync(capturedProgram, targetFile));
-			openItem.IsEnabled = hasThumbnailPosition;
-			menuFlyout.Items.Add(openItem);
-		}
+		var text = choices is [var single] ? this.GetOpenText(single, isInSubMenu: false) : this._stringProvider.GetString("Viewer_ContextOpen");
+		menuFlyout.Items.Add(this.CreateItemOrSubMenu(text, OpenWithIconGlyph, choices, choice => this.ExecuteExternalProgramAsync(choice.Program!, targetFile)));
 	}
 
 	/// <summary>
-	/// 外部プログラムでサムネイルの位置から開くメニュー項目の表示文字列を取得します。
+	/// サムネイルの位置を持つメディア種別（動画・PDF・アーカイブ）のとき、「サムネイルの位置から再生」（PDF とアーカイブは「サムネイルのページから表示」）を追加します。
+	/// 開き方が 2 つ以上あるときは、サブメニューにまとめます。サムネイルの位置が記録されていない場合は、項目を無効にします。
 	/// </summary>
-	/// <param name="program">実行プログラム設定。</param>
-	/// <param name="isVideo">動画（時刻で開く）かどうか。false の場合はページで開く文言にします。</param>
-	/// <returns>メニュー項目の表示文字列。</returns>
-	private string GetOpenFromThumbnailPositionText(IExecutionProgramObjectModel program, bool isVideo) {
-		var name = program.Name.Value;
-		if (string.IsNullOrWhiteSpace(name)) {
-			var key = isVideo ? "Viewer_ContextOpenWithExternalFromThumbnail" : "Viewer_ContextOpenWithExternalFromThumbnailPage";
-			return this._stringProvider.GetString(key);
+	/// <param name="menuFlyout">追加先のメニュー。</param>
+	/// <param name="choices">開き方の一覧。空の場合は何も追加しません。</param>
+	/// <param name="targetFile">対象のメディアアイテム。</param>
+	private void AddOpenFromThumbnailPositionItem(MenuFlyout menuFlyout, IReadOnlyList<OpenMenuChoice> choices, IMediaItemViewModel targetFile) {
+		if (choices.Count == 0) {
+			return;
 		}
-		var formatKey = isVideo ? "Viewer_ContextOpenWithFromThumbnailFormat" : "Viewer_ContextOpenWithFromThumbnailPageFormat";
-		return this._stringProvider.GetString(formatKey, name);
+		var textKey = targetFile.MediaType == MediaType.Video ? "Viewer_ContextPlayFromThumbnail" : "Viewer_ContextShowFromThumbnailPage";
+		var item = this.CreateItemOrSubMenu(this._stringProvider.GetString(textKey), PlayFromThumbnailIconGlyph, choices, choice => this.OpenFromThumbnailPositionAsync(choice, targetFile));
+		item.IsEnabled = ViewerPaneViewModelBase.GetThumbnailPosition(targetFile) is not null;
+		menuFlyout.Items.Add(item);
+	}
+
+	/// <summary>
+	/// 開き方が 1 つだけならそのまま選べる項目を、2 つ以上なら開き方を並べたサブメニューを生成します。
+	/// </summary>
+	/// <param name="text">項目またはサブメニューの表示文字列。</param>
+	/// <param name="iconGlyph">アイコングリフ。</param>
+	/// <param name="choices">開き方の一覧（1 つ以上）。</param>
+	/// <param name="open">選んだ開き方で開く処理。</param>
+	/// <returns>生成されたメニュー項目。</returns>
+	private MenuFlyoutItemBase CreateItemOrSubMenu(string text, string iconGlyph, IReadOnlyList<OpenMenuChoice> choices, Func<OpenMenuChoice, Task> open) {
+		if (choices is [var single]) {
+			return CreateMenuItem(text, iconGlyph, async (_, _) => await open(single));
+		}
+		var subMenu = new MenuFlyoutSubItem {
+			Text = text,
+			Icon = CreateFontIcon(iconGlyph),
+		};
+		foreach (var choice in choices) {
+			var item = new MenuFlyoutItem { Text = this.GetOpenText(choice, isInSubMenu: true) };
+			item.Click += async (_, _) => await open(choice);
+			subMenu.Items.Add(item);
+		}
+		return subMenu;
+	}
+
+	/// <summary>
+	/// 開き方の表示文字列を取得します。サブメニューの中では「VLC（既定）」のように名前だけにし、1 つだけでそのまま出すときは「VLC で開く（既定）」のようにします。
+	/// </summary>
+	/// <param name="choice">開き方。</param>
+	/// <param name="isInSubMenu">サブメニューの中に並べるかどうか。</param>
+	/// <returns>表示文字列。</returns>
+	private string GetOpenText(OpenMenuChoice choice, bool isInSubMenu) {
+		var name = choice.Program?.GetDisplayName();
+		string text;
+		if (choice.IsInMediaDeck) {
+			text = this._stringProvider.GetString(isInSubMenu ? "AppName" : "Viewer_ContextOpenInMediaDeck");
+		} else if (string.IsNullOrWhiteSpace(name)) {
+			text = this._stringProvider.GetString(isInSubMenu ? "Viewer_ContextExternalProgram" : "Viewer_ContextOpenWithExternal");
+		} else {
+			text = isInSubMenu ? name : this._stringProvider.GetString("Viewer_ContextOpenWithFormat", name);
+		}
+		return choice.IsDefault ? this._stringProvider.GetString("Viewer_ContextDefaultFormat", text) : text;
 	}
 
 	/// <summary>
@@ -749,6 +741,20 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			var targetFiles = viewModel.ResolveExecutionTargetFiles(program, targetFile);
 			return viewModel.ExecuteFilesAsync(program, targetFiles);
 		});
+	}
+
+	/// <summary>
+	/// 選んだ開き方で、サムネイルの位置から開きます。MediaDeck の中では右クリックしたファイルだけを、外部プログラムでは対象ファイル群を開きます。
+	/// </summary>
+	/// <param name="choice">開き方。</param>
+	/// <param name="targetFile">右クリック対象のメディアアイテム。</param>
+	/// <returns>非同期タスク。</returns>
+	private async Task OpenFromThumbnailPositionAsync(OpenMenuChoice choice, IMediaItemViewModel targetFile) {
+		if (choice is { IsInMediaDeck: false, Program: { } program }) {
+			await this.ExecuteExternalProgramFromThumbnailPositionAsync(program, targetFile);
+		} else {
+			this.ViewModel?.OpenFromThumbnailPosition(targetFile);
+		}
 	}
 
 	/// <summary>

@@ -419,6 +419,15 @@ $selectMergeTarget = {
   $null = Get-Element $texts['TagMergeDialog_SourceHeader.Text'] -Root $window
 }
 
+# ファイルの右クリックメニューを開き、文言のキーで選んだサブメニューを開く。既定のプログラムが出るまで待つ
+$openSubMenu = { param([string]$File, [string]$Key, [string]$DefaultProgram)
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}{ESC}')
+  $null = Wait-For '前のメニューが閉じること' { -not (Find-Element $texts['Viewer_ContextOpenFolder'] -Type $types::MenuItem) }
+  Invoke-Click (Get-Element $File -Root $main -Type $types::ListItem) -Right
+  Invoke-Element (Get-Element $texts[$Key] -Type $types::MenuItem)
+  $null = Get-Element ($texts['Viewer_ContextDefaultFormat'] -f $DefaultProgram) -Type $types::MenuItem
+}
+
 # カスタムプロパティ管理で、プロパティを選ぶ
 $selectProperty = { param([string]$Name) Invoke-Element (Get-Owner (Get-Element $Name -Root $window -Type $types::Text) $types::ListItem) }
 
@@ -1022,6 +1031,23 @@ foreach ($theme in $Themes) {
     Save-ToolTip 'main-tooltip-detail' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
   }
 
+  Stop-App
+
+  # 外部プログラムを登録したときの右クリックメニュー。ほかの画面の設定に影響しないように、登録のある設定で起動し直して撮る
+  $start = {
+    Invoke-Prepare programs $Work $theme
+    Start-App
+  }
+  Step 'main-context-menu-programs' {
+    Select-Tab 'グリッド'
+    & $openSubMenu 'テスト映像.mp4' 'Viewer_ContextOpen' 'mpv'
+    Save-Picture 'main-context-menu-open' $main
+    & $openSubMenu 'テスト映像.mp4' 'Viewer_ContextPlayFromThumbnail' 'mpv'
+    Save-Picture 'main-context-menu-thumbnail-time' $main
+    # 1 件だけ登録した種類の「開く」は、サブメニューにならない
+    & $openSubMenu '説明書.pdf' 'Viewer_ContextShowFromThumbnailPage' 'SumatraPDF'
+    Save-Picture 'main-context-menu-thumbnail-page' $main
+  }
   Stop-App
 }
 

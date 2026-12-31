@@ -34,7 +34,7 @@ public class DefaultExecutionProgramObjectModel : IExecutionProgramObjectModel {
 	public ReactiveProperty<string> Args { get; } = new();
 
 	/// <summary>
-	/// 位置を指定して開くとき（動画の「サムネイルの位置から開く」、PDF・アーカイブの「サムネイルのページから開く」など）に使う起動引数。
+	/// 位置を指定して開くとき（動画の「サムネイルの位置から再生」、PDF・アーカイブの「サムネイルのページから表示」など）に使う起動引数。
 	/// 空の場合、このプログラムは位置を指定して開く対象にしない。
 	/// </summary>
 	public ReactiveProperty<string> PositionArgs { get; } = new(string.Empty);
@@ -99,8 +99,8 @@ public class DefaultExecutionProgramObjectModel : IExecutionProgramObjectModel {
 	/// <summary>
 	/// 利用者に見せるプログラムの名前を返します。名前が空の場合はプログラムのファイル名を使います。
 	/// </summary>
-	/// <returns>プログラムの名前。</returns>
-	private string GetDisplayName() {
+	/// <returns>プログラムの名前。名前もパスも空の場合は空文字列。</returns>
+	public string GetDisplayName() {
 		if (!string.IsNullOrWhiteSpace(this.Name.Value)) {
 			return this.Name.Value;
 		}

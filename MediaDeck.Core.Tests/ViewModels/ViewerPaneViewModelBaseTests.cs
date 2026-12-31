@@ -12,6 +12,7 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.Pdf.Models;
 using MediaDeck.ViewModels.ImageComparison;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -455,6 +456,121 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 		pdfWithoutPage.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromPage(1)), Times.Once);
 		archiveWithEntry.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromEntry("c.jpg")), Times.Once);
 		archiveWithoutEntry.Verify(x => x.ExecuteFileAsync(program, StartPosition.FromPage(1)), Times.Once);
+	}
+
+	/// <summary>
+	/// 「開く」には、同じメディア種別のプログラムだけを、既定のもの、ほかは登録した順に並べ、保存する登録の順は変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void GetOpenChoices_PutsDefaultFirstWithoutReorderingConfig() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var first = CreateProgram(MediaType.Video, "a");
+		var second = CreateProgram(MediaType.Video, "b");
+		var defaultProgram = CreateProgram(MediaType.Video, "c", isDefault: true, executionType: ExecutionType.Internal);
+		var registered = new[] { first, CreateProgram(MediaType.Image, "image", isDefault: true), second, defaultProgram };
+		var programs = env.GetService<ExecutionConfigModel>().ExecutionPrograms;
+		programs.AddRange(registered);
+
+		var choices = vm.GetOpenChoices(CreateOpenTarget(MediaType.Video));
+
+		choices.ShouldBe([new(defaultProgram, true, true), new(first, false, false), new(second, false, false)]);
+		programs.ShouldBe(registered);
+	}
+
+	/// <summary>
+	/// 既定にしたプログラムがないときは、ダブルクリックで開く先頭のプログラムを既定として扱い、登録がないときは何も返さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void GetOpenChoices_WithoutDefaultFlag_UsesProgramOpenedByDoubleClick() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var file = CreateOpenTarget(MediaType.Video);
+		vm.GetOpenChoices(file).ShouldBeEmpty();
+		var config = env.GetService<ExecutionConfigModel>();
+		config.ExecutionPrograms.AddRange([CreateProgram(MediaType.Video, "a"), CreateProgram(MediaType.Video, "b")]);
+
+		var choices = vm.GetOpenChoices(file);
+
+		choices.Select(x => x.IsDefault).ShouldBe([true, false]);
+		choices[0].Program.ShouldBeSameAs(config.GetDefaultProgram(MediaType.Video));
+	}
+
+	/// <summary>
+	/// サムネイルの位置から開く方法には、MediaDeck と開始位置を渡せるプログラムだけを、「開く」と同じ順に並べることを検証します。
+	/// 既定のプログラムに開始位置を渡せないときは、どれにも既定の印を付けません。
+	/// </summary>
+	/// <param name="defaultName">既定にするプログラムの名前。</param>
+	/// <param name="expected">期待する並び。MediaDeck 以外はプログラムの名前で、既定のものには * を付ける。</param>
+	[Theory]
+	[InlineData("mpv", "mpv*,VLC,MediaDeck")]
+	[InlineData("no-position", "VLC,MediaDeck,mpv")]
+	[InlineData("internal", "MediaDeck*,VLC,mpv")]
+	public void GetThumbnailPositionChoices_FollowsOpenChoices(string defaultName, string expected) {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		env.GetService<ExecutionConfigModel>().ExecutionPrograms.AddRange([
+			CreateProgram(MediaType.Pdf, "VLC", defaultName == "VLC", positionArgs: "{path}"),
+			CreateProgram(MediaType.Pdf, "no-position", defaultName == "no-position"),
+			CreateProgram(MediaType.Pdf, "internal", defaultName == "internal", ExecutionType.Internal, "{path}"),
+			CreateProgram(MediaType.Pdf, "mpv", defaultName == "mpv", positionArgs: "{path}"),
+		]);
+
+		var choices = vm.GetThumbnailPositionChoices(CreateOpenTarget(MediaType.Pdf));
+
+		string.Join(',', choices.Select(x => $"{(x.IsInMediaDeck ? "MediaDeck" : x.Program!.Name.Value)}{(x.IsDefault ? "*" : string.Empty)}")).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 「MediaDeck 内で開く」の登録がなくても MediaDeck を最後に加え、サムネイルの位置を持たないメディア種別では何も返さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void GetThumbnailPositionChoices_AlwaysOffersMediaDeck() {
+		using var env = new TestEnvironment();
+		using var vm = env.CreateViewModel();
+		var file = CreateOpenTarget(MediaType.Video);
+		vm.GetThumbnailPositionChoices(file).ShouldBe([new(null, true, true)]);
+		var program = CreateProgram(MediaType.Video, "VLC", isDefault: true, positionArgs: "{path}");
+		env.GetService<ExecutionConfigModel>().ExecutionPrograms.Add(program);
+
+		vm.GetThumbnailPositionChoices(file).ShouldBe([new(program, false, true), new(null, true, false)]);
+		vm.GetThumbnailPositionChoices(CreateOpenTarget(MediaType.Image)).ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 実行プログラムの設定を作ります。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <param name="name">名前。</param>
+	/// <param name="isDefault">既定にするかどうか。</param>
+	/// <param name="executionType">実行方法。</param>
+	/// <param name="positionArgs">位置を指定して開くときの引数。</param>
+	/// <returns>実行プログラムの設定。</returns>
+	private static DefaultExecutionProgramObjectModel CreateProgram(MediaType mediaType, string name, bool isDefault = false, ExecutionType executionType = ExecutionType.External, string positionArgs = "") {
+		var program = new DefaultExecutionProgramObjectModel { MediaType = mediaType };
+		program.Name.Value = name;
+		program.IsDefault.Value = isDefault;
+		program.ExecutionType.Value = executionType;
+		program.Path.Value = "tool.exe";
+		program.PositionArgs.Value = positionArgs;
+		return program;
+	}
+
+	/// <summary>
+	/// 右クリックするファイルを作ります。プログラムの判定は、設定の内容に従います。
+	/// </summary>
+	/// <param name="mediaType">メディア種別。</param>
+	/// <returns>メディアアイテム。</returns>
+	private static IMediaItemViewModel CreateOpenTarget(MediaType mediaType) {
+		var model = new Mock<IMediaItemModel>();
+		model.Setup(x => x.OpensInMediaDeck(It.IsAny<IExecutionProgramObjectModel>()))
+			.Returns<IExecutionProgramObjectModel>(x => x is DefaultExecutionProgramObjectModel { IsInternal: true });
+		model.Setup(x => x.CanPassStartPosition(It.IsAny<IExecutionProgramObjectModel>()))
+			.Returns<IExecutionProgramObjectModel>(x => x is DefaultExecutionProgramObjectModel { HasPositionArgs: true });
+		var mock = new Mock<IMediaItemViewModel>();
+		mock.SetupGet(x => x.MediaType).Returns(mediaType);
+		mock.SetupGet(x => x.FileModel).Returns(model.Object);
+		return mock.Object;
 	}
 
 	private static IMediaItemViewModel CreatePagedMediaItem(MediaType mediaType, int? thumbnailPage, string? thumbnailEntry) {
