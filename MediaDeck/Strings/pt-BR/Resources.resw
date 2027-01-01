@@ -476,7 +476,7 @@
     <value>Excluir miniaturas não usadas</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>Libere espaço em disco excluindo as miniaturas que não são mais usadas, como as de arquivos removidos da biblioteca. Arquivos como imagens e vídeos e as miniaturas em uso não são excluídos. As miniaturas criadas desde que o MediaDeck foi iniciado serão incluídas a partir da próxima inicialização. Se você excluí-las depois de restaurar um backup e voltar ao banco de dados anterior, será preciso regenerar algumas miniaturas.</value>
+    <value>Libere espaço em disco excluindo as miniaturas, e as cópias salvas das imagens definidas como miniatura, que não são mais usadas, como as de arquivos removidos da biblioteca. Arquivos como imagens e vídeos e as miniaturas em uso não são excluídos. As miniaturas criadas desde que o MediaDeck foi iniciado serão incluídas a partir da próxima inicialização. Se você excluí-las depois de restaurar um backup e voltar ao banco de dados anterior, será preciso regenerar algumas miniaturas ou defini-las novamente a partir de uma imagem.</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>Procurar</value>
@@ -2644,7 +2644,7 @@ Switch display language.</value>
     <value>Recriar da mesma forma que as miniaturas atuais</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Recria cada miniatura a partir da mesma posição do vídeo, página do PDF, imagem do arquivo compactado ou item do grupo de pastas da miniatura atual. Miniaturas definidas a partir de outro arquivo de imagem são ignoradas. No entanto, miniaturas criadas na v1.2.0 ou anteriores, mesmo que escolhidas manualmente ou definidas a partir de outro arquivo de imagem, são geradas automaticamente usando o mesmo método padrão de quando o arquivo foi adicionado pela primeira vez à biblioteca.</value>
+    <value>Recria cada miniatura a partir da mesma posição do vídeo, página do PDF, imagem do arquivo compactado ou item do grupo de pastas da miniatura atual. Miniaturas definidas a partir de outro arquivo de imagem são recriadas a partir da cópia salva dessa imagem ou ignoradas se nenhuma cópia tiver sido salva. No entanto, miniaturas criadas na v1.2.0 ou anteriores, mesmo que escolhidas manualmente ou definidas a partir de outro arquivo de imagem, são geradas automaticamente usando o mesmo método padrão de quando o arquivo foi adicionado pela primeira vez à biblioteca.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Não é possível alterar as configurações durante a execução</value>

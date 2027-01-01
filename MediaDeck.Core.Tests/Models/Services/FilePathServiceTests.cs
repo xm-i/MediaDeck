@@ -13,6 +13,7 @@ namespace MediaDeck.Core.Tests.Models.Services;
 
 public class FilePathServiceTests {
 	private readonly FilePathService _sut;
+	private readonly StubAppPathProvider _pathProvider = new();
 	private readonly ConfigModel _config;
 
 	public FilePathServiceTests() {
@@ -39,7 +40,30 @@ public class FilePathServiceTests {
 		var provider = services.BuildServiceProvider();
 
 		this._config = provider.GetRequiredService<ConfigModel>();
-		this._sut = new FilePathService(this._config, NullLogger<FilePathService>.Instance);
+		this._sut = new FilePathService(this._config, this._pathProvider, NullLogger<FilePathService>.Instance);
+	}
+
+	/// <summary>
+	/// 元の画像が、データの保存先の専用フォルダに元の拡張子で置かれ、削除できることを検証します。
+	/// </summary>
+	[Fact]
+	public void ThumbnailSourceFile_UsesDedicatedFolderAndCanBeDeleted() {
+		try {
+			var relativePath = this._sut.GetThumbnailSourceRelativeFilePath("表紙.PNG");
+			relativePath.ShouldMatch(@"\A[0-9a-f]{2}\\[0-9a-f]{30}\.png\z");
+			var path = this._sut.GetThumbnailSourceAbsoluteFilePath(relativePath);
+			path.ShouldBe(Path.Combine(this._pathProvider.BaseDirectory, "thumbnail-sources", relativePath));
+			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+			File.WriteAllBytes(path, [1]);
+
+			this._sut.DeleteThumbnailSourceFile(relativePath);
+
+			File.Exists(path).ShouldBeFalse();
+			Should.NotThrow(() => this._sut.DeleteThumbnailSourceFile(relativePath));
+			Should.NotThrow(() => this._sut.DeleteThumbnailSourceFile(null));
+		} finally {
+			this._pathProvider.Cleanup();
+		}
 	}
 
 	/// <summary>

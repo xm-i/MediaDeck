@@ -476,7 +476,7 @@
     <value>Nicht verwendete Miniaturansichten löschen</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>Geben Sie Speicherplatz frei, indem Sie Miniaturansichten löschen, die nicht mehr verwendet werden, zum Beispiel die von Dateien, die Sie aus der Bibliothek entfernt haben. Dateien wie Bilder und Videos sowie verwendete Miniaturansichten werden nicht gelöscht. Miniaturansichten, die seit dem Start von MediaDeck erstellt wurden, werden ab dem nächsten Start berücksichtigt. Wenn Sie nach dem Wiederherstellen einer Sicherung löschen und später zur vorherigen Datenbank zurückkehren, müssen einige Miniaturansichten neu erstellt werden.</value>
+    <value>Geben Sie Speicherplatz frei, indem Sie Miniaturansichten und gespeicherte Kopien der dafür festgelegten Bilder löschen, die nicht mehr verwendet werden, zum Beispiel die von Dateien, die Sie aus der Bibliothek entfernt haben. Dateien wie Bilder und Videos sowie verwendete Miniaturansichten werden nicht gelöscht. Miniaturansichten, die seit dem Start von MediaDeck erstellt wurden, werden ab dem nächsten Start berücksichtigt. Wenn Sie nach dem Wiederherstellen einer Sicherung löschen und später zur vorherigen Datenbank zurückkehren, müssen einige Miniaturansichten neu erstellt oder erneut aus einem Bild festgelegt werden.</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>Suchen</value>
@@ -2644,7 +2644,7 @@ Switch display language.</value>
     <value>Auf die gleiche Weise wie die aktuellen Miniaturansichten neu erstellen</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Erstellt jede Miniaturansicht aus derselben Videoposition, derselben PDF-Seite, demselben Archivbild oder demselben Element der Ordnergruppe wie die aktuelle Miniaturansicht neu. Miniaturansichten aus einer anderen Bilddatei werden übersprungen. Miniaturansichten, die in v1.2.0 oder früher erstellt wurden, werden jedoch selbst dann, wenn sie manuell gewählt oder aus einer anderen Bilddatei festgelegt wurden, automatisch mit derselben Standardmethode neu erstellt wie beim ersten Hinzufügen der Datei zur Bibliothek.</value>
+    <value>Erstellt jede Miniaturansicht aus derselben Videoposition, derselben PDF-Seite, demselben Archivbild oder demselben Element der Ordnergruppe wie die aktuelle Miniaturansicht neu. Miniaturansichten aus einer anderen Bilddatei werden aus der gespeicherten Kopie dieses Bildes neu erstellt oder übersprungen, wenn keine Kopie gespeichert wurde. Miniaturansichten, die in v1.2.0 oder früher erstellt wurden, werden jedoch selbst dann, wenn sie manuell gewählt oder aus einer anderen Bilddatei festgelegt wurden, automatisch mit derselben Standardmethode neu erstellt wie beim ersten Hinzufügen der Datei zur Bibliothek.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Einstellungen können während der Ausführung nicht geändert werden</value>

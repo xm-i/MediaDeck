@@ -61,6 +61,14 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// サムネイルに指定した元の画像の相対パス（画像を指定していない場合と、元の画像を残していない場合は null）
+	/// </summary>
+	public string? ThumbnailSourceFileName {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 緯度
 	/// </summary>
 	public double? Latitude {

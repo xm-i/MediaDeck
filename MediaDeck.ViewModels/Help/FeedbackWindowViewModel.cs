@@ -89,9 +89,9 @@ public class FeedbackWindowViewModel : ViewModelBase {
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.PickScreenshotCommand.SubscribeAwait(async (_, ct) => {
-			var bytes = await this._filePickerService.PickImageAsync();
-			if ((this.DisposeState == DisposeState.NotDisposed) && (bytes is { Length: > 0 })) {
-				this.ScreenshotBytes.Value = bytes;
+			var image = await this._filePickerService.PickImageAsync();
+			if ((this.DisposeState == DisposeState.NotDisposed) && (image is { Content.Length: > 0 })) {
+				this.ScreenshotBytes.Value = image.Content;
 			}
 		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 

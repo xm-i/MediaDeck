@@ -464,7 +464,7 @@
     <value>删除未使用的缩略图</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>删除不再使用的缩略图（例如已从媒体库中移除的文件的缩略图），以释放磁盘空间。图片、视频等文件以及正在使用的缩略图不会被删除。MediaDeck 启动后创建的缩略图，将从下次启动起纳入查找范围。如果在还原备份后执行删除，之后再恢复到还原前的数据库时，部分缩略图需要重新生成。</value>
+    <value>删除不再使用的缩略图（例如已从媒体库中移除的文件的缩略图），以及为缩略图指定的图片的副本，以释放磁盘空间。图片、视频等文件以及正在使用的缩略图不会被删除。MediaDeck 启动后创建的缩略图，将从下次启动起纳入查找范围。如果在还原备份后执行删除，之后再恢复到还原前的数据库时，部分缩略图需要重新生成或重新指定图片。</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>查找</value>
@@ -2596,7 +2596,7 @@ Switch display language.</value>
     <value>以与当前缩略图相同的方式重新生成</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>视频将使用与当前缩略图相同的播放位置、PDF 使用相同的页面、压缩文件使用相同的图片、文件夹组使用相同的项目重新生成。从其他图片文件指定的缩略图将跳过。不过，在 v1.2.0 及更早版本中创建的缩略图，即使是手动选择的或从其他图片文件指定的，也会按照文件首次添加到媒体库时的默认方式自动生成。</value>
+    <value>视频将使用与当前缩略图相同的播放位置、PDF 使用相同的页面、压缩文件使用相同的图片、文件夹组使用相同的项目重新生成。从其他图片文件指定的缩略图将使用已保存的原图重新生成，没有保存原图时则跳过。不过，在 v1.2.0 及更早版本中创建的缩略图，即使是手动选择的或从其他图片文件指定的，也会按照文件首次添加到媒体库时的默认方式自动生成。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>运行期间无法更改设置</value>

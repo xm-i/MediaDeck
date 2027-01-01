@@ -37,7 +37,7 @@ public class FolderGroupThumbnailRegenerator(FolderGroupThumbnailPickerModel mod
 	/// <summary>
 	/// 今のサムネイルと同じアイテムから作り直します。
 	/// 記録したアイテムがない場合は、既定の方法で作ったサムネイルなら登録時と同じく先頭のアイテムから作り、
-	/// 別の画像ファイルを指定したサムネイルは元の画像を持っていないため作り直しません。
+	/// 別の画像ファイルを指定したサムネイルで、元の画像が残っていないものは作り直しません。
 	/// </summary>
 	/// <param name="target">対象のフォルダグループ。</param>
 	/// <param name="size">作るサムネイルのサイズ。</param>

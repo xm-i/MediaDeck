@@ -464,7 +464,7 @@
     <value>사용하지 않는 썸네일 삭제</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>라이브러리에서 제거한 파일의 썸네일처럼 사용되지 않고 남아 있는 썸네일을 삭제하여 디스크 공간을 확보합니다. 이미지나 동영상 등의 파일과 사용 중인 썸네일은 삭제되지 않습니다. MediaDeck을 시작한 후에 만들어진 썸네일은 다음에 시작할 때부터 대상이 됩니다. 백업을 복원한 후에 삭제하면 복원 전의 데이터베이스로 되돌렸을 때 일부 썸네일을 다시 생성해야 합니다.</value>
+    <value>라이브러리에서 제거한 파일의 썸네일처럼 사용되지 않고 남아 있는 썸네일과 썸네일로 지정한 이미지의 사본을 삭제하여 디스크 공간을 확보합니다. 이미지나 동영상 등의 파일과 사용 중인 썸네일은 삭제되지 않습니다. MediaDeck을 시작한 후에 만들어진 썸네일은 다음에 시작할 때부터 대상이 됩니다. 백업을 복원한 후에 삭제하면 복원 전의 데이터베이스로 되돌렸을 때 일부 썸네일을 다시 생성하거나 이미지를 다시 지정해야 합니다.</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>찾기</value>
@@ -2596,7 +2596,7 @@ Switch display language.</value>
     <value>현재 썸네일과 같은 방법으로 다시 만들기</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>동영상은 현재 썸네일과 같은 재생 위치, PDF는 같은 페이지, 압축 파일은 같은 이미지, 폴더 그룹은 같은 항목으로 다시 만듭니다. 다른 이미지 파일로 지정한 썸네일은 건너뜁니다. 단, v1.2.0 이전에 만든 썸네일은 수동으로 선택했거나 다른 이미지 파일로 지정한 것이더라도 파일을 라이브러리에 처음 등록했을 때와 같은 기본 방법으로 자동 생성됩니다.</value>
+    <value>동영상은 현재 썸네일과 같은 재생 위치, PDF는 같은 페이지, 압축 파일은 같은 이미지, 폴더 그룹은 같은 항목으로 다시 만듭니다. 다른 이미지 파일로 지정한 썸네일은 저장해 둔 원본 이미지로 다시 만들고, 저장된 원본 이미지가 없으면 건너뜁니다. 단, v1.2.0 이전에 만든 썸네일은 수동으로 선택했거나 다른 이미지 파일로 지정한 것이더라도 파일을 라이브러리에 처음 등록했을 때와 같은 기본 방법으로 자동 생성됩니다.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>실행 중에는 설정을 변경할 수 없습니다</value>

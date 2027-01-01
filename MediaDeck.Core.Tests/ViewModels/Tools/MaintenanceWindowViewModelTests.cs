@@ -38,7 +38,7 @@ public sealed class MaintenanceWindowViewModelTests : IDisposable {
 			NullLogger<DatabaseBackupService>.Instance);
 		this._restoreService = new DatabaseRestoreService(this._pathProvider, Mock.Of<IDatabaseMigrationService>(), NullLogger<DatabaseRestoreService>.Instance);
 		var pathConfig = new PathConfigModel();
-		this._unusedThumbnailService = new UnusedThumbnailService(new FileTestDbFactory(this._pathProvider.DatabaseFilePath), pathConfig, NullLogger<UnusedThumbnailService>.Instance);
+		this._unusedThumbnailService = new UnusedThumbnailService(new FileTestDbFactory(this._pathProvider.DatabaseFilePath), pathConfig, this._pathProvider, NullLogger<UnusedThumbnailService>.Instance);
 		this._geocodingDbService.SetupGet(x => x.CurrentStage).Returns(new ReactiveProperty<GeocodingDatabaseTransferStage>(GeocodingDatabaseTransferStage.Idle).AddTo(this._disposables).ToReadOnlyReactiveProperty().AddTo(this._disposables));
 		this._geocodingDbService.SetupGet(x => x.Progress).Returns(new ReactiveProperty<GeocodingDatabaseProgress>(GeocodingDatabaseProgress.Idle).AddTo(this._disposables).ToReadOnlyReactiveProperty().AddTo(this._disposables));
 		this._geocodingDbService.SetupGet(x => x.FailureReason).Returns(new ReactiveProperty<GeocodingDatabaseFailureReason>(GeocodingDatabaseFailureReason.None).AddTo(this._disposables).ToReadOnlyReactiveProperty().AddTo(this._disposables));

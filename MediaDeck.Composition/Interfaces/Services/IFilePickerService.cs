@@ -1,3 +1,5 @@
+using MediaDeck.Composition.Objects;
+
 namespace MediaDeck.Composition.Interfaces.Services;
 
 /// <summary>
@@ -6,11 +8,11 @@ namespace MediaDeck.Composition.Interfaces.Services;
 /// </summary>
 public interface IFilePickerService {
 	/// <summary>
-	/// 画像ファイルを選択するダイアログを表示し、選択されたファイルのバイト列を返す。
+	/// 画像ファイルを選択するダイアログを表示し、選択されたファイルの名前と中身を返す。
 	/// </summary>
-	/// <returns>選択された画像のバイト列。ユーザーがキャンセルした場合は <c>null</c>。</returns>
+	/// <returns>選択された画像。ユーザーがキャンセルした場合は <c>null</c>。</returns>
 	/// <exception cref="Exception">選択したファイルを読み込めなかった場合。</exception>
-	public Task<byte[]?> PickImageAsync();
+	public Task<PickedImage?> PickImageAsync();
 
 	/// <summary>
 	/// フォルダを選択するダイアログを表示し、選択されたフォルダのパスを返す。

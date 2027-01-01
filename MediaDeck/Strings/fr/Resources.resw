@@ -476,7 +476,7 @@
     <value>Supprimer les miniatures inutilisées</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>Libérez de l’espace disque en supprimant les miniatures qui ne sont plus utilisées, comme celles des fichiers retirés de la bibliothèque. Les fichiers tels que les images et les vidéos, ainsi que les miniatures utilisées, ne sont pas supprimés. Les miniatures créées depuis le démarrage de MediaDeck seront prises en compte à partir du prochain démarrage. Si vous les supprimez après avoir restauré une sauvegarde, puis revenez à la base de données précédente, certaines miniatures devront être régénérées.</value>
+    <value>Libérez de l’espace disque en supprimant les miniatures, et les copies enregistrées des images définies comme miniatures, qui ne sont plus utilisées, comme celles des fichiers retirés de la bibliothèque. Les fichiers tels que les images et les vidéos, ainsi que les miniatures utilisées, ne sont pas supprimés. Les miniatures créées depuis le démarrage de MediaDeck seront prises en compte à partir du prochain démarrage. Si vous les supprimez après avoir restauré une sauvegarde, puis revenez à la base de données précédente, certaines miniatures devront être régénérées ou définies de nouveau à partir d’une image.</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>Rechercher</value>
@@ -2644,7 +2644,7 @@ Switch display language.</value>
     <value>Recréer de la même manière que les miniatures actuelles</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Recrée chaque miniature à partir de la même position vidéo, de la même page PDF, de la même image d’archive ou du même élément du groupe de dossiers que la miniature actuelle. Les miniatures définies à partir d’un autre fichier image sont ignorées. Toutefois, les miniatures créées dans la v1.2.0 ou une version antérieure, même choisies manuellement ou définies à partir d’un autre fichier image, sont générées automatiquement selon la même méthode par défaut que lors du premier ajout du fichier à la bibliothèque.</value>
+    <value>Recrée chaque miniature à partir de la même position vidéo, de la même page PDF, de la même image d’archive ou du même élément du groupe de dossiers que la miniature actuelle. Les miniatures définies à partir d’un autre fichier image sont recréées à partir de la copie enregistrée de cette image, ou ignorées si aucune copie n’a été enregistrée. Toutefois, les miniatures créées dans la v1.2.0 ou une version antérieure, même choisies manuellement ou définies à partir d’un autre fichier image, sont générées automatiquement selon la même méthode par défaut que lors du premier ajout du fichier à la bibliothèque.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>Les paramètres ne peuvent pas être modifiés pendant l’exécution</value>

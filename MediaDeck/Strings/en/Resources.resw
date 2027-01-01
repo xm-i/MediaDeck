@@ -477,7 +477,7 @@
     <value>Delete unused thumbnails</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>Free up disk space by deleting thumbnails that are no longer used, such as those of files you removed from the library. Files such as images and videos, and thumbnails still in use, are not deleted. Thumbnails created since MediaDeck started are included the next time you start it. If you delete unused thumbnails after restoring a backup and then go back to the previous database, some thumbnails will need to be regenerated.</value>
+    <value>Free up disk space by deleting thumbnails, and saved copies of images set as thumbnails, that are no longer used, such as those of files you removed from the library. Files such as images and videos, and thumbnails still in use, are not deleted. Thumbnails created since MediaDeck started are included the next time you start it. If you delete unused thumbnails after restoring a backup and then go back to the previous database, some thumbnails will need to be regenerated or set from an image again.</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>Find</value>
@@ -2639,7 +2639,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Recreate the same way as the current thumbnails</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>Recreates each thumbnail from the same video position, PDF page, archive image, or folder group item as the current thumbnail. Thumbnails set from another image file are skipped. However, thumbnails created in v1.2.0 or earlier—even if manually chosen or set from another image file—are automatically generated using the same default method as when the file is first added to the library.</value>
+    <value>Recreates each thumbnail from the same video position, PDF page, archive image, or folder group item as the current thumbnail. Thumbnails set from another image file are recreated from the saved copy of that image, or skipped if no copy was saved. However, thumbnails created in v1.2.0 or earlier—even if manually chosen or set from another image file—are automatically generated using the same default method as when the file is first added to the library.</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsHeader.Text" xml:space="preserve">
     <value>Settings by media type</value>

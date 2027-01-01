@@ -19,6 +19,7 @@ public sealed class UnusedThumbnailMaintenanceViewModelTests : IDisposable {
 	private readonly string _root = Directory.CreateTempSubdirectory("UnusedThumbnailMaintenanceViewModelTests_").FullName;
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PathConfigModel _pathConfig = new();
+	private readonly StubAppPathProvider _pathProvider = new();
 	private readonly Mock<IAppNotificationService> _notification = new();
 	private readonly GatedDbFactory _gatedDbFactory;
 	private readonly UnusedThumbnailService _service;
@@ -30,7 +31,7 @@ public sealed class UnusedThumbnailMaintenanceViewModelTests : IDisposable {
 	public UnusedThumbnailMaintenanceViewModelTests() {
 		this._pathConfig.ThumbnailFolderPath.Value = this._root;
 		this._gatedDbFactory = new GatedDbFactory(this._dbFactory);
-		this._service = new UnusedThumbnailService(this._gatedDbFactory, this._pathConfig, NullLogger<UnusedThumbnailService>.Instance, DateTime.UtcNow.AddHours(1));
+		this._service = new UnusedThumbnailService(this._gatedDbFactory, this._pathConfig, this._pathProvider, NullLogger<UnusedThumbnailService>.Instance, DateTime.UtcNow.AddHours(1));
 		this._viewModel = new UnusedThumbnailMaintenanceViewModel(
 			this._service,
 			this._pathConfig,
@@ -45,6 +46,7 @@ public sealed class UnusedThumbnailMaintenanceViewModelTests : IDisposable {
 		this._service.Dispose();
 		this._dbFactory.Dispose();
 		TestFiles.DeleteDirectory(this._root);
+		this._pathProvider.Cleanup();
 	}
 
 	/// <summary>
