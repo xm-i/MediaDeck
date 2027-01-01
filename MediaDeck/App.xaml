@@ -11,12 +11,20 @@
 				<!-- Other merged dictionaries here -->
 			</ResourceDictionary.MergedDictionaries>
 			<!-- アクセント色 (SystemAccentColor 系) の上書き先。中身は設定に応じて AccentColorHelper が実行時に書き込む。
-			     Light / HighContrast の空辞書は、未定義だと Default にフォールバックしてしまうのを防ぐためのもの。
+			     Light / HighContrast の辞書は、未定義だと Default にフォールバックしてしまうのを防ぐためのもの。
 			     XamlControlsResources のブラシ (AccentFillColorDefaultBrush 等) から参照されるよう App.xaml 直下に置く。 -->
 			<ResourceDictionary.ThemeDictionaries>
-				<ResourceDictionary x:Key="Default" />
-				<ResourceDictionary x:Key="Light" />
-				<ResourceDictionary x:Key="HighContrast" />
+				<!-- AccentIndicatorBrush は、選択中の枠や境目の線など、背景の上にじかに出すアクセントカラーの印に使う。
+				     標準の AccentFillColorDefaultBrush は、ハイコントラストでは背景と同じ色になり、印が見えなくなる。 -->
+				<ResourceDictionary x:Key="Default" >
+					<SolidColorBrush x:Key="AccentIndicatorBrush" Color="{ThemeResource SystemAccentColorLight2}" />
+				</ResourceDictionary>
+				<ResourceDictionary x:Key="Light" >
+					<SolidColorBrush x:Key="AccentIndicatorBrush" Color="{ThemeResource SystemAccentColorDark1}" />
+				</ResourceDictionary>
+				<ResourceDictionary x:Key="HighContrast" >
+					<SolidColorBrush x:Key="AccentIndicatorBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+				</ResourceDictionary>
 			</ResourceDictionary.ThemeDictionaries>
 		</ResourceDictionary>
 	</Application.Resources>

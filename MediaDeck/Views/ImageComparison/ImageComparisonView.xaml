@@ -12,7 +12,7 @@
 	PointerPressed="View_PointerPressed"
 	KeyDown="View_KeyDown" >
 	<!-- 画像の色が背景に影響されないよう、一覧と同じ無彩色の単色にする -->
-	<Grid Background="{ThemeResource ContentSurfaceBrush}" >
+	<Grid Background="{ThemeResource ViewerCanvasBrush}" >
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />

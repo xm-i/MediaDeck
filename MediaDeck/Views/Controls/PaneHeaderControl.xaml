@@ -16,8 +16,7 @@
 		</Grid.ColumnDefinitions>
 		<TextBlock x:Name="TitleTextBlock"
 			Grid.Column="0"
-			Style="{ThemeResource CaptionTextBlockStyle}"
-			FontWeight="SemiBold"
+			Style="{ThemeResource BodyStrongTextBlockStyle}"
 			VerticalAlignment="Center" />
 		<ContentPresenter
 			Grid.Column="2"

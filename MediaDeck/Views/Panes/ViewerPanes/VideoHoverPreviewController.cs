@@ -27,6 +27,7 @@ internal sealed class VideoHoverPreviewController {
 
 	private readonly ListViewBase _listControl;
 	private readonly Grid _overlay;
+	private readonly Grid _frame;
 	private readonly FrameworkElement _positionBar;
 	private readonly ScaleTransform _positionScale;
 	private readonly string _thumbnailAreaName;
@@ -56,7 +57,8 @@ internal sealed class VideoHoverPreviewController {
 	/// </summary>
 	/// <param name="listControl">対象のリスト。</param>
 	/// <param name="overlay">リストに重ねて置く、プレビューの表示先。</param>
-	/// <param name="positionBar"><paramref name="overlay"/> の中に置く、再生位置のバー。</param>
+	/// <param name="frame"><paramref name="overlay"/> の中に置く、サムネイルの形に切り取るための枠。プレイヤーを入れる。</param>
+	/// <param name="positionBar"><paramref name="frame"/> の中に置く、再生位置のバー。</param>
 	/// <param name="positionScale">バーの塗りつぶしの長さを決める変形。</param>
 	/// <param name="thumbnailAreaName">アイテムテンプレート内の、サムネイルを表示する要素の名前。</param>
 	/// <param name="isEnabled">プレビューが有効かどうかを取得するデリゲート。</param>
@@ -65,6 +67,7 @@ internal sealed class VideoHoverPreviewController {
 	public VideoHoverPreviewController(
 		ListViewBase listControl,
 		Grid overlay,
+		Grid frame,
 		FrameworkElement positionBar,
 		ScaleTransform positionScale,
 		string thumbnailAreaName,
@@ -73,6 +76,7 @@ internal sealed class VideoHoverPreviewController {
 		Func<bool> isEnlargementDisabled) {
 		this._listControl = listControl;
 		this._overlay = overlay;
+		this._frame = frame;
 		this._positionBar = positionBar;
 		this._positionScale = positionScale;
 		this._thumbnailAreaName = thumbnailAreaName;
@@ -324,7 +328,7 @@ internal sealed class VideoHoverPreviewController {
 			VerticalAlignment = VerticalAlignment.Top
 		};
 		player.PropertyChanged += this.Player_PropertyChanged;
-		this._overlay.Children.Add(player);
+		this._frame.Children.Add(player);
 		this._player = player;
 		return player;
 	}
@@ -339,7 +343,7 @@ internal sealed class VideoHoverPreviewController {
 		}
 		this._player = null;
 		player.PropertyChanged -= this.Player_PropertyChanged;
-		this._overlay.Children.Remove(player);
+		this._frame.Children.Remove(player);
 		player.Dispose();
 	}
 
@@ -376,7 +380,10 @@ internal sealed class VideoHoverPreviewController {
 			? ThumbnailDisplaySelector.GetOriginalScale(this._listControl.XamlRoot?.RasterizationScale ?? 1.0)
 			: double.PositiveInfinity;
 		var (x, y, width, height) = VideoHoverPreviewPolicy.GetDisplayBounds(this._bounds.Width, this._bounds.Height, videoWidth, videoHeight, fitMode, maxScale);
-		player.Margin = new Thickness(this._bounds.X + x, this._bounds.Y + y, 0, 0);
+		this._frame.Margin = new Thickness(this._bounds.X, this._bounds.Y, 0, 0);
+		this._frame.Width = this._bounds.Width;
+		this._frame.Height = this._bounds.Height;
+		player.Margin = new Thickness(x, y, 0, 0);
 		player.Width = width;
 		player.Height = height;
 
@@ -386,7 +393,7 @@ internal sealed class VideoHoverPreviewController {
 			this._bounds.Y + Math.Max(y, 0),
 			Math.Min(width, this._bounds.Width),
 			Math.Min(height, this._bounds.Height));
-		this._positionBar.Margin = new Thickness(this._videoBounds.X, this._videoBounds.Bottom - this._positionBar.Height, 0, 0);
+		this._positionBar.Margin = new Thickness(Math.Max(x, 0), this._videoBounds.Bottom - this._bounds.Y - this._positionBar.Height, 0, 0);
 		this._positionBar.Width = this._videoBounds.Width;
 		this._positionScale.ScaleX = 0;
 

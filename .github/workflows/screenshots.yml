@@ -13,9 +13,9 @@ on:
         type: string
         default: ''
       themes:
-        description: 撮るテーマ
+        description: 撮るテーマ（contrast は Windows のハイコントラスト。画面を指定して撮る）
         type: choice
-        options: ['light,dark', light, dark]
+        options: ['light,dark', light, dark, contrast]
         default: light,dark
       webp:
         description: WebP の拡張機能を入れる（オフにすると、WebP を表示できない PC での画面を撮る）

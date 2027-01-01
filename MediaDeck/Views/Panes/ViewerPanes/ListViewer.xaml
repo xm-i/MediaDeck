@@ -87,15 +87,16 @@
 							<Setter Property="Padding" Value="0" />
 							<Setter Property="Margin" Value="0" />
 							<Setter Property="MinHeight" Value="36" />
-							<Setter Property="Background" Value="{ThemeResource GroupHeaderBackgroundBrush}" />
+							<Setter Property="Background" Value="{ThemeResource ViewerGroupHeaderBackgroundBrush}" />
+							<Setter Property="Template" Value="{StaticResource ListGroupHeaderTemplate}" />
 						</Style>
 					</GroupStyle.HeaderContainerStyle>
 					<GroupStyle.HeaderTemplate>
 						<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
 							<Border HorizontalAlignment="Stretch"
 								Padding="12,8,12,8"
-								Background="{ThemeResource GroupHeaderBackgroundBrush}"
-								BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+								Background="{ThemeResource ViewerGroupHeaderBackgroundBrush}"
+								BorderBrush="{ThemeResource GroupHeaderLineBrush}"
 								BorderThickness="0,0,0,1" >
 								<Grid HorizontalAlignment="Left" ColumnSpacing="8" >
 									<Grid.ColumnDefinitions>
@@ -104,10 +105,7 @@
 									</Grid.ColumnDefinitions>
 									<TextBlock Grid.Column="0"
 										Text="{x:Bind Title, Mode=OneWay}"
-										Style="{StaticResource BodyStrongTextBlockStyle}"
-										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-										TextTrimming="CharacterEllipsis"
-										MaxLines="1"
+										Style="{StaticResource ViewerGroupHeaderTextStyle}"
 										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
 									<TextBlock Grid.Column="1"
 										Text="{x:Bind ItemCount.Value, Mode=OneWay, Converter={StaticResource ParenthesizedCountConverter}}"
@@ -174,7 +172,7 @@
 		<!-- グループ一覧パネルを閉じているときは、右上のグループ見出しの行にジャンプボタンを浮かせる -->
 		<local:GroupJumpFloatingButton x:Name="GroupJumpFloatingButton"
 			Grid.Row="1"
-			Margin="0,2,24,0"
+			Margin="0,4,24,0"
 			HorizontalAlignment="Right"
 			VerticalAlignment="Top"
 			x:Load="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay}"
@@ -185,8 +183,8 @@
 		</Grid>
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="GroupJumpSplitter"
 			Grid.Column="1"
-			Width="4"
-			Padding="2,4"
+			Style="{StaticResource PaneSplitterStyle}"
+			Width="8"
 			ResizeDirection="Columns"
 			ResizeBehavior="PreviousAndNext"
 			Visibility="Collapsed" />

@@ -34,7 +34,7 @@
 								RadiusY="1.5"
 								HorizontalAlignment="Left"
 								VerticalAlignment="Center"
-								Fill="{ThemeResource AccentFillColorDefaultBrush}"
+								Fill="{ThemeResource AccentIndicatorBrush}"
 								Opacity="0" />
 							<VisualStateManager.VisualStateGroups>
 								<VisualStateGroup x:Name="CommonStates" >

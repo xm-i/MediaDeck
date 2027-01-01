@@ -9,7 +9,7 @@
 	mc:Ignorable="d" >
 	<Grid x:Name="PreviewArea"
 		KeyboardAcceleratorPlacementMode="Hidden"
-		Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+		Background="{ThemeResource ViewerCanvasBrush}"
 		PointerWheelChanged="PreviewArea_PointerWheelChanged"
 		DoubleTapped="PreviewArea_DoubleTapped" >
 		<!-- 表示中はどのペインにフォーカスがあっても F11 で全画面、F5 でスライドショーを開始できるようにする -->
@@ -63,7 +63,7 @@
 		</Grid>
 		<Border x:Name="ReadErrorPreviewOverlay"
 			Visibility="Collapsed"
-			Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+			Background="{ThemeResource ViewerCanvasBrush}"
 			Padding="24" >
 			<StackPanel HorizontalAlignment="Center"
 				VerticalAlignment="Center"

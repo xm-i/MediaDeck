@@ -27,8 +27,8 @@ public sealed class WrapViewerItemWidthTests {
 	/// <param name="itemSize">サムネイルサイズ（DIP）。</param>
 	/// <param name="expectedColumns">期待される列数。</param>
 	[Theory]
-	[InlineData(984, 110, 8)]
-	[InlineData(1034, 110, 8)]
+	[InlineData(984, 102, 8)]
+	[InlineData(1034, 102, 8)]
 	[InlineData(150, 200, 1)]
 	[InlineData(0, 150, 0)]
 	[InlineData(-10, 150, 0)]
@@ -48,11 +48,11 @@ public sealed class WrapViewerItemWidthTests {
 	/// <param name="scale">ディスプレイの拡大率。</param>
 	/// <param name="expectedColumns">期待される列数。</param>
 	[Theory]
-	[InlineData(980, 110, 1.5, 8)]
-	[InlineData(984, 110, 1.5, 8)]
-	[InlineData(986, 110, 1.5, 8)]
-	[InlineData(990, 110, 1.5, 8)]
-	[InlineData(996, 110, 1.5, 8)]
+	[InlineData(980, 102, 1.5, 8)]
+	[InlineData(984, 102, 1.5, 8)]
+	[InlineData(986, 102, 1.5, 8)]
+	[InlineData(990, 102, 1.5, 8)]
+	[InlineData(996, 102, 1.5, 8)]
 	public void CalculateItemWidth_At150PercentScale_FitsExpectedColumns(
 		double availableWidth,
 		int itemSize,
@@ -78,7 +78,7 @@ public sealed class WrapViewerItemWidthTests {
 	/// </summary>
 	[Fact]
 	public void CalculateItemWidth_At150PercentSecondScreenshotRange_FitsEightColumns() {
-		const int itemSize = 110;
+		const int itemSize = 102;
 		const double scale = 1.5;
 		const int expectedColumns = 8;
 
@@ -108,7 +108,7 @@ public sealed class WrapViewerItemWidthTests {
 	[Fact]
 	public void CalculateItemWidth_AcrossDpiScalesAndWidths_NeverDropsColumn() {
 		double[] scales = [1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0];
-		int[] itemSizes = [50, 80, 100, 110, 150, 200, 300, 500];
+		int[] itemSizes = [50, 80, 100, 102, 110, 150, 200, 300, 500];
 
 		foreach (double scale in scales) {
 			int minPhysicalWidth = (int)Math.Ceiling(200 * scale);
@@ -198,7 +198,7 @@ public sealed class WrapViewerItemWidthTests {
 	[InlineData(double.NegativeInfinity)]
 	public void CalculateItemWidth_InvalidScale_FallsBackToScaleOne(double rasterizationScale) {
 		const double availableWidth = 984.0;
-		const int itemSize = 110;
+		const int itemSize = 102;
 
 		double actual = WrapViewerViewModel.CalculateItemWidth(availableWidth, itemSize, rasterizationScale);
 		double expected = WrapViewerViewModel.CalculateItemWidth(availableWidth, itemSize, 1.0);
