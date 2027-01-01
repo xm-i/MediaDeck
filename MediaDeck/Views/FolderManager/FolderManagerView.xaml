@@ -10,201 +10,237 @@
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 
-	<Grid Padding="12,4,12,12" >
+	<local:FolderManagerViewUserControl.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceDictionary Source="ms-appx:///Views/Resources/Styles/ManagerFormScope.xaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</local:FolderManagerViewUserControl.Resources>
+
+	<Grid>
 		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="320" />
+			<ColumnDefinition Width="300" MinWidth="220" MaxWidth="440" />
 			<ColumnDefinition Width="Auto" />
 			<ColumnDefinition Width="*" />
 		</Grid.ColumnDefinitions>
 
 		<!-- フォルダ一覧 -->
-		<Border Grid.Column="0"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<Grid>
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-					<RowDefinition Height="Auto" />
-				</Grid.RowDefinitions>
+		<Grid Grid.Column="0"
+			Background="{ThemeResource ContentSurfaceBrush}" >
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="*" />
+				<RowDefinition Height="Auto" />
+			</Grid.RowDefinitions>
 
-				<TextBlock Grid.Row="0"
-					x:Uid="FolderManager_RegisteredFolders"
-					Margin="12,8"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					FontWeight="SemiBold" />
-
-				<ListView Grid.Row="1"
-					helpers:ScrollEdgeShadow.IsEnabled="True"
-					ItemsSource="{x:Bind ViewModel.Folders}"
-					SelectedItem="{x:Bind ViewModel.SelectedFolder.Value, Mode=TwoWay}"
-					SelectionMode="Single" >
-					<ListView.ItemContainerStyle>
-						<Style TargetType="ListViewItem"
-							BasedOn="{StaticResource DefaultListViewItemStyle}" >
-							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-						</Style>
-					</ListView.ItemContainerStyle>
-					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="folderManagerVm:FolderViewModel" >
-							<Grid Padding="0,8" >
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="*" />
-								</Grid.ColumnDefinitions>
-								<Grid.RowDefinitions>
-									<RowDefinition Height="Auto" />
-									<RowDefinition Height="Auto" />
-								</Grid.RowDefinitions>
-								<FontIcon Grid.Row="0"
-									Grid.RowSpan="2"
-									Glyph="&#xED41;"
-									FontSize="{StaticResource IconSizeSmall}"
-									Margin="0,0,12,0"
-									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-									VerticalAlignment="Center" />
-								<TextBlock Grid.Column="1"
-									Grid.Row="0"
-									Text="{x:Bind FolderPath}"
-									TextTrimming="CharacterEllipsis"
-									VerticalAlignment="Center" />
-								<StackPanel Grid.Column="1"
-									Grid.Row="1"
-									Margin="0,4,0,0"
-									Visibility="{x:Bind IsScanning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-									<ProgressBar
-										Value="{x:Bind ProcessedCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
-										Maximum="{x:Bind TotalCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
-										Height="2" />
-									<TextBlock FontSize="{StaticResource CaptionFontSize}"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										Margin="0,2,0,0"
-										Text="{x:Bind helpers:LocalizedTextHelper.ScanProgress(ProcessedCount.Value, TotalCount.Value), Mode=OneWay}" />
-								</StackPanel>
-							</Grid>
-						</DataTemplate>
-					</ListView.ItemTemplate>
-				</ListView>
-
-				<Grid Grid.Row="2"
-					Padding="12" >
+			<!-- ヘッダー -->
+			<Border Grid.Row="0"
+				Style="{StaticResource ManagerPaneHeaderStyle}" >
+				<Grid ColumnSpacing="8" >
 					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="Auto" />
 						<ColumnDefinition Width="*" />
 						<ColumnDefinition Width="Auto" />
 					</Grid.ColumnDefinitions>
+					<Grid Grid.Column="0"
+						HorizontalAlignment="Left"
+						ColumnSpacing="8"
+						VerticalAlignment="Center" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							x:Uid="FolderManager_RegisteredFolders"
+							Style="{StaticResource BodyStrongTextBlockStyle}"
+							TextTrimming="CharacterEllipsis"
+							VerticalAlignment="Center" />
+						<Border Grid.Column="1"
+							Style="{StaticResource ManagerCountPillStyle}" >
+							<TextBlock Text="0"
+								helpers:CollectionCountHelper.Source="{x:Bind ViewModel.Folders, Mode=OneWay, FallbackValue={x:Null}}"
+								Style="{StaticResource CaptionTextBlockStyle}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center" />
+						</Border>
+					</Grid>
 					<Button x:Name="AddFolderButton"
+						Grid.Column="1"
 						Click="AddFolderButton_Click"
 						Style="{StaticResource PrimaryButtonStyle}" >
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
 							<FontIcon Glyph="&#xE710;"
-								FontSize="{StaticResource IconSizeSmall}" />
+								FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="Common_Add" />
 						</StackPanel>
 					</Button>
-
-					<Button x:Uid="FolderManager_ScanAllButton"
-						Grid.Column="2"
-						Command="{x:Bind ViewModel.ScanCommand}" >
-						<StackPanel Orientation="Horizontal"
-							Spacing="8" >
-							<FontIcon Glyph="&#xE721;"
-								FontSize="{StaticResource IconSizeSmall}" />
-							<TextBlock x:Uid="FolderManager_ScanAll" />
-						</StackPanel>
-					</Button>
 				</Grid>
-			</Grid>
-		</Border>
+			</Border>
+
+			<ListView Grid.Row="1"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
+				Padding="8,4"
+				Background="Transparent"
+				ItemsSource="{x:Bind ViewModel.Folders}"
+				SelectedItem="{x:Bind ViewModel.SelectedFolder.Value, Mode=TwoWay}"
+				SelectionMode="Single" >
+				<ListView.ItemContainerStyle>
+					<Style TargetType="ListViewItem"
+						BasedOn="{StaticResource DefaultListViewItemStyle}" >
+						<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						<Setter Property="Margin" Value="0,2" />
+						<Setter Property="Padding" Value="12,8" />
+					</Style>
+				</ListView.ItemContainerStyle>
+				<ListView.ItemTemplate>
+					<DataTemplate x:DataType="folderManagerVm:FolderViewModel" >
+						<Grid ColumnSpacing="12" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="*" />
+							</Grid.ColumnDefinitions>
+							<Grid.RowDefinitions>
+								<RowDefinition Height="Auto" />
+								<RowDefinition Height="Auto" />
+							</Grid.RowDefinitions>
+							<FontIcon Grid.Column="0"
+								Grid.Row="0"
+								Grid.RowSpan="2"
+								Glyph="&#xED41;"
+								FontSize="{StaticResource IconSizeSmall}"
+								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+								VerticalAlignment="Center" />
+							<TextBlock Grid.Column="1"
+								Grid.Row="0"
+								Text="{x:Bind FolderPath}"
+								ToolTipService.ToolTip="{x:Bind FolderPath}"
+								TextTrimming="CharacterEllipsis"
+								VerticalAlignment="Center" />
+							<StackPanel Grid.Column="1"
+								Grid.Row="1"
+								Margin="0,4,0,0"
+								Visibility="{x:Bind IsScanning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+								<ProgressBar
+									Value="{x:Bind ProcessedCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
+									Maximum="{x:Bind TotalCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
+									Height="2" />
+								<TextBlock FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									Margin="0,2,0,0"
+									Text="{x:Bind helpers:LocalizedTextHelper.ScanProgress(ProcessedCount.Value, TotalCount.Value), Mode=OneWay}" />
+							</StackPanel>
+						</Grid>
+					</DataTemplate>
+				</ListView.ItemTemplate>
+			</ListView>
+
+			<!-- 下部操作バー -->
+			<Border Grid.Row="2"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="0,1,0,0"
+				Padding="12,8" >
+				<Button x:Uid="FolderManager_ScanAllButton"
+					HorizontalAlignment="Stretch"
+					Command="{x:Bind ViewModel.ScanCommand}" >
+					<StackPanel Orientation="Horizontal"
+						Spacing="8" >
+						<FontIcon Glyph="&#xE721;"
+							FontSize="{StaticResource IconSizeSmall}" />
+						<TextBlock x:Uid="FolderManager_ScanAll" />
+					</StackPanel>
+				</Button>
+			</Border>
+		</Grid>
 
 		<!-- 区切り -->
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
-			Width="4"
-			Padding="2,4"
-			HorizontalAlignment="Center"
+			Canvas.ZIndex="1"
+			Style="{StaticResource PaneEdgeSplitterStyle}"
 			ResizeBehavior="BasedOnAlignment" />
 
 		<!-- フォルダ詳細・設定 -->
-		<Border Grid.Column="2"
-			Padding="24"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<Grid>
-				<!-- 何も選択されておらず、登録フォルダが0件の場合（追加を促す） -->
-				<StackPanel HorizontalAlignment="Center"
-					VerticalAlignment="Center"
-					Spacing="16"
-					Visibility="{x:Bind ViewModel.ShowEmptyMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-					<FontIcon Glyph="&#xE8B7;"
-						FontSize="{StaticResource IconSizeHero}"
-						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
-					<TextBlock x:Uid="FolderManager_EmptyFoldersMessage"
-						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				</StackPanel>
+		<Grid Grid.Column="2"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" >
+			<!-- 何も選択されておらず、登録フォルダが0件の場合（追加を促す） -->
+			<StackPanel HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Spacing="16"
+				Padding="24"
+				Visibility="{x:Bind ViewModel.ShowEmptyMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<FontIcon Glyph="&#xE8B7;"
+					FontSize="{StaticResource IconSizeHero}"
+					HorizontalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorDisabledBrush}" />
+				<TextBlock x:Uid="FolderManager_EmptyFoldersMessage"
+					HorizontalAlignment="Center"
+					TextAlignment="Center"
+					TextWrapping="Wrap"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</StackPanel>
 
-				<!-- 何も選択されておらず、登録フォルダが1件以上の場合（選択を促す） -->
-				<StackPanel HorizontalAlignment="Center"
-					VerticalAlignment="Center"
-					Spacing="16"
-					Visibility="{x:Bind ViewModel.ShowSelectFolderMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-					<FontIcon Glyph="&#xE8B7;"
-						FontSize="{StaticResource IconSizeHero}"
-						Foreground="{ThemeResource TextFillColorDisabledBrush}" />
-					<TextBlock x:Uid="FolderManager_SelectFolderMessage"
-						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				</StackPanel>
+			<!-- 何も選択されておらず、登録フォルダが1件以上の場合（選択を促す） -->
+			<StackPanel HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Spacing="16"
+				Padding="24"
+				Visibility="{x:Bind ViewModel.ShowSelectFolderMessage.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<FontIcon Glyph="&#xE8B7;"
+					FontSize="{StaticResource IconSizeHero}"
+					HorizontalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorDisabledBrush}" />
+				<TextBlock x:Uid="FolderManager_SelectFolderMessage"
+					HorizontalAlignment="Center"
+					TextAlignment="Center"
+					TextWrapping="Wrap"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</StackPanel>
 
-				<!-- フォルダ選択時 -->
-				<Grid Visibility="{x:Bind ViewModel.SelectedFolder.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}" >
-					<Grid.RowDefinitions>
-						<RowDefinition Height="*" />
-						<RowDefinition Height="16" />
-						<RowDefinition Height="Auto" />
-					</Grid.RowDefinitions>
+			<!-- フォルダ選択時 -->
+			<Grid Visibility="{x:Bind ViewModel.SelectedFolder.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="*" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
 
-					<!-- 設定エリア。ウィンドウが小さく収まらないときは縦にスクロールする。
-					     スクロールバーが設定項目に重ならないよう、カードの右の余白の中に出す。
-					     カードはウィンドウの背景より明るく、既定の濃さの影だと背景より暗い帯に見えるため、影を薄くする -->
-					<ScrollViewer Grid.Row="0"
-						Margin="0,0,-16,0"
-						helpers:ScrollEdgeShadow.IsEnabled="True"
-						helpers:ScrollEdgeShadow.ShadowOpacity="0.35"
-						VerticalScrollBarVisibility="Auto" >
-						<Grid Padding="0,0,16,0" >
-							<Grid.RowDefinitions>
-								<RowDefinition Height="Auto" />
-								<RowDefinition Height="32" />
-								<RowDefinition Height="Auto" />
-								<RowDefinition Height="32" />
-								<RowDefinition Height="Auto" />
-							</Grid.RowDefinitions>
+				<!-- 設定エリア。ウィンドウが小さく収まらないときは縦にスクロールする -->
+				<ScrollViewer Grid.Row="0"
+					Padding="24,20"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
+					VerticalScrollBarVisibility="Auto" >
+					<StackPanel Spacing="16" >
+						<!-- ヘッダー -->
+						<StackPanel Spacing="4" >
+							<TextBlock x:Uid="FolderManager_FolderSettings"
+								Style="{StaticResource CaptionTextBlockStyle}"
+								FontWeight="SemiBold"
+								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+							<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.FolderPath, Mode=OneWay}"
+								FontSize="{StaticResource SubtitleFontSize}"
+								FontWeight="SemiBold"
+								TextWrapping="Wrap"
+								IsTextSelectionEnabled="True" />
+						</StackPanel>
 
-							<!-- ヘッダー -->
-							<StackPanel Grid.Row="0"
-								Spacing="8" >
-								<TextBlock x:Uid="FolderManager_FolderSettings"
-									FontSize="{StaticResource CaptionFontSize}"
-									FontWeight="SemiBold"
-									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-								<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.FolderPath, Mode=OneWay}"
-									FontSize="{StaticResource SubtitleFontSize}"
-									FontWeight="Bold"
-									TextWrapping="Wrap" />
-							</StackPanel>
-
-							<!-- 設定項目 -->
-							<StackPanel Grid.Row="2"
-								Spacing="20" >
+						<!-- 設定カード -->
+						<Border Style="{StaticResource ManagerSectionCardStyle}" >
+							<StackPanel Spacing="12" >
 								<TextBlock x:Uid="FolderManager_GeneralSettings"
-									FontWeight="SemiBold" />
+									Style="{StaticResource BodyStrongTextBlockStyle}" />
 								<ToggleSwitch x:Uid="FolderManager_IncludeSubfolders"
 									IsOn="{x:Bind ViewModel.SelectedFolder.Value.IncludeSubfolders.Value, Mode=TwoWay}" />
 
 								<!-- 除外するフォルダ。サブフォルダを含めないときは意味がないため隠す -->
 								<StackPanel Spacing="8"
 									Visibility="{x:Bind ViewModel.SelectedFolder.Value.IncludeSubfolders.Value, Mode=OneWay, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}" >
-									<TextBlock x:Uid="FolderManager_ExcludedFolders" />
+									<Border Height="1"
+										Margin="0,4"
+										Background="{ThemeResource SurfaceLineBrush}" />
+									<TextBlock x:Uid="FolderManager_ExcludedFolders"
+										FontWeight="SemiBold" />
 									<TextBlock x:Uid="FolderManager_ExcludedFoldersDescription"
-										FontSize="{StaticResource CaptionFontSize}"
+										Style="{StaticResource CaptionTextBlockStyle}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 										TextWrapping="Wrap" />
 									<ItemsControl IsTabStop="False"
@@ -217,8 +253,8 @@
 										<ItemsControl.ItemTemplate>
 											<DataTemplate x:DataType="folderManagerVm:ExcludedFolderViewModel" >
 												<Border Padding="12,4,4,4"
-													Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-													BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+													Background="{ThemeResource InspectorCardBackgroundBrush}"
+													BorderBrush="{ThemeResource SurfaceLineBrush}"
 													BorderThickness="1"
 													CornerRadius="{StaticResource ControlCornerRadius}" >
 													<Grid ColumnDefinitions="*,Auto"
@@ -230,8 +266,7 @@
 														<Button x:Uid="FolderManager_RemoveExcludedFolderButton"
 															Grid.Column="1"
 															Command="{x:Bind RemoveCommand}"
-															Style="{StaticResource SubtleButtonStyle}"
-															Padding="8" >
+															Style="{StaticResource IconButtonStyle}" >
 															<FontIcon Glyph="&#xE711;"
 																FontSize="{StaticResource IconSizeXSmall}" />
 														</Button>
@@ -255,58 +290,58 @@
 										Visibility="{x:Bind ViewModel.SelectedFolder.Value.ExcludedFolderErrorMessage.Value, Mode=OneWay, FallbackValue=Collapsed, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
 								</StackPanel>
 
+								<Border Height="1"
+									Margin="0,4"
+									Background="{ThemeResource SurfaceLineBrush}" />
 								<ToggleSwitch x:Uid="FolderManager_GroupSubfolders"
 									IsEnabled="{x:Bind ViewModel.SelectedFolder.Value.IncludeSubfolders.Value, Mode=OneWay}"
 									IsOn="{x:Bind ViewModel.SelectedFolder.Value.IsGroupingRoot.Value, Mode=TwoWay}" />
 								<ToggleSwitch x:Uid="FolderManager_ScanOnStartup"
 									IsOn="{x:Bind ViewModel.SelectedFolder.Value.ScanOnStartup.Value, Mode=TwoWay}" />
 							</StackPanel>
+						</Border>
 
-							<!-- ステータス -->
-							<StackPanel Grid.Row="4"
-								Spacing="12" >
+						<!-- ステータスカード -->
+						<Border Style="{StaticResource ManagerSectionCardStyle}" >
+							<StackPanel Spacing="12" >
 								<TextBlock x:Uid="FolderManager_Status"
-									FontWeight="SemiBold" />
-								<Border Padding="20"
-									Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-									BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-									BorderThickness="1"
-									CornerRadius="{StaticResource OverlayCornerRadius}" >
-									<StackPanel Spacing="12" >
-										<Grid>
-											<TextBlock x:Uid="FolderManager_ScanStatus"
-												VerticalAlignment="Center"
-												Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-											<StackPanel Orientation="Horizontal"
-												HorizontalAlignment="Right" >
-												<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.ProcessedCount.Value, Mode=OneWay}"
-													FontSize="{StaticResource SubtitleFontSize}"
-													FontWeight="SemiBold" />
-												<TextBlock Text=" / "
-													VerticalAlignment="Bottom"
-													Margin="4,0,4,2" />
-												<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.TotalCount.Value, Mode=OneWay, Converter={StaticResource PluralCountConverter}}"
-													VerticalAlignment="Bottom"
-													Margin="0,0,0,2" />
-											</StackPanel>
-										</Grid>
-										<ProgressBar
-											Value="{x:Bind ViewModel.SelectedFolder.Value.ProcessedCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
-											Maximum="{x:Bind ViewModel.SelectedFolder.Value.TotalCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
-											Height="4" />
-										<TextBlock FontSize="{StaticResource CaptionFontSize}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-											Visibility="{x:Bind ViewModel.SelectedFolder.Value.IsScanning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-											<Run x:Uid="FolderManager_Scanning" />
-										</TextBlock>
+									Style="{StaticResource BodyStrongTextBlockStyle}" />
+								<Grid>
+									<TextBlock x:Uid="FolderManager_ScanStatus"
+										VerticalAlignment="Center"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+									<StackPanel Orientation="Horizontal"
+										HorizontalAlignment="Right" >
+										<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.ProcessedCount.Value, Mode=OneWay}"
+											FontSize="{StaticResource SubtitleFontSize}"
+											FontWeight="SemiBold" />
+										<TextBlock Text=" / "
+											VerticalAlignment="Bottom"
+											Margin="4,0,4,2" />
+										<TextBlock Text="{x:Bind ViewModel.SelectedFolder.Value.TotalCount.Value, Mode=OneWay, Converter={StaticResource PluralCountConverter}}"
+											VerticalAlignment="Bottom"
+											Margin="0,0,0,2" />
 									</StackPanel>
-								</Border>
+								</Grid>
+								<ProgressBar
+									Value="{x:Bind ViewModel.SelectedFolder.Value.ProcessedCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
+									Maximum="{x:Bind ViewModel.SelectedFolder.Value.TotalCount.Value, Mode=OneWay, Converter={StaticResource LongToDoubleConverter}}"
+									Height="4" />
+								<TextBlock FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									Visibility="{x:Bind ViewModel.SelectedFolder.Value.IsScanning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+									<Run x:Uid="FolderManager_Scanning" />
+								</TextBlock>
 							</StackPanel>
-						</Grid>
-					</ScrollViewer>
+						</Border>
+					</StackPanel>
+				</ScrollViewer>
 
-					<!-- アクション。スクロールさせずに下に固定する -->
-					<Grid Grid.Row="2" >
+				<!-- アクション。スクロールさせずに下に固定する -->
+				<Border Grid.Row="1"
+					Style="{StaticResource ManagerFooterBarStyle}"
+					Padding="24,12" >
+					<Grid ColumnSpacing="8" >
 						<Button x:Uid="FolderManager_RemoveFolderButton"
 							Click="RemoveFolderButton_Click"
 							HorizontalAlignment="Left"
@@ -332,10 +367,8 @@
 							</StackPanel>
 						</Button>
 					</Grid>
-				</Grid>
+				</Border>
 			</Grid>
-		</Border>
+		</Grid>
 	</Grid>
-
-
 </local:FolderManagerViewUserControl>

@@ -61,7 +61,8 @@
 			EmptyIconGlyph="&#xE72C;"
 			HighlightWhenHasImage="True"
 			IsBusy="{x:Bind IsBusy, Mode=OneWay}"
-			ImageBytes="{x:Bind CandidateThumbnail, Mode=OneWay}">
+			ImageBytes="{x:Bind CandidateThumbnail, Mode=OneWay}"
+			OverlayBadgeText="{x:Bind CandidateBadgeText, Mode=OneWay}">
 			<local:ThumbnailPreviewCard.HeaderContent>
 				<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 					<FontIcon Glyph="&#xE734;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />

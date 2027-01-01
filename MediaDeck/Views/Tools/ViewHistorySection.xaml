@@ -6,40 +6,53 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Border Padding="16,12"
-		Style="{StaticResource PaneSurfaceStyle}" >
-		<StackPanel Spacing="8" >
-			<!-- 見出しと、消去中の表示 -->
-			<Grid ColumnSpacing="8" >
+	<StackPanel Spacing="12" >
+		<Border Style="{StaticResource ManagerSectionCardStyle}" >
+			<Grid ColumnSpacing="16" >
 				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
 					<ColumnDefinition Width="*" />
 					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
-				<TextBlock Grid.Column="0"
-					x:Uid="Maintenance_ViewHistoryHeader"
+				<FontIcon Grid.Column="0"
+					Glyph="&#xE81C;"
+					FontSize="{StaticResource IconSizeMedium}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					VerticalAlignment="Center" />
+				<StackPanel Grid.Column="1"
 					VerticalAlignment="Center"
-					TextWrapping="Wrap"
-					Style="{StaticResource BodyStrongTextBlockStyle}" />
-				<ProgressRing Grid.Column="1"
-					Width="20"
-					Height="20"
-					IsActive="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}" />
+					Spacing="4" >
+					<TextBlock x:Uid="Maintenance_ViewHistoryHeader"
+						TextWrapping="Wrap"
+						Style="{StaticResource BodyStrongTextBlockStyle}" />
+					<TextBlock x:Uid="Maintenance_ViewHistoryDescription"
+						TextWrapping="Wrap"
+						FontSize="{StaticResource CaptionFontSize}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				</StackPanel>
+				<StackPanel Grid.Column="2"
+					Orientation="Horizontal"
+					Spacing="8"
+					VerticalAlignment="Center" >
+					<ProgressRing Width="20"
+						Height="20"
+						VerticalAlignment="Center"
+						IsActive="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}" />
+					<Button x:Uid="Maintenance_ClearViewHistoryButton"
+						Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+						IsEnabled="{x:Bind local:ViewHistorySection.IsIdle(ViewModel.IsBusy.Value), Mode=OneWay}"
+						Click="ClearButton_Click" />
+				</StackPanel>
 			</Grid>
-			<TextBlock x:Uid="Maintenance_ViewHistoryDescription"
-				TextWrapping="Wrap"
-				FontSize="{StaticResource CaptionFontSize}"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			<Button x:Uid="Maintenance_ClearViewHistoryButton"
-				IsEnabled="{x:Bind local:ViewHistorySection.IsIdle(ViewModel.IsBusy.Value), Mode=OneWay}"
-				Click="ClearButton_Click" />
-			<InfoBar Severity="Success"
-				IsClosable="False"
-				IsOpen="{x:Bind local:ViewHistorySection.HasText(ViewModel.SuccessMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.SuccessMessage.Value, Mode=OneWay}" />
-			<InfoBar Severity="Error"
-				IsClosable="False"
-				IsOpen="{x:Bind local:ViewHistorySection.HasText(ViewModel.ErrorMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}" />
-		</StackPanel>
-	</Border>
+		</Border>
+
+		<InfoBar Severity="Success"
+			IsClosable="False"
+			IsOpen="{x:Bind local:ViewHistorySection.HasText(ViewModel.SuccessMessage.Value), Mode=OneWay}"
+			Message="{x:Bind ViewModel.SuccessMessage.Value, Mode=OneWay}" />
+		<InfoBar Severity="Error"
+			IsClosable="False"
+			IsOpen="{x:Bind local:ViewHistorySection.HasText(ViewModel.ErrorMessage.Value), Mode=OneWay}"
+			Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}" />
+	</StackPanel>
 </local:ViewHistorySectionUserControl>

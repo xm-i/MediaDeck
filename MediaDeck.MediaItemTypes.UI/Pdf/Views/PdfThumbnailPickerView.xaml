@@ -15,7 +15,7 @@
 
 		<baseControls:ThumbnailComparisonView
 			Grid.Row="0"
-			Margin="20,4,20,12"
+			Margin="20,16"
 			Orientation="Horizontal"
 			OriginalThumbnail="{x:Bind ViewModel.OriginalThumbnail.Value, Mode=OneWay}"
 			CandidateThumbnail="{x:Bind ViewModel.CandidateThumbnail.Value, Mode=OneWay}"
@@ -66,7 +66,7 @@
 						Width="1"
 						Height="20"
 						Margin="4,0"
-						Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+						Fill="{ThemeResource SurfaceLineBrush}" />
 					<Button x:Uid="ThumbnailPicker_BrowseButton" Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
 						<StackPanel Orientation="Horizontal" Spacing="8">
 							<FontIcon Glyph="&#xE8E5;" FontSize="{StaticResource IconSizeSmall}" />

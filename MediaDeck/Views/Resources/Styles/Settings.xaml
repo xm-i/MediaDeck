@@ -16,11 +16,17 @@
 
 	<!-- ===== 設定カード・エキスパンダー ===== -->
 	<Style x:Key="ConfigSettingsCardStyle" TargetType="toolkit:SettingsCard" >
+		<Setter Property="Background" Value="{ThemeResource ManagerSectionCardBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
 		<Setter Property="HorizontalAlignment" Value="Stretch" />
 	</Style>
 
 	<Style x:Key="ConfigSettingsExpanderStyle" TargetType="toolkit:SettingsExpander" >
+		<Setter Property="Background" Value="{ThemeResource ManagerSectionCardBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
 		<Setter Property="HorizontalAlignment" Value="Stretch" />
 	</Style>
@@ -48,8 +54,8 @@
 
 	<!-- ===== 絵と説明で選ぶラジオボタン ===== -->
 	<Style x:Key="ConfigPictureRadioButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource DefaultRadioButtonStyle}" >
-		<Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
-		<Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+		<Setter Property="Background" Value="{ThemeResource ManagerSectionCardBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
 		<Setter Property="Padding" Value="12" />
@@ -96,7 +102,7 @@
 							</VisualStateGroup>
 						</VisualStateManager.VisualStateGroups>
 						<Border x:Name="SelectionBorder"
-							BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+							BorderBrush="{ThemeResource AccentIndicatorBrush}"
 							BorderThickness="2"
 							CornerRadius="{TemplateBinding CornerRadius}"
 							Visibility="Collapsed" />
@@ -130,8 +136,8 @@
 
 	<!-- ===== プレースホルダー・拡張子チップ・既定バッジ ===== -->
 	<Style x:Key="ConfigPlaceholderBadgeStyle" TargetType="Border" >
-		<Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-		<Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+		<Setter Property="Background" Value="{ThemeResource ManagerCountPillBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
 		<Setter Property="Padding" Value="8,2" />

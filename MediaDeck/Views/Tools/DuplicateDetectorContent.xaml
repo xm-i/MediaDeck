@@ -15,11 +15,13 @@
 		<!-- 比較カードで強調する行の背景。凡例の見本も同じ色になるように共用する -->
 		<Style x:Key="DuplicateHighlightStyle" TargetType="Border" >
 			<Setter Property="Background"
-				Value="{ThemeResource AccentFillColorDefaultBrush}" />
+				Value="{ThemeResource DuplicateHighlightBackgroundBrush}" />
+			<Setter Property="BorderBrush"
+				Value="{ThemeResource DuplicateHighlightBorderBrush}" />
+			<Setter Property="BorderThickness"
+				Value="{ThemeResource DuplicateHighlightBorderThickness}" />
 			<Setter Property="CornerRadius"
-				Value="2" />
-			<Setter Property="Opacity"
-				Value="0.15" />
+				Value="{StaticResource ControlCornerRadius}" />
 		</Style>
 	</UserControl.Resources>
 	<Grid>
@@ -31,42 +33,47 @@
 		</Grid.RowDefinitions>
 
 		<!-- ツールバー -->
-		<Grid Grid.Row="0"
-			Padding="16,8"
-			ColumnSpacing="8" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="*" />
-			</Grid.ColumnDefinitions>
-			<TextBlock Grid.Column="0"
-				x:Uid="Duplicate_CompareMethodLabel"
-				VerticalAlignment="Center"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			<ComboBox Grid.Column="1"
-				x:Uid="Duplicate_CompareMethod"
-				ItemsSource="{x:Bind ViewModel.HashTypeList}"
-				SelectedItem="{x:Bind ViewModel.SelectedHashType.Value, Mode=TwoWay}"
-				DisplayMemberPath="DisplayString"
-				MinWidth="200" />
-			<Button Grid.Column="2"
-				x:Uid="Duplicate_StartDetection"
-				Style="{StaticResource PrimaryButtonStyle}"
-				Command="{x:Bind ViewModel.DetectCommand}" />
-			<TextBlock Grid.Column="3"
-				HorizontalAlignment="Right"
-				VerticalAlignment="Center"
-				TextTrimming="CharacterEllipsis"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-				Text="{x:Bind ViewModel.Summary.Value, Mode=OneWay}" />
-			<TextBlock Grid.Column="3"
-				x:Uid="Duplicate_Detecting"
-				HorizontalAlignment="Right"
-				VerticalAlignment="Center"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-				Visibility="{x:Bind ViewModel.IsDetecting.Value, Mode=OneWay}" />
-		</Grid>
+		<Border Grid.Row="0"
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,0,0,1"
+			Padding="16,8" >
+			<Grid ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0"
+					x:Uid="Duplicate_CompareMethodLabel"
+					VerticalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				<ComboBox Grid.Column="1"
+					x:Uid="Duplicate_CompareMethod"
+					ItemsSource="{x:Bind ViewModel.HashTypeList}"
+					SelectedItem="{x:Bind ViewModel.SelectedHashType.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayString"
+					MinWidth="200" />
+				<Button Grid.Column="2"
+					x:Uid="Duplicate_StartDetection"
+					Style="{StaticResource PrimaryButtonStyle}"
+					Command="{x:Bind ViewModel.DetectCommand}" />
+				<TextBlock Grid.Column="3"
+					HorizontalAlignment="Right"
+					VerticalAlignment="Center"
+					Typography.NumeralAlignment="Tabular"
+					TextTrimming="CharacterEllipsis"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Text="{x:Bind ViewModel.Summary.Value, Mode=OneWay}" />
+				<TextBlock Grid.Column="3"
+					x:Uid="Duplicate_Detecting"
+					HorizontalAlignment="Right"
+					VerticalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Visibility="{x:Bind ViewModel.IsDetecting.Value, Mode=OneWay}" />
+			</Grid>
+		</Border>
 
 		<!-- 検出中の進捗 -->
 		<Grid Grid.Row="1"
@@ -129,76 +136,93 @@
 
 		<!-- メインコンテンツ -->
 		<Grid Grid.Row="3"
-			Padding="12,0,12,12"
 			Visibility="{x:Bind ViewModel.ShowResults.Value, Mode=OneWay}" >
 			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="240"
+				<ColumnDefinition Width="260"
 					MinWidth="180" />
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="*" />
 			</Grid.ColumnDefinitions>
 
 			<!-- 重複グループリスト -->
-			<Border Grid.Column="0"
-				Style="{StaticResource PaneSurfaceStyle}" >
-				<Grid>
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto" />
-						<RowDefinition Height="*" />
-					</Grid.RowDefinitions>
-					<TextBlock Grid.Row="0"
-						x:Uid="Duplicate_Groups"
-						Margin="12,8"
-						Style="{StaticResource CaptionTextBlockStyle}"
-						FontWeight="SemiBold" />
-					<ListView Grid.Row="1"
-						helpers:ScrollEdgeShadow.IsEnabled="True"
-						x:Uid="Duplicate_GroupList"
-						ItemsSource="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay}"
-						SelectedItem="{x:Bind ViewModel.SelectedGroup.Value, Mode=TwoWay}"
-						SelectionMode="Single" >
-						<ListView.ItemTemplate>
-							<DataTemplate x:DataType="vm:DuplicateGroupListItem" >
-								<Grid Padding="0,8"
-									ColumnSpacing="12"
-									AutomationProperties.Name="{x:Bind Group.FileName}" >
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="Auto" />
-										<ColumnDefinition Width="*" />
-									</Grid.ColumnDefinitions>
-									<Border Grid.Column="0"
-										Width="40"
-										Height="40"
-										CornerRadius="4"
-										Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
+			<Grid Grid.Column="0"
+				Background="{ThemeResource ContentSurfaceBrush}" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+				</Grid.RowDefinitions>
+				<Border Grid.Row="0"
+					Style="{StaticResource ManagerPaneHeaderStyle}" >
+					<Grid ColumnSpacing="8" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							x:Uid="Duplicate_Groups"
+							Style="{StaticResource BodyStrongTextBlockStyle}"
+							VerticalAlignment="Center"
+							TextTrimming="CharacterEllipsis" />
+						<Border Grid.Column="1"
+							Style="{StaticResource ManagerCountPillStyle}" >
+							<TextBlock FontSize="{StaticResource CaptionFontSize}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								VerticalAlignment="Center"
+								Typography.NumeralAlignment="Tabular"
+								helpers:CollectionCountHelper.Source="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay, FallbackValue={x:Null}}" />
+						</Border>
+					</Grid>
+				</Border>
+				<ListView Grid.Row="1"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
+					x:Uid="Duplicate_GroupList"
+					ItemsSource="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.SelectedGroup.Value, Mode=TwoWay}"
+					SelectionMode="Single" >
+					<ListView.ItemTemplate>
+						<DataTemplate x:DataType="vm:DuplicateGroupListItem" >
+							<Grid Padding="0,8"
+								ColumnSpacing="12"
+								AutomationProperties.Name="{x:Bind Group.FileName}" >
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<Grid Grid.Column="0"
+									Width="40"
+									Height="40" >
+									<Border CornerRadius="{StaticResource ControlCornerRadius}"
+										Background="{ThemeResource ViewerCanvasBrush}" >
 										<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailUri}">
 											<Image Stretch="UniformToFill"
 												Source="{x:Bind ThumbnailUri}" />
 										</Border>
 									</Border>
-									<StackPanel Grid.Column="1"
-										VerticalAlignment="Center" >
-										<TextBlock Text="{x:Bind Group.FileName}"
-											TextTrimming="CharacterEllipsis"
-											ToolTipService.ToolTip="{x:Bind Group.RepresentativeFileName}" />
-										<TextBlock FontSize="{StaticResource CaptionFontSize}"
-											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-											TextTrimming="CharacterEllipsis"
-											Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndSize(Group.FileCount, Group.FileSize)}" />
-									</StackPanel>
+									<Border Style="{StaticResource MediaRowOutlineStyle}"
+										IsHitTestVisible="False" />
 								</Grid>
-							</DataTemplate>
-						</ListView.ItemTemplate>
-					</ListView>
-				</Grid>
-			</Border>
+								<StackPanel Grid.Column="1"
+									VerticalAlignment="Center" >
+									<TextBlock Text="{x:Bind Group.FileName}"
+										TextTrimming="CharacterEllipsis"
+										ToolTipService.ToolTip="{x:Bind Group.RepresentativeFileName}" />
+									<TextBlock FontSize="{StaticResource CaptionFontSize}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										Typography.NumeralAlignment="Tabular"
+										TextTrimming="CharacterEllipsis"
+										Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndSize(Group.FileCount, Group.FileSize)}" />
+								</StackPanel>
+							</Grid>
+						</DataTemplate>
+					</ListView.ItemTemplate>
+				</ListView>
+			</Grid>
 
 			<!-- 区切り -->
-			<controls:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
-				Width="4"
-				Padding="2,4"
-				HorizontalAlignment="Center"
-				Background="Transparent"
+			<controls:GridSplitter x:Uid="Common_PaneSplitter"
+				Grid.Column="1"
+				Canvas.ZIndex="1"
+				Style="{StaticResource PaneEdgeSplitterStyle}"
 				ResizeBehavior="BasedOnAlignment" />
 
 			<!-- 選択グループのファイル（並べて比較） -->
@@ -218,6 +242,7 @@
 					<TextBlock VerticalAlignment="Center"
 						FontSize="{StaticResource CaptionFontSize}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						Typography.NumeralAlignment="Tabular"
 						Visibility="{x:Bind ViewModel.SelectedGroup.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
 						Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndEachSize(ViewModel.SelectedGroup.Value.Group.FileCount, ViewModel.SelectedGroup.Value.Group.FileSize), Mode=OneWay, FallbackValue=''}" />
 				</StackPanel>
@@ -258,25 +283,30 @@
 					</GridView.ItemContainerStyle>
 					<GridView.ItemTemplate>
 						<DataTemplate x:DataType="vm:DuplicateFileItemViewModel" >
-							<Grid Width="200"
+							<Grid Width="208"
 								CornerRadius="{StaticResource OverlayCornerRadius}"
 								BorderThickness="1"
 								BorderBrush="{ThemeResource SurfaceLineBrush}"
-								Background="{ThemeResource ContentSurfaceBrush}"
+								Background="{ThemeResource ManagerSectionCardBackgroundBrush}"
 								AutomationProperties.Name="{x:Bind Item.FilePath}" >
 								<Grid.RowDefinitions>
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
 								</Grid.RowDefinitions>
-								<Border Grid.Row="0"
-									Height="112"
-									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
-									<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind Item.ThumbnailFilePath.Value, Mode=OneWay}">
-										<Image Stretch="UniformToFill"
-											Source="{x:Bind Item.ThumbnailFilePath.Value, Mode=OneWay}" />
+								<Grid Grid.Row="0"
+									Margin="8,8,8,0"
+									Height="112" >
+									<Border CornerRadius="{StaticResource OverlayCornerRadius}"
+										Background="{ThemeResource ViewerCanvasBrush}" >
+										<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind Item.ThumbnailFilePath.Value, Mode=OneWay}">
+											<Image Stretch="UniformToFill"
+												Source="{x:Bind Item.ThumbnailFilePath.Value, Mode=OneWay}" />
+										</Border>
 									</Border>
-								</Border>
+									<Border Style="{StaticResource MediaCardOutlineStyle}"
+										IsHitTestVisible="False" />
+								</Grid>
 								<StackPanel Grid.Row="1"
 									Padding="12,8"
 									Spacing="4" >
@@ -318,6 +348,7 @@
 										<TextBlock Grid.Row="0"
 											Grid.Column="1"
 											HorizontalAlignment="Right"
+											Typography.NumeralAlignment="Tabular"
 											TextTrimming="CharacterEllipsis"
 											Text="{x:Bind ResolutionText}" />
 										<Border Grid.Row="1"
@@ -332,6 +363,7 @@
 										<TextBlock Grid.Row="1"
 											Grid.Column="1"
 											HorizontalAlignment="Right"
+											Typography.NumeralAlignment="Tabular"
 											TextTrimming="CharacterEllipsis"
 											Text="{x:Bind ModifiedTime, Converter={StaticResource DateTimeToShortStringConverter}}"
 											FontWeight="{x:Bind local:DuplicateDetectorContent.ToHighlightFontWeight(IsOldestModified)}" />
@@ -362,6 +394,7 @@
 										<TextBlock Grid.Row="3"
 											Grid.Column="1"
 											HorizontalAlignment="Right"
+											Typography.NumeralAlignment="Tabular"
 											TextTrimming="CharacterEllipsis"
 											Text="{x:Bind TagCount}"
 											FontWeight="{x:Bind local:DuplicateDetectorContent.ToHighlightFontWeight(IsTagCountBest)}"
@@ -378,6 +411,7 @@
 										<TextBlock Grid.Row="4"
 											Grid.Column="1"
 											HorizontalAlignment="Right"
+											Typography.NumeralAlignment="Tabular"
 											TextTrimming="CharacterEllipsis"
 											Text="{x:Bind UsageCount}"
 											FontWeight="{x:Bind local:DuplicateDetectorContent.ToHighlightFontWeight(IsUsageCountBest)}" />
@@ -388,37 +422,26 @@
 									Orientation="Horizontal"
 									HorizontalAlignment="Right"
 									Spacing="4"
-									BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+									BorderBrush="{ThemeResource SurfaceLineBrush}"
 									BorderThickness="0,1,0,0" >
 									<Button Click="OnOpenFileClick"
-										Width="32"
-										Height="32"
-										Padding="0"
-										Background="Transparent"
-										BorderThickness="0"
+										Style="{StaticResource IconButtonStyle}"
 										x:Uid="Common_OpenFile" >
 										<FontIcon Glyph="&#xE8E5;"
 											FontSize="{StaticResource IconSizeSmall}" />
 									</Button>
 									<Button Click="OnShowInExplorerClick"
-										Width="32"
-										Height="32"
-										Padding="0"
-										Background="Transparent"
-										BorderThickness="0"
+										Style="{StaticResource IconButtonStyle}"
 										x:Uid="Common_ShowInExplorer" >
 										<FontIcon Glyph="&#xE8B7;"
 											FontSize="{StaticResource IconSizeSmall}" />
 									</Button>
 									<Button Click="OnMoveToRecycleBinClick"
-										Width="32"
-										Height="32"
-										Padding="0"
-										Background="Transparent"
-										BorderThickness="0"
+										Style="{StaticResource IconButtonStyle}"
 										x:Uid="DuplicateDetector_MoveToRecycleBin" >
 										<FontIcon Glyph="&#xE74D;"
-											FontSize="{StaticResource IconSizeSmall}" />
+											FontSize="{StaticResource IconSizeSmall}"
+											Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
 									</Button>
 								</StackPanel>
 							</Grid>

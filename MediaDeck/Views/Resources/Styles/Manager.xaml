@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" >
+
+	<!-- ===== 管理系サブウィンドウ専用スタイル =====
+	     他画面の既存スタイル（PaneSurfaceStyle / Controls.xaml）に影響を与えないよう、専用プレフィックスで定義する -->
+
+	<!-- ペイン上部の統一ヘッダー帯 -->
+	<Style x:Key="ManagerPaneHeaderStyle" TargetType="Border" >
+		<Setter Property="MinHeight" Value="44" />
+		<Setter Property="Padding" Value="12,4" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+		<Setter Property="BorderThickness" Value="0,0,0,1" />
+	</Style>
+
+	<!-- ヘッダーや見出しに添える件数ピル（高さ 20 のピル型） -->
+	<Style x:Key="ManagerCountPillStyle" TargetType="Border" >
+		<Setter Property="MinWidth" Value="24" />
+		<Setter Property="Height" Value="20" />
+		<Setter Property="Padding" Value="8,0" />
+		<Setter Property="CornerRadius" Value="10" />
+		<Setter Property="Background" Value="{ThemeResource ManagerCountPillBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource ManagerCountPillBorderBrush}" />
+		<Setter Property="BorderThickness" Value="{ThemeResource ManagerCountPillBorderThickness}" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<!-- 右側編集ペインの関連項目をまとめるセクションカード -->
+	<Style x:Key="ManagerSectionCardStyle" TargetType="Border" >
+		<Setter Property="Background" Value="{ThemeResource ManagerSectionCardBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+		<Setter Property="Padding" Value="16" />
+	</Style>
+
+	<!-- 一覧行や適用済みルールを囲うカード -->
+	<Style x:Key="ManagerListRowCardStyle" TargetType="Border" BasedOn="{StaticResource ManagerSectionCardStyle}" >
+		<Setter Property="Padding" Value="12,8" />
+	</Style>
+
+	<!-- サブウィンドウ下部・右ペイン下部のアクション/ヒント用フッター帯 -->
+	<Style x:Key="ManagerFooterBarStyle" TargetType="Border" >
+		<Setter Property="Background" Value="{ThemeResource WorkspaceBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="Padding" Value="16,8" />
+	</Style>
+
+	<!-- 管理画面向けの 32px 基準コントロールスタイル（色は標準 ThemeResource を継承） -->
+	<Style x:Key="ManagerTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}" >
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Padding" Value="8,4" />
+	</Style>
+
+	<Style x:Key="ManagerComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}" >
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Padding" Value="8,4,0,4" />
+	</Style>
+
+	<Style x:Key="ManagerAutoSuggestBoxStyle" TargetType="AutoSuggestBox" BasedOn="{StaticResource DefaultAutoSuggestBoxStyle}" >
+		<Setter Property="MinHeight" Value="32" />
+	</Style>
+
+	<Style x:Key="ManagerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}" >
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Padding" Value="12,4" />
+	</Style>
+
+	<Style x:Key="ManagerToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}" >
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Padding" Value="12,4" />
+	</Style>
+
+	<Style x:Key="ManagerPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}" >
+		<Setter Property="MinHeight" Value="32" />
+		<Setter Property="Padding" Value="12,4" />
+	</Style>
+
+	<Style x:Key="ManagerIconButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButtonStyle}" >
+		<Setter Property="MinWidth" Value="32" />
+		<Setter Property="MinHeight" Value="32" />
+	</Style>
+
+</ResourceDictionary>

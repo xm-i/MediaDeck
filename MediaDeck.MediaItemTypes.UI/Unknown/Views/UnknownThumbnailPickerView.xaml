@@ -16,9 +16,9 @@
 
 		<Border
 			Grid.Row="0"
-			Margin="20,4,20,0"
-			Style="{StaticResource PaneSurfaceStyle}"
-			Padding="12,12">
+			Margin="20,16,20,0"
+			Style="{StaticResource ManagerSectionCardStyle}"
+			Padding="12">
 			<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
 				<FontIcon
 					Glyph="&#xE946;"
@@ -36,7 +36,7 @@
 
 		<baseControls:ThumbnailComparisonView
 			Grid.Row="1"
-			Margin="20,12"
+			Margin="20,12,20,16"
 			Orientation="Horizontal"
 			OriginalThumbnail="{x:Bind ViewModel.OriginalThumbnail.Value, Mode=OneWay}"
 			CandidateThumbnail="{x:Bind ViewModel.CandidateThumbnail.Value, Mode=OneWay}"

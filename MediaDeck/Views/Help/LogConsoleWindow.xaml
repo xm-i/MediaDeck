@@ -10,7 +10,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
 	<Window.SystemBackdrop>
-		<MicaBackdrop Kind="BaseAlt"/>
+		<DesktopAcrylicBackdrop/>
 	</Window.SystemBackdrop>
 
 	<Grid Background="Transparent" Loaded="Window_Loaded" >
@@ -31,51 +31,53 @@
 			Background="{ThemeResource WorkspaceBackgroundBrush}" />
 
 		<!-- 絞り込み -->
-		<Grid Grid.Row="1"
-			Padding="16,8"
-			ColumnSpacing="8" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="*" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-			</Grid.ColumnDefinitions>
+		<Border Grid.Row="1"
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,0,0,1"
+			Padding="16,8" >
+			<Grid ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
 
-			<ComboBox Grid.Column="0"
-				x:Uid="LogConsole_LevelComboBox"
-				MinWidth="160"
-				VerticalAlignment="Center"
-				ItemsSource="{x:Bind ViewModel.LevelFilters, Mode=OneWay}"
-				SelectedItem="{x:Bind ViewModel.SelectedLevelFilter.Value, Mode=TwoWay}"
-				ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
+				<ComboBox Grid.Column="0"
+					x:Uid="LogConsole_LevelComboBox"
+					MinWidth="160"
+					VerticalAlignment="Center"
+					ItemsSource="{x:Bind ViewModel.LevelFilters, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.SelectedLevelFilter.Value, Mode=TwoWay}"
+					ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
 
-			<TextBox Grid.Column="1"
-				x:Uid="LogConsole_SearchTextBox"
-				VerticalAlignment="Center"
-				Text="{x:Bind ViewModel.SearchText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+				<TextBox Grid.Column="1"
+					x:Uid="LogConsole_SearchTextBox"
+					VerticalAlignment="Center"
+					Text="{x:Bind ViewModel.SearchText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-			<ToggleButton Grid.Column="2"
-				x:Uid="LogConsole_AutoScrollToggle"
-				VerticalAlignment="Center"
-				IsChecked="{x:Bind ViewModel.IsAutoScrollEnabled.Value, Mode=TwoWay}" >
-				<StackPanel Orientation="Horizontal" Spacing="8" >
-					<FontIcon Glyph="&#xE74B;" FontSize="{StaticResource IconSizeSmall}" />
-					<TextBlock x:Uid="LogConsole_AutoScrollText" />
-				</StackPanel>
-			</ToggleButton>
+				<ToggleButton Grid.Column="2"
+					x:Uid="LogConsole_AutoScrollToggle"
+					VerticalAlignment="Center"
+					IsChecked="{x:Bind ViewModel.IsAutoScrollEnabled.Value, Mode=TwoWay}" >
+					<StackPanel Orientation="Horizontal" Spacing="8" >
+						<FontIcon Glyph="&#xE74B;" FontSize="{StaticResource IconSizeSmall}" />
+						<TextBlock x:Uid="LogConsole_AutoScrollText" />
+					</StackPanel>
+				</ToggleButton>
 
-			<TextBlock Grid.Column="3"
-				VerticalAlignment="Center"
-				Style="{StaticResource CaptionTextBlockStyle}"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-				Text="{x:Bind FormatCount(ViewModel.FilteredCount.Value, ViewModel.TotalCount.Value), Mode=OneWay}" />
-		</Grid>
+				<TextBlock Grid.Column="3"
+					VerticalAlignment="Center"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Typography.NumeralAlignment="Tabular"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Text="{x:Bind FormatCount(ViewModel.FilteredCount.Value, ViewModel.TotalCount.Value), Mode=OneWay}" />
+			</Grid>
+		</Border>
 
 		<!-- ログ一覧 -->
-		<Border Grid.Row="2"
-			Margin="16,0,16,8"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<Grid>
+		<Grid Grid.Row="2" >
 				<!-- Shift / Ctrl / Ctrl+A で複数選択し、Ctrl+C か右クリックのメニューでまとめてコピーできる -->
 				<ListView x:Name="LogList"
 					helpers:ScrollEdgeShadow.IsEnabled="True"
@@ -150,25 +152,33 @@
 					VerticalAlignment="Center"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 					Visibility="{x:Bind IsZero(ViewModel.FilteredCount.Value), Mode=OneWay}" />
-			</Grid>
-		</Border>
+		</Grid>
 
 		<!-- 選択中のログの詳細 -->
-		<TextBox Grid.Row="3"
-			x:Uid="LogConsole_DetailTextBox"
-			Margin="16,0,16,8"
-			IsReadOnly="True"
-			AcceptsReturn="True"
-			TextWrapping="NoWrap"
-			FontFamily="Consolas, 'Courier New', monospace"
-			FontSize="{StaticResource CaptionFontSize}"
-			ScrollViewer.HorizontalScrollBarVisibility="Auto"
-			ScrollViewer.VerticalScrollBarVisibility="Auto"
-			Text="{x:Bind ViewModel.SelectedEntriesDetail.Value, Mode=OneWay}" />
+		<Border Grid.Row="3"
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,1,0,0"
+			Padding="16,8" >
+			<TextBox x:Uid="LogConsole_DetailTextBox"
+				Margin="0"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
+				IsReadOnly="True"
+				AcceptsReturn="True"
+				TextWrapping="NoWrap"
+				FontFamily="Consolas, 'Courier New', monospace"
+				FontSize="{StaticResource CaptionFontSize}"
+				ScrollViewer.HorizontalScrollBarVisibility="Auto"
+				ScrollViewer.VerticalScrollBarVisibility="Auto"
+				Text="{x:Bind ViewModel.SelectedEntriesDetail.Value, Mode=OneWay}" />
+		</Border>
 
 		<!-- フッター -->
 		<Border Grid.Row="4"
-			Padding="16,0,16,12" >
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,1,0,0"
+			Padding="16,12" >
 			<Grid RowSpacing="4" ColumnSpacing="8" >
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />

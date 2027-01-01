@@ -8,7 +8,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
 	<Window.SystemBackdrop>
-		<MicaBackdrop Kind="BaseAlt"/>
+		<DesktopAcrylicBackdrop/>
 	</Window.SystemBackdrop>
 
 	<Grid Background="Transparent" Loaded="Window_Loaded" >
@@ -29,19 +29,19 @@
 				<Image Source="/Assets/Square150x150Logo.scale-200.png" Width="128" Height="128" Margin="0,0,0,12"/>
 				<TextBlock Text="{x:Bind ViewModel.AppName}" FontSize="{StaticResource TitleFontSize}" FontWeight="Bold" HorizontalAlignment="Center"/>
 				<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
-					<TextBlock x:Uid="About_VersionLabel" FontSize="{StaticResource BodyFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-					<TextBlock Text="{x:Bind ViewModel.Version}" FontSize="{StaticResource BodyFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+					<TextBlock x:Uid="About_VersionLabel" FontSize="{StaticResource BodyFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+					<TextBlock Text="{x:Bind ViewModel.Version}" FontSize="{StaticResource BodyFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 				</StackPanel>
 				<TextBlock Text="{x:Bind ViewModel.Description}" TextWrapping="Wrap" MaxWidth="400" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,12"/>
-				<TextBlock Text="{x:Bind ViewModel.Copyright}" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" HorizontalAlignment="Center"/>
-				<TextBlock x:Uid="About_License" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+				<TextBlock Text="{x:Bind ViewModel.Copyright}" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+				<TextBlock x:Uid="About_License" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
 				<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,4,0,0">
 					<HyperlinkButton x:Uid="About_WebSiteLink" Command="{x:Bind ViewModel.OpenWebSiteCommand}" FontSize="{StaticResource CaptionFontSize}"/>
 					<HyperlinkButton x:Uid="About_SourceCodeLink" Command="{x:Bind ViewModel.OpenSourceCodeCommand}" FontSize="{StaticResource CaptionFontSize}"/>
 				</StackPanel>
 
 				<Border Visibility="{x:Bind ViewModel.IsUpdateCheckSupported, Mode=OneTime}"
-					Style="{StaticResource PaneSurfaceStyle}"
+					Style="{StaticResource ManagerSectionCardStyle}"
 					Padding="16,12"
 					Margin="0,8,0,0"
 					HorizontalAlignment="Stretch">
@@ -77,7 +77,7 @@
 					</StackPanel>
 				</Border>
 
-				<Border Style="{StaticResource PaneSurfaceStyle}" Padding="16,12" Margin="0,8,0,0" HorizontalAlignment="Stretch">
+				<Border Style="{StaticResource ManagerSectionCardStyle}" Padding="16,12" Margin="0,8,0,0" HorizontalAlignment="Stretch">
 					<StackPanel Spacing="8">
 						<TextBlock x:Uid="About_DataManagementHeader" Style="{StaticResource BodyStrongTextBlockStyle}"/>
 						<TextBlock Text="{x:Bind ViewModel.AppDataDirectoryPath, Mode=OneWay}" TextWrapping="WrapWholeWords" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>

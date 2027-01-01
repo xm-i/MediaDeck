@@ -6,48 +6,67 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Border Padding="16,12"
-		Style="{StaticResource PaneSurfaceStyle}" >
-		<StackPanel Spacing="8" >
-			<!-- 見出しと、調べている途中・削除中の表示 -->
-			<Grid ColumnSpacing="8" >
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-				<TextBlock Grid.Column="0"
-					x:Uid="Maintenance_UnusedThumbnailHeader"
-					VerticalAlignment="Center"
-					TextWrapping="Wrap"
-					Style="{StaticResource BodyStrongTextBlockStyle}" />
-				<ProgressRing Grid.Column="1"
-					Width="20"
-					Height="20"
-					IsActive="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}" />
-			</Grid>
-			<TextBlock x:Uid="Maintenance_UnusedThumbnailDescription"
-				TextWrapping="Wrap"
-				FontSize="{StaticResource CaptionFontSize}"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			<StackPanel Orientation="Horizontal"
-				Spacing="8" >
-				<Button x:Uid="Maintenance_FindUnusedThumbnailsButton"
-					Command="{x:Bind ViewModel.FindCommand, Mode=OneWay}" />
-				<Button x:Uid="Maintenance_DeleteUnusedThumbnailsButton"
-					IsEnabled="{x:Bind ViewModel.CanDelete.Value, Mode=OneWay}"
-					Click="DeleteButton_Click" />
+	<StackPanel Spacing="12" >
+		<Border Style="{StaticResource ManagerSectionCardStyle}" >
+			<StackPanel>
+				<Grid ColumnSpacing="16" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<FontIcon Grid.Column="0"
+						Glyph="&#xEB9F;"
+						FontSize="{StaticResource IconSizeMedium}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						VerticalAlignment="Center" />
+					<StackPanel Grid.Column="1"
+						VerticalAlignment="Center"
+						Spacing="4" >
+						<TextBlock x:Uid="Maintenance_UnusedThumbnailHeader"
+							TextWrapping="Wrap"
+							Style="{StaticResource BodyStrongTextBlockStyle}" />
+						<TextBlock x:Uid="Maintenance_UnusedThumbnailDescription"
+							TextWrapping="Wrap"
+							FontSize="{StaticResource CaptionFontSize}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					</StackPanel>
+					<StackPanel Grid.Column="2"
+						Orientation="Horizontal"
+						Spacing="8"
+						VerticalAlignment="Center" >
+						<ProgressRing Width="20"
+							Height="20"
+							VerticalAlignment="Center"
+							IsActive="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}" />
+						<Button x:Uid="Maintenance_FindUnusedThumbnailsButton"
+							Style="{StaticResource PrimaryButtonStyle}"
+							Command="{x:Bind ViewModel.FindCommand, Mode=OneWay}" />
+						<Button x:Uid="Maintenance_DeleteUnusedThumbnailsButton"
+							Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+							IsEnabled="{x:Bind ViewModel.CanDelete.Value, Mode=OneWay}"
+							Click="DeleteButton_Click" />
+					</StackPanel>
+				</Grid>
+				<Border BorderBrush="{ThemeResource SurfaceLineBrush}"
+					BorderThickness="0,1,0,0"
+					Margin="0,12,0,0"
+					Padding="0,12,0,0"
+					Visibility="{x:Bind local:UnusedThumbnailSection.VisibleIfText(ViewModel.SummaryText.Value), Mode=OneWay}" >
+					<TextBlock Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}"
+						Typography.NumeralAlignment="Tabular"
+						TextWrapping="Wrap" />
+				</Border>
 			</StackPanel>
-			<TextBlock Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}"
-				TextWrapping="Wrap"
-				Visibility="{x:Bind local:UnusedThumbnailSection.VisibleIfText(ViewModel.SummaryText.Value), Mode=OneWay}" />
-			<InfoBar Severity="Success"
-				IsClosable="False"
-				IsOpen="{x:Bind local:UnusedThumbnailSection.HasText(ViewModel.SuccessMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.SuccessMessage.Value, Mode=OneWay}" />
-			<InfoBar Severity="Error"
-				IsClosable="False"
-				IsOpen="{x:Bind local:UnusedThumbnailSection.HasText(ViewModel.ErrorMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}" />
-		</StackPanel>
-	</Border>
+		</Border>
+
+		<InfoBar Severity="Success"
+			IsClosable="False"
+			IsOpen="{x:Bind local:UnusedThumbnailSection.HasText(ViewModel.SuccessMessage.Value), Mode=OneWay}"
+			Message="{x:Bind ViewModel.SuccessMessage.Value, Mode=OneWay}" />
+		<InfoBar Severity="Error"
+			IsClosable="False"
+			IsOpen="{x:Bind local:UnusedThumbnailSection.HasText(ViewModel.ErrorMessage.Value), Mode=OneWay}"
+			Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}" />
+	</StackPanel>
 </local:UnusedThumbnailSectionUserControl>

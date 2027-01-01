@@ -33,6 +33,7 @@
 
 		<TextBlock x:Name="TimeText"
 			Grid.Column="1"
+			Typography.NumeralAlignment="Tabular"
 			HorizontalAlignment="Left"
 			VerticalAlignment="Center">
 			<Run Text="{x:Bind PlayerControl.DisplayCurTimeTicks, Mode=OneWay, Converter={StaticResource TicksToTime}, FallbackValue='00:00:00'}" />

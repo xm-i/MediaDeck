@@ -164,10 +164,7 @@
 			</StackPanel>
 
 			<!-- 空状態 -->
-			<Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-				BorderThickness="1"
-				CornerRadius="{StaticResource OverlayCornerRadius}"
+			<Border Style="{StaticResource ManagerSectionCardStyle}"
 				Padding="24"
 				Visibility="{x:Bind ViewModel.HasPrograms.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 				<StackPanel Spacing="8" HorizontalAlignment="Center" >

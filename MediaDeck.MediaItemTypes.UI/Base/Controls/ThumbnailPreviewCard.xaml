@@ -9,7 +9,7 @@
 	<Grid>
 		<Border
 			x:Name="CardBorder"
-			Style="{StaticResource PaneSurfaceStyle}"
+			Style="{StaticResource ManagerSectionCardStyle}"
 			Padding="12">
 			<Grid RowSpacing="8">
 				<Grid.RowDefinitions>
@@ -23,8 +23,8 @@
 
 				<Border
 					Grid.Row="1"
-					Background="{ThemeResource LayerFillColorAltBrush}"
-					BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+					Background="{ThemeResource ViewerCanvasBrush}"
+					BorderBrush="{ThemeResource ThumbnailOutlineBrush}"
 					BorderThickness="1"
 					CornerRadius="{StaticResource OverlayCornerRadius}"
 					Padding="8">
@@ -40,6 +40,19 @@
 								HorizontalAlignment="Center"
 								VerticalAlignment="Center"
 								Visibility="Collapsed" />
+						</Border>
+
+						<Border
+							x:Name="OverlayBadge"
+							Style="{StaticResource MediaCardBadgeStyle}"
+							HorizontalAlignment="Right"
+							VerticalAlignment="Bottom"
+							IsHitTestVisible="False"
+							Visibility="Collapsed">
+							<TextBlock
+								Style="{StaticResource MediaCardBadgeTextStyle}"
+								Typography.NumeralAlignment="Tabular"
+								Text="{x:Bind OverlayBadgeText, Mode=OneWay}" />
 						</Border>
 
 						<StackPanel
@@ -76,8 +89,8 @@
 
 		<Border
 			x:Name="AccentHighlightBorder"
-			BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-			BorderThickness="1.5"
+			BorderBrush="{ThemeResource AccentIndicatorBrush}"
+			BorderThickness="2"
 			CornerRadius="{StaticResource OverlayCornerRadius}"
 			IsHitTestVisible="False"
 			Visibility="Collapsed" />

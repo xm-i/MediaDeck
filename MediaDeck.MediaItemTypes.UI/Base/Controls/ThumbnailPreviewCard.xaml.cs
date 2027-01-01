@@ -73,6 +73,16 @@ public sealed partial class ThumbnailPreviewCard : UserControl {
 			new PropertyMetadata(false, OnVisualPropertyChanged));
 
 	/// <summary>
+	/// 画像の右下に重ねて表示するバッジ文字列の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty OverlayBadgeTextProperty =
+		DependencyProperty.Register(
+			nameof(OverlayBadgeText),
+			typeof(string),
+			typeof(ThumbnailPreviewCard),
+			new PropertyMetadata(null, OnVisualPropertyChanged));
+
+	/// <summary>
 	/// ヘッダーコンテンツを取得または設定します。
 	/// </summary>
 	public object? HeaderContent {
@@ -145,6 +155,18 @@ public sealed partial class ThumbnailPreviewCard : UserControl {
 	}
 
 	/// <summary>
+	/// 画像の右下に重ねて表示するバッジ文字列を取得または設定します。
+	/// </summary>
+	public string? OverlayBadgeText {
+		get {
+			return (string?)this.GetValue(OverlayBadgeTextProperty);
+		}
+		set {
+			this.SetValue(OverlayBadgeTextProperty, value);
+		}
+	}
+
+	/// <summary>
 	/// <see cref="ThumbnailPreviewCard"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public ThumbnailPreviewCard() {
@@ -193,6 +215,9 @@ public sealed partial class ThumbnailPreviewCard : UserControl {
 		this.BusyOverlay.Visibility = this.IsBusy ? Visibility.Visible : Visibility.Collapsed;
 		this.BusyRing.IsActive = this.IsBusy;
 		this.AccentHighlightBorder.Visibility = this.HighlightWhenHasImage && this._hasImage
+			? Visibility.Visible
+			: Visibility.Collapsed;
+		this.OverlayBadge.Visibility = this._hasImage && !string.IsNullOrEmpty(this.OverlayBadgeText)
 			? Visibility.Visible
 			: Visibility.Collapsed;
 	}

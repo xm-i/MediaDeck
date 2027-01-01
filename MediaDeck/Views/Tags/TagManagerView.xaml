@@ -10,264 +10,322 @@
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 
-	<Grid x:Name="Root"
-		Padding="12,4,12,12" >
+	<local:TagManagerViewUserControl.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceDictionary Source="ms-appx:///Views/Resources/Styles/ManagerFormScope.xaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</local:TagManagerViewUserControl.Resources>
+
+	<Grid x:Name="Root" >
 		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="220" />
+			<ColumnDefinition Width="248" MinWidth="180" MaxWidth="360" />
 			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="220" />
+			<ColumnDefinition Width="248" MinWidth="180" MaxWidth="400" />
 			<ColumnDefinition Width="Auto" />
 			<ColumnDefinition Width="*" />
 		</Grid.ColumnDefinitions>
 
 		<!-- タグカテゴリ一覧 -->
-		<Border Grid.Column="0"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<Grid>
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-					<RowDefinition Height="Auto" />
-				</Grid.RowDefinitions>
+		<Grid Grid.Column="0"
+			Background="{ThemeResource ContentSurfaceBrush}" >
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="*" />
+				<RowDefinition Height="Auto" />
+			</Grid.RowDefinitions>
 
-				<TextBlock Grid.Row="0"
-					x:Uid="TagManager_Category"
-					Margin="12,8"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					FontWeight="SemiBold" />
-
-				<ListView Grid.Row="1"
-					helpers:ScrollEdgeShadow.IsEnabled="True"
-					ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=TwoWay}"
-					SelectionMode="Single" >
-					<ListView.ItemContainerStyle>
-						<Style TargetType="ListViewItem"
-							BasedOn="{StaticResource DefaultListViewItemStyle}" >
-							<Setter Property="HorizontalContentAlignment"
-								Value="Stretch" />
-							<Setter Property="MinHeight"
-								Value="36" />
-						</Style>
-					</ListView.ItemContainerStyle>
-					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="tags:TagCategoryViewModel" >
-							<Grid Background="Transparent"
-								Padding="0,4"
-								Tag="{x:Bind}"
-								DoubleTapped="TagCategoryItem_DoubleTapped"
-								RightTapped="TagCategoryItem_RightTapped" >
-								<StackPanel Spacing="2" >
-									<TextBlock Text="{x:Bind TagCategoryName.Value, Mode=OneWay}"
-										TextTrimming="CharacterEllipsis" />
-									<TextBlock
-										Text="{x:Bind Detail.Value, Mode=OneWay}"
-										Visibility="{x:Bind Detail.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"
-										FontSize="{StaticResource CaptionFontSize}"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										TextTrimming="CharacterEllipsis" />
-								</StackPanel>
-								<FlyoutBase.AttachedFlyout>
-									<MenuFlyout>
-										<MenuFlyoutItem x:Uid="TagManager_EditCategoryMenu"
-											Tag="{x:Bind}"
-											Click="EditTagCategoryMenuItem_Click"
-											IsEnabled="{x:Bind IsEditable}" >
-											<MenuFlyoutItem.Icon>
-												<FontIcon Glyph="&#xE70F;" />
-											</MenuFlyoutItem.Icon>
-										</MenuFlyoutItem>
-										<MenuFlyoutItem x:Uid="TagManager_DeleteCategoryMenu"
-											Tag="{x:Bind}"
-											Click="DeleteTagCategoryMenuItem_Click"
-											IsEnabled="{x:Bind IsDeletable}" >
-											<MenuFlyoutItem.Icon>
-												<FontIcon Glyph="&#xE74D;" />
-											</MenuFlyoutItem.Icon>
-										</MenuFlyoutItem>
-									</MenuFlyout>
-								</FlyoutBase.AttachedFlyout>
-							</Grid>
-						</DataTemplate>
-					</ListView.ItemTemplate>
-				</ListView>
-
-				<Grid Grid.Row="2"
-					Padding="12" >
+			<!-- ヘッダー -->
+			<Border Grid.Row="0"
+				Style="{StaticResource ManagerPaneHeaderStyle}" >
+				<Grid ColumnSpacing="8" >
 					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="Auto" />
 						<ColumnDefinition Width="*" />
 						<ColumnDefinition Width="Auto" />
 					</Grid.ColumnDefinitions>
-
-					<Button Grid.Column="0"
+					<Grid Grid.Column="0"
+						HorizontalAlignment="Left"
+						ColumnSpacing="8"
+						VerticalAlignment="Center" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							x:Uid="TagManager_Category"
+							Style="{StaticResource BodyStrongTextBlockStyle}"
+							TextTrimming="CharacterEllipsis"
+							VerticalAlignment="Center" />
+						<Border Grid.Column="1"
+							Style="{StaticResource ManagerCountPillStyle}" >
+							<TextBlock Text="0"
+								helpers:CollectionCountHelper.Source="{x:Bind ViewModel.TagCategories, Mode=OneWay, FallbackValue={x:Null}}"
+								Style="{StaticResource CaptionTextBlockStyle}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center" />
+						</Border>
+					</Grid>
+					<Button Grid.Column="1"
 						Command="{x:Bind ViewModel.AddTagCategoryCommand}"
 						x:Uid="TagManager_AddTagCategory" >
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
-							<FontIcon Glyph="&#xF8AA;"
+							<FontIcon Glyph="&#xE710;"
 								FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="Common_Add" />
 						</StackPanel>
 					</Button>
-
-					<StackPanel Grid.Column="2"
-						Orientation="Horizontal"
-						Spacing="8" >
-						<Button Style="{StaticResource IconButtonStyle}"
-							Command="{x:Bind ViewModel.EditTagCategoryCommand}"
-							CommandParameter="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=OneWay}"
-							IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
-							x:Uid="TagManager_EditTagCategory" >
-							<FontIcon Glyph="&#xE70F;"
-								FontSize="{StaticResource IconSizeSmall}" />
-						</Button>
-						<Button Style="{StaticResource IconButtonStyle}"
-							Click="DeleteTagCategoryButton_Click"
-							IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
-							x:Uid="TagManager_DeleteTagCategory" >
-							<FontIcon Glyph="&#xE74D;"
-								FontSize="{StaticResource IconSizeSmall}"
-								Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-						</Button>
-					</StackPanel>
 				</Grid>
-			</Grid>
-		</Border>
+			</Border>
+
+			<ListView Grid.Row="1"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
+				Padding="8,4"
+				Background="Transparent"
+				ItemsSource="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=TwoWay}"
+				SelectionMode="Single" >
+				<ListView.ItemContainerStyle>
+					<Style TargetType="ListViewItem"
+						BasedOn="{StaticResource DefaultListViewItemStyle}" >
+						<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						<Setter Property="Margin" Value="0,2" />
+						<Setter Property="Padding" Value="12,8" />
+						<Setter Property="MinHeight" Value="36" />
+					</Style>
+				</ListView.ItemContainerStyle>
+				<ListView.ItemTemplate>
+					<DataTemplate x:DataType="tags:TagCategoryViewModel" >
+						<Grid Background="Transparent"
+							Tag="{x:Bind}"
+							DoubleTapped="TagCategoryItem_DoubleTapped"
+							RightTapped="TagCategoryItem_RightTapped" >
+							<StackPanel Spacing="2" >
+								<TextBlock Text="{x:Bind TagCategoryName.Value, Mode=OneWay}"
+									TextTrimming="CharacterEllipsis" />
+								<TextBlock
+									Text="{x:Bind Detail.Value, Mode=OneWay}"
+									Visibility="{x:Bind Detail.Value, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"
+									FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextTrimming="CharacterEllipsis" />
+							</StackPanel>
+							<FlyoutBase.AttachedFlyout>
+								<MenuFlyout>
+									<MenuFlyoutItem x:Uid="TagManager_EditCategoryMenu"
+										Tag="{x:Bind}"
+										Click="EditTagCategoryMenuItem_Click"
+										IsEnabled="{x:Bind IsEditable}" >
+										<MenuFlyoutItem.Icon>
+											<FontIcon Glyph="&#xE70F;" />
+										</MenuFlyoutItem.Icon>
+									</MenuFlyoutItem>
+									<MenuFlyoutItem x:Uid="TagManager_DeleteCategoryMenu"
+										Tag="{x:Bind}"
+										Click="DeleteTagCategoryMenuItem_Click"
+										IsEnabled="{x:Bind IsDeletable}" >
+										<MenuFlyoutItem.Icon>
+											<FontIcon Glyph="&#xE74D;" />
+										</MenuFlyoutItem.Icon>
+									</MenuFlyoutItem>
+								</MenuFlyout>
+							</FlyoutBase.AttachedFlyout>
+						</Grid>
+					</DataTemplate>
+				</ListView.ItemTemplate>
+			</ListView>
+
+			<!-- 選択中カテゴリの操作バー -->
+			<Border Grid.Row="2"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="0,1,0,0"
+				Padding="8,4" >
+				<StackPanel Orientation="Horizontal"
+					HorizontalAlignment="Right"
+					Spacing="4" >
+					<Button Style="{StaticResource IconButtonStyle}"
+						Command="{x:Bind ViewModel.EditTagCategoryCommand}"
+						CommandParameter="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=OneWay}"
+						IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
+						x:Uid="TagManager_EditTagCategory" >
+						<FontIcon Glyph="&#xE70F;"
+							FontSize="{StaticResource IconSizeSmall}" />
+					</Button>
+					<Button Style="{StaticResource IconButtonStyle}"
+						Click="DeleteTagCategoryButton_Click"
+						IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
+						x:Uid="TagManager_DeleteTagCategory" >
+						<FontIcon Glyph="&#xE74D;"
+							FontSize="{StaticResource IconSizeSmall}"
+							Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+					</Button>
+				</StackPanel>
+			</Border>
+		</Grid>
 
 		<!-- 区切り1 -->
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
-			Width="4"
-			Padding="2,4"
-			HorizontalAlignment="Center"
+			Canvas.ZIndex="1"
+			Style="{StaticResource PaneEdgeSplitterStyle}"
 			ResizeBehavior="BasedOnAlignment" />
 
 		<!-- タグ一覧 -->
-		<Border Grid.Column="2"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<Grid>
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-					<RowDefinition Height="Auto" />
-				</Grid.RowDefinitions>
+		<Grid Grid.Column="2"
+			Background="{ThemeResource ContentSurfaceBrush}" >
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="Auto" />
+				<RowDefinition Height="*" />
+			</Grid.RowDefinitions>
 
-				<TextBlock Grid.Row="0"
-					x:Uid="TagManager_Tags"
-					Margin="12,8"
-					Style="{StaticResource CaptionTextBlockStyle}"
-					FontWeight="SemiBold" />
-
-				<TextBox Grid.Row="1"
-					Margin="12,0,12,8"
-					Text="{x:Bind ViewModel.SelectedTagCategory.Value.FilterText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-					x:Uid="TagManager_SearchTags" />
-
-				<!-- タグ一覧（親の下に子を字下げして表示）。タグを別のタグへドラッグすると子に、空白部分へドラッグすると最上位に付け替える -->
-				<ListView x:Name="TagList"
-					Grid.Row="2"
-					helpers:ScrollEdgeShadow.IsEnabled="True"
-					ItemsSource="{x:Bind ViewModel.SelectedTagCategory.Value.FilteredTags, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=TwoWay}"
-					SelectionMode="Single"
-					CanDragItems="True"
-					AllowDrop="True"
-					DragItemsStarting="TagList_DragItemsStarting"
-					DragItemsCompleted="TagList_DragItemsCompleted"
-					DragOver="TagList_DragOver"
-					Drop="TagList_Drop" >
-					<ListView.ItemContainerStyle>
-						<Style TargetType="ListViewItem"
-							BasedOn="{StaticResource DefaultListViewItemStyle}" >
-							<Setter Property="HorizontalContentAlignment"
-								Value="Stretch" />
-							<Setter Property="MinHeight"
-								Value="36" />
-						</Style>
-					</ListView.ItemContainerStyle>
-					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="tags:TagViewModel" >
-							<Grid Background="Transparent"
-								Padding="0,4"
-								AllowDrop="True"
-								Tag="{x:Bind}"
-								DragOver="TagItem_DragOver"
-								Drop="TagItem_Drop" >
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="*" />
-								</Grid.ColumnDefinitions>
-								<Border Grid.Column="0"
-									Width="{x:Bind TreeIndent.Value, Mode=OneWay}" />
-								<StackPanel Grid.Column="1"
-									Spacing="2" >
-									<TextBlock
-										Visibility="{x:Bind ParentPathText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
-										FontSize="{StaticResource CaptionFontSize}"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										TextTrimming="CharacterEllipsis" >
-										<Run Text="{x:Bind ParentPathText.Value, Mode=OneWay}" />
-										<Run Text=" ›" />
-									</TextBlock>
-									<TextBlock TextTrimming="CharacterEllipsis" >
-										<Run Text="{x:Bind TagName.Value, Mode=OneWay}" /><Run Text="{x:Bind UsageCount.Value, Mode=OneWay, Converter={StaticResource CountSuffixConverter}}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-									</TextBlock>
-									<TextBlock
-										Visibility="{x:Bind RepresentativeText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
-										Text="{x:Bind RepresentativeText.Value, Mode=OneWay}"
-										FontSize="{StaticResource CaptionFontSize}"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-								</StackPanel>
-							</Grid>
-						</DataTemplate>
-					</ListView.ItemTemplate>
-				</ListView>
-
-				<StackPanel Grid.Row="3"
-					Padding="12"
-					Orientation="Horizontal"
-					Spacing="8" >
-					<Button Command="{x:Bind ViewModel.AddTagCommand}"
+			<!-- ヘッダー -->
+			<Border Grid.Row="0"
+				Style="{StaticResource ManagerPaneHeaderStyle}" >
+				<Grid ColumnSpacing="8" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<Grid Grid.Column="0"
+						HorizontalAlignment="Left"
+						ColumnSpacing="8"
+						VerticalAlignment="Center" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							x:Uid="TagManager_Tags"
+							Style="{StaticResource BodyStrongTextBlockStyle}"
+							TextTrimming="CharacterEllipsis"
+							VerticalAlignment="Center" />
+						<Border Grid.Column="1"
+							Style="{StaticResource ManagerCountPillStyle}" >
+							<TextBlock Text="0"
+								helpers:CollectionCountHelper.Source="{x:Bind ViewModel.SelectedTagCategory.Value.FilteredTags, Mode=OneWay, FallbackValue={x:Null}}"
+								Style="{StaticResource CaptionTextBlockStyle}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center" />
+						</Border>
+					</Grid>
+					<Button Grid.Column="1"
+						Style="{StaticResource PrimaryButtonStyle}"
+						Command="{x:Bind ViewModel.AddTagCommand}"
 						x:Uid="TagManager_AddTag" >
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
-							<FontIcon Glyph="&#xF8AA;"
+							<FontIcon Glyph="&#xE710;"
 								FontSize="{StaticResource IconSizeXSmall}" />
 							<TextBlock x:Uid="Common_Add" />
 						</StackPanel>
 					</Button>
-				</StackPanel>
-			</Grid>
-		</Border>
+				</Grid>
+			</Border>
+
+			<TextBox Grid.Row="1"
+				Margin="12,8,12,4"
+				Text="{x:Bind ViewModel.SelectedTagCategory.Value.FilterText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+				x:Uid="TagManager_SearchTags" />
+
+			<!-- タグ一覧（親の下に子を字下げして表示）。タグを別のタグへドラッグすると子に、空白部分へドラッグすると最上位に付け替える -->
+			<ListView x:Name="TagList"
+				Grid.Row="2"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
+				Padding="8,4"
+				Background="Transparent"
+				ItemsSource="{x:Bind ViewModel.SelectedTagCategory.Value.FilteredTags, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=TwoWay}"
+				SelectionMode="Single"
+				CanDragItems="True"
+				AllowDrop="True"
+				DragItemsStarting="TagList_DragItemsStarting"
+				DragItemsCompleted="TagList_DragItemsCompleted"
+				DragOver="TagList_DragOver"
+				Drop="TagList_Drop" >
+				<ListView.ItemContainerStyle>
+					<Style TargetType="ListViewItem"
+						BasedOn="{StaticResource DefaultListViewItemStyle}" >
+						<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						<Setter Property="Margin" Value="0,2" />
+						<Setter Property="Padding" Value="12,8" />
+						<Setter Property="MinHeight" Value="36" />
+					</Style>
+				</ListView.ItemContainerStyle>
+				<ListView.ItemTemplate>
+					<DataTemplate x:DataType="tags:TagViewModel" >
+						<Grid Background="Transparent"
+							AllowDrop="True"
+							Tag="{x:Bind}"
+							DragOver="TagItem_DragOver"
+							Drop="TagItem_Drop" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="Auto" />
+								<ColumnDefinition Width="*" />
+							</Grid.ColumnDefinitions>
+							<Border Grid.Column="0"
+								Width="{x:Bind TreeIndent.Value, Mode=OneWay}" />
+							<StackPanel Grid.Column="1"
+								Spacing="2" >
+								<TextBlock
+									Visibility="{x:Bind ParentPathText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
+									FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextTrimming="CharacterEllipsis" >
+									<Run Text="{x:Bind ParentPathText.Value, Mode=OneWay}" />
+									<Run Text=" ›" />
+								</TextBlock>
+								<TextBlock TextTrimming="CharacterEllipsis" >
+									<Run Text="{x:Bind TagName.Value, Mode=OneWay}" /><Run Text="{x:Bind UsageCount.Value, Mode=OneWay, Converter={StaticResource CountSuffixConverter}}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+								</TextBlock>
+								<TextBlock
+									Visibility="{x:Bind RepresentativeText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
+									Text="{x:Bind RepresentativeText.Value, Mode=OneWay}"
+									FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							</StackPanel>
+						</Grid>
+					</DataTemplate>
+				</ListView.ItemTemplate>
+			</ListView>
+		</Grid>
 
 		<!-- 区切り2 -->
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="3"
-			Width="4"
-			Padding="2,4"
-			HorizontalAlignment="Center"
+			Canvas.ZIndex="1"
+			Style="{StaticResource PaneEdgeSplitterStyle}"
 			ResizeBehavior="BasedOnAlignment" />
 
-		<!-- タグの編集と、未選択時の案内を載せる面 -->
-		<Border Grid.Column="4"
-			Style="{StaticResource PaneSurfaceStyle}" />
+		<!-- タグ詳細・編集ペイン -->
+		<Grid Grid.Column="4"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" >
+			<!-- タグ未選択時の案内。カテゴリ未選択でパスが解決できないときも表示する -->
+			<StackPanel
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Spacing="16"
+				Padding="24"
+				Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToVisibleConverter}, FallbackValue=Visible}" >
+				<FontIcon Glyph="&#xE8EC;"
+					FontSize="{StaticResource IconSizeHero}"
+					HorizontalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorDisabledBrush}" />
+				<TextBlock x:Uid="TagManager_NoTagSelected"
+					HorizontalAlignment="Center"
+					TextWrapping="Wrap"
+					TextAlignment="Center"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+			</StackPanel>
 
-		<!-- タグ未選択時の案内。カテゴリ未選択でパスが解決できないときも表示する -->
-		<TextBlock Grid.Column="4"
-			x:Uid="TagManager_NoTagSelected"
-			HorizontalAlignment="Center"
-			VerticalAlignment="Center"
-			TextWrapping="Wrap"
-			TextAlignment="Center"
-			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-			Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToVisibleConverter}, FallbackValue=Visible}" />
-
-		<!-- タグ編集エリア。カテゴリ未選択でパスが解決できないときは隠す -->
-		<local:TagDetailView Grid.Column="4"
-			ViewModel="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay}"
-			Categories="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
-			Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}, FallbackValue=Collapsed}"
-			MergeTagRequested="TagDetailView_MergeTagRequested"
-			DeleteTagRequested="TagDetailView_DeleteTagRequested" />
+			<!-- タグ編集エリア。カテゴリ未選択でパスが解決できないときは隠す -->
+			<local:TagDetailView
+				ViewModel="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay}"
+				Categories="{x:Bind ViewModel.TagCategories, Mode=OneWay}"
+				Visibility="{x:Bind ViewModel.SelectedTagCategory.Value.SelectedTag.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}, FallbackValue=Collapsed}"
+				MergeTagRequested="TagDetailView_MergeTagRequested"
+				DeleteTagRequested="TagDetailView_DeleteTagRequested" />
+		</Grid>
 	</Grid>
 </local:TagManagerViewUserControl>

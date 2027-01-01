@@ -10,91 +10,130 @@
 	<UserControl.Resources>
 		<DataTemplate x:Key="BackupItemTemplate"
 			x:DataType="vm:DatabaseBackupItem" >
-			<Grid Padding="0,4"
-				ColumnSpacing="12" >
+			<Border BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="0,1,0,0"
+				Padding="16,12" >
+				<Grid ColumnSpacing="12" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<StackPanel Grid.Column="0"
+						VerticalAlignment="Center"
+						Spacing="2" >
+						<TextBlock Text="{x:Bind CreatedAtText}"
+							TextTrimming="CharacterEllipsis" />
+						<TextBlock Text="{x:Bind DetailText}"
+							TextTrimming="CharacterEllipsis"
+							FontSize="{StaticResource CaptionFontSize}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					</StackPanel>
+					<TextBlock Grid.Column="1"
+						VerticalAlignment="Center"
+						HorizontalTextAlignment="Right"
+						Typography.NumeralAlignment="Tabular"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						Text="{x:Bind FileSizeText}" />
+					<Button Grid.Column="2"
+						x:Uid="Maintenance_RestoreBackupButton"
+						AutomationProperties.Name="{x:Bind RestoreAccessibleName}"
+						VerticalAlignment="Center"
+						Click="RestoreButton_Click" />
+					<Button Grid.Column="3"
+						x:Uid="Maintenance_DeleteBackupButton"
+						AutomationProperties.Name="{x:Bind DeleteAccessibleName}"
+						Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+						VerticalAlignment="Center"
+						Click="DeleteButton_Click" />
+				</Grid>
+			</Border>
+		</DataTemplate>
+	</UserControl.Resources>
+	<StackPanel Spacing="12" >
+		<!-- アクションカード -->
+		<Border Style="{StaticResource ManagerSectionCardStyle}" >
+			<Grid ColumnSpacing="16" >
 				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
 					<ColumnDefinition Width="*" />
 					<ColumnDefinition Width="Auto" />
-					<ColumnDefinition Width="Auto" />
-					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
-				<StackPanel Grid.Column="0"
-					VerticalAlignment="Center" >
-					<TextBlock Text="{x:Bind CreatedAtText}"
-						TextTrimming="CharacterEllipsis" />
-					<TextBlock Text="{x:Bind DetailText}"
-						TextTrimming="CharacterEllipsis"
+				<FontIcon Grid.Column="0"
+					Glyph="&#xE74E;"
+					FontSize="{StaticResource IconSizeMedium}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					VerticalAlignment="Center" />
+				<StackPanel Grid.Column="1"
+					VerticalAlignment="Center"
+					Spacing="4" >
+					<TextBlock x:Uid="Maintenance_BackupHeader"
+						TextWrapping="Wrap"
+						Style="{StaticResource BodyStrongTextBlockStyle}" />
+					<TextBlock x:Uid="Maintenance_BackupDescription"
+						TextWrapping="Wrap"
 						FontSize="{StaticResource CaptionFontSize}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 				</StackPanel>
-				<TextBlock Grid.Column="1"
-					VerticalAlignment="Center"
-					HorizontalTextAlignment="Right"
-					Text="{x:Bind FileSizeText}" />
-				<Button Grid.Column="2"
-					x:Uid="Maintenance_RestoreBackupButton"
-					AutomationProperties.Name="{x:Bind RestoreAccessibleName}"
-					VerticalAlignment="Center"
-					Click="RestoreButton_Click" />
-				<Button Grid.Column="3"
-					x:Uid="Maintenance_DeleteBackupButton"
-					AutomationProperties.Name="{x:Bind DeleteAccessibleName}"
-					VerticalAlignment="Center"
-					Click="DeleteButton_Click" />
+				<StackPanel Grid.Column="2"
+					Orientation="Horizontal"
+					Spacing="8"
+					VerticalAlignment="Center" >
+					<ProgressRing Width="20"
+						Height="20"
+						VerticalAlignment="Center"
+						IsActive="{x:Bind local:DatabaseBackupsSection.IsWorking(ViewModel.IsLoading.Value, ViewModel.IsBusy.Value), Mode=OneWay}" />
+					<Button x:Uid="Maintenance_CreateBackupButton"
+						Style="{StaticResource PrimaryButtonStyle}"
+						Command="{x:Bind ViewModel.CreateCommand, Mode=OneWay}" />
+				</StackPanel>
 			</Grid>
-		</DataTemplate>
-	</UserControl.Resources>
-	<Border Padding="16,12"
-		Style="{StaticResource PaneSurfaceStyle}" >
-		<StackPanel Spacing="8" >
-			<!-- 見出し、件数と合計サイズ、読み込み直し -->
-			<Grid ColumnSpacing="8" >
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-					<ColumnDefinition Width="Auto" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-				<TextBlock Grid.Column="0"
-					x:Uid="Maintenance_BackupHeader"
-					VerticalAlignment="Center"
-					TextWrapping="Wrap"
-					Style="{StaticResource BodyStrongTextBlockStyle}" />
-				<ProgressRing Grid.Column="1"
-					Width="20"
-					Height="20"
-					IsActive="{x:Bind local:DatabaseBackupsSection.IsWorking(ViewModel.IsLoading.Value, ViewModel.IsBusy.Value), Mode=OneWay}" />
-				<TextBlock Grid.Column="2"
-					VerticalAlignment="Center"
-					Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<Button Style="{StaticResource IconButtonStyle}"
-					Grid.Column="3"
-					x:Uid="Maintenance_RefreshBackups"
-					Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}" >
-					<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
-				</Button>
-			</Grid>
-			<TextBlock x:Uid="Maintenance_BackupDescription"
-				TextWrapping="Wrap"
-				FontSize="{StaticResource CaptionFontSize}"
-				Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-			<Button x:Uid="Maintenance_CreateBackupButton"
-				Command="{x:Bind ViewModel.CreateCommand, Mode=OneWay}" />
-			<InfoBar Severity="Success"
-				IsClosable="False"
-				IsOpen="{x:Bind local:DatabaseBackupsSection.HasText(ViewModel.SuccessMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.SuccessMessage.Value, Mode=OneWay}" />
-			<InfoBar Severity="Error"
-				IsClosable="False"
-				IsOpen="{x:Bind local:DatabaseBackupsSection.HasText(ViewModel.ErrorMessage.Value), Mode=OneWay}"
-				Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}" />
-			<TextBlock x:Uid="Maintenance_BackupEmpty"
-				Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-			<ItemsControl IsTabStop="False"
-				IsEnabled="{x:Bind local:DatabaseBackupsSection.IsIdle(ViewModel.IsBusy.Value), Mode=OneWay}"
-				ItemsSource="{x:Bind ViewModel.Items.Value, Mode=OneWay}"
-				ItemTemplate="{StaticResource BackupItemTemplate}" />
-		</StackPanel>
-	</Border>
+		</Border>
+
+		<InfoBar Severity="Success"
+			IsClosable="False"
+			IsOpen="{x:Bind local:DatabaseBackupsSection.HasText(ViewModel.SuccessMessage.Value), Mode=OneWay}"
+			Message="{x:Bind ViewModel.SuccessMessage.Value, Mode=OneWay}" />
+		<InfoBar Severity="Error"
+			IsClosable="False"
+			IsOpen="{x:Bind local:DatabaseBackupsSection.HasText(ViewModel.ErrorMessage.Value), Mode=OneWay}"
+			Message="{x:Bind ViewModel.ErrorMessage.Value, Mode=OneWay}" />
+
+		<!-- バックアップ一覧カード -->
+		<Border Style="{StaticResource ManagerSectionCardStyle}"
+			Padding="0" >
+			<StackPanel>
+				<Grid Padding="16,12"
+					ColumnSpacing="8" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<TextBlock Grid.Column="0"
+						VerticalAlignment="Center"
+						Typography.NumeralAlignment="Tabular"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}" />
+					<Button Style="{StaticResource IconButtonStyle}"
+						Grid.Column="1"
+						x:Uid="Maintenance_RefreshBackups"
+						Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}" >
+						<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
+					</Button>
+				</Grid>
+				<Border BorderBrush="{ThemeResource SurfaceLineBrush}"
+					BorderThickness="0,1,0,0"
+					Padding="16"
+					Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+					<TextBlock x:Uid="Maintenance_BackupEmpty"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				</Border>
+				<ItemsControl IsTabStop="False"
+					IsEnabled="{x:Bind local:DatabaseBackupsSection.IsIdle(ViewModel.IsBusy.Value), Mode=OneWay}"
+					ItemsSource="{x:Bind ViewModel.Items.Value, Mode=OneWay}"
+					ItemTemplate="{StaticResource BackupItemTemplate}" />
+			</StackPanel>
+		</Border>
+	</StackPanel>
 </local:DatabaseBackupsSectionUserControl>
