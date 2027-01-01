@@ -828,29 +828,35 @@ foreach ($theme in $Themes) {
     Invoke-Element $remove
   }
 
-  # 右ペインの、タグの追加欄の候補
+  # 右ペインの、タグ編集 Flyout 内のタグ追加欄の候補
   Step 'main-tag-suggestions' {
     Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
+    Invoke-Element (Get-Element 'EditTagsButton' -Root $main -Type $types::Button)
     Set-SuggestFocus 'TagSuggestBox' $main
     $null = Enter-SuggestText '0'
     Save-Picture 'main-tag-suggestions' $main
-    [System.Windows.Forms.SendKeys]::SendWait('{ESC}{BACKSPACE}')
+    Clear-SuggestText 1
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    $null = Wait-For 'タグ編集 Flyout が閉じること' { -not (Find-Element 'TagSuggestBox' -Root $main) }
     Set-FileFocus
   }
 
-  # いつも入力欄を表示する設定のカスタムプロパティ。値のない動画を選ぶと、空の入力欄が出る
+  # いつも入力欄を表示する設定のカスタムプロパティ。値のない動画を選んで編集 Flyout を開くと、空の入力欄が出る
   Step 'main-custom-properties-always' {
     Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
-    # 入力欄が見えるところまでスクロールしてから、フォーカスを一覧に戻す
-    $author = Wait-For '作者の入力欄' {
+    $editButton = Get-Element 'EditCustomPropertiesButton' -Root $main -Type $types::Button -IncludeHidden
+    $editButton.SetFocus()
+    Start-Sleep -Milliseconds 300
+    Invoke-Element $editButton
+    $null = Wait-For '作者の入力欄' {
       $automation::FromHandle($main).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
         [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, '作者'),
         [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Edit)))
     }
-    $author.SetFocus()
-    Start-Sleep -Milliseconds 500
-    (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem).SetFocus()
     Save-Picture 'main-custom-properties-always' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    $null = Wait-For 'カスタムプロパティ編集 Flyout が閉じること' { -not (Find-Element 'EditCustomPropertiesHeaderText' -Root $main) }
+    Set-FileFocus
   }
 
   # 詳細の下の方にある、プロパティとメタデータ・説明のカード。1 件だけ選んだときと、複数選んで内訳が出るとき
@@ -879,10 +885,13 @@ foreach ($theme in $Themes) {
     Set-FileFocus
   }
 
-  # 詳細の「カスタムプロパティ」。値のないプロパティを足して入力し、保存できない入力では理由を出す。次のテーマでも同じ画面になるように、最後に元へ戻す
+  # 詳細の「カスタムプロパティ」。編集 Flyout を開いて、値のないプロパティを足して入力し、保存できない入力では理由を出す。次のテーマでも同じ画面になるように、最後に元へ戻す
   Step 'main-custom-properties' {
     Invoke-Element (Get-Element '三角形.png' -Root $main -Type $types::ListItem)
-    # 入力欄は下に隠れていることがある。フォーカスを移すと、見えるところまでスクロールする
+    $editButton = Get-Element 'EditCustomPropertiesButton' -Root $main -Type $types::Button -IncludeHidden
+    $editButton.SetFocus()
+    Start-Sleep -Milliseconds 300
+    Invoke-Element $editButton
     $price = Get-Element '価格' -Root $main -Type $types::Edit -IncludeHidden
     $price.SetFocus()
     [System.Windows.Forms.SendKeys]::SendWait('^aabc{ENTER}')
@@ -894,31 +903,32 @@ foreach ($theme in $Themes) {
     [System.Windows.Forms.SendKeys]::SendWait('^a800{ENTER}')
     $null = Wait-For '理由が消えること' { -not (Find-Element $texts['Details_CustomProperty_NotNumberError'] -Root $main) }
 
-    # 「追加」のボタンは下に隠れていることがあり、フォーカスを移しても送られないため、ホイールで見えるところまで送る
-    $box = $price.Current.BoundingRectangle
-    $addButton = Wait-For $texts['Details_CustomProperty_Add.Text'] {
-      $button = Find-Element $texts['Details_CustomProperty_Add.Text'] -Root $main -Type $types::Button
-      # 見え始めただけでは端が欠けているため、もう 1 回送ってから返す
-      [Native]::Wheel($box.X + 20, $box.Y + 20, -1)
-      Start-Sleep -Milliseconds 500
-      $button
-    }
-    Invoke-Click $addButton
-    $menuItem = Get-Element '整理済み' -Type $types::MenuItem
+    # 未追加プロパティは Flyout 内にインラインのボタンとして並ぶ
+    $addItem = Get-Element '整理済み' -Root $main -Type $types::Button -IncludeHidden
+    $addItem.SetFocus()
+    Start-Sleep -Milliseconds 500
     Save-Picture 'main-custom-properties-add' $main
-    Invoke-Element $menuItem
+    Invoke-Element $addItem
     # 足した欄にはフォーカスが移る。続けて「はい」を選ぶ
     Start-Sleep -Milliseconds 500
     [System.Windows.Forms.SendKeys]::SendWait(' ')
     Save-Picture 'main-custom-properties-added' $main
     [System.Windows.Forms.SendKeys]::SendWait(' ')
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    $null = Wait-For 'カスタムプロパティ編集 Flyout が閉じること' { -not (Find-Element 'EditCustomPropertiesHeaderText' -Root $main) }
 
-    # 値の違うファイルを一緒に選ぶと、値ごとの件数が出る
+    # 値の違うファイルを一緒に選んで編集 Flyout を開くと、値ごとの件数が出る
     Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
     (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+    $editButton = Get-Element 'EditCustomPropertiesButton' -Root $main -Type $types::Button -IncludeHidden
+    $editButton.SetFocus()
+    Start-Sleep -Milliseconds 300
+    Invoke-Element $editButton
     (Get-Element '価格' -Root $main -Type $types::Edit -IncludeHidden).SetFocus()
     $null = Get-Element '1,200' -Root $main -Type $types::Text
     Save-Picture 'main-custom-properties-mixed' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    $null = Wait-For 'カスタムプロパティ編集 Flyout が閉じること' { -not (Find-Element 'EditCustomPropertiesHeaderText' -Root $main) }
     Set-FileFocus
   }
 

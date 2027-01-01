@@ -80,6 +80,16 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		this.Chips.Subscribe(x => chipDisposable.Disposable = new CompositeDisposable(x)).AddTo(this.CompositeDisposable);
 		this.HasChips = this.Chips.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.Breakdown = new BindableReactiveProperty<IReadOnlyList<FilePropertyBreakdownItem>>([]).AddTo(this.CompositeDisposable);
+		this.HasBreakdown = this.Breakdown.Select(x => x.Count > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.HasValue = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.IsSingleValue = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.IsMixedSingleValue = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.DisplayValue = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.CanSearch = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.RangeWarning = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.HasRangeWarning = this.RangeWarning.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.HasInputError = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasInvalidInput = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.Message = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.HasMessage = this.Message.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.SearchCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
@@ -91,6 +101,10 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 
 		this.Update(detail, mediaItemIds);
 
+		this.Text.Skip(1)
+			.Where(_ => !this._isShowing)
+			.Subscribe(_ => this.OnTextEdited())
+			.AddTo(this.CompositeDisposable);
 		this.SelectedDate.Skip(1)
 			.Where(_ => !this._isShowing)
 			.Subscribe(this.SaveDate)
@@ -263,6 +277,76 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// <see cref="Breakdown"/> を表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasBreakdown {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中のファイルに値が 1 つ以上入っているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasValue {
+		get;
+	}
+
+	/// <summary>
+	/// 複数の値を入れられないプロパティで、選択中のファイルすべてに同じ値が入っているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsSingleValue {
+		get;
+	}
+
+	/// <summary>
+	/// 複数の値を入れられないプロパティで、ファイルによって値が異なるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsMixedSingleValue {
+		get;
+	}
+
+	/// <summary>
+	/// 読み取り専用表示用の値を取得します。単一共通値の場合のみ文字列が入り、それ以外は空文字です。
+	/// </summary>
+	public BindableReactiveProperty<string> DisplayValue {
+		get;
+	}
+
+	/// <summary>
+	/// 現在の値で検索できるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> CanSearch {
+		get;
+	}
+
+	/// <summary>
+	/// 保存済みの値が設定範囲の外にあることの説明を取得します。未保存入力のエラーとは独立しています。
+	/// </summary>
+	public BindableReactiveProperty<string> RangeWarning {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="RangeWarning"/> を表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasRangeWarning {
+		get;
+	}
+
+	/// <summary>
+	/// 確定時（<see cref="Commit"/>）に保存できなかった未保存の入力エラーがあるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasInputError {
+		get;
+	}
+
+	/// <summary>
+	/// 入力中を含め、保存できない数値入力（または未解消の入力エラー）があるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasInvalidInput {
+		get;
+	}
+
+	/// <summary>
 	/// 入力を保存できない理由や、値が範囲の外にあることの説明を取得します。なければ空文字です。
 	/// </summary>
 	public BindableReactiveProperty<string> Message {
@@ -328,12 +412,23 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			this.ShowInput(keepsInput);
 			this.Chips.Value = this.IsArray ? [.. detail.Values.Select(this.CreateChip)] : [];
 			this.Breakdown.Value = this.CreateBreakdown();
+			this.HasValue.Value = detail.HasValue;
+			this.IsSingleValue.Value = !this.IsArray && !detail.IsMixed && detail.HasValue;
+			this.IsMixedSingleValue.Value = !this.IsArray && detail.IsMixed;
+			this.DisplayValue.Value = this.IsSingleValue.Value && detail.Values is [var singleDisplay]
+				? CustomPropertyValueText.Format(detail.Definition, singleDisplay.Value, this._stringProvider)
+				: string.Empty;
 			this._searchableValue = !this.IsArray && !detail.IsMixed && detail.Values is [var single] ? single.Value : null;
+			this.CanSearch.Value = this._searchableValue is not null;
 			this.SearchCommand.ChangeCanExecute(this._searchableValue is not null);
 			this.ClearCommand.ChangeCanExecute(detail.HasValue || !detail.AlwaysShowsInput);
+			var rangeWarning = this.CreateRangeWarning();
+			this.RangeWarning.Value = rangeWarning;
 			if (!keepsInput) {
-				this.Message.Value = this.CreateRangeWarning();
+				this.HasInputError.Value = false;
+				this.Message.Value = rangeWarning;
 			}
+			this.UpdateValidationState();
 		} finally {
 			this._isShowing = false;
 		}
@@ -351,6 +446,8 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			return;
 		}
 		if (!this.HasUnsavedText()) {
+			this.HasInputError.Value = false;
+			this.HasInvalidInput.Value = false;
 			this.Message.Value = this.CreateRangeWarning();
 			return;
 		}
@@ -358,10 +455,16 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		if (text.Length == 0) {
 			if (!this.IsArray) {
 				this.Clear();
+			} else {
+				this.HasInputError.Value = false;
+				this.HasInvalidInput.Value = false;
+				this.Message.Value = this.CreateRangeWarning();
 			}
 			return;
 		}
 		if (this.CreateValue(text) is not { } value) {
+			this.HasInputError.Value = true;
+			this.HasInvalidInput.Value = true;
 			return;
 		}
 		// 保存したあとにもう一度確定しても、二重に保存しないようにする
@@ -370,7 +473,43 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		}
 		this._shownText = this.Text.Value;
 		this.Message.Value = string.Empty;
+		this.HasInputError.Value = false;
+		this.HasInvalidInput.Value = false;
 		this.Save(value);
+	}
+
+	/// <summary>
+	/// テキスト入力が変わったときに、検証状態を更新します。
+	/// </summary>
+	private void OnTextEdited() {
+		var isInvalid = this.IsInvalidUnsavedNumberInput();
+		if (!isInvalid) {
+			this.HasInputError.Value = false;
+		}
+		this.HasInvalidInput.Value = this.HasInputError.Value || isInvalid;
+	}
+
+	/// <summary>
+	/// 現在の <see cref="HasInputError"/> と未保存数値入力から <see cref="HasInvalidInput"/> を更新します。
+	/// </summary>
+	private void UpdateValidationState() {
+		this.HasInvalidInput.Value = this.HasInputError.Value || this.IsInvalidUnsavedNumberInput();
+	}
+
+	/// <summary>
+	/// 未保存のテキストが、数値として不正または範囲外かどうかを判定します。
+	/// </summary>
+	/// <returns>不正または範囲外の数値入力がある場合は <c>true</c>。</returns>
+	private bool IsInvalidUnsavedNumberInput() {
+		if (this.ValueType != CustomPropertyValueType.Number || !this.HasUnsavedText()) {
+			return false;
+		}
+		var text = (this.Text.Value ?? string.Empty).Trim();
+		if (text.Length == 0) {
+			return false;
+		}
+		return !CustomPropertyValueText.TryParseNumber(text, out var number)
+			|| !this._detail.Definition.IsInRange(number);
 	}
 
 	/// <summary>
@@ -412,6 +551,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		this._lastSaveTask = task;
 		if (!this.IsArray) {
 			this._searchableValue = value;
+			this.CanSearch.Value = true;
 			this.SearchCommand.ChangeCanExecute(true);
 		}
 		task.ReportFailure();
@@ -440,6 +580,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		} else {
 			this._setKeepsVisible(this.Id, true);
 			this._searchableValue = null;
+			this.CanSearch.Value = false;
 			this.SearchCommand.ChangeCanExecute(false);
 			var task = this._editor.ClearAsync(this._mediaItemIds, this.Id);
 			this._lastSaveTask = task;
@@ -457,8 +598,11 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			this.Text.Value = string.Empty;
 			this.Message.Value = string.Empty;
 		}
+		this.HasInputError.Value = false;
+		this.HasInvalidInput.Value = false;
 		this._setKeepsVisible(this.Id, false);
 		this._searchableValue = null;
+		this.CanSearch.Value = false;
 		this.SearchCommand.ChangeCanExecute(false);
 		var task = this._editor.ClearAsync(this._mediaItemIds, this.Id);
 		this._lastSaveTask = task;

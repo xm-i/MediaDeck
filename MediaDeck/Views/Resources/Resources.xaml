@@ -41,6 +41,7 @@
 	<uiConverters:FilePathToDisplayNameConverter x:Key="FilePathToDisplayNameConverter" />
 	<converters:TagListConverter x:Key="TagListConverter" />
 	<converters:TagColorIndexToStyleConverter x:Key="TagColorIndexToStyleConverter" />
+	<converters:TagColorIndexToBorderStyleConverter x:Key="TagColorIndexToBorderStyleConverter" />
 	<converters:TagColorIndexToDotStyleConverter x:Key="TagColorIndexToDotStyleConverter" />
 	<converters:FileChangeFilterToDisplayNameConverter x:Key="FileChangeFilterToDisplayNameConverter" />
 	<converters:FileChangeTypeToDisplayNameConverter x:Key="FileChangeTypeToDisplayNameConverter" />

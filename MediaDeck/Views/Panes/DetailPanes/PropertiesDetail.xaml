@@ -182,6 +182,8 @@
 
 			<!-- カスタムプロパティ: 1 つも作っていない間は表示しない -->
 			<local:CustomPropertiesDetail x:Name="CustomPropertiesBlock"
+				OverlayPassThroughElement="{x:Bind OverlayPassThroughElement, Mode=OneWay}"
+				EditFlyoutClosed="CustomPropertiesBlock_EditFlyoutClosed"
 				ViewModel="{x:Bind ViewModel.CustomProperties, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.CustomProperties.IsVisible.Value, Mode=OneWay, FallbackValue=Collapsed}" />
 
@@ -228,22 +230,80 @@
 				</Expander>
 			</Border>
 
-			<!-- Description Section -->
+			<!-- Description Section: 通常時は読み取り専用で表示し、編集時のみ Flyout を開く -->
 			<Border x:Name="DescriptionBlock"
 				Style="{StaticResource InspectorCardStyle}" >
 				<StackPanel Spacing="8" >
-					<TextBlock x:Uid="Details_Description"
-						Style="{ThemeResource CaptionTextBlockStyle}"
-						FontWeight="SemiBold"
-						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-					<TextBox x:Uid="Details_DescriptionInput"
-						Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
-						Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-						AcceptsReturn="True"
-						MinHeight="80"
+					<Grid ColumnSpacing="8" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							x:Uid="Details_Description"
+							Style="{ThemeResource CaptionTextBlockStyle}"
+							FontWeight="SemiBold"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							VerticalAlignment="Center" />
+						<Button x:Name="EditDescriptionButton"
+							Grid.Column="1"
+							Style="{StaticResource IconButtonStyle}"
+							x:Uid="Details_EditDescription"
+							Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+							<FontIcon Glyph="&#xE70F;"
+								FontSize="{StaticResource IconSizeSmall}" />
+							<Button.Flyout>
+								<Flyout x:Name="EditDescriptionFlyout"
+									Placement="LeftEdgeAlignedTop"
+									Opening="EditDescriptionFlyout_Opening"
+									Opened="EditDescriptionFlyout_Opened"
+									Closing="EditDescriptionFlyout_Closing"
+									Closed="EditDescriptionFlyout_Closed" >
+									<Flyout.FlyoutPresenterStyle>
+										<Style TargetType="FlyoutPresenter" >
+											<Setter Property="Padding" Value="0" />
+										</Style>
+									</Flyout.FlyoutPresenterStyle>
+									<Grid x:Name="EditDescriptionContent"
+										Width="340" >
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="Auto" />
+										</Grid.RowDefinitions>
+										<Border Grid.Row="0"
+											Padding="12,12,12,8"
+											BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+											BorderThickness="0,0,0,1" >
+											<TextBlock x:Uid="Details_EditDescriptionHeader"
+												Style="{ThemeResource BodyStrongTextBlockStyle}" />
+										</Border>
+										<Border Grid.Row="1"
+											Padding="12" >
+											<TextBox x:Name="DescriptionTextBox"
+												x:Uid="Details_DescriptionInput"
+												Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+												AcceptsReturn="True"
+												MinHeight="120"
+												MaxHeight="300"
+												TextWrapping="Wrap"
+												ScrollViewer.VerticalScrollBarVisibility="Auto"
+												LostFocus="DescriptionTextBox_LostFocus"
+												Unloaded="DescriptionTextBox_LostFocus" />
+										</Border>
+									</Grid>
+								</Flyout>
+							</Button.Flyout>
+						</Button>
+					</Grid>
+					<TextBlock Text="{x:Bind ViewModel.Description.Value, Mode=OneWay}"
+						Visibility="{x:Bind ViewModel.ShowsDescriptionText.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 						TextWrapping="Wrap"
-						LostFocus="DescriptionTextBox_LostFocus"
-						Unloaded="DescriptionTextBox_LostFocus" />
+						IsTextSelectionEnabled="True" />
+					<TextBlock x:Uid="Details_NoDescription"
+						Visibility="{x:Bind ViewModel.ShowsNoDescription.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+						Style="{ThemeResource CaptionTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+						TextWrapping="Wrap" />
 					<!-- 説明文はファイルごとの内容のため、複数選択しているときは編集できない -->
 					<TextBlock x:Uid="Details_DescriptionMultipleSelection"
 						Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"

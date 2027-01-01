@@ -113,7 +113,8 @@
 			Style="{StaticResource PaneEdgeSplitterStyle}"
 			Visibility="{x:Bind ViewModel.LeftPaneViewModel.IsOpen.Value, Mode=OneWay}"
 			ResizeBehavior="BasedOnAlignment" />
-		<Grid Grid.Column="3" Grid.Row="0" Grid.RowSpan="4"
+		<Grid x:Name="ViewerArea"
+			Grid.Column="3" Grid.Row="0" Grid.RowSpan="4"
 			Background="{ThemeResource ViewerCanvasBrush}" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />
@@ -192,7 +193,8 @@
 					</toolkit:WrapPanel>
 				</Border>
 			</Grid>
-			<viewerPanes:ViewerSelector Grid.Column="0" Grid.Row="1"
+			<viewerPanes:ViewerSelector x:Name="ViewerSelectorView"
+				Grid.Column="0" Grid.Row="1"
 				ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel, Mode=OneWay}" />
 		</Grid>
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="4" Grid.Row="0" Grid.RowSpan="4"
@@ -203,7 +205,10 @@
 		<Border Grid.Column="5" Grid.Row="0" Grid.RowSpan="4"
 			Background="{ThemeResource ContentSurfaceBrush}"
 			Visibility="{x:Bind ViewModel.IsRightPaneOpen.Value, Mode=OneWay}" >
-			<detailPanes:DetailSelector HidePaneCommand="{x:Bind ViewModel.ToggleRightPaneCommand, Mode=OneWay}"
+			<detailPanes:DetailSelector x:Name="DetailSelectorView"
+				HidePaneCommand="{x:Bind ViewModel.ToggleRightPaneCommand, Mode=OneWay}"
+				OverlayPassThroughElement="{x:Bind ViewerArea}"
+				EditFlyoutClosed="DetailSelectorView_EditFlyoutClosed"
 				ViewModel="{x:Bind ViewModel.DetailSelectorViewModel, Mode=OneWay}" />
 		</Border>
 	</Grid>

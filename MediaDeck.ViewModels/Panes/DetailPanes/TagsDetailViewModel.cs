@@ -275,6 +275,13 @@ public class TagsDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 入力欄のテキストを空に戻します。
+	/// </summary>
+	public void ClearInput() {
+		this.Text.Value = string.Empty;
+	}
+
+	/// <summary>
 	/// 新規タグ作成時のコールバック処理。
 	/// </summary>
 	/// <param name="tag">作成されたタグ</param>

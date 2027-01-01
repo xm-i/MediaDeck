@@ -74,6 +74,15 @@ public class CustomPropertyChipViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// チップの不透明度を取得します（一部付与時は視覚的に区別するため控えめに表示）。
+	/// </summary>
+	public double ChipOpacity {
+		get {
+			return this.IsPartial ? 0.78 : 1.0;
+		}
+	}
+
+	/// <summary>
 	/// 値を外すボタンの説明を取得します。
 	/// </summary>
 	public string RemoveToolTip {

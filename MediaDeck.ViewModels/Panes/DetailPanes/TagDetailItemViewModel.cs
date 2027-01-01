@@ -34,6 +34,7 @@ public class TagDetailItemViewModel : ViewModelBase {
 
 		this.CategoryName = new BindableReactiveProperty<string>(categoryName).AddTo(this.CompositeDisposable);
 		this.ToolTipText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.RemoveToolTip = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 
 		this.Tag.TagName.Subscribe(_ => this.UpdateToolTipText()).AddTo(this.CompositeDisposable);
 		this.Tag.Detail.Subscribe(_ => this.UpdateToolTipText()).AddTo(this.CompositeDisposable);
@@ -120,6 +121,13 @@ public class TagDetailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// タグを外すボタンのツールチップ・読み上げ名を取得します。
+	/// </summary>
+	public BindableReactiveProperty<string> RemoveToolTip {
+		get;
+	}
+
+	/// <summary>
 	/// タグ名・カテゴリ・使用数・説明・操作ヒントからツールチップ文字列を再構築します。
 	/// </summary>
 	private void UpdateToolTipText() {
@@ -141,5 +149,6 @@ public class TagDetailItemViewModel : ViewModelBase {
 		lines.Add(this._stringProvider.GetString("Details_TagToolTip_Hint"));
 
 		this.ToolTipText.Value = string.Join(Environment.NewLine, lines);
+		this.RemoveToolTip.Value = this._stringProvider.GetString("DisplayItems_RemoveFormat", this.Tag.TagName.Value);
 	}
 }

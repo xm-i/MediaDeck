@@ -14,197 +14,516 @@
 
 	<Border Style="{StaticResource InspectorCardStyle}" >
 		<StackPanel Spacing="8" >
-			<!-- 見出し -->
-			<StackPanel Orientation="Horizontal"
-				Spacing="8" >
-				<FontIcon Glyph="&#xE9E9;"
-					FontSize="{StaticResource IconSizeSmall}"
-					VerticalAlignment="Center" />
-				<TextBlock x:Uid="Details_CustomProperties"
-					Style="{ThemeResource CaptionTextBlockStyle}"
-					FontWeight="SemiBold"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					VerticalAlignment="Center" />
-			</StackPanel>
+			<!-- 見出しと編集ボタン -->
+			<Grid ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<StackPanel Grid.Column="0"
+					Orientation="Horizontal"
+					Spacing="8"
+					VerticalAlignment="Center" >
+					<FontIcon Glyph="&#xE9E9;"
+						FontSize="{StaticResource IconSizeSmall}"
+						VerticalAlignment="Center" />
+					<TextBlock x:Uid="Details_CustomProperties"
+						Style="{ThemeResource CaptionTextBlockStyle}"
+						FontWeight="SemiBold"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						VerticalAlignment="Center" />
+				</StackPanel>
+				<Button x:Name="EditCustomPropertiesButton"
+					Grid.Column="1"
+					Style="{StaticResource IconButtonStyle}"
+					x:Uid="Details_EditCustomProperties" >
+					<FontIcon Glyph="&#xE70F;"
+						FontSize="{StaticResource IconSizeSmall}" />
+					<Button.Flyout>
+						<Flyout x:Name="EditCustomPropertiesFlyout"
+							Placement="LeftEdgeAlignedTop"
+							Opening="EditCustomPropertiesFlyout_Opening"
+							Opened="EditCustomPropertiesFlyout_Opened"
+							Closing="EditCustomPropertiesFlyout_Closing"
+							Closed="EditCustomPropertiesFlyout_Closed" >
+							<Flyout.FlyoutPresenterStyle>
+								<Style TargetType="FlyoutPresenter" >
+									<Setter Property="Padding" Value="0" />
+								</Style>
+							</Flyout.FlyoutPresenterStyle>
+							<Grid x:Name="EditCustomPropertiesContent"
+								Width="360"
+								MaxHeight="520" >
+								<Grid.RowDefinitions>
+									<RowDefinition Height="Auto" />
+									<RowDefinition Height="*" />
+									<RowDefinition Height="Auto" />
+								</Grid.RowDefinitions>
+								<!-- Flyout 見出し -->
+								<Border Grid.Row="0"
+									Padding="12,12,12,8"
+									BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+									BorderThickness="0,0,0,1" >
+									<StackPanel Orientation="Horizontal"
+										Spacing="8" >
+										<FontIcon Glyph="&#xE9E9;"
+											FontSize="{StaticResource IconSizeSmall}"
+											VerticalAlignment="Center" />
+										<TextBlock x:Name="EditCustomPropertiesHeaderText"
+											x:Uid="Details_EditCustomPropertiesHeader"
+											Style="{ThemeResource BodyStrongTextBlockStyle}"
+											VerticalAlignment="Center" />
+									</StackPanel>
+								</Border>
 
-			<!-- 値の入っているプロパティと、いつも入力欄を表示するプロパティ -->
+								<!-- 編集欄と追加候補 -->
+								<ScrollViewer x:Name="EditCustomPropertiesScrollViewer"
+									Grid.Row="1"
+									Padding="12"
+									helpers:ScrollEdgeShadow.IsEnabled="True"
+									VerticalScrollBarVisibility="Auto" >
+									<StackPanel Spacing="12" >
+										<ItemsControl x:Name="EditPropertiesItemsControl"
+											IsTabStop="False"
+											ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"
+											Visibility="{x:Bind ViewModel.HasItems.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+											<ItemsControl.ItemsPanel>
+												<ItemsPanelTemplate>
+													<StackPanel Spacing="12" />
+												</ItemsPanelTemplate>
+											</ItemsControl.ItemsPanel>
+											<ItemsControl.ItemTemplate>
+												<DataTemplate x:DataType="vm:CustomPropertyDetailItemViewModel" >
+													<StackPanel Spacing="4" >
+														<Grid ColumnSpacing="4" >
+															<Grid.ColumnDefinitions>
+																<ColumnDefinition Width="*" />
+																<ColumnDefinition Width="Auto" />
+															</Grid.ColumnDefinitions>
+															<TextBlock Grid.Column="0"
+																Text="{x:Bind Name.Value, Mode=OneWay}"
+																Style="{ThemeResource CaptionTextBlockStyle}"
+																Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+																TextWrapping="Wrap"
+																VerticalAlignment="Center" />
+															<StackPanel Grid.Column="1"
+																Orientation="Horizontal"
+																Spacing="2"
+																VerticalAlignment="Center" >
+																<Button x:Uid="Details_CustomProperty_Search"
+																	Style="{StaticResource SubtleButtonStyle}"
+																	Padding="4"
+																	VerticalAlignment="Center"
+																	Visibility="{x:Bind ShowsSearchButton}"
+																	Command="{x:Bind SearchCommand}"
+																	helpers:QuickToolTip.IsEnabled="True" >
+																	<FontIcon Glyph="&#xE721;"
+																		FontSize="{StaticResource IconSizeXSmall}" />
+																</Button>
+																<Button x:Uid="Details_CustomProperty_Clear"
+																	Style="{StaticResource SubtleButtonStyle}"
+																	Padding="4"
+																	VerticalAlignment="Center"
+																	Command="{x:Bind ClearCommand}"
+																	helpers:QuickToolTip.IsEnabled="True" >
+																	<FontIcon Glyph="&#xE711;"
+																		FontSize="{StaticResource IconSizeXSmall}" />
+																</Button>
+															</StackPanel>
+														</Grid>
+
+														<!-- 複数の値。一部のファイルにだけ入っている値は、その件数を付ける -->
+														<ItemsControl IsTabStop="False"
+															ItemsSource="{x:Bind Chips.Value, Mode=OneWay}"
+															Visibility="{x:Bind HasChips.Value, Mode=OneWay}" >
+															<ItemsControl.ItemsPanel>
+																<ItemsPanelTemplate>
+																	<controls:WrapPanel Orientation="Horizontal"
+																		HorizontalSpacing="4"
+																		VerticalSpacing="4" />
+																</ItemsPanelTemplate>
+															</ItemsControl.ItemsPanel>
+															<ItemsControl.ItemTemplate>
+																<DataTemplate x:DataType="vm:CustomPropertyChipViewModel" >
+																	<Border CornerRadius="12"
+																		Padding="12,0,4,0"
+																		MinHeight="28"
+																		Tag="{x:Bind}"
+																		IsDoubleTapEnabled="True"
+																		DoubleTapped="Chip_DoubleTapped"
+																		ContextRequested="Chip_ContextRequested"
+																		ToolTipService.ToolTip="{x:Bind ToolTipText}"
+																		Background="{ThemeResource TagChipBackground1}"
+																		BorderBrush="{ThemeResource TagChipBorder1}"
+																		BorderThickness="1" >
+																		<StackPanel Orientation="Horizontal"
+																			Spacing="4" >
+																			<TextBlock Text="{x:Bind Text}"
+																				FontSize="{StaticResource CaptionFontSize}"
+																				MaxWidth="180"
+																				TextTrimming="CharacterEllipsis"
+																				VerticalAlignment="Center" />
+																			<Border CornerRadius="{StaticResource OverlayCornerRadius}"
+																				Padding="4,0"
+																				Background="{ThemeResource TagChipPartialBadgeBackground}"
+																				VerticalAlignment="Center"
+																				Visibility="{x:Bind IsPartial}" >
+																				<TextBlock Text="{x:Bind PartialCountText}"
+																					FontSize="{StaticResource CaptionFontSize}"
+																					FontWeight="SemiBold"
+																					Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
+																			</Border>
+																			<Button Style="{StaticResource SubtleButtonStyle}"
+																				Padding="4"
+																				VerticalAlignment="Center"
+																				Command="{x:Bind RemoveCommand}"
+																				ToolTipService.ToolTip="{x:Bind RemoveToolTip}"
+																				AutomationProperties.Name="{x:Bind RemoveToolTip}"
+																				helpers:QuickToolTip.IsEnabled="True" >
+																				<FontIcon Glyph="&#xE711;"
+																					FontSize="{StaticResource IconSizeXSmall}" />
+																			</Button>
+																		</StackPanel>
+																		<FlyoutBase.AttachedFlyout>
+																			<MenuFlyout>
+																				<MenuFlyoutItem x:Uid="Details_CustomProperty_SearchValue"
+																					Tag="{x:Bind}"
+																					Click="SearchChipMenuItem_Click" >
+																					<MenuFlyoutItem.Icon>
+																						<FontIcon Glyph="&#xE721;" />
+																					</MenuFlyoutItem.Icon>
+																				</MenuFlyoutItem>
+																				<MenuFlyoutItem x:Uid="Details_CustomProperty_CopyValue"
+																					Tag="{x:Bind}"
+																					Click="CopyChipMenuItem_Click" >
+																					<MenuFlyoutItem.Icon>
+																						<FontIcon Glyph="&#xE8C8;" />
+																					</MenuFlyoutItem.Icon>
+																				</MenuFlyoutItem>
+																				<MenuFlyoutSeparator />
+																				<MenuFlyoutItem x:Uid="Details_CustomProperty_RemoveValue"
+																					Tag="{x:Bind}"
+																					Click="RemoveChipMenuItem_Click" >
+																					<MenuFlyoutItem.Icon>
+																						<FontIcon Glyph="&#xE74D;" />
+																					</MenuFlyoutItem.Icon>
+																				</MenuFlyoutItem>
+																			</MenuFlyout>
+																		</FlyoutBase.AttachedFlyout>
+																	</Border>
+																</DataTemplate>
+															</ItemsControl.ItemTemplate>
+														</ItemsControl>
+
+														<!-- 入力欄。値の種類に合うものだけを表示する。作者名などの固有名詞を入れることが多いので、つづりの確認（赤い波線）は使わない -->
+														<Grid Tag="{x:Bind}"
+															Loaded="InputPanel_Loaded" >
+															<TextBox AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
+																IsSpellCheckEnabled="False"
+																Visibility="{x:Bind ShowsTextInput}"
+																PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
+																Text="{x:Bind Text.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+																Tag="{x:Bind}"
+																KeyDown="ValueTextBox_KeyDown"
+																LostFocus="ValueTextBox_LostFocus"
+																Unloaded="ValueTextBox_LostFocus" />
+															<CalendarDatePicker AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
+																Visibility="{x:Bind ShowsDateInput}"
+																HorizontalAlignment="Stretch"
+																PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
+																DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
+																FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}"
+																Date="{x:Bind SelectedDate.Value, Mode=TwoWay}" />
+															<ComboBox AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
+																Visibility="{x:Bind ShowsChoiceInput}"
+																HorizontalAlignment="Stretch"
+																PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
+																ItemsSource="{x:Bind Choices.Value, Mode=OneWay}"
+																SelectedItem="{x:Bind SelectedChoice.Value, Mode=TwoWay}" >
+																<ComboBox.ItemTemplate>
+																	<DataTemplate x:DataType="customProperties:CustomPropertyChoiceDefinition" >
+																		<TextBlock Text="{x:Bind Name}" />
+																	</DataTemplate>
+																</ComboBox.ItemTemplate>
+															</ComboBox>
+															<StackPanel Orientation="Horizontal"
+																Spacing="4"
+																AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
+																Visibility="{x:Bind ShowsBooleanInput}" >
+																<ToggleButton Content="{x:Bind YesText}"
+																	MinWidth="80"
+																	IsChecked="{x:Bind IsYes.Value, Mode=TwoWay}" />
+																<ToggleButton Content="{x:Bind NoText}"
+																	MinWidth="80"
+																	IsChecked="{x:Bind IsNo.Value, Mode=TwoWay}" />
+															</StackPanel>
+														</Grid>
+
+														<!-- 入力を保存できない理由や、範囲の外に残っている値の説明 -->
+														<Grid ColumnSpacing="4"
+															Visibility="{x:Bind HasMessage.Value, Mode=OneWay}" >
+															<Grid.ColumnDefinitions>
+																<ColumnDefinition Width="Auto" />
+																<ColumnDefinition Width="*" />
+															</Grid.ColumnDefinitions>
+															<FontIcon Grid.Column="0"
+																Glyph="&#xE7BA;"
+																FontSize="{StaticResource IconSizeXSmall}"
+																Foreground="{ThemeResource SystemFillColorCautionBrush}"
+																VerticalAlignment="Center" />
+															<TextBlock Grid.Column="1"
+																Text="{x:Bind Message.Value, Mode=OneWay}"
+																Style="{ThemeResource CaptionTextBlockStyle}"
+																Foreground="{ThemeResource SystemFillColorCautionBrush}"
+																TextWrapping="Wrap" />
+														</Grid>
+
+														<!-- 複数選択時に値が分かれている項目は、値ごとの件数を並べる -->
+														<ItemsControl IsTabStop="False"
+															ItemsSource="{x:Bind Breakdown.Value, Mode=OneWay}"
+															Visibility="{x:Bind HasBreakdown.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+															<ItemsControl.ItemTemplate>
+																<DataTemplate x:DataType="primitives:FilePropertyBreakdownItem" >
+																	<Grid ColumnSpacing="8" >
+																		<Grid.ColumnDefinitions>
+																			<ColumnDefinition Width="*" />
+																			<ColumnDefinition Width="Auto" />
+																		</Grid.ColumnDefinitions>
+																		<TextBlock Grid.Column="0"
+																			Text="{x:Bind Label}"
+																			Style="{ThemeResource CaptionTextBlockStyle}"
+																			TextWrapping="Wrap" />
+																		<TextBlock Grid.Column="1"
+																			Text="{x:Bind CountText}"
+																			Style="{ThemeResource CaptionTextBlockStyle}"
+																			Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+																	</Grid>
+																</DataTemplate>
+															</ItemsControl.ItemTemplate>
+														</ItemsControl>
+													</StackPanel>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+
+										<Border Height="1"
+											Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+											Visibility="{x:Bind ShowCandidatesSeparator(ViewModel.HasItems.Value, ViewModel.HasCandidates.Value), Mode=OneWay}" />
+
+										<!-- 未追加プロパティはライトディスミスを避けるため、MenuFlyout ではなくインラインで並べる -->
+										<StackPanel Spacing="8"
+											Visibility="{x:Bind ViewModel.HasCandidates.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+											<TextBlock x:Uid="Details_CustomProperty_Add"
+												Style="{ThemeResource CaptionTextBlockStyle}"
+												FontWeight="SemiBold"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+											<ItemsControl IsTabStop="False"
+												ItemsSource="{x:Bind ViewModel.Candidates.Value, Mode=OneWay}" >
+												<ItemsControl.ItemsPanel>
+													<ItemsPanelTemplate>
+														<controls:WrapPanel Orientation="Horizontal"
+															HorizontalSpacing="4"
+															VerticalSpacing="4" />
+													</ItemsPanelTemplate>
+												</ItemsControl.ItemsPanel>
+												<ItemsControl.ItemTemplate>
+													<DataTemplate x:DataType="vm:CustomPropertyCandidate" >
+														<Button Tag="{x:Bind}"
+															AutomationProperties.Name="{x:Bind Name}"
+															Click="AddCandidateButton_Click"
+															ToolTipService.ToolTip="{x:Bind SummaryText}" >
+															<StackPanel Orientation="Horizontal"
+																Spacing="4" >
+																<FontIcon Glyph="&#xE710;"
+																	FontSize="{StaticResource IconSizeXSmall}" />
+																<TextBlock Text="{x:Bind Name}"
+																	FontSize="{StaticResource CaptionFontSize}"
+																	VerticalAlignment="Center" />
+															</StackPanel>
+														</Button>
+													</DataTemplate>
+												</ItemsControl.ItemTemplate>
+											</ItemsControl>
+										</StackPanel>
+									</StackPanel>
+								</ScrollViewer>
+
+								<!-- Flyout フッター -->
+								<Border Grid.Row="2"
+									Padding="8"
+									BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+									BorderThickness="0,1,0,0" >
+									<Button Style="{StaticResource SubtleButtonStyle}"
+										HorizontalAlignment="Stretch"
+										HorizontalContentAlignment="Left"
+										Click="CreateNewPropertyButton_Click" >
+										<StackPanel Orientation="Horizontal"
+											Spacing="8" >
+											<FontIcon Glyph="&#xE710;"
+												FontSize="{StaticResource IconSizeXSmall}" />
+											<TextBlock Text="{x:Bind ViewModel.CreateNewPropertyText, Mode=OneWay}" />
+										</StackPanel>
+									</Button>
+								</Border>
+							</Grid>
+						</Flyout>
+					</Button.Flyout>
+				</Button>
+			</Grid>
+
+			<!-- 通常表示: 値が設定されている項目のみを読み取り専用で表示する -->
 			<ItemsControl IsTabStop="False"
-				ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}" >
+				ItemsSource="{x:Bind ViewModel.DisplayItems, Mode=OneWay}"
+				Visibility="{x:Bind ViewModel.HasDisplayItems.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<ItemsControl.ItemsPanel>
 					<ItemsPanelTemplate>
-						<StackPanel Spacing="12" />
+						<StackPanel Spacing="8" />
 					</ItemsPanelTemplate>
 				</ItemsControl.ItemsPanel>
 				<ItemsControl.ItemTemplate>
 					<DataTemplate x:DataType="vm:CustomPropertyDetailItemViewModel" >
 						<StackPanel Spacing="4" >
-							<Grid ColumnSpacing="4" >
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="*" />
-									<ColumnDefinition Width="Auto" />
-								</Grid.ColumnDefinitions>
-								<TextBlock Grid.Column="0"
-									Text="{x:Bind Name.Value, Mode=OneWay}"
-									Style="{ThemeResource CaptionTextBlockStyle}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									TextWrapping="Wrap"
-									VerticalAlignment="Center" />
-								<StackPanel Grid.Column="1"
-									Orientation="Horizontal"
-									Spacing="2"
-									VerticalAlignment="Center" >
-									<Button x:Uid="Details_CustomProperty_Search"
+							<!-- 単一共通値: 他の項目とそろえて項目名を上・値を下に置く -->
+							<StackPanel Spacing="2"
+								Visibility="{x:Bind IsSingleValue.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+								<Grid ColumnSpacing="4" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+									<TextBlock Grid.Column="0"
+										Text="{x:Bind Name.Value, Mode=OneWay}"
+										Style="{ThemeResource CaptionTextBlockStyle}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										TextWrapping="Wrap"
+										VerticalAlignment="Center" />
+									<Button Grid.Column="1"
+										x:Uid="Details_CustomProperty_Search"
 										Style="{StaticResource SubtleButtonStyle}"
 										Padding="4"
 										VerticalAlignment="Center"
-										Visibility="{x:Bind ShowsSearchButton}"
+										Visibility="{x:Bind CanSearch.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 										Command="{x:Bind SearchCommand}"
 										helpers:QuickToolTip.IsEnabled="True" >
 										<FontIcon Glyph="&#xE721;"
 											FontSize="{StaticResource IconSizeXSmall}" />
 									</Button>
-									<Button x:Uid="Details_CustomProperty_Clear"
-										Style="{StaticResource SubtleButtonStyle}"
-										Padding="4"
-										VerticalAlignment="Center"
-										Command="{x:Bind ClearCommand}"
-										helpers:QuickToolTip.IsEnabled="True" >
-										<FontIcon Glyph="&#xE711;"
-											FontSize="{StaticResource IconSizeXSmall}" />
-									</Button>
-								</StackPanel>
-							</Grid>
+								</Grid>
+								<TextBlock Text="{x:Bind DisplayValue.Value, Mode=OneWay}"
+									TextWrapping="Wrap"
+									IsTextSelectionEnabled="True" />
+							</StackPanel>
 
-							<!-- 複数の値。一部のファイルにだけ入っている値は、その件数を付ける -->
-							<ItemsControl IsTabStop="False"
-								ItemsSource="{x:Bind Chips.Value, Mode=OneWay}"
-								Visibility="{x:Bind HasChips.Value, Mode=OneWay}" >
-								<ItemsControl.ItemsPanel>
-									<ItemsPanelTemplate>
-										<controls:WrapPanel Orientation="Horizontal"
-											HorizontalSpacing="4"
-											VerticalSpacing="4" />
-									</ItemsPanelTemplate>
-								</ItemsControl.ItemsPanel>
-								<ItemsControl.ItemTemplate>
-									<DataTemplate x:DataType="vm:CustomPropertyChipViewModel" >
-										<Border CornerRadius="12"
-											Padding="12,0,4,0"
-											MinHeight="28"
-											Tag="{x:Bind}"
-											IsDoubleTapEnabled="True"
-											DoubleTapped="Chip_DoubleTapped"
-											ContextRequested="Chip_ContextRequested"
-											ToolTipService.ToolTip="{x:Bind ToolTipText}"
-											Background="{ThemeResource TagChipBackground1}"
-											BorderBrush="{ThemeResource TagChipBorder1}"
-											BorderThickness="1" >
-											<StackPanel Orientation="Horizontal"
-												Spacing="4" >
-												<TextBlock Text="{x:Bind Text}"
-													FontSize="{StaticResource CaptionFontSize}"
-													MaxWidth="180"
-													TextTrimming="CharacterEllipsis"
-													VerticalAlignment="Center" />
-												<Border CornerRadius="{StaticResource OverlayCornerRadius}"
-													Padding="4,0"
-													Background="{ThemeResource TagChipPartialBadgeBackground}"
-													VerticalAlignment="Center"
-													Visibility="{x:Bind IsPartial}" >
-													<TextBlock Text="{x:Bind PartialCountText}"
-														FontSize="{StaticResource CaptionFontSize}"
-														FontWeight="SemiBold"
-														Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
-												</Border>
-												<Button Style="{StaticResource SubtleButtonStyle}"
-													Padding="4"
-													VerticalAlignment="Center"
-													Command="{x:Bind RemoveCommand}"
-													ToolTipService.ToolTip="{x:Bind RemoveToolTip}"
-													AutomationProperties.Name="{x:Bind RemoveToolTip}"
-													helpers:QuickToolTip.IsEnabled="True" >
-													<FontIcon Glyph="&#xE711;"
-														FontSize="{StaticResource IconSizeXSmall}" />
-												</Button>
-											</StackPanel>
-											<FlyoutBase.AttachedFlyout>
-												<MenuFlyout>
-													<MenuFlyoutItem x:Uid="Details_CustomProperty_SearchValue"
-														Tag="{x:Bind}"
-														Click="SearchChipMenuItem_Click" >
-														<MenuFlyoutItem.Icon>
-															<FontIcon Glyph="&#xE721;" />
-														</MenuFlyoutItem.Icon>
-													</MenuFlyoutItem>
-													<MenuFlyoutItem x:Uid="Details_CustomProperty_CopyValue"
-														Tag="{x:Bind}"
-														Click="CopyChipMenuItem_Click" >
-														<MenuFlyoutItem.Icon>
-															<FontIcon Glyph="&#xE8C8;" />
-														</MenuFlyoutItem.Icon>
-													</MenuFlyoutItem>
-													<MenuFlyoutSeparator />
-													<MenuFlyoutItem x:Uid="Details_CustomProperty_RemoveValue"
-														Tag="{x:Bind}"
-														Click="RemoveChipMenuItem_Click" >
-														<MenuFlyoutItem.Icon>
-															<FontIcon Glyph="&#xE74D;" />
-														</MenuFlyoutItem.Icon>
-													</MenuFlyoutItem>
-												</MenuFlyout>
-											</FlyoutBase.AttachedFlyout>
-										</Border>
-									</DataTemplate>
-								</ItemsControl.ItemTemplate>
-							</ItemsControl>
-
-							<!-- 入力欄。値の種類に合うものだけを表示する。作者名などの固有名詞を入れることが多いので、つづりの確認（赤い波線）は使わない -->
-							<Grid Tag="{x:Bind}"
-								Loaded="InputPanel_Loaded" >
-								<TextBox AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
-									IsSpellCheckEnabled="False"
-									Visibility="{x:Bind ShowsTextInput}"
-									PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
-									Text="{x:Bind Text.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-									Tag="{x:Bind}"
-									KeyDown="ValueTextBox_KeyDown"
-									LostFocus="ValueTextBox_LostFocus"
-									Unloaded="ValueTextBox_LostFocus" />
-								<CalendarDatePicker AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
-									Visibility="{x:Bind ShowsDateInput}"
-									HorizontalAlignment="Stretch"
-									PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
-									DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
-									FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}"
-									Date="{x:Bind SelectedDate.Value, Mode=TwoWay}" />
-								<ComboBox AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
-									Visibility="{x:Bind ShowsChoiceInput}"
-									HorizontalAlignment="Stretch"
-									PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
-									ItemsSource="{x:Bind Choices.Value, Mode=OneWay}"
-									SelectedItem="{x:Bind SelectedChoice.Value, Mode=TwoWay}" >
-									<ComboBox.ItemTemplate>
-										<DataTemplate x:DataType="customProperties:CustomPropertyChoiceDefinition" >
-											<TextBlock Text="{x:Bind Name}" />
+							<!-- 単一混在値（複数選択で値が分かれている項目） -->
+							<StackPanel Spacing="4"
+								Visibility="{x:Bind IsMixedSingleValue.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+								<TextBlock Text="{x:Bind Name.Value, Mode=OneWay}"
+									Style="{ThemeResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextWrapping="Wrap" />
+								<ItemsControl IsTabStop="False"
+									ItemsSource="{x:Bind Breakdown.Value, Mode=OneWay}" >
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="primitives:FilePropertyBreakdownItem" >
+											<Grid ColumnSpacing="8" >
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="*" />
+													<ColumnDefinition Width="Auto" />
+												</Grid.ColumnDefinitions>
+												<TextBlock Grid.Column="0"
+													Text="{x:Bind Label}"
+													Style="{ThemeResource CaptionTextBlockStyle}"
+													IsTextSelectionEnabled="True"
+													TextWrapping="Wrap" />
+												<TextBlock Grid.Column="1"
+													Text="{x:Bind CountText}"
+													Style="{ThemeResource CaptionTextBlockStyle}"
+													Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+											</Grid>
 										</DataTemplate>
-									</ComboBox.ItemTemplate>
-								</ComboBox>
-								<StackPanel Orientation="Horizontal"
-									Spacing="4"
-									AutomationProperties.Name="{x:Bind Name.Value, Mode=OneWay}"
-									Visibility="{x:Bind ShowsBooleanInput}" >
-									<ToggleButton Content="{x:Bind YesText}"
-										MinWidth="80"
-										IsChecked="{x:Bind IsYes.Value, Mode=TwoWay}" />
-									<ToggleButton Content="{x:Bind NoText}"
-										MinWidth="80"
-										IsChecked="{x:Bind IsNo.Value, Mode=TwoWay}" />
-								</StackPanel>
-							</Grid>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</StackPanel>
 
-							<!-- 入力を保存できない理由や、範囲の外に残っている値の説明 -->
+							<!-- 複数値（配列）の読み取り専用チップ -->
+							<StackPanel Spacing="4"
+								Visibility="{x:Bind HasChips.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+								<TextBlock Text="{x:Bind Name.Value, Mode=OneWay}"
+									Style="{ThemeResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextWrapping="Wrap" />
+								<ItemsControl IsTabStop="False"
+									ItemsSource="{x:Bind Chips.Value, Mode=OneWay}" >
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<controls:WrapPanel Orientation="Horizontal"
+												HorizontalSpacing="4"
+												VerticalSpacing="4" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="vm:CustomPropertyChipViewModel" >
+											<Button Style="{StaticResource TagChipStyle1}"
+												Opacity="{x:Bind ChipOpacity}"
+												Tag="{x:Bind}"
+												IsDoubleTapEnabled="True"
+												DoubleTapped="Chip_DoubleTapped"
+												ContextRequested="Chip_ContextRequested"
+												ToolTipService.ToolTip="{x:Bind ToolTipText}" >
+												<StackPanel Orientation="Horizontal"
+													Spacing="4"
+													VerticalAlignment="Center" >
+													<TextBlock Text="{x:Bind Text}"
+														FontSize="{StaticResource CaptionFontSize}"
+														MaxWidth="180"
+														TextTrimming="CharacterEllipsis"
+														VerticalAlignment="Center" />
+													<Border CornerRadius="{StaticResource OverlayCornerRadius}"
+														Padding="4,0"
+														Background="{ThemeResource TagChipPartialBadgeBackground}"
+														VerticalAlignment="Center"
+														Visibility="{x:Bind IsPartial}" >
+														<TextBlock Text="{x:Bind PartialCountText}"
+															FontSize="{StaticResource CaptionFontSize}"
+															FontWeight="SemiBold"
+															Foreground="{ThemeResource TagChipPartialBadgeForeground}" />
+													</Border>
+												</StackPanel>
+												<FlyoutBase.AttachedFlyout>
+													<MenuFlyout>
+														<MenuFlyoutItem x:Uid="Details_CustomProperty_SearchValue"
+															Tag="{x:Bind}"
+															Click="SearchChipMenuItem_Click" >
+															<MenuFlyoutItem.Icon>
+																<FontIcon Glyph="&#xE721;" />
+															</MenuFlyoutItem.Icon>
+														</MenuFlyoutItem>
+														<MenuFlyoutItem x:Uid="Details_CustomProperty_CopyValue"
+															Tag="{x:Bind}"
+															Click="CopyChipMenuItem_Click" >
+															<MenuFlyoutItem.Icon>
+																<FontIcon Glyph="&#xE8C8;" />
+															</MenuFlyoutItem.Icon>
+														</MenuFlyoutItem>
+														<MenuFlyoutSeparator />
+														<MenuFlyoutItem x:Uid="Details_CustomProperty_RemoveValue"
+															Tag="{x:Bind}"
+															Click="RemoveChipMenuItem_Click" >
+															<MenuFlyoutItem.Icon>
+																<FontIcon Glyph="&#xE74D;" />
+															</MenuFlyoutItem.Icon>
+														</MenuFlyoutItem>
+													</MenuFlyout>
+												</FlyoutBase.AttachedFlyout>
+											</Button>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</StackPanel>
+
+							<!-- 保存済みの値が範囲の外にあることの説明（未保存入力のエラーは出さない） -->
 							<Grid ColumnSpacing="4"
-								Visibility="{x:Bind HasMessage.Value, Mode=OneWay}" >
+								Visibility="{x:Bind HasRangeWarning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="Auto" />
 									<ColumnDefinition Width="*" />
@@ -215,59 +534,22 @@
 									Foreground="{ThemeResource SystemFillColorCautionBrush}"
 									VerticalAlignment="Center" />
 								<TextBlock Grid.Column="1"
-									Text="{x:Bind Message.Value, Mode=OneWay}"
+									Text="{x:Bind RangeWarning.Value, Mode=OneWay}"
 									Style="{ThemeResource CaptionTextBlockStyle}"
 									Foreground="{ThemeResource SystemFillColorCautionBrush}"
 									TextWrapping="Wrap" />
 							</Grid>
-
-							<!-- 複数選択時に値が分かれている項目は、値ごとの件数を並べる -->
-							<ItemsControl IsTabStop="False"
-								ItemsSource="{x:Bind Breakdown.Value, Mode=OneWay}" >
-								<ItemsControl.ItemTemplate>
-									<DataTemplate x:DataType="primitives:FilePropertyBreakdownItem" >
-										<Grid ColumnSpacing="8" >
-											<Grid.ColumnDefinitions>
-												<ColumnDefinition Width="*" />
-												<ColumnDefinition Width="Auto" />
-											</Grid.ColumnDefinitions>
-											<TextBlock Grid.Column="0"
-												Text="{x:Bind Label}"
-												Style="{ThemeResource CaptionTextBlockStyle}"
-												TextWrapping="Wrap" />
-											<TextBlock Grid.Column="1"
-												Text="{x:Bind CountText}"
-												Style="{ThemeResource CaptionTextBlockStyle}"
-												Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-										</Grid>
-									</DataTemplate>
-								</ItemsControl.ItemTemplate>
-							</ItemsControl>
 						</StackPanel>
 					</DataTemplate>
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
 
-			<!-- ほかのプロパティは、ここから追加して入力する -->
-			<DropDownButton x:Name="AddPropertyButton"
-				AutomationProperties.LabeledBy="{x:Bind AddPropertyText}"
-				HorizontalAlignment="Stretch"
-				Padding="12,4" >
-				<StackPanel Orientation="Horizontal"
-					Spacing="8" >
-					<FontIcon Glyph="&#xE710;"
-						FontSize="{StaticResource IconSizeXSmall}"
-						Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-					<TextBlock x:Name="AddPropertyText"
-						x:Uid="Details_CustomProperty_Add"
-						Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-				</StackPanel>
-				<DropDownButton.Flyout>
-					<MenuFlyout x:Name="AddPropertyMenu"
-						Placement="Bottom"
-						Opening="AddPropertyMenu_Opening" />
-				</DropDownButton.Flyout>
-			</DropDownButton>
+			<!-- 空表示 -->
+			<TextBlock x:Uid="Details_NoCustomProperties"
+				Style="{ThemeResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+				TextWrapping="Wrap"
+				Visibility="{x:Bind ViewModel.HasDisplayItems.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
 		</StackPanel>
 	</Border>
 </local:CustomPropertiesDetailUserControl>

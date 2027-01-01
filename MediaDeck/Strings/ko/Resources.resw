@@ -883,6 +883,39 @@ Restart the app for the change to take effect.</value>
   <data name="Details_NoTags.Text" xml:space="preserve">
     <value>지정된 태그가 없습니다</value>
   </data>
+  <data name="Details_EditTags.ToolTipService.ToolTip" xml:space="preserve">
+    <value>태그 편집</value>
+  </data>
+  <data name="Details_EditTags.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>태그 편집</value>
+  </data>
+  <data name="Details_EditTagsHeader.Text" xml:space="preserve">
+    <value>태그 편집</value>
+  </data>
+  <data name="Details_EditCustomProperties.ToolTipService.ToolTip" xml:space="preserve">
+    <value>사용자 지정 속성 편집</value>
+  </data>
+  <data name="Details_EditCustomProperties.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>사용자 지정 속성 편집</value>
+  </data>
+  <data name="Details_EditCustomPropertiesHeader.Text" xml:space="preserve">
+    <value>사용자 지정 속성 편집</value>
+  </data>
+  <data name="Details_NoCustomProperties.Text" xml:space="preserve">
+    <value>지정된 값이 없습니다</value>
+  </data>
+  <data name="Details_EditDescription.ToolTipService.ToolTip" xml:space="preserve">
+    <value>설명 편집</value>
+  </data>
+  <data name="Details_EditDescription.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>설명 편집</value>
+  </data>
+  <data name="Details_EditDescriptionHeader.Text" xml:space="preserve">
+    <value>설명 편집</value>
+  </data>
+  <data name="Details_NoDescription.Text" xml:space="preserve">
+    <value>지정된 설명이 없습니다</value>
+  </data>
   <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
     <value>범주: {0}</value>
   </data>

@@ -883,6 +883,39 @@ Restart the app for the change to take effect.</value>
   <data name="Details_NoTags.Text" xml:space="preserve">
     <value>タグが設定されていません</value>
   </data>
+  <data name="Details_EditTags.ToolTipService.ToolTip" xml:space="preserve">
+    <value>タグを編集</value>
+  </data>
+  <data name="Details_EditTags.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>タグを編集</value>
+  </data>
+  <data name="Details_EditTagsHeader.Text" xml:space="preserve">
+    <value>タグを編集</value>
+  </data>
+  <data name="Details_EditCustomProperties.ToolTipService.ToolTip" xml:space="preserve">
+    <value>カスタムプロパティを編集</value>
+  </data>
+  <data name="Details_EditCustomProperties.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>カスタムプロパティを編集</value>
+  </data>
+  <data name="Details_EditCustomPropertiesHeader.Text" xml:space="preserve">
+    <value>カスタムプロパティを編集</value>
+  </data>
+  <data name="Details_NoCustomProperties.Text" xml:space="preserve">
+    <value>値が設定されていません</value>
+  </data>
+  <data name="Details_EditDescription.ToolTipService.ToolTip" xml:space="preserve">
+    <value>説明を編集</value>
+  </data>
+  <data name="Details_EditDescription.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>説明を編集</value>
+  </data>
+  <data name="Details_EditDescriptionHeader.Text" xml:space="preserve">
+    <value>説明を編集</value>
+  </data>
+  <data name="Details_NoDescription.Text" xml:space="preserve">
+    <value>説明が設定されていません</value>
+  </data>
   <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
     <value>カテゴリ: {0}</value>
   </data>
