@@ -3,7 +3,6 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Helpers;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.System;
@@ -32,7 +31,7 @@ public sealed partial class ViewerSelector {
 	private void SwitchViewer(int number) {
 		if (this.ViewModel?.SelectViewerByNumber(number) == true) {
 			// 切り替えた先の一覧が画面に出るのを待つ
-			this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, this.FocusViewerList);
+			this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, this.FocusViewerList);
 		}
 	}
 
