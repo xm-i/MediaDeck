@@ -1,5 +1,6 @@
 using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Panes.LeftPanes;
+using MediaDeck.Views.Helpers;
 
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -226,6 +227,20 @@ public sealed partial class TabContentPane {
 		Grid.SetColumn(host, wrap ? 0 : 1);
 		// WrapPanel は最後の項目のあとにも間隔（8）を含むため、その分だけ右へはみ出させる
 		host.Margin = wrap ? new Thickness(0, 8, -8, 0) : new Thickness(8, 0, -8, 0);
+	}
+
+	/// <summary>
+	/// 詳細ペインの編集 Flyout が閉じたときに、必要であればアクティブなビューア（一覧の選択中ファイルなど）へフォーカスを戻します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">閉じた Flyout の情報。</param>
+	private void DetailSelectorView_EditFlyoutClosed(object? sender, EditFlyoutClosedEventArgs e) {
+		// パススルーされた外クリックのフォーカス遷移が落ち着いたあとで判定する
+		this.DispatcherQueue.TryEnqueue(() => {
+			if (FlyoutFocusHelper.ShouldReturnFocusToViewer(e.FlyoutRoot, e.TriggerButton)) {
+				this.ViewerSelectorView.FocusActiveContent();
+			}
+		});
 	}
 
 	/// <summary>

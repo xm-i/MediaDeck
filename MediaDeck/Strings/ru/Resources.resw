@@ -946,6 +946,39 @@ Restart the app for the change to take effect.</value>
   <data name="Details_NoTags.Text" xml:space="preserve">
     <value>Теги не назначены</value>
   </data>
+  <data name="Details_EditTags.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Изменить теги</value>
+  </data>
+  <data name="Details_EditTags.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Изменить теги</value>
+  </data>
+  <data name="Details_EditTagsHeader.Text" xml:space="preserve">
+    <value>Изменить теги</value>
+  </data>
+  <data name="Details_EditCustomProperties.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Изменить пользовательские свойства</value>
+  </data>
+  <data name="Details_EditCustomProperties.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Изменить пользовательские свойства</value>
+  </data>
+  <data name="Details_EditCustomPropertiesHeader.Text" xml:space="preserve">
+    <value>Изменить пользовательские свойства</value>
+  </data>
+  <data name="Details_NoCustomProperties.Text" xml:space="preserve">
+    <value>Значения не заданы</value>
+  </data>
+  <data name="Details_EditDescription.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Изменить описание</value>
+  </data>
+  <data name="Details_EditDescription.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Изменить описание</value>
+  </data>
+  <data name="Details_EditDescriptionHeader.Text" xml:space="preserve">
+    <value>Изменить описание</value>
+  </data>
+  <data name="Details_NoDescription.Text" xml:space="preserve">
+    <value>Описание не задано</value>
+  </data>
   <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
     <value>Категория: {0}</value>
   </data>

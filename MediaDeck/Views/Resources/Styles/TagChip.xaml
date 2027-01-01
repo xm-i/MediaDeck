@@ -92,6 +92,44 @@
 		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder6}" />
 	</Style>
 
+	<!-- ===== Tag Detail Chip Border Base Style (Flyout 編集用: 削除ボタンを内包する Border チップ) ===== -->
+	<Style x:Key="TagChipBorderBaseStyle" TargetType="Border">
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="Padding" Value="12,0,4,0" />
+		<Setter Property="MinHeight" Value="28" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+
+	<!-- ===== Tag Chip Border Color Variants (0: Unassigned, 1-6: Category Colors) ===== -->
+	<Style x:Key="TagChipBorderStyle0" TargetType="Border" BasedOn="{StaticResource TagChipBorderBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground0}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder0}" />
+	</Style>
+	<Style x:Key="TagChipBorderStyle1" TargetType="Border" BasedOn="{StaticResource TagChipBorderBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground1}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder1}" />
+	</Style>
+	<Style x:Key="TagChipBorderStyle2" TargetType="Border" BasedOn="{StaticResource TagChipBorderBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground2}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder2}" />
+	</Style>
+	<Style x:Key="TagChipBorderStyle3" TargetType="Border" BasedOn="{StaticResource TagChipBorderBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground3}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder3}" />
+	</Style>
+	<Style x:Key="TagChipBorderStyle4" TargetType="Border" BasedOn="{StaticResource TagChipBorderBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground4}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder4}" />
+	</Style>
+	<Style x:Key="TagChipBorderStyle5" TargetType="Border" BasedOn="{StaticResource TagChipBorderBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground5}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder5}" />
+	</Style>
+	<Style x:Key="TagChipBorderStyle6" TargetType="Border" BasedOn="{StaticResource TagChipBorderBaseStyle}">
+		<Setter Property="Background" Value="{ThemeResource TagChipBackground6}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder6}" />
+	</Style>
+
 	<!-- ===== Category Dot Color Variants ===== -->
 	<Style x:Key="TagCategoryDotStyle0" TargetType="Ellipse">
 		<Setter Property="Fill" Value="{ThemeResource TagChipAccent0}" />

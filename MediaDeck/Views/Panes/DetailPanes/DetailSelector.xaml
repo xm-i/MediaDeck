@@ -45,7 +45,10 @@
 					<ScrollViewer Grid.Row="0"
 						Padding="12"
 						helpers:ScrollEdgeShadow.IsEnabled="True" >
-						<local:PropertiesDetail ViewModel="{x:Bind ViewModel.PropertiesViewModel, Mode=OneWay}" />
+						<local:PropertiesDetail x:Name="PropertiesDetailView"
+							OverlayPassThroughElement="{x:Bind OverlayPassThroughElement, Mode=OneWay}"
+							EditFlyoutClosed="Child_EditFlyoutClosed"
+							ViewModel="{x:Bind ViewModel.PropertiesViewModel, Mode=OneWay}" />
 					</ScrollViewer>
 					<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="TagsPaneSplitter"
 						Grid.Row="1"
@@ -58,7 +61,10 @@
 						Visibility="{x:Bind ViewModel.ShowsTagsPane.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 					<Border Grid.Row="2"
 						Visibility="{x:Bind ViewModel.ShowsTagsPane.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<local:TagsDetail ViewModel="{x:Bind ViewModel.TagsViewModel, Mode=OneWay}" />
+						<local:TagsDetail x:Name="TagsDetailView"
+							OverlayPassThroughElement="{x:Bind OverlayPassThroughElement, Mode=OneWay}"
+							EditFlyoutClosed="Child_EditFlyoutClosed"
+							ViewModel="{x:Bind ViewModel.TagsViewModel, Mode=OneWay}" />
 					</Border>
 				</Grid>
 

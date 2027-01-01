@@ -77,6 +77,15 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 読み取り専用表示中のプロパティ一覧
+	/// </summary>
+	private IReadOnlyList<CustomPropertyDetailItemViewModel> DisplayItems {
+		get {
+			return [.. this._sut.DisplayItems.Select(x => x)];
+		}
+	}
+
+	/// <summary>
 	/// 値の入っているプロパティだけを並べ、残りは「追加」の候補に出すことを検証します。
 	/// </summary>
 	[Fact]
@@ -645,6 +654,226 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 
 		await WaitUntilAsync(() => this.Items.Count == 0);
 		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
+	}
+
+	/// <summary>
+	/// 値なしのいつも表示プロパティや「追加」で足した空の項目は <see cref="CustomPropertiesDetailViewModel.Items"/> に入るが、
+	/// <see cref="CustomPropertiesDetailViewModel.DisplayItems"/> には入らず、値の入力・削除に追従することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DisplayItems_ShowsOnlyPropertiesWithValue_AndExcludesAlwaysShownOrAddedEmptyItems() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._manager.SetInputMediaTypeAsync(author.Id, MediaType.Image, true);
+
+		await this.SelectAsync(1);
+		this.Items.Select(x => x.Id).ShouldBe([author.Id]);
+		this.DisplayItems.ShouldBeEmpty();
+		this._sut.HasDisplayItems.Value.ShouldBeFalse();
+
+		this._sut.AddProperty(price.Id);
+		this.Items.Select(x => x.Id).ShouldBe([author.Id, price.Id]);
+		this.DisplayItems.ShouldBeEmpty();
+		this._sut.HasDisplayItems.Value.ShouldBeFalse();
+
+		this.Items[0].Text.Value = "山田";
+		this.Items[0].Commit();
+		await WaitUntilAsync(() => this.DisplayItems.Count == 1);
+		this.DisplayItems.ShouldHaveSingleItem().Id.ShouldBe(author.Id);
+		this._sut.HasDisplayItems.Value.ShouldBeTrue();
+
+		this.Items[0].ClearCommand.Execute(Unit.Default);
+		await WaitUntilAsync(() => this.DisplayItems.Count == 0);
+		this._sut.HasDisplayItems.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 読み取り専用表示用プロパティが全 5 種類の単一共通値・複数選択混在値・配列値を正しく表現することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DisplayValue_FormatsAllTypes_AndDistinguishesMixedAndArray() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var text = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		var number = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		var date = await TestCustomProperties.AddPropertyAsync(this._manager, "購入日", CustomPropertyValueType.Date);
+		var flag = await TestCustomProperties.AddPropertyAsync(this._manager, "整理済み", CustomPropertyValueType.Boolean);
+		var choice = await TestCustomProperties.AddPropertyAsync(this._manager, "用途", CustomPropertyValueType.Choice, false, "壁紙", "印刷");
+		var tags = await TestCustomProperties.AddPropertyAsync(this._manager, "種別", CustomPropertyValueType.Text, isArray: true);
+
+		var targetDate = new DateOnly(2026, 11, 2);
+		await this._editor.SetAsync([1], text.Id, CustomPropertyValue.FromText("山田"));
+		await this._editor.SetAsync([1], number.Id, CustomPropertyValue.FromNumber(1200));
+		await this._editor.SetAsync([1], date.Id, CustomPropertyValue.FromDate(targetDate));
+		await this._editor.SetAsync([1], flag.Id, CustomPropertyValue.FromBoolean(true));
+		await this._editor.SetAsync([1], choice.Id, CustomPropertyValue.FromChoice(choice.Choices[1].Id));
+		await this._editor.AddAsync([1], tags.Id, CustomPropertyValue.FromText("A"));
+		await this._editor.AddAsync([1, 2], tags.Id, CustomPropertyValue.FromText("B"));
+
+		// 単一選択時の全 5 型 + 配列型
+		await this.SelectAsync(1);
+		this.DisplayItems.Count.ShouldBe(6);
+
+		var textItem = this.DisplayItems.Single(x => x.Id == text.Id);
+		(textItem.IsSingleValue.Value, textItem.IsMixedSingleValue.Value, textItem.DisplayValue.Value, textItem.CanSearch.Value)
+			.ShouldBe((true, false, "山田", true));
+
+		var numberItem = this.DisplayItems.Single(x => x.Id == number.Id);
+		(numberItem.IsSingleValue.Value, numberItem.DisplayValue.Value, numberItem.CanSearch.Value)
+			.ShouldBe((true, CustomPropertyValueText.FormatNumber(1200), true));
+
+		var dateItem = this.DisplayItems.Single(x => x.Id == date.Id);
+		(dateItem.IsSingleValue.Value, dateItem.DisplayValue.Value, dateItem.CanSearch.Value)
+			.ShouldBe((true, CustomPropertyValueText.FormatDate(targetDate), true));
+
+		var flagItem = this.DisplayItems.Single(x => x.Id == flag.Id);
+		(flagItem.IsSingleValue.Value, flagItem.DisplayValue.Value, flagItem.CanSearch.Value)
+			.ShouldBe((true, CustomPropertyValueText.Format(flag, CustomPropertyValue.FromBoolean(true), new StubStringProvider()), true));
+
+		var choiceItem = this.DisplayItems.Single(x => x.Id == choice.Id);
+		(choiceItem.IsSingleValue.Value, choiceItem.DisplayValue.Value, choiceItem.CanSearch.Value)
+			.ShouldBe((true, "印刷", true));
+
+		var arrayItem = this.DisplayItems.Single(x => x.Id == tags.Id);
+		(arrayItem.IsSingleValue.Value, arrayItem.IsMixedSingleValue.Value, arrayItem.DisplayValue.Value, arrayItem.HasChips.Value, arrayItem.CanSearch.Value)
+			.ShouldBe((false, false, string.Empty, true, false));
+		arrayItem.Chips.Value.All(x => Math.Abs(x.ChipOpacity - 1.0) < 1e-9).ShouldBeTrue();
+
+		// 複数選択時の混在単一値・一部付与配列チップ
+		await this._editor.SetAsync([2], number.Id, CustomPropertyValue.FromNumber(800));
+		await this.SelectAsync(1, 2);
+
+		var mixedNumber = this.DisplayItems.Single(x => x.Id == number.Id);
+		(mixedNumber.IsSingleValue.Value, mixedNumber.IsMixedSingleValue.Value, mixedNumber.DisplayValue.Value, mixedNumber.CanSearch.Value, mixedNumber.HasBreakdown.Value)
+			.ShouldBe((false, true, string.Empty, false, true));
+
+		var multiArray = this.DisplayItems.Single(x => x.Id == tags.Id);
+		multiArray.Chips.Value.Single(x => x.Text == "A").ChipOpacity.ShouldBeLessThan(1.0);
+		multiArray.Chips.Value.Single(x => x.Text == "B").ChipOpacity.ShouldBe(1.0);
+	}
+
+	/// <summary>
+	/// 保存済みの範囲外警告 <see cref="CustomPropertyDetailItemViewModel.RangeWarning"/> が未保存入力エラー <see cref="CustomPropertyDetailItemViewModel.Message"/> から独立していることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RangeWarning_IsIndependentFromUnsavedInputError() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(120));
+		await this.SelectAsync(1);
+		var item = this.Items.ShouldHaveSingleItem();
+
+		// 無効入力時のエラーは Message にだけ入り、RangeWarning には出ない
+		item.Text.Value = "abc";
+		item.Commit();
+		item.Message.Value.ShouldBe("Details_CustomProperty_NotNumberError");
+		(item.RangeWarning.Value, item.HasRangeWarning.Value).ShouldBe((string.Empty, false));
+
+		// 保存済みの値が範囲外になった場合のみ RangeWarning が立つ
+		await this._manager.SetRangeAsync(price.Id, null, 100);
+		await WaitUntilAsync(() => item.HasRangeWarning.Value);
+		item.RangeWarning.Value.ShouldBe("Details_CustomProperty_OutOfRangeWarning");
+	}
+
+	/// <summary>
+	/// 数値欄の無効入力が <see cref="CustomPropertyDetailItemViewModel.HasInvalidInput"/> および確定後の <see cref="CustomPropertyDetailItemViewModel.HasInputError"/>（集約含む）に反映され、
+	/// 修正・クリア・配列の空確定で解除されることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ValidationState_TracksInvalidNumberInput_AndClearsWhenFixedOrCleared() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		var scores = await TestCustomProperties.AddPropertyAsync(this._manager, "点数", CustomPropertyValueType.Number, isArray: true);
+		await this._manager.SetRangeAsync(price.Id, 0, 1000);
+		await this.SelectAsync(1);
+
+		this._sut.AddProperty(price.Id);
+		this._sut.AddProperty(scores.Id);
+		var priceItem = this.Items.Single(x => x.Id == price.Id);
+		var scoresItem = this.Items.Single(x => x.Id == scores.Id);
+
+		// 数値にできない入力中は HasInvalidInput のみ true、Commit で HasInputError も true
+		priceItem.Text.Value = "abc";
+		(priceItem.HasInvalidInput.Value, this._sut.HasInvalidInput.Value, priceItem.HasInputError.Value, this._sut.HasInputError.Value)
+			.ShouldBe((true, true, false, false));
+
+		priceItem.Commit();
+		(priceItem.HasInvalidInput.Value, this._sut.HasInvalidInput.Value, priceItem.HasInputError.Value, this._sut.HasInputError.Value)
+			.ShouldBe((true, true, true, true));
+		(await this.ReadAsync(1, price.Id)).ShouldBeEmpty();
+
+		// 有効な数値に直すと解除され、Commit で保存される
+		priceItem.Text.Value = "800";
+		(priceItem.HasInvalidInput.Value, this._sut.HasInvalidInput.Value, priceItem.HasInputError.Value, this._sut.HasInputError.Value)
+			.ShouldBe((false, false, false, false));
+		priceItem.Commit();
+		await this.WaitForValuesAsync(1, price.Id, CustomPropertyValue.FromNumber(800));
+
+		// 範囲外の入力は Commit でエラーになり、Clear で解除される
+		priceItem.Text.Value = "1001";
+		priceItem.Commit();
+		(priceItem.HasInvalidInput.Value, this._sut.HasInvalidInput.Value, priceItem.HasInputError.Value, this._sut.HasInputError.Value)
+			.ShouldBe((true, true, true, true));
+		priceItem.ClearCommand.Execute(Unit.Default);
+		await this.WaitForValuesAsync(1, price.Id);
+		await WaitUntilAsync(() => !this._sut.HasInputError.Value && !this._sut.HasInvalidInput.Value);
+
+		// 配列数値プロパティで無効入力後に空文字で Commit するとエラーとメッセージが消える
+		this._sut.AddProperty(scores.Id);
+		scoresItem = this.Items.Single(x => x.Id == scores.Id);
+		scoresItem.Text.Value = "abc";
+		scoresItem.Commit();
+		(scoresItem.HasInputError.Value, this._sut.HasInputError.Value, scoresItem.HasMessage.Value).ShouldBe((true, true, true));
+
+		scoresItem.Text.Value = string.Empty;
+		scoresItem.Commit();
+		(scoresItem.HasInputError.Value, scoresItem.HasInvalidInput.Value, this._sut.HasInputError.Value, this._sut.HasInvalidInput.Value, scoresItem.HasMessage.Value)
+			.ShouldBe((false, false, false, false, false));
+	}
+
+	/// <summary>
+	/// 保存済みの値が範囲を狭めたことで範囲外警告になっても、未保存入力エラーや不正入力とはみなさないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ExistingRangeWarning_DoesNotSetInputErrorOrInvalidInput() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(120));
+		await this.SelectAsync(1);
+		var item = this.Items.ShouldHaveSingleItem();
+
+		await this._manager.SetRangeAsync(price.Id, null, 100);
+		await WaitUntilAsync(() => item.HasRangeWarning.Value);
+
+		(item.HasInputError.Value, item.HasInvalidInput.Value, this._sut.HasInputError.Value, this._sut.HasInvalidInput.Value)
+			.ShouldBe((false, false, false, false));
+	}
+
+	/// <summary>
+	/// <see cref="CustomPropertiesDetailViewModel.HasItems"/> と <see cref="CustomPropertiesDetailViewModel.HasCandidates"/> が追加・削除・設定変更に追従することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task HasItems_And_HasCandidates_TrackState() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this.SelectAsync(1);
+
+		(this._sut.HasItems.Value, this._sut.HasCandidates.Value).ShouldBe((false, true));
+
+		this._sut.AddProperty(author.Id);
+		(this._sut.HasItems.Value, this._sut.HasCandidates.Value).ShouldBe((true, false));
+
+		this.Items[0].ClearCommand.Execute(Unit.Default);
+		await WaitUntilAsync(() => !this._sut.HasItems.Value && this._sut.HasCandidates.Value);
+
+		await this._manager.DeleteAsync(author.Id);
+		await WaitUntilAsync(() => !this._sut.HasItems.Value && !this._sut.HasCandidates.Value);
 	}
 
 	/// <summary>

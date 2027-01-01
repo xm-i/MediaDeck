@@ -66,12 +66,34 @@ public sealed partial class ViewerSelector {
 	}
 
 	/// <summary>
+	/// 現在アクティブなビューア（内部ビューア・比較画面・一覧の選択中アイテム）へフォーカスを移します。
+	/// 一覧のショートカットはアイテム（<see cref="Microsoft.UI.Xaml.Controls.Primitives.SelectorItem"/>）にフォーカスがあるときだけ動くため、
+	/// 選択中アイテムのコンテナーを優先します。
+	/// </summary>
+	/// <returns>フォーカスを移せた場合は <c>true</c>。</returns>
+	public bool FocusActiveContent() {
+		if (this.ViewModel?.InternalViewer.IsOpen.Value == true && this.InternalViewerView is { } internalViewer) {
+			return internalViewer.Focus(FocusState.Programmatic);
+		}
+		if (this.ViewModel?.Comparison.IsComparing.Value == true && this.ComparisonView is { } comparisonView) {
+			return comparisonView.Focus(FocusState.Programmatic);
+		}
+		if (this.ViewerHost.FindDescendant("List") is ListViewBase list) {
+			if (list.SelectedItem is { } selected
+				&& list.ContainerFromItem(selected) is Control container
+				&& container.Focus(FocusState.Programmatic)) {
+				return true;
+			}
+			return list.Focus(FocusState.Programmatic);
+		}
+		return false;
+	}
+
+	/// <summary>
 	/// 表示中のビューアの一覧にフォーカスを移します。
 	/// </summary>
 	private void FocusViewerList() {
-		if (this.ViewerHost.FindDescendant("List") is Control list) {
-			list.Focus(FocusState.Programmatic);
-		}
+		this.FocusActiveContent();
 	}
 }
 

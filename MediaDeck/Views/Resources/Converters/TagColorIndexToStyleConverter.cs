@@ -43,6 +43,18 @@ public class TagColorIndexToStyleConverter : TagColorIndexToStyleConverterBase {
 }
 
 /// <summary>
+/// タグカテゴリのカラーインデックス (0〜6) をタグチップ Border 用 <see cref="Style"/> に変換するコンバーター。
+/// </summary>
+public class TagColorIndexToBorderStyleConverter : TagColorIndexToStyleConverterBase {
+	/// <inheritdoc />
+	protected override string StyleKeyPrefix {
+		get {
+			return "TagChipBorderStyle";
+		}
+	}
+}
+
+/// <summary>
 /// タグカテゴリのカラーインデックス (0〜6) をカテゴリ見出しドット用 <see cref="Style"/> に変換するコンバーター。
 /// </summary>
 public class TagColorIndexToDotStyleConverter : TagColorIndexToStyleConverterBase {

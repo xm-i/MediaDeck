@@ -107,6 +107,30 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 説明文の読み取り専用表示フラグが、単一選択（あり／空／空白のみ）と複数選択で正しく切り替わることを検証します。
+	/// </summary>
+	[Fact]
+	public void DescriptionDisplayFlags_ReflectSingleEmptyAndMultipleSelection() {
+		using var sut = this.CreateViewModel();
+
+		sut.TargetFiles.Value = [CreateFile(-1, description: "")];
+		(sut.HasDescription.Value, sut.ShowsDescriptionText.Value, sut.ShowsNoDescription.Value)
+			.ShouldBe((false, false, true));
+
+		sut.TargetFiles.Value = [CreateFile(-1, description: "   ")];
+		(sut.HasDescription.Value, sut.ShowsDescriptionText.Value, sut.ShowsNoDescription.Value)
+			.ShouldBe((false, false, true));
+
+		sut.TargetFiles.Value = [CreateFile(-1, description: "説明本文")];
+		(sut.HasDescription.Value, sut.ShowsDescriptionText.Value, sut.ShowsNoDescription.Value)
+			.ShouldBe((true, true, false));
+
+		sut.TargetFiles.Value = [CreateFile(-1, description: "1"), CreateFile(-1, description: "2")];
+		(sut.HasDescription.Value, sut.ShowsDescriptionText.Value, sut.ShowsNoDescription.Value)
+			.ShouldBe((false, false, false));
+	}
+
+	/// <summary>
 	/// 説明文を入力したまま別のファイルを選択した場合、入力した内容を元のファイルに保存してから、選択したファイルの説明文を表示することを検証します。
 	/// </summary>
 	/// <param name="nextDescription">次に選択するファイルの説明文（元のファイルと同じ場合も含む）</param>

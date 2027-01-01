@@ -3,8 +3,10 @@ using MediaDeck.Composition.Constants;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.Views.Controls;
+using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace MediaDeck.Views.Panes.DetailPanes;
 
@@ -16,6 +18,34 @@ public sealed partial class PropertiesDetail {
 	/// 評価が同じとみなす差の上限。多数のファイルの平均と整数の評価を取り違えないよう、小さい値にする。
 	/// </summary>
 	private const double RateTolerance = 1e-9;
+
+	/// <summary>
+	/// 編集 Flyout 表示中にクリックを透過させる要素の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty OverlayPassThroughElementProperty =
+		DependencyProperty.Register(
+			nameof(OverlayPassThroughElement),
+			typeof(DependencyObject),
+			typeof(PropertiesDetail),
+			new PropertyMetadata(null, OnOverlayPassThroughElementChanged));
+
+	/// <summary>
+	/// 編集 Flyout 表示中にクリックを透過させる要素を取得または設定します。
+	/// </summary>
+	public DependencyObject? OverlayPassThroughElement {
+		get {
+			return (DependencyObject?)this.GetValue(OverlayPassThroughElementProperty);
+		}
+
+		set {
+			this.SetValue(OverlayPassThroughElementProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// 説明またはカスタムプロパティの編集 Flyout が閉じたときに発生します。
+	/// </summary>
+	public event EventHandler<EditFlyoutClosedEventArgs>? EditFlyoutClosed;
 
 	private readonly SerialDisposable _viewModelDisposable = new();
 
@@ -48,7 +78,17 @@ public sealed partial class PropertiesDetail {
 	}
 
 	/// <summary>
-	/// 表示されなくなったときに、表示する項目の変更の購読をやめます。
+	/// 開いている編集 Flyout（説明・カスタムプロパティ）を閉じます。
+	/// </summary>
+	public void HideEditFlyouts() {
+		if (this.EditDescriptionFlyout.IsOpen) {
+			this.EditDescriptionFlyout.Hide();
+		}
+		this.CustomPropertiesBlock.HideEditFlyout();
+	}
+
+	/// <summary>
+	/// 表示されなくなったときに、表示する項目の変更の購読をやめ、開いている編集 Flyout を閉じます。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
@@ -56,6 +96,7 @@ public sealed partial class PropertiesDetail {
 		if (this.IsUnloadedEventStale) {
 			return;
 		}
+		this.HideEditFlyouts();
 		this._viewModelDisposable.Disposable = null;
 		this._sectionsDisposable.Disposable = null;
 	}
@@ -73,6 +114,7 @@ public sealed partial class PropertiesDetail {
 	/// </summary>
 	/// <param name="sections">表示する項目のまとまり（上から表示する順）。</param>
 	private void ArrangeSections(DetailPaneSectionViewModel[] sections) {
+		this.HideEditFlyouts();
 		var disposables = new CompositeDisposable();
 		this._sectionsDisposable.Disposable = disposables;
 
@@ -185,6 +227,65 @@ public sealed partial class PropertiesDetail {
 	}
 
 	/// <summary>
+	/// 説明文の編集 Flyout を開く直前に、クリック透過要素を反映します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="e">イベント引数。</param>
+	private void EditDescriptionFlyout_Opening(object? sender, object e) {
+		this.EditDescriptionFlyout.OverlayInputPassThroughElement = this.OverlayPassThroughElement;
+	}
+
+	/// <summary>
+	/// 説明文の編集 Flyout が開いたときに、入力欄へフォーカスを移してキャレットを末尾に置きます。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="e">イベント引数。</param>
+	private void EditDescriptionFlyout_Opened(object? sender, object e) {
+		this.DescriptionTextBox.SelectionStart = this.DescriptionTextBox.Text?.Length ?? 0;
+		FlyoutFocusHelper.FocusElement(this.DescriptionTextBox, () => this.EditDescriptionFlyout.IsOpen);
+	}
+
+	/// <summary>
+	/// 説明文の編集 Flyout が閉じる直前に、内容を保存します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="args">イベント引数。</param>
+	private void EditDescriptionFlyout_Closing(FlyoutBase sender, FlyoutBaseClosingEventArgs args) {
+		this.ViewModel?.CommitDescriptionEdit();
+	}
+
+	/// <summary>
+	/// 説明文の編集 Flyout が閉じたときに、内容を保存し、親へ閉鎖を通知します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="e">イベント引数。</param>
+	private void EditDescriptionFlyout_Closed(object? sender, object e) {
+		this.ViewModel?.CommitDescriptionEdit();
+		this.EditFlyoutClosed?.Invoke(this, new EditFlyoutClosedEventArgs(this.EditDescriptionContent, this.EditDescriptionButton));
+	}
+
+	/// <summary>
+	/// カスタムプロパティの編集 Flyout が閉じたイベントを親へ中継します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">閉じた Flyout の情報。</param>
+	private void CustomPropertiesBlock_EditFlyoutClosed(object? sender, EditFlyoutClosedEventArgs e) {
+		this.EditFlyoutClosed?.Invoke(this, e);
+	}
+
+	/// <summary>
+	/// クリック透過要素が変更されたときに x:Bind と説明文編集 Flyout へ反映します。
+	/// </summary>
+	/// <param name="d">対象コントロール。</param>
+	/// <param name="e">イベント引数。</param>
+	private static void OnOverlayPassThroughElementChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d is PropertiesDetail detail) {
+			detail.EditDescriptionFlyout.OverlayInputPassThroughElement = detail.OverlayPassThroughElement;
+			detail.RaisePropertyChanged(nameof(detail.OverlayPassThroughElement));
+		}
+	}
+
+	/// <summary>
 	/// 説明文の入力欄からフォーカスが外れたとき（または入力欄が破棄されるとき）に、内容を自動で保存します。
 	/// </summary>
 	private void DescriptionTextBox_LostFocus(object sender, RoutedEventArgs e) {
@@ -197,6 +298,7 @@ public sealed partial class PropertiesDetail {
 		base.OnViewModelChanged(oldViewModel, newViewModel);
 		// 入力したまま別のタブへ切り替わった場合は、切り替わる前のタブのファイルに保存する
 		oldViewModel?.CommitEdits();
+		this.HideEditFlyouts();
 		if (this.IsLoaded) {
 			this.SubscribeSections(newViewModel);
 		}

@@ -252,6 +252,59 @@ public sealed class TagsDetailViewModelTests : IDisposable {
 		vm.TagGroups.ShouldBeEmpty();
 	}
 
+	/// <summary>
+	/// 削除ボタンのツールチップがタグ名の変更に追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void TagDetailItem_RemoveToolTip_UpdatesWhenTagNameChanges() {
+		using var disposables = new CompositeDisposable();
+		var stringProviderMock = new Mock<MediaDeck.Composition.Interfaces.IStringProvider>();
+		stringProviderMock.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
+		stringProviderMock.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
+			.Returns((string key, object?[] args) => $"{key}({string.Join('|', args)})");
+		stringProviderMock.Setup(x => x.GetPluralString(It.IsAny<string>(), It.IsAny<long>(), It.IsAny<object?[]>()))
+			.Returns((string key, long _, object?[] args) => $"{key}({string.Join('|', args)})");
+		var (vm, _, _) = CreateViewModel(new Mock<IClipboardService>().Object, disposables, stringProviderMock.Object);
+
+		var cat = CreateCategoryMock(1, "カテゴリ", disposables);
+		var tagChanged = new Subject<Unit>().AddTo(disposables);
+		var tagName = "山";
+		var tag = new Mock<ITagModel>();
+		tag.SetupGet(x => x.TagId).Returns(1);
+		tag.SetupGet(x => x.TagName).Returns(() => tagName);
+		tag.SetupGet(x => x.Detail).Returns(string.Empty);
+		tag.SetupGet(x => x.TagCategory).Returns(cat.Object);
+		tag.SetupGet(x => x.UsageCount).Returns(new ReactiveProperty<int>(1).AddTo(disposables));
+		tag.SetupGet(x => x.TagAliases).Returns([]);
+		tag.SetupGet(x => x.Changed).Returns(tagChanged);
+
+		var file = new Mock<IMediaItemModel>();
+		file.SetupGet(x => x.Tags).Returns([tag.Object]);
+
+		vm.TargetFiles.Value = [file.Object];
+		IReadOnlyList<TagDetailGroupViewModel> groups = vm.TagGroups;
+		var item = groups[0].Items[0];
+		item.RemoveToolTip.Value.ShouldBe("DisplayItems_RemoveFormat(山)");
+
+		tagName = "高い山";
+		tagChanged.OnNext(Unit.Default);
+		item.RemoveToolTip.Value.ShouldBe("DisplayItems_RemoveFormat(高い山)");
+	}
+
+	/// <summary>
+	/// <see cref="TagsDetailViewModel.ClearInput"/> を呼ぶと入力欄のテキストが空に戻ることを検証します。
+	/// </summary>
+	[Fact]
+	public void ClearInput_ResetsTextToEmpty() {
+		using var disposables = new CompositeDisposable();
+		var (vm, _, _) = CreateViewModel(new Mock<IClipboardService>().Object, disposables);
+		vm.Text.Value = "風景";
+
+		vm.ClearInput();
+
+		vm.Text.Value.ShouldBeEmpty();
+	}
+
 	private static Mock<ITagCategoryModel> CreateCategoryMock(int? categoryId, string name, CompositeDisposable disposables) {
 		var mock = new Mock<ITagCategoryModel>();
 		mock.SetupGet(x => x.TagCategoryId).Returns(categoryId);
@@ -280,7 +333,8 @@ public sealed class TagsDetailViewModelTests : IDisposable {
 
 	private static (TagsDetailViewModel ViewModel, Mock<ITagsManager> TagsManagerMock, Mock<ITagModelFactory> TagModelFactoryMock) CreateViewModel(
 		IClipboardService clipboardService,
-		CompositeDisposable disposables) {
+		CompositeDisposable disposables,
+		MediaDeck.Composition.Interfaces.IStringProvider? stringProvider = null) {
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		tagsManagerMock.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
@@ -294,7 +348,7 @@ public sealed class TagsDetailViewModelTests : IDisposable {
 			notificationDispatcherMock.Object,
 			tagModelFactoryMock.Object,
 			clipboardService,
-			new StubStringProvider()).AddTo(disposables);
+			stringProvider ?? new StubStringProvider()).AddTo(disposables);
 
 		return (vm, tagsManagerMock, tagModelFactoryMock);
 	}

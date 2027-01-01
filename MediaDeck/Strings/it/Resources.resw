@@ -904,6 +904,39 @@ Restart the app for the change to take effect.</value>
   <data name="Details_NoTags.Text" xml:space="preserve">
     <value>Nessun tag assegnato</value>
   </data>
+  <data name="Details_EditTags.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Modifica tag</value>
+  </data>
+  <data name="Details_EditTags.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Modifica tag</value>
+  </data>
+  <data name="Details_EditTagsHeader.Text" xml:space="preserve">
+    <value>Modifica tag</value>
+  </data>
+  <data name="Details_EditCustomProperties.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Modifica proprietà personalizzate</value>
+  </data>
+  <data name="Details_EditCustomProperties.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Modifica proprietà personalizzate</value>
+  </data>
+  <data name="Details_EditCustomPropertiesHeader.Text" xml:space="preserve">
+    <value>Modifica proprietà personalizzate</value>
+  </data>
+  <data name="Details_NoCustomProperties.Text" xml:space="preserve">
+    <value>Nessun valore impostato</value>
+  </data>
+  <data name="Details_EditDescription.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Modifica descrizione</value>
+  </data>
+  <data name="Details_EditDescription.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Modifica descrizione</value>
+  </data>
+  <data name="Details_EditDescriptionHeader.Text" xml:space="preserve">
+    <value>Modifica descrizione</value>
+  </data>
+  <data name="Details_NoDescription.Text" xml:space="preserve">
+    <value>Nessuna descrizione impostata</value>
+  </data>
   <data name="Details_TagToolTip_CategoryFormat" xml:space="preserve">
     <value>Categoria: {0}</value>
   </data>

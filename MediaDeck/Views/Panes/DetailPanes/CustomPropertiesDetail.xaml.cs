@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
-using MediaDeck.Composition.Interfaces;
+using CommunityToolkit.WinUI;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.Views.CustomProperties;
@@ -13,14 +13,196 @@ using Microsoft.UI.Xaml.Media;
 namespace MediaDeck.Views.Panes.DetailPanes;
 
 /// <summary>
-/// 詳細ペインの、カスタムプロパティの値を表示して入力する欄。
+/// 詳細ペインの、カスタムプロパティの読み取り専用表示と Flyout 編集を行うビュー。
 /// </summary>
 public sealed partial class CustomPropertiesDetail {
+	/// <summary>
+	/// 編集 Flyout 表示中にクリックを透過させる要素の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty OverlayPassThroughElementProperty =
+		DependencyProperty.Register(
+			nameof(OverlayPassThroughElement),
+			typeof(DependencyObject),
+			typeof(CustomPropertiesDetail),
+			new PropertyMetadata(null, OnOverlayPassThroughElementChanged));
+
+	/// <summary>
+	/// 編集 Flyout 表示中にクリックを透過させる要素を取得または設定します。
+	/// </summary>
+	public DependencyObject? OverlayPassThroughElement {
+		get {
+			return (DependencyObject?)this.GetValue(OverlayPassThroughElementProperty);
+		}
+
+		set {
+			this.SetValue(OverlayPassThroughElementProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// カスタムプロパティ編集 Flyout が閉じたときに発生します。
+	/// </summary>
+	public event EventHandler<EditFlyoutClosedEventArgs>? EditFlyoutClosed;
+
+	private readonly CompositeDisposable _vmSubscriptions = new();
+	private bool _isForceClosing;
+	private bool _isOpeningManager;
+
 	/// <summary>
 	/// <see cref="CustomPropertiesDetail"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public CustomPropertiesDetail() {
 		this.InitializeComponent();
+		this.Loaded += (_, _) => this.SubscribeViewModel(this.ViewModel);
+		this.Unloaded += (_, _) => {
+			if (this.IsUnloadedEventStale) {
+				return;
+			}
+			this.HideEditFlyout();
+			this._vmSubscriptions.Clear();
+		};
+	}
+
+	/// <summary>
+	/// 開いているカスタムプロパティ編集 Flyout を強制的に閉じます。
+	/// </summary>
+	public void HideEditFlyout() {
+		if (!this.EditCustomPropertiesFlyout.IsOpen) {
+			return;
+		}
+		this._isForceClosing = true;
+		try {
+			this.EditCustomPropertiesFlyout.Hide();
+		} finally {
+			this._isForceClosing = false;
+		}
+	}
+
+	/// <inheritdoc />
+	protected override void OnViewModelChanged(CustomPropertiesDetailViewModel? oldViewModel, CustomPropertiesDetailViewModel? newViewModel) {
+		base.OnViewModelChanged(oldViewModel, newViewModel);
+		oldViewModel?.CommitEdits();
+		this.HideEditFlyout();
+		this._vmSubscriptions.Clear();
+		if (this.IsLoaded && newViewModel is not null) {
+			this.SubscribeViewModel(newViewModel);
+		}
+	}
+
+	/// <summary>
+	/// ViewModel の表示状態・入力エラー状態を購読します。
+	/// </summary>
+	/// <param name="vm">購読対象の ViewModel。</param>
+	private void SubscribeViewModel(CustomPropertiesDetailViewModel? vm) {
+		this._vmSubscriptions.Clear();
+		if (vm is null) {
+			this.UpdateOverlayPassThroughElement();
+			return;
+		}
+		vm.IsVisible
+			.Where(x => !x)
+			.Subscribe(_ => this.HideEditFlyout())
+			.AddTo(this._vmSubscriptions);
+		vm.HasInvalidInput
+			.Subscribe(_ => this.UpdateOverlayPassThroughElement())
+			.AddTo(this._vmSubscriptions);
+	}
+
+	/// <summary>
+	/// クリック透過要素を同期します。不正な数値入力がある間は、外クリックが一覧へ貫通して入力が消えるのを防ぐため無効にします。
+	/// </summary>
+	private void UpdateOverlayPassThroughElement() {
+		this.EditCustomPropertiesFlyout.OverlayInputPassThroughElement = this.ViewModel is { HasInvalidInput.Value: true }
+			? null
+			: this.OverlayPassThroughElement;
+	}
+
+	/// <summary>
+	/// クリック透過要素が変更されたときに編集 Flyout へ反映します。
+	/// </summary>
+	/// <param name="d">対象コントロール。</param>
+	/// <param name="e">イベント引数。</param>
+	private static void OnOverlayPassThroughElementChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d is CustomPropertiesDetail detail) {
+			detail.UpdateOverlayPassThroughElement();
+		}
+	}
+
+	/// <summary>
+	/// 編集中項目と追加候補の両方があるときだけ区切り線を表示します（x:Bind 用）。
+	/// </summary>
+	/// <param name="hasItems">編集中項目があるかどうか。</param>
+	/// <param name="hasCandidates">追加候補があるかどうか。</param>
+	/// <returns>区切り線の表示状態。</returns>
+	private Visibility ShowCandidatesSeparator(bool hasItems, bool hasCandidates) {
+		return hasItems && hasCandidates ? Visibility.Visible : Visibility.Collapsed;
+	}
+
+	/// <summary>
+	/// 編集 Flyout を開く直前に、クリック透過要素を最新の入力状態に合わせて反映します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="e">イベント引数。</param>
+	private void EditCustomPropertiesFlyout_Opening(object? sender, object e) {
+		this.UpdateOverlayPassThroughElement();
+	}
+
+	/// <summary>
+	/// 編集 Flyout が開いたときに、最初の入力欄または操作可能な要素へフォーカスを移します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="e">イベント引数。</param>
+	private void EditCustomPropertiesFlyout_Opened(object? sender, object e) {
+		this.DispatcherQueue?.TryEnqueue(() => {
+			if (!this.EditCustomPropertiesFlyout.IsOpen) {
+				return;
+			}
+			var target = (this.EditPropertiesItemsControl.Visibility == Visibility.Visible
+					? FocusManager.FindFirstFocusableElement(this.EditPropertiesItemsControl) as Control
+					: null)
+				?? FocusManager.FindFirstFocusableElement(this.EditCustomPropertiesContent) as Control;
+			FlyoutFocusHelper.FocusElement(target, () => this.EditCustomPropertiesFlyout.IsOpen);
+		});
+	}
+
+	/// <summary>
+	/// 編集 Flyout が閉じる直前に未保存の入力内容を確定します。保存できない入力エラーがある間は閉じません。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="args">イベント引数。</param>
+	private void EditCustomPropertiesFlyout_Closing(FlyoutBase sender, FlyoutBaseClosingEventArgs args) {
+		this.ViewModel?.CommitEdits();
+		if (!this._isForceClosing && this.ViewModel is { HasInputError.Value: true }) {
+			args.Cancel = true;
+			this.FocusFirstErrorInput();
+		}
+	}
+
+	/// <summary>
+	/// 編集 Flyout が閉じたときに、未保存入力を確定し、親へ閉鎖を通知します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の Flyout。</param>
+	/// <param name="e">イベント引数。</param>
+	private void EditCustomPropertiesFlyout_Closed(object? sender, object e) {
+		this.ViewModel?.CommitEdits();
+		if (!this._isOpeningManager) {
+			this.EditFlyoutClosed?.Invoke(this, new EditFlyoutClosedEventArgs(this.EditCustomPropertiesContent, this.EditCustomPropertiesButton));
+		}
+	}
+
+	/// <summary>
+	/// 最初の入力エラー項目へフォーカスを移し、見える位置までスクロールします。
+	/// </summary>
+	private void FocusFirstErrorInput() {
+		var target = this.EditPropertiesItemsControl
+			.FindDescendants()
+			.OfType<TextBox>()
+			.FirstOrDefault(x => x.Tag is CustomPropertyDetailItemViewModel { HasInputError.Value: true });
+		if (target is null) {
+			return;
+		}
+		target.Focus(FocusState.Programmatic);
+		target.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0.5 });
 	}
 
 	/// <summary>
@@ -61,34 +243,35 @@ public sealed partial class CustomPropertiesDetail {
 	}
 
 	/// <summary>
-	/// 「プロパティを追加」のメニューを、そのとき追加できるプロパティで作り直します。
+	/// 未追加プロパティの候補ボタンが押されたときに、そのプロパティの入力欄を追加します。
 	/// </summary>
-	/// <param name="sender">メニュー</param>
-	/// <param name="e">イベント引数</param>
-	private void AddPropertyMenu_Opening(object? sender, object e) {
-		this.AddPropertyMenu.Items.Clear();
-		if (this.ViewModel is not { } vm) {
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void AddCandidateButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: CustomPropertyCandidate candidate }) {
+			this.ViewModel?.AddProperty(candidate.Id);
+		}
+	}
+
+	/// <summary>
+	/// 「新しいプロパティを作る...」ボタンが押されたときに、Flyout を閉じて管理画面を開きます。
+	/// 保存できない入力エラーがある間は、入力が消えないように閉じず、エラーの項目へフォーカスを移します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void CreateNewPropertyButton_Click(object sender, RoutedEventArgs e) {
+		this.ViewModel?.CommitEdits();
+		if (this.ViewModel is { HasInputError.Value: true }) {
+			this.FocusFirstErrorInput();
 			return;
 		}
-		foreach (var candidate in vm.Candidates.Value) {
-			var item = new MenuFlyoutItem {
-				Text = candidate.Name,
-				Icon = new FontIcon { Glyph = candidate.IconGlyph },
-				// 値の種類は、ショートカットキーの表示欄を使って右端に小さく出す
-				KeyboardAcceleratorTextOverride = candidate.SummaryText,
-			};
-			item.Click += (_, _) => vm.AddProperty(candidate.Id);
-			this.AddPropertyMenu.Items.Add(item);
+		this._isOpeningManager = true;
+		try {
+			this.HideEditFlyout();
+		} finally {
+			this._isOpeningManager = false;
 		}
-		if (this.AddPropertyMenu.Items.Count > 0) {
-			this.AddPropertyMenu.Items.Add(new MenuFlyoutSeparator());
-		}
-		var createItem = new MenuFlyoutItem {
-			Text = Ioc.Default.GetRequiredService<IStringProvider>().GetString("Details_CustomProperty_CreateNew"),
-			Icon = new FontIcon { Glyph = "\uE710" },
-		};
-		createItem.Click += (_, _) => this.CreateNewProperty();
-		this.AddPropertyMenu.Items.Add(createItem);
+		this.CreateNewProperty();
 	}
 
 	/// <summary>

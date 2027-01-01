@@ -174,6 +174,27 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 説明文に空白以外の文字が入っているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasDescription {
+		get;
+	}
+
+	/// <summary>
+	/// 読み取り専用の説明文テキストを表示するかどうかを取得します（単一選択かつ説明あり）。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowsDescriptionText {
+		get;
+	}
+
+	/// <summary>
+	/// 説明文の空表示を出すかどうかを取得します（単一選択かつ説明なし）。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowsNoDescription {
+		get;
+	}
+
+	/// <summary>
 	/// メタデータ
 	/// </summary>
 	public BindableReactiveProperty<MediaMetadata?> Metadata {
@@ -329,6 +350,18 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
 		this.Description = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.HasDescription = this.Description
+			.Select(x => !string.IsNullOrWhiteSpace(x))
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.ShowsDescriptionText = this.IsMultipleSelection
+			.CombineLatest(this.HasDescription, (isMultiple, hasDescription) => !isMultiple && hasDescription)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.ShowsNoDescription = this.IsMultipleSelection
+			.CombineLatest(this.HasDescription, (isMultiple, hasDescription) => !isMultiple && !hasDescription)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 		model.Description.Subscribe(_ => this.ShowDescription()).AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.HasReadError = model.HasReadError.ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);

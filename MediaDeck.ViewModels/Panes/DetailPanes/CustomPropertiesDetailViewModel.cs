@@ -23,6 +23,8 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	private readonly IClipboardService _clipboardService;
 	private readonly IStringProvider _stringProvider;
 	private readonly ObservableList<CustomPropertyDetailItemViewModel> _items = [];
+	private readonly ObservableList<CustomPropertyDetailItemViewModel> _displayItems = [];
+	private readonly SerialDisposable _itemValidationDisposable = new();
 
 	/// <summary>
 	/// 選択を変えるまでの間だけ、値が入っていなくても入力欄を表示する、カスタムプロパティの ID。選択が変わると空に戻す
@@ -68,7 +70,14 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 		this._stringProvider = stringProvider;
 		this.IsVisible = manager.Definitions.Select(x => x.Count > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.Candidates = new BindableReactiveProperty<IReadOnlyList<CustomPropertyCandidate>>([]).AddTo(this.CompositeDisposable);
+		this.HasCandidates = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasDisplayItems = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasInputError = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.HasInvalidInput = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this._itemValidationDisposable.AddTo(this.CompositeDisposable);
 		this.Items = this._items.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
+		this.DisplayItems = this._displayItems.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		Disposable.Create(this.DisposeItems).AddTo(this.CompositeDisposable);
 		model.Detail.Subscribe(this.ShowDetail).AddTo(this.CompositeDisposable);
 	}
@@ -81,9 +90,30 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 表示しているカスタムプロパティを取得します。
+	/// 編集用に表示しているカスタムプロパティを取得します。
 	/// </summary>
 	public INotifyCollectionChangedSynchronizedViewList<CustomPropertyDetailItemViewModel> Items {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="Items"/> が 1 件以上あるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasItems {
+		get;
+	}
+
+	/// <summary>
+	/// 読み取り専用表示用に、値が入っているカスタムプロパティだけを取得します。
+	/// </summary>
+	public INotifyCollectionChangedSynchronizedViewList<CustomPropertyDetailItemViewModel> DisplayItems {
+		get;
+	}
+
+	/// <summary>
+	/// <see cref="DisplayItems"/> が 1 件以上あるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasDisplayItems {
 		get;
 	}
 
@@ -92,6 +122,36 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<IReadOnlyList<CustomPropertyCandidate>> Candidates {
 		get;
+	}
+
+	/// <summary>
+	/// <see cref="Candidates"/> が 1 件以上あるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasCandidates {
+		get;
+	}
+
+	/// <summary>
+	/// いずれかの項目に、確定時に保存できなかった未保存の入力エラーがあるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasInputError {
+		get;
+	}
+
+	/// <summary>
+	/// いずれかの項目に、入力中を含めて保存できない数値入力（または未解消の入力エラー）があるかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> HasInvalidInput {
+		get;
+	}
+
+	/// <summary>
+	/// 「新しいプロパティを作る...」の表示文字列を取得します。
+	/// </summary>
+	public string CreateNewPropertyText {
+		get {
+			return this._stringProvider.GetString("Details_CustomProperty_CreateNew");
+		}
 	}
 
 	/// <summary>
@@ -167,6 +227,15 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 		foreach (var item in removedItems) {
 			item.Dispose();
 		}
+		this.SubscribeItemValidation();
+		var valuedItems = this._items.Where(x => x.HasValue.Value).ToArray();
+		this._displayItems.SyncWith(
+			valuedItems,
+			(current, target) => ReferenceEquals(current, target),
+			x => x,
+			(_, _) => { });
+		this.HasDisplayItems.Value = valuedItems.Length > 0;
+		this.HasItems.Value = this._items.Count > 0;
 		this.Candidates.Value = [
 			.. detail.Properties
 				.Except(shownProperties)
@@ -176,6 +245,7 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 					CustomPropertyTypeDisplay.GetSummary(x.Definition, this._stringProvider),
 					CustomPropertyTypeDisplay.GetIconGlyph(x.Definition.ValueType))),
 		];
+		this.HasCandidates.Value = this.Candidates.Value.Count > 0;
 	}
 
 	/// <summary>
@@ -223,9 +293,33 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 全編集項目の入力エラー・不正入力状態を購読して集約プロパティを更新します。
+	/// </summary>
+	private void SubscribeItemValidation() {
+		var disposables = new CompositeDisposable();
+		foreach (var item in this._items) {
+			item.HasInputError.Subscribe(_ => this.UpdateValidationStates()).AddTo(disposables);
+			item.HasInvalidInput.Subscribe(_ => this.UpdateValidationStates()).AddTo(disposables);
+		}
+		this._itemValidationDisposable.Disposable = disposables;
+		this.UpdateValidationStates();
+	}
+
+	/// <summary>
+	/// 現在の全編集項目から入力エラー・不正入力状態を集約します。
+	/// </summary>
+	private void UpdateValidationStates() {
+		this.HasInputError.Value = this._items.Any(x => x.HasInputError.Value);
+		this.HasInvalidInput.Value = this._items.Any(x => x.HasInvalidInput.Value);
+	}
+
+	/// <summary>
 	/// 入力欄の ViewModel を破棄します。
 	/// </summary>
 	private void DisposeItems() {
+		this._itemValidationDisposable.Disposable = null;
+		// _displayItems は _items と同じインスタンスを保持しているため、先に空にして二重破棄を避ける
+		this._displayItems.Clear();
 		foreach (var item in this._items) {
 			item.Dispose();
 		}
