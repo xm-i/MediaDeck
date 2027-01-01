@@ -7,10 +7,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d">
 	<Border
-		Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-		BorderThickness="0,1,0,0"
-		BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-		Padding="20,12">
+		Padding="20,0,20,16">
 		<Grid ColumnSpacing="16">
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />

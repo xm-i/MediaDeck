@@ -15,7 +15,7 @@
 
 		<baseControls:ThumbnailComparisonView
 			Grid.Row="0"
-			Margin="20,16"
+			Margin="20,4,20,12"
 			Orientation="Horizontal"
 			OriginalThumbnail="{x:Bind ViewModel.OriginalThumbnail.Value, Mode=OneWay}"
 			CandidateThumbnail="{x:Bind ViewModel.CandidateThumbnail.Value, Mode=OneWay}"

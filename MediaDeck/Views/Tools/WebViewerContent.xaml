@@ -11,11 +11,7 @@
 	<Grid Padding="24,8,8,0" RowSpacing="8" >
 		<Grid.Resources>
 			<!-- 設定項目のカード -->
-			<Style x:Key="WebViewerCardStyle" TargetType="Border" >
-				<Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-				<Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-				<Setter Property="BorderThickness" Value="1" />
-				<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+			<Style x:Key="WebViewerCardStyle" TargetType="Border" BasedOn="{StaticResource PaneSurfaceStyle}" >
 				<Setter Property="Padding" Value="16,12" />
 			</Style>
 			<Style x:Key="WebViewerLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}" />

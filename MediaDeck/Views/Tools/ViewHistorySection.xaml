@@ -7,10 +7,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
 	<Border Padding="16,12"
-		CornerRadius="{StaticResource OverlayCornerRadius}"
-		BorderThickness="1"
-		Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-		BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" >
+		Style="{StaticResource PaneSurfaceStyle}" >
 		<StackPanel Spacing="8" >
 			<!-- 見出しと、消去中の表示 -->
 			<Grid ColumnSpacing="8" >

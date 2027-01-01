@@ -68,12 +68,9 @@
 				Visibility="{x:Bind ViewModel.IsDetecting.Value, Mode=OneWay}" />
 		</Grid>
 
-		<!-- 区切り線と検出中の進捗 -->
+		<!-- 検出中の進捗 -->
 		<Grid Grid.Row="1"
 			Height="4" >
-			<Rectangle Height="1"
-				VerticalAlignment="Top"
-				Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
 			<ProgressBar VerticalAlignment="Top"
 				IsIndeterminate="True"
 				Visibility="{x:Bind ViewModel.IsDetecting.Value, Mode=OneWay}" />
@@ -132,6 +129,7 @@
 
 		<!-- メインコンテンツ -->
 		<Grid Grid.Row="3"
+			Padding="12,0,12,12"
 			Visibility="{x:Bind ViewModel.ShowResults.Value, Mode=OneWay}" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="240"
@@ -141,59 +139,59 @@
 			</Grid.ColumnDefinitions>
 
 			<!-- 重複グループリスト -->
-			<Grid Grid.Column="0"
-				Background="{ThemeResource LayerFillColorDefaultBrush}"
-				BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-				BorderThickness="0,0,1,0" >
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-				</Grid.RowDefinitions>
-				<TextBlock Grid.Row="0"
-					x:Uid="Duplicate_Groups"
-					Margin="16,12,16,4"
-					FontSize="{StaticResource CaptionFontSize}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<ListView Grid.Row="1"
-					helpers:ScrollEdgeShadow.IsEnabled="True"
-					x:Uid="Duplicate_GroupList"
-					ItemsSource="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay}"
-					SelectedItem="{x:Bind ViewModel.SelectedGroup.Value, Mode=TwoWay}"
-					SelectionMode="Single" >
-					<ListView.ItemTemplate>
-						<DataTemplate x:DataType="vm:DuplicateGroupListItem" >
-							<Grid Padding="0,8"
-								ColumnSpacing="12"
-								AutomationProperties.Name="{x:Bind Group.FileName}" >
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="*" />
-								</Grid.ColumnDefinitions>
-								<Border Grid.Column="0"
-									Width="40"
-									Height="40"
-									CornerRadius="4"
-									Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
-									<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailUri}">
-										<Image Stretch="UniformToFill"
-											Source="{x:Bind ThumbnailUri}" />
+			<Border Grid.Column="0"
+				Style="{StaticResource PaneSurfaceStyle}" >
+				<Grid>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
+					<TextBlock Grid.Row="0"
+						x:Uid="Duplicate_Groups"
+						Margin="12,8"
+						Style="{StaticResource CaptionTextBlockStyle}"
+						FontWeight="SemiBold" />
+					<ListView Grid.Row="1"
+						helpers:ScrollEdgeShadow.IsEnabled="True"
+						x:Uid="Duplicate_GroupList"
+						ItemsSource="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay}"
+						SelectedItem="{x:Bind ViewModel.SelectedGroup.Value, Mode=TwoWay}"
+						SelectionMode="Single" >
+						<ListView.ItemTemplate>
+							<DataTemplate x:DataType="vm:DuplicateGroupListItem" >
+								<Grid Padding="0,8"
+									ColumnSpacing="12"
+									AutomationProperties.Name="{x:Bind Group.FileName}" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="*" />
+									</Grid.ColumnDefinitions>
+									<Border Grid.Column="0"
+										Width="40"
+										Height="40"
+										CornerRadius="4"
+										Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
+										<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailUri}">
+											<Image Stretch="UniformToFill"
+												Source="{x:Bind ThumbnailUri}" />
+										</Border>
 									</Border>
-								</Border>
-								<StackPanel Grid.Column="1"
-									VerticalAlignment="Center" >
-									<TextBlock Text="{x:Bind Group.FileName}"
-										TextTrimming="CharacterEllipsis"
-										ToolTipService.ToolTip="{x:Bind Group.RepresentativeFileName}" />
-									<TextBlock FontSize="{StaticResource CaptionFontSize}"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										TextTrimming="CharacterEllipsis"
-										Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndSize(Group.FileCount, Group.FileSize)}" />
-								</StackPanel>
-							</Grid>
-						</DataTemplate>
-					</ListView.ItemTemplate>
-				</ListView>
-			</Grid>
+									<StackPanel Grid.Column="1"
+										VerticalAlignment="Center" >
+										<TextBlock Text="{x:Bind Group.FileName}"
+											TextTrimming="CharacterEllipsis"
+											ToolTipService.ToolTip="{x:Bind Group.RepresentativeFileName}" />
+										<TextBlock FontSize="{StaticResource CaptionFontSize}"
+											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+											TextTrimming="CharacterEllipsis"
+											Text="{x:Bind helpers:LocalizedTextHelper.DuplicateFileCountAndSize(Group.FileCount, Group.FileSize)}" />
+									</StackPanel>
+								</Grid>
+							</DataTemplate>
+						</ListView.ItemTemplate>
+					</ListView>
+				</Grid>
+			</Border>
 
 			<!-- 区切り -->
 			<controls:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
@@ -261,10 +259,10 @@
 					<GridView.ItemTemplate>
 						<DataTemplate x:DataType="vm:DuplicateFileItemViewModel" >
 							<Grid Width="200"
-								CornerRadius="8"
+								CornerRadius="{StaticResource OverlayCornerRadius}"
 								BorderThickness="1"
-								BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-								Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+								BorderBrush="{ThemeResource SurfaceLineBrush}"
+								Background="{ThemeResource ContentSurfaceBrush}"
 								AutomationProperties.Name="{x:Bind Item.FilePath}" >
 								<Grid.RowDefinitions>
 									<RowDefinition Height="Auto" />

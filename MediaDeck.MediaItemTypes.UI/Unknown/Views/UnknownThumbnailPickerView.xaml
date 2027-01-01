@@ -16,11 +16,8 @@
 
 		<Border
 			Grid.Row="0"
-			Margin="20,16,20,0"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-			BorderThickness="1"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Margin="20,4,20,0"
+			Style="{StaticResource PaneSurfaceStyle}"
 			Padding="12,12">
 			<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
 				<FontIcon
@@ -39,7 +36,7 @@
 
 		<baseControls:ThumbnailComparisonView
 			Grid.Row="1"
-			Margin="20,16"
+			Margin="20,12"
 			Orientation="Horizontal"
 			OriginalThumbnail="{x:Bind ViewModel.OriginalThumbnail.Value, Mode=OneWay}"
 			CandidateThumbnail="{x:Bind ViewModel.CandidateThumbnail.Value, Mode=OneWay}"

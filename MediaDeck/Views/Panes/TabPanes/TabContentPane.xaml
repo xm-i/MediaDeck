@@ -17,15 +17,6 @@
 
 	<Grid x:Name="RootGrid"
 		Padding="0,4,4,4" >
-		<Grid.Resources>
-			<!-- 左ペインのセクションと詳細ペインを囲む、角丸の面。どこまでが 1 つのまとまりかを示す -->
-			<Style x:Key="PaneSurfaceStyle" TargetType="Border" >
-				<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
-				<Setter Property="Background" Value="{ThemeResource ContentSurfaceBrush}" />
-				<Setter Property="BorderThickness" Value="1" />
-				<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
-			</Style>
-		</Grid.Resources>
 		<!-- 左右のペインの表示を切り替える（ペインを隠しているあいだも効くよう、ルートで受ける） -->
 		<Grid.KeyboardAccelerators>
 			<KeyboardAccelerator Modifiers="Control" Key="B" Invoked="ToggleLeftPaneAccelerator_Invoked" />

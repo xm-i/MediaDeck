@@ -21,12 +21,15 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Grid.RowSpan="3"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
 		<!-- 対象ファイルヘッダーバー -->
 		<Border
 			Grid.Row="1"
-			Padding="20,12,20,12"
-			BorderThickness="0,0,0,1"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+			Padding="20,8"
 			Visibility="{x:Bind ViewModel.HasTargetFile.Value, Mode=OneWay}">
 			<Grid ColumnSpacing="12">
 				<Grid.ColumnDefinitions>

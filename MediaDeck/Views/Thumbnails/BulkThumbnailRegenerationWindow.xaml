@@ -26,12 +26,15 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Grid.RowSpan="3"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
 		<!-- サマリーヘッダーバー -->
 		<Border
 			Grid.Row="1"
-			Padding="20,12,20,12"
-			BorderThickness="0,0,0,1"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
+			Padding="20,8" >
 			<Grid ColumnSpacing="16" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="*" />
@@ -129,7 +132,7 @@
 		</Border>
 
 		<!-- メイン 2 ペイン領域 -->
-		<Grid Grid.Row="2" Margin="20,16" >
+		<Grid Grid.Row="2" Margin="20,4,20,12" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="380" MinWidth="260" />
 				<ColumnDefinition Width="Auto" />
@@ -139,10 +142,7 @@
 			<!-- 左ペイン: 対象アイテム一覧カード -->
 			<Border
 				Grid.Column="0"
-				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-				BorderThickness="1"
-				CornerRadius="{StaticResource OverlayCornerRadius}"
+				Style="{StaticResource PaneSurfaceStyle}"
 				Padding="12" >
 				<Grid RowSpacing="8" >
 					<Grid.RowDefinitions>
@@ -399,10 +399,7 @@
 							<DataTemplate x:DataType="vm:BulkThumbnailConfigSectionViewModel" >
 								<Border
 									Margin="0,0,0,12"
-									Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-									BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-									BorderThickness="1"
-									CornerRadius="{StaticResource OverlayCornerRadius}" >
+									Style="{StaticResource PaneSurfaceStyle}" >
 									<Grid>
 										<Grid.RowDefinitions>
 											<RowDefinition Height="Auto" />
@@ -472,10 +469,7 @@
 		<!-- 下部フッター: 進捗バー & 操作ボタン -->
 		<Border
 			Grid.Row="3"
-			Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-			BorderThickness="0,1,0,0"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-			Padding="20,12" >
+			Padding="20,0,20,16" >
 			<Grid ColumnSpacing="20" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="*" />

@@ -45,10 +45,7 @@
 		</DataTemplate>
 	</UserControl.Resources>
 	<Border Padding="16,12"
-		CornerRadius="{StaticResource OverlayCornerRadius}"
-		BorderThickness="1"
-		Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-		BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" >
+		Style="{StaticResource PaneSurfaceStyle}" >
 		<StackPanel Spacing="8" >
 			<!-- 見出し、件数と合計サイズ、読み込み直し -->
 			<Grid ColumnSpacing="8" >

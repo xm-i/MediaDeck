@@ -21,51 +21,57 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
-		<Grid Grid.Row="1">
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
+		<Grid Grid.Row="1" Padding="12,4,12,12">
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="250" />
+				<ColumnDefinition Width="4" />
 				<ColumnDefinition Width="*" />
 			</Grid.ColumnDefinitions>
 
 			<!-- ライブラリ一覧 (Master) -->
-			<ListView Grid.Column="0"
-				helpers:ScrollEdgeShadow.IsEnabled="True"
-				ItemsSource="{x:Bind ViewModel.Licenses}"
-				SelectedItem="{x:Bind ViewModel.SelectedLicense.Value, Mode=TwoWay}"
-				Padding="0"
-				BorderThickness="0,0,1,0"
-				BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
-				<ListView.ItemTemplate>
-					<DataTemplate x:DataType="vm:LicenseInfo">
-						<StackPanel Padding="12,8">
-							<TextBlock Text="{x:Bind LibraryName}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"/>
-							<TextBlock Text="{x:Bind LicenseName}" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-						</StackPanel>
-					</DataTemplate>
-				</ListView.ItemTemplate>
-			</ListView>
+			<Border Grid.Column="0" Style="{StaticResource PaneSurfaceStyle}">
+				<ListView helpers:ScrollEdgeShadow.IsEnabled="True"
+					ItemsSource="{x:Bind ViewModel.Licenses}"
+					SelectedItem="{x:Bind ViewModel.SelectedLicense.Value, Mode=TwoWay}"
+					Padding="0,4">
+					<ListView.ItemTemplate>
+						<DataTemplate x:DataType="vm:LicenseInfo">
+							<StackPanel Padding="0,8">
+								<TextBlock Text="{x:Bind LibraryName}" FontSize="{StaticResource BodyFontSize}" FontWeight="SemiBold"/>
+								<TextBlock Text="{x:Bind LicenseName}" FontSize="{StaticResource CaptionFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+							</StackPanel>
+						</DataTemplate>
+					</ListView.ItemTemplate>
+				</ListView>
+			</Border>
 
 			<!-- 詳細表示 (Detail) -->
-			<Grid Grid.Column="1" Padding="24" Background="{ThemeResource LayerFillColorDefaultBrush}">
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="12" />
-					<RowDefinition Height="*" />
-				</Grid.RowDefinitions>
+			<Border Grid.Column="2" Style="{StaticResource PaneSurfaceStyle}">
+				<Grid Padding="16">
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="12" />
+						<RowDefinition Height="*" />
+					</Grid.RowDefinitions>
 
-				<StackPanel Grid.Row="0" Spacing="4">
-					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LibraryName, Mode=OneWay}" FontSize="{StaticResource SubtitleFontSize}" FontWeight="Bold"/>
-					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseName, Mode=OneWay}" FontSize="{StaticResource BodyFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
-					<HyperlinkButton Content="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" NavigateUri="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" Padding="0" FontSize="{StaticResource CaptionFontSize}"/>
-				</StackPanel>
+					<StackPanel Grid.Row="0" Spacing="4">
+						<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LibraryName, Mode=OneWay}" FontSize="{StaticResource SubtitleFontSize}" FontWeight="Bold"/>
+						<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseName, Mode=OneWay}" FontSize="{StaticResource BodyFontSize}" Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"/>
+						<HyperlinkButton Content="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" NavigateUri="{x:Bind ViewModel.SelectedLicense.Value.Url, Mode=OneWay}" Padding="0" FontSize="{StaticResource CaptionFontSize}"/>
+					</StackPanel>
 
-				<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" Grid.Row="2" Padding="12" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}">
-					<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseText, Mode=OneWay}"
-						TextWrapping="Wrap"
-						FontFamily="Consolas, 'Courier New', monospace"
-						FontSize="{StaticResource BodyFontSize}"/>
-				</ScrollViewer>
-			</Grid>
+					<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" Grid.Row="2" Padding="12" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}">
+						<TextBlock Text="{x:Bind ViewModel.SelectedLicense.Value.LicenseText, Mode=OneWay}"
+							TextWrapping="Wrap"
+							FontFamily="Consolas, 'Courier New', monospace"
+							FontSize="{StaticResource BodyFontSize}"/>
+					</ScrollViewer>
+				</Grid>
+			</Border>
 		</Grid>
 	</Grid>
 </Window>
