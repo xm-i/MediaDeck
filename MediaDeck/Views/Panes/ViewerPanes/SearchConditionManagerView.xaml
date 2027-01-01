@@ -9,7 +9,6 @@
 	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 	<Grid x:Name="RootGrid"
-		Margin="8,4"
 		KeyboardAcceleratorPlacementMode="Hidden" >
 		<!-- Ctrl+F で先頭の行の検索欄にフォーカス、Alt+← / Alt+→ で検索条件の履歴をたどる。
 			マウスの戻る・進むボタンは TabContentPane で受け取る。
@@ -21,6 +20,7 @@
 		</Grid.KeyboardAccelerators>
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="Auto" />
 			<ColumnDefinition Width="Auto" />
 		</Grid.ColumnDefinitions>
 
@@ -35,10 +35,11 @@
 			</ItemsControl.ItemsPanel>
 			<ItemsControl.ItemTemplate>
 				<DataTemplate x:DataType="vm:SearchConditionRowViewModel">
-					<Grid ColumnSpacing="4" >
+					<Grid ColumnSpacing="8" >
+						<!-- 右の列は、どの行でも検索欄の幅がそろうよう、「＋ OR」が収まる幅にする -->
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="*" />
-							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="Auto" MinWidth="64" />
 						</Grid.ColumnDefinitions>
 						<Grid Grid.Column="0" >
 							<!-- 説明は、すぐ下にある一覧を隠さないよう、短くして検索欄の上に出す -->
@@ -47,6 +48,7 @@
 								x:Uid="Search_TokenBox"
 								ToolTipService.Placement="Top"
 								local:SearchConditionManagerView.TokenItems="{x:Bind Items}"
+								MinHeight="32"
 								Padding="{x:Bind local:SearchConditionManagerView.GetTextBoxPadding(IsFirst.Value), Mode=OneWay}"
 								PlaceholderText="{x:Bind PlaceholderText.Value, Mode=OneWay}"
 								TextChanged="TokenizingTextBox_TextChanged"
@@ -138,47 +140,33 @@
 								</DataTemplate>
 							</controls:TokenizingTextBox.SuggestedItemTemplate>
 							</controls:TokenizingTextBox>
-							<!-- 先頭の行のみ、テキストボックス内の左端にスマートアルバム保存ボタンを配置 -->
-							<Button x:Uid="Search_SaveAsSmartAlbum"
-								Style="{StaticResource SubtleButtonStyle}"
-								Width="32"
-								Height="28"
-								MinWidth="0"
-								MinHeight="0"
-								Margin="2,2,0,0"
-								Padding="0"
+							<!-- 先頭の行のみ、テキストボックス内の左端に検索ボタンを配置。検索は常に全部の行の条件で行うため、
+								行ごとに出る TokenizingTextBox の QueryIcon は使わない -->
+							<Button x:Uid="Search_Run"
+								Style="{StaticResource SearchBoxIconButtonStyle}"
 								HorizontalAlignment="Left"
-								VerticalAlignment="Top"
+								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
+								Click="SearchButton_Click" >
+								<FontIcon Glyph="&#xE721;"
+									FontSize="{StaticResource IconSizeSmall}" />
+							</Button>
+							<!-- 先頭の行のみ、テキストボックス内の右端にスマートアルバム保存ボタンを配置 -->
+							<Button x:Uid="Search_SaveAsSmartAlbum"
+								Style="{StaticResource SearchBoxIconButtonStyle}"
+								HorizontalAlignment="Right"
 								IsEnabled="{x:Bind HasSearchConditionsToSave.Value, Mode=OneWay}"
 								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
 								Click="SaveAsSmartAlbumButton_Click" >
 								<FontIcon Glyph="&#xE74E;"
 									FontSize="{StaticResource IconSizeSmall}" />
 							</Button>
-							<!-- 先頭の行のみ、テキストボックス内の右端に検索ボタンを配置。検索は常に全部の行の条件で行うため、
-								行ごとに出る TokenizingTextBox の QueryIcon は使わない -->
-							<Button x:Uid="Search_Run"
-								Style="{StaticResource SubtleButtonStyle}"
-								Width="32"
-								Height="28"
-								MinWidth="0"
-								MinHeight="0"
-								Margin="0,2,2,0"
-								Padding="0"
-								HorizontalAlignment="Right"
-								VerticalAlignment="Top"
-								Visibility="{x:Bind IsFirst.Value, Mode=OneWay}"
-								Click="SearchButton_Click" >
-								<FontIcon Glyph="&#xE721;"
-									FontSize="{StaticResource IconSizeSmall}" />
-							</Button>
 						</Grid>
 						<!-- 先頭の行は「＋ OR」、2 行目以降は行を消すボタン -->
 						<Button Grid.Column="1"
 							x:Uid="Search_AddOrRow"
-							Style="{StaticResource SubtleButtonStyle}"
-							Padding="8,4"
-							VerticalAlignment="Center"
+							Style="{StaticResource CommandBarButtonStyle}"
+							HorizontalAlignment="Stretch"
+							VerticalAlignment="Top"
 							Click="AddOrRowButton_Click"
 							Visibility="{x:Bind IsFirst.Value, Mode=OneWay}" >
 							<StackPanel Orientation="Horizontal"
@@ -190,9 +178,9 @@
 						</Button>
 						<Button Grid.Column="1"
 							x:Uid="Search_RemoveOrRow"
-							Style="{StaticResource SubtleButtonStyle}"
-							Padding="8"
-							VerticalAlignment="Center"
+							Style="{StaticResource CommandBarIconButtonStyle}"
+							HorizontalAlignment="Left"
+							VerticalAlignment="Top"
 							Click="RemoveRowButton_Click"
 							Visibility="{x:Bind IsNotFirst.Value, Mode=OneWay}" >
 							<FontIcon Glyph="&#xE711;"
@@ -203,14 +191,15 @@
 			</ItemsControl.ItemTemplate>
 		</ItemsControl>
 
+		<Border Grid.Column="1"
+			Style="{StaticResource CommandBarSeparatorStyle}"
+			Margin="8,4"
+			VerticalAlignment="Top" />
+
 		<!-- お気に入りだけを表示する切り替え。押すと、すべての行に「お気に入り」の条件が入る -->
-		<ToggleButton Style="{StaticResource IconToggleButtonStyle}"
-			Grid.Column="1"
+		<ToggleButton Style="{StaticResource CommandBarIconToggleButtonStyle}"
+			Grid.Column="2"
 			x:Uid="Search_FavoritesOnly"
-			Width="32"
-			Height="32"
-			Margin="4,0,0,0"
-			Padding="0"
 			VerticalAlignment="Top"
 			IsChecked="{x:Bind ViewModel.IsFavoritesOnly.Value, Mode=TwoWay}" >
 			<FontIcon Glyph="{x:Bind local:SearchConditionManagerView.GetFavoriteGlyph(ViewModel.IsFavoritesOnly.Value), Mode=OneWay}"

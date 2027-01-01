@@ -104,15 +104,20 @@ public sealed partial class PropertiesDetail {
 					this.SectionsPanel.Children.Add(heading);
 					break;
 				case DetailPaneSectionKind.Properties:
+					// プロパティの欄は、間にほかの項目を挟むと複数になるため、まとまりごとにカードを作る
 					var tiles = this.CreatePropertyTiles();
+					var card = new Border {
+						Style = (Style)Application.Current.Resources["InspectorCardStyle"],
+						Child = tiles,
+					};
 					section.Properties
 						.Subscribe(properties => {
 							tiles.ItemsSource = properties;
-							// 値のある項目がないときに、前後の間隔だけが残らないようにする
-							tiles.Visibility = properties.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+							// 値のある項目がないときに、空のカードが残らないようにする
+							card.Visibility = properties.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 						})
 						.AddTo(disposables);
-					this.SectionsPanel.Children.Add(tiles);
+					this.SectionsPanel.Children.Add(card);
 					break;
 				case DetailPaneSectionKind.CustomProperties:
 					this.SectionsPanel.Children.Add(this.CustomPropertiesBlock);
@@ -150,9 +155,9 @@ public sealed partial class PropertiesDetail {
 		return new ItemsRepeater {
 			ItemTemplate = this.Resources["PropertyTemplate"],
 			Layout = new AdaptiveTileLayout {
-				MinColumnWidth = 148,
+				MinColumnWidth = 96,
 				MaxColumns = 2,
-				ColumnSpacing = 12,
+				ColumnSpacing = 8,
 				RowSpacing = 8,
 			},
 		};

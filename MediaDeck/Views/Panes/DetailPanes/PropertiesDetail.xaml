@@ -12,9 +12,9 @@
 	mc:Ignorable="d" >
 
 	<local:PropertiesDetailUserControl.Resources>
-		<!-- プロパティ 1 項目: 項目名を値の上に置く -->
+		<!-- プロパティ 1 項目: 項目名を値の上に置く。内訳のある項目は、行全体を使う -->
 		<DataTemplate x:Key="PropertyTemplate" x:DataType="primitives:FileProperty" >
-			<StackPanel>
+			<StackPanel controls:AdaptiveTileLayout.IsFullRow="{x:Bind HasBreakdown}" >
 				<TextBlock Text="{x:Bind Title}"
 					ToolTipService.ToolTip="{x:Bind Description}"
 					Style="{ThemeResource CaptionTextBlockStyle}"
@@ -108,10 +108,6 @@
 			</StackPanel>
 		</Border>
 
-		<Border Height="1"
-			Background="{ThemeResource DividerStrokeColorDefaultBrush}"
-			Visibility="{x:Bind ViewModel.ShowsLeadingHeading.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-
 		<StackPanel x:Name="SectionsPanel" Spacing="12" >
 			<!-- プレビュー: 先頭に置いたときは上の LeadingPreviewHost へ移す -->
 			<local:DetailPanePreview x:Name="PreviewBlock"
@@ -152,6 +148,11 @@
 			</Grid>
 			<!-- パスは1行で省略表示し、全体はツールチップとコピーボタンで扱う -->
 			<Grid x:Name="FilePathBlock"
+				Background="{ThemeResource InspectorCardBackgroundBrush}"
+				BorderBrush="{ThemeResource InspectorCardBorderBrush}"
+				BorderThickness="1"
+				CornerRadius="{StaticResource ControlCornerRadius}"
+				Padding="8,2,2,2"
 				ColumnSpacing="4"
 				Visibility="{x:Bind ViewModel.CanOpenInExplorer.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<Grid.ColumnDefinitions>
@@ -183,56 +184,73 @@
 				ViewModel="{x:Bind ViewModel.CustomProperties, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.CustomProperties.IsVisible.Value, Mode=OneWay, FallbackValue=Collapsed}" />
 
-			<!-- Metadata Section -->
-			<Expander x:Name="MetadataBlock"
-				x:Uid="Details_Metadata"
-				HorizontalAlignment="Stretch"
-				HorizontalContentAlignment="Stretch"
+			<!-- Metadata Section: 枠と背景は外側のカードで付けるため、Expander 自体のものは消す -->
+			<Border x:Name="MetadataBlock"
+				Style="{StaticResource InspectorCardStyle}"
+				Padding="0"
 				Visibility="{x:Bind ViewModel.Metadata.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}" >
-				<ItemsRepeater ItemsSource="{x:Bind ViewModel.Metadata.Value.Entries, Mode=OneWay}">
-					<ItemsRepeater.Layout>
-						<StackLayout Spacing="8" />
-					</ItemsRepeater.Layout>
-					<ItemsRepeater.ItemTemplate>
-						<DataTemplate x:DataType="metadata:MediaMetadataEntry">
-							<StackPanel>
-								<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
-								<TextBlock Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
-									ToolTipService.ToolTip="{x:Bind Key}"
-									Style="{ThemeResource CaptionTextBlockStyle}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-									IsTextSelectionEnabled="True" />
-								<TextBlock Text="{x:Bind Value}"
-									IsTextSelectionEnabled="True"
-									TextWrapping="Wrap" />
-							</StackPanel>
-						</DataTemplate>
-					</ItemsRepeater.ItemTemplate>
-				</ItemsRepeater>
-			</Expander>
+				<Expander x:Uid="Details_Metadata"
+					HorizontalAlignment="Stretch"
+					HorizontalContentAlignment="Stretch"
+					MinHeight="36"
+					Background="Transparent"
+					BorderThickness="0"
+					Padding="8,4,8,8" >
+					<Expander.Resources>
+						<Thickness x:Key="ExpanderHeaderPadding">8,0,0,0</Thickness>
+						<Thickness x:Key="ExpanderContentDownBorderThickness">0</Thickness>
+						<SolidColorBrush x:Key="ExpanderContentBackground" Color="Transparent" />
+					</Expander.Resources>
+					<ItemsRepeater ItemsSource="{x:Bind ViewModel.Metadata.Value.Entries, Mode=OneWay}">
+						<ItemsRepeater.Layout>
+							<controls:AdaptiveTileLayout MinColumnWidth="96"
+								MaxColumns="2"
+								ColumnSpacing="8"
+								RowSpacing="8" />
+						</ItemsRepeater.Layout>
+						<ItemsRepeater.ItemTemplate>
+							<DataTemplate x:DataType="metadata:MediaMetadataEntry">
+								<StackPanel>
+									<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
+									<TextBlock Text="{x:Bind Key, Converter={StaticResource MetadataKeyToDisplayNameConverter}}"
+										ToolTipService.ToolTip="{x:Bind Key}"
+										Style="{ThemeResource CaptionTextBlockStyle}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										IsTextSelectionEnabled="True" />
+									<TextBlock Text="{x:Bind Value}"
+										IsTextSelectionEnabled="True"
+										TextWrapping="Wrap" />
+								</StackPanel>
+							</DataTemplate>
+						</ItemsRepeater.ItemTemplate>
+					</ItemsRepeater>
+				</Expander>
+			</Border>
 
 			<!-- Description Section -->
-			<StackPanel x:Name="DescriptionBlock"
-				Spacing="8" >
-				<TextBlock x:Uid="Details_Description"
-					Style="{ThemeResource CaptionTextBlockStyle}"
-					FontWeight="SemiBold"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<TextBox x:Uid="Details_DescriptionInput"
-					Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
-					Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-					AcceptsReturn="True"
-					MinHeight="80"
-					TextWrapping="Wrap"
-					LostFocus="DescriptionTextBox_LostFocus"
-					Unloaded="DescriptionTextBox_LostFocus" />
-				<!-- 説明文はファイルごとの内容のため、複数選択しているときは編集できない -->
-				<TextBlock x:Uid="Details_DescriptionMultipleSelection"
-					Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-					Style="{ThemeResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					TextWrapping="Wrap" />
-			</StackPanel>
+			<Border x:Name="DescriptionBlock"
+				Style="{StaticResource InspectorCardStyle}" >
+				<StackPanel Spacing="8" >
+					<TextBlock x:Uid="Details_Description"
+						Style="{ThemeResource CaptionTextBlockStyle}"
+						FontWeight="SemiBold"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					<TextBox x:Uid="Details_DescriptionInput"
+						Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
+						Text="{x:Bind ViewModel.Description.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+						AcceptsReturn="True"
+						MinHeight="80"
+						TextWrapping="Wrap"
+						LostFocus="DescriptionTextBox_LostFocus"
+						Unloaded="DescriptionTextBox_LostFocus" />
+					<!-- 説明文はファイルごとの内容のため、複数選択しているときは編集できない -->
+					<TextBlock x:Uid="Details_DescriptionMultipleSelection"
+						Visibility="{x:Bind ViewModel.IsMultipleSelection.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+						Style="{ThemeResource CaptionTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						TextWrapping="Wrap" />
+				</StackPanel>
+			</Border>
 		</StackPanel>
 	</StackPanel>
 </local:PropertiesDetailUserControl>

@@ -95,6 +95,15 @@
 		<Setter Property="Background" Value="{ThemeResource SurfaceLineBrush}" />
 	</Style>
 
+	<!-- ===== 詳細ペインの項目をまとめるカード ===== -->
+	<Style x:Key="InspectorCardStyle" TargetType="Border" >
+		<Setter Property="Background" Value="{ThemeResource InspectorCardBackgroundBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource InspectorCardBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+		<Setter Property="Padding" Value="8" />
+	</Style>
+
 	<!-- ===== 一覧のグループ見出しの入れ物。標準のものは下に線を引くため、線のないものに替える ===== -->
 	<ControlTemplate x:Key="GridGroupHeaderTemplate" TargetType="GridViewHeaderItem" >
 		<ContentPresenter Background="{TemplateBinding Background}"
@@ -194,7 +203,7 @@
 	<!-- ===== カレンダーの年表示で、日ごとの件数を表すマス（濃さは CalendarHeatmap が不透明度で変える） ===== -->
 	<Style x:Key="CalendarHeatCellStyle" TargetType="Border" >
 		<Setter Property="CornerRadius" Value="2" />
-		<Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+		<Setter Property="Background" Value="{ThemeResource AccentIndicatorBrush}" />
 	</Style>
 	<Style x:Key="CalendarHeatEmptyCellStyle" TargetType="Border" >
 		<Setter Property="CornerRadius" Value="2" />

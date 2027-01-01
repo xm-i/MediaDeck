@@ -32,6 +32,7 @@ public sealed partial class ThumbnailImage : UserControl {
 	private int _appliedDecodeHeight;
 	private long _loadGeneration;
 	private bool _isLoaded;
+	private Border? _outline;
 
 	/// <summary>
 	/// 表示対象のメディアアイテム ViewModel の依存関係プロパティ。
@@ -62,6 +63,43 @@ public sealed partial class ThumbnailImage : UserControl {
 	public CornerRadius ImageCornerRadius {
 		get;
 		set;
+	}
+
+	/// <summary>
+	/// 画像の輪郭に重ねる枠のスタイルを取得または設定します。設定しなければ枠を出しません。表示する前に設定してください。
+	/// 枠いっぱいに表示されてはみ出す画像では、見えている範囲の端に重ねます。
+	/// </summary>
+	public Style? OutlineStyle {
+		get {
+			return this._outline?.Style;
+		}
+		set {
+			if (this._outline is null) {
+				this._outline = new Border {
+					HorizontalAlignment = HorizontalAlignment.Center,
+					VerticalAlignment = VerticalAlignment.Center,
+					IsHitTestVisible = false,
+					Visibility = Visibility.Collapsed,
+				};
+				this.Root.Children.Add(this._outline);
+				this.Backdrop.SizeChanged += (_, _) => this.UpdateOutline();
+			}
+			this._outline.Style = value;
+		}
+	}
+
+	/// <summary>
+	/// 輪郭の枠を隠すかどうかを取得または設定します。外側に別の枠を付けるときに使います。
+	/// </summary>
+	public bool IsOutlineHidden {
+		get;
+		set {
+			if (field == value) {
+				return;
+			}
+			field = value;
+			this.UpdateOutline();
+		}
 	}
 
 	/// <summary>
@@ -119,7 +157,26 @@ public sealed partial class ThumbnailImage : UserControl {
 		this._loadGeneration++;
 	}
 
+	/// <summary>
+	/// 輪郭の枠の大きさを、画像の見えている範囲に合わせます。
+	/// </summary>
+	private void UpdateOutline() {
+		if (this._outline is not { } outline) {
+			return;
+		}
+		var width = Math.Min(this.Backdrop.ActualWidth, this.ActualWidth);
+		var height = Math.Min(this.Backdrop.ActualHeight, this.ActualHeight);
+		if (this.IsOutlineHidden || width <= 0 || height <= 0) {
+			outline.Visibility = Visibility.Collapsed;
+			return;
+		}
+		outline.Width = width;
+		outline.Height = height;
+		outline.Visibility = Visibility.Visible;
+	}
+
 	private void OnSizeChanged(object sender, SizeChangedEventArgs e) {
+		this.UpdateOutline();
 		if (!this._isLoaded || this.MediaItem is null) {
 			return;
 		}

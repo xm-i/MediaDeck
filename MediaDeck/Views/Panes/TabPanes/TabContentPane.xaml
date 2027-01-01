@@ -149,6 +149,9 @@
 			     幅が狭く検索欄の幅を確保できないときは、ツールバーを検索欄の下の行に下げる（コードビハインドで切り替え） -->
 			<Grid x:Name="SearchToolbarGrid"
 				Grid.Column="0" Grid.Row="0"
+				Padding="8,4,8,8"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="0,0,0,1"
 				SizeChanged="SearchToolbarLayout_SizeChanged" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="*" />
@@ -159,13 +162,13 @@
 					<RowDefinition Height="Auto" />
 				</Grid.RowDefinitions>
 				<viewerPanes:SearchConditionManagerView Grid.Column="0"
-					VerticalAlignment="Center"
+					VerticalAlignment="Top"
 					ViewModel="{x:Bind ViewModel.ViewerSelectorViewModel.SearchConditionManagerViewModel, Mode=OneWay}" />
 				<Border x:Name="ResultToolbarHost"
 					Grid.Column="1"
-					Margin="0,4,0,4"
+					Margin="8,0,-8,0"
 					HorizontalAlignment="Left"
-					VerticalAlignment="Center"
+					VerticalAlignment="Top"
 					SizeChanged="SearchToolbarLayout_SizeChanged" >
 					<!-- 下の行でも横に収まらないときは、さらに折り返す -->
 					<toolkit:WrapPanel x:Name="ResultToolbar"

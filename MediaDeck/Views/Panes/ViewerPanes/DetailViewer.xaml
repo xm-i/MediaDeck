@@ -23,10 +23,10 @@
 
 		<!-- Filmstrip (Thumbnail List) Area -->
 		<Border Grid.Row="1"
-				Background="{ThemeResource LayerFillColorDefaultBrush}"
-				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+				Background="{ThemeResource ContentSurfaceBrush}"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
 				BorderThickness="0,1,0,0"
-				Padding="0,8,0,8">
+				Padding="0,4,0,8">
 			<ListView x:Name="List"
 				helpers:ScrollEdgeShadow.IsEnabled="True"
 				ItemsSource="{x:Bind ViewModel.MediaContentLibraryViewModel.Files, Mode=OneWay}"
@@ -42,7 +42,7 @@
 				ScrollViewer.VerticalScrollMode="Disabled"
 				ScrollViewer.VerticalScrollBarVisibility="Hidden"
 				HorizontalAlignment="Stretch"
-				Padding="12,0,12,12">
+				Padding="12,0,12,8">
 				<ListView.ItemContainerTransitions>
 					<TransitionCollection />
 				</ListView.ItemContainerTransitions>
@@ -63,10 +63,12 @@
 							DoubleTapped="File_DoubleTapped"
 							Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 							Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
-							CornerRadius="{StaticResource ControlCornerRadius}"
-							Background="{ThemeResource ControlFillColorDefaultBrush}">
+							CornerRadius="{StaticResource OverlayCornerRadius}"
+							Background="Transparent">
 							<uiControls:ThumbnailImage
 								MediaItem="{x:Bind}"
+								ImageCornerRadius="{StaticResource OverlayCornerRadius}"
+								OutlineStyle="{StaticResource MediaCardOutlineStyle}"
 								Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" />
 

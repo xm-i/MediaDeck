@@ -26,7 +26,7 @@
 	</Style>
 
 	<!-- ===== 設定画面コントロール共通スタイル ===== -->
-	<Style x:Key="ConfigToggleSwitchStyle" TargetType="ToggleSwitch" >
+	<Style x:Key="ConfigToggleSwitchStyle" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}" >
 		<Setter Property="MinWidth" Value="0" />
 		<Setter Property="OnContent" Value="" />
 		<Setter Property="OffContent" Value="" />
@@ -39,7 +39,9 @@
 		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
 
-	<Style x:Key="ConfigComboBoxStyle" TargetType="ComboBox" >
+	<!-- BasedOn がないと、WinUI の古い見た目（角が四角い）に戻る -->
+	<Style x:Key="ConfigComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}" >
+		<Setter Property="Padding" Value="8,4,0,4" />
 		<Setter Property="MinWidth" Value="200" />
 		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>

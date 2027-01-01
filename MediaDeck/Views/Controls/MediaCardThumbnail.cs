@@ -37,6 +37,7 @@ public sealed partial class MediaCardThumbnail : MediaCardPart {
 	public MediaCardThumbnail() {
 		// 余白が出る合わせ方でも、画像そのものの角を丸める
 		this._image.ImageCornerRadius = (CornerRadius)Application.Current.Resources["OverlayCornerRadius"];
+		this._image.OutlineStyle = MediaCardItemElement.GetStyle("MediaCardOutlineStyle");
 		this._frame.Child = this._image;
 		this.Children.Add(this._frame);
 	}
@@ -97,9 +98,9 @@ public sealed partial class MediaCardThumbnail : MediaCardPart {
 	protected override void UpdateElements(IMediaItemViewModel item, MediaCardLayout layout) {
 		this._image.MediaItem = item;
 		// フォルダは、中身をまとめた 1 件だと分かるように枠で囲む
-		this._frame.Style = this.ShowOverlay && item.MediaType == MediaType.FolderGroup
-			? MediaCardItemElement.GetStyle("MediaCardFolderFrameStyle")
-			: null;
+		var hasFrame = this.ShowOverlay && item.MediaType == MediaType.FolderGroup;
+		this._frame.Style = hasFrame ? MediaCardItemElement.GetStyle("MediaCardFolderFrameStyle") : null;
+		this._image.IsOutlineHidden = hasFrame;
 		foreach (var (element, badge) in this._badges) {
 			var hasContent = element.Update(layout.Formatter.Format(element.ItemId, item.FileModel));
 			badge.Visibility = hasContent ? Visibility.Visible : Visibility.Collapsed;

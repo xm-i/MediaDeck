@@ -621,6 +621,21 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-calendar-month' $main
   }
 
+  # グループにまとめたリスト。右のグループ一覧との境目と、列の幅を変えるつまみにマウスを乗せたところも見る
+  Step 'main-list-group' {
+    Select-Tab 'グループ'
+    $viewers = (Get-Element 'ViewerModeSegmented' -Root $main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem))
+    Invoke-Element $viewers[1]
+    $header = Get-Element $texts['Viewer_ColumnResolution.Text'] -Root $main -Type $types::Text
+    # 部品の操作だけで進めてきたウィンドウは、マウスの動きを受け取らないことがあるため、先に行を 1 回クリックする
+    Invoke-Click (Get-Element '説明書.pdf' -Root $main -Type $types::ListItem)
+    $box = $header.Current.BoundingRectangle
+    [Native]::Hover($box.X - 11, $box.Y + $box.Height / 2)
+    Start-Sleep -Milliseconds 500
+    Save-Picture 'main-list-group' $main -KeepCursor
+    Invoke-Element $viewers[0]
+  }
+
   # 選んだ日のファイルを一覧で開き、カレンダーに戻ると元の月が出る
   Step 'main-calendar-list' {
     Select-Tab 'カレンダー'
@@ -835,6 +850,32 @@ foreach ($theme in $Themes) {
     Start-Sleep -Milliseconds 500
     (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem).SetFocus()
     Save-Picture 'main-custom-properties-always' $main
+  }
+
+  # 詳細の下の方にある、プロパティとメタデータ・説明のカード。1 件だけ選んだときと、複数選んで内訳が出るとき
+  Step 'main-detail-cards' {
+    Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
+    $metadata = Wait-For 'メタデータの見出し' {
+      $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Details_Metadata.Header'])) |
+        Where-Object { $_.GetSupportedPatterns() -contains [System.Windows.Automation.ExpandCollapsePattern]::Pattern } | Select-Object -First 1
+    }
+    $metadata.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    # 右ペインの、タグの一覧より上で回す
+    $box = [Native]::Bounds($main)
+    $x = $box.Right - 140
+    $y = $box.Top + 300
+    [Native]::Wheel($x, $y, -4)
+    Save-Picture 'main-detail-cards-properties' $main
+    [Native]::Wheel($x, $y, -4)
+    Save-Picture 'main-detail-cards-metadata' $main
+    [Native]::Wheel($x, $y, -30)
+    Save-Picture 'main-detail-cards-bottom' $main
+    Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
+    (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+    Start-Sleep -Seconds 1
+    [Native]::Wheel($x, $y, -6)
+    Save-Picture 'main-detail-cards-multiple' $main
+    Set-FileFocus
   }
 
   # 詳細の「カスタムプロパティ」。値のないプロパティを足して入力し、保存できない入力では理由を出す。次のテーマでも同じ画面になるように、最後に元へ戻す

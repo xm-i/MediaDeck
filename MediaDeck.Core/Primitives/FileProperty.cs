@@ -51,4 +51,13 @@ public class FileProperty(string id, string title, string? text) {
 		get;
 		init;
 	} = [];
+
+	/// <summary>
+	/// 値ごとの件数の内訳があるかどうか
+	/// </summary>
+	public bool HasBreakdown {
+		get {
+			return this.Breakdown.Count > 0;
+		}
+	}
 }
