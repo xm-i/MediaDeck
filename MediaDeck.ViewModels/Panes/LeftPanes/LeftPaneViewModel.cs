@@ -47,7 +47,7 @@ public class LeftPaneViewModel : ViewModelBase {
 		var noCount = Observable.Return(0);
 		this.Items = [
 			.. repositorySelectorViewModel.Repositories.Select(x =>
-				this.CreateRepositoryItem(x, repositorySelectorViewModel.SelectedRepositoryPane, stringProvider).AddTo(this.CompositeDisposable)),
+				this.CreateRepositoryItem(x, repositorySelectorViewModel.SelectedRepositoryPane).AddTo(this.CompositeDisposable)),
 			this.CreateConditionItem(stringProvider, "Sort_Header.Text", "\uE8CB", true, x => x.IsSortOpen, tabState.IsSortPaneOpen, noCount).AddTo(this.CompositeDisposable),
 			this.CreateConditionItem(stringProvider, "Group_Header.Text", "\uF168", false, x => x.IsGroupOpen, tabState.IsGroupPaneOpen, noCount).AddTo(this.CompositeDisposable),
 			this.CreateConditionItem(stringProvider, "Filter_Header.Text", "\uE71C", false, x => x.IsFilterOpen, tabState.IsFilterPaneOpen, filterSelectorViewModel.SelectedCount).AddTo(this.CompositeDisposable)
@@ -90,17 +90,14 @@ public class LeftPaneViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="repository">押したときに開くリポジトリ。</param>
 	/// <param name="selectedRepository">選択中のリポジトリ。</param>
-	/// <param name="stringProvider">文字列リソースプロバイダー。</param>
 	/// <returns>アイコンの列に並べる項目。</returns>
-	private LeftPaneItemViewModel CreateRepositoryItem(RepositoryViewModelBase repository, Observable<RepositoryViewModelBase> selectedRepository, IStringProvider stringProvider) {
+	private LeftPaneItemViewModel CreateRepositoryItem(RepositoryViewModelBase repository, Observable<RepositoryViewModelBase> selectedRepository) {
 		return new LeftPaneItemViewModel(
 			repository.Name,
 			repository.IconGlyph,
 			false,
 			this.Layout.CombineLatest(selectedRepository, (layout, selected) => layout.IsRepositoryOpen && selected == repository),
 			Observable.Return(0),
-			repository.Name,
-			stringProvider.GetString("LeftPane_CloseToolTipFormat", repository.Name),
 			() => this.ToggleRepository(repository.RepositoryType));
 	}
 
@@ -130,8 +127,6 @@ public class LeftPaneViewModel : ViewModelBase {
 			startsSection,
 			this.Layout.Select(isOpen),
 			activeCount,
-			stringProvider.GetString("LeftPane_OpenConditionToolTipFormat", name),
-			stringProvider.GetString("LeftPane_CloseToolTipFormat", name),
 			() => this.ToggleCondition(isOpen, openState));
 	}
 

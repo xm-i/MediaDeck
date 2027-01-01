@@ -628,12 +628,6 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>左ペイン</value>
   </data>
-  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
-    <value>「{0}」を閉じる（左ペイン全体は Ctrl+B で隠せます）</value>
-  </data>
-  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
-    <value>「{0}」を左ペインに表示</value>
-  </data>
   <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
     <value>表示オプション</value>
   </data>
@@ -737,7 +731,7 @@ Restart the app for the change to take effect.</value>
     <value>このスマートアルバムに保存してある条件を、現在の検索条件に置き換えます。</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
-    <value>スマートアルバム（開くたびに保存した検索条件で検索）</value>
+    <value>スマートアルバム</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
     <value>スマートアルバムとして保存</value>
@@ -948,7 +942,7 @@ Restart the app for the change to take effect.</value>
     <value>OR 条件の行を追加</value>
   </data>
   <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>お気に入りだけを表示します。もう一度押すと元に戻ります。</value>
+    <value>お気に入りだけを表示</value>
   </data>
   <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>お気に入りだけを表示</value>
@@ -960,7 +954,7 @@ Restart the app for the change to take effect.</value>
     <value>この行を削除</value>
   </data>
   <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
-    <value>すべての行の条件で検索し直す</value>
+    <value>検索</value>
   </data>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>検索</value>
@@ -978,7 +972,7 @@ Restart the app for the change to take effect.</value>
     <value>詳細ペインを隠す</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>現在の検索条件を「スマートアルバム」として保存します。開くたびにその条件で検索し直すので、あとから増えたファイルも自動で入ります。</value>
+    <value>現在の検索条件をスマートアルバムとして保存</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>現在の検索条件をスマートアルバムとして保存</value>
@@ -4094,32 +4088,17 @@ Switch display language.</value>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>グリッド</value>
   </data>
-  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
-    <value>グリッド: サムネイルを並べて表示します。</value>
-  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>リスト</value>
-  </data>
-  <data name="ViewerType_List_ToolTip" xml:space="preserve">
-    <value>リスト: 1 行に 1 件ずつ、サイズや作成日時などの列と一緒に表示します。</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>詳細</value>
   </data>
-  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
-    <value>詳細: 選んだファイルを大きく表示します。動画の再生やスライドショーもできます。</value>
-  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>地図</value>
   </data>
-  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
-    <value>地図: 位置情報のあるファイルを、地図の上に表示します。</value>
-  </data>
   <data name="ViewerType_Calendar" xml:space="preserve">
     <value>カレンダー</value>
-  </data>
-  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
-    <value>カレンダー: 日付ごとに、代表のサムネイルと件数を表示します。</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -4210,9 +4189,6 @@ Switch display language.</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
     <value>お気に入りに追加します。検索欄の横のハートを押すと、お気に入りだけを表示できます。</value>
-  </data>
-  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
-    <value>選択中の {1} 件のうち、お気に入りは {0} 件です。押すと、残りもお気に入りに追加します。</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>お気に入りを保存できませんでした。詳しくはログを確認してください。</value>
@@ -5323,7 +5299,7 @@ Switch display language.</value>
     <value>新しいプロパティを作る...</value>
   </data>
   <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
-    <value>選択中のファイルから値を外します。プロパティ自体は残ります。</value>
+    <value>値を外す</value>
   </data>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>値を外す</value>

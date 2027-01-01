@@ -142,7 +142,7 @@
 					VerticalAlignment="Center"
 					IsFavorite="{x:Bind ViewModel.IsFavorite.Value, Mode=OneWay}"
 					IsMixed="{x:Bind ViewModel.IsFavoriteMixed.Value, Mode=OneWay}"
-					ToolTipService.ToolTip="{x:Bind ViewModel.FavoriteToolTip.Value, Mode=OneWay}"
+					ToolTipService.ToolTip="{x:Bind helpers:FavoriteTextHelper.ActionText(ViewModel.IsFavorite.Value), Mode=OneWay}"
 					AutomationProperties.Name="{x:Bind helpers:FavoriteTextHelper.ActionText(ViewModel.IsFavorite.Value), Mode=OneWay}"
 					Command="{x:Bind ViewModel.ToggleFavoriteCommand, Mode=OneWay}" />
 			</Grid>

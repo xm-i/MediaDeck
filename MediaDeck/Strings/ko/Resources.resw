@@ -628,12 +628,6 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>왼쪽 창</value>
   </data>
-  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
-    <value>'{0}' 닫기(왼쪽 창 전체는 Ctrl+B로 숨길 수 있습니다)</value>
-  </data>
-  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
-    <value>'{0}'을(를) 왼쪽 창에 표시</value>
-  </data>
   <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
     <value>표시 옵션</value>
   </data>
@@ -737,7 +731,7 @@ Restart the app for the change to take effect.</value>
     <value>이 스마트 앨범에 저장된 조건을 현재 검색란에 있는 조건으로 바꿉니다.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
-    <value>스마트 앨범(열 때마다 저장된 검색 조건으로 검색)</value>
+    <value>스마트 앨범</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
     <value>스마트 앨범으로 저장</value>
@@ -948,7 +942,7 @@ Restart the app for the change to take effect.</value>
     <value>OR 조건 행 추가</value>
   </data>
   <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>즐겨찾기만 표시합니다. 다시 클릭하면 원래대로 돌아갑니다.</value>
+    <value>즐겨찾기만 표시</value>
   </data>
   <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>즐겨찾기만 표시</value>
@@ -960,7 +954,7 @@ Restart the app for the change to take effect.</value>
     <value>이 행 삭제</value>
   </data>
   <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
-    <value>모든 행의 조건으로 다시 검색</value>
+    <value>검색</value>
   </data>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>검색</value>
@@ -978,7 +972,7 @@ Restart the app for the change to take effect.</value>
     <value>세부 정보 창 숨기기</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>현재 검색 조건을 '스마트 앨범'으로 저장합니다. 열 때마다 그 조건으로 다시 검색하므로 나중에 추가된 파일도 자동으로 포함됩니다.</value>
+    <value>현재 검색 조건을 스마트 앨범으로 저장</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>현재 검색 조건을 스마트 앨범으로 저장</value>
@@ -4094,32 +4088,17 @@ Switch display language.</value>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>그리드</value>
   </data>
-  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
-    <value>그리드: 썸네일을 나란히 표시합니다.</value>
-  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>목록</value>
-  </data>
-  <data name="ViewerType_List_ToolTip" xml:space="preserve">
-    <value>목록: 한 줄에 파일 하나씩, 크기와 만든 날짜 등의 열과 함께 표시합니다.</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>상세 보기</value>
   </data>
-  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
-    <value>상세 보기: 선택한 파일을 크게 표시합니다. 동영상 재생과 슬라이드 쇼도 할 수 있습니다.</value>
-  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>지도</value>
   </data>
-  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
-    <value>지도: 위치 정보가 있는 파일을 지도 위에 표시합니다.</value>
-  </data>
   <data name="ViewerType_Calendar" xml:space="preserve">
     <value>달력</value>
-  </data>
-  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
-    <value>달력: 날짜별로 대표 썸네일과 파일 수를 표시합니다.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -4210,9 +4189,6 @@ Switch display language.</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
     <value>즐겨찾기에 추가합니다. 검색창 옆의 하트를 클릭하면 즐겨찾기만 표시할 수 있습니다.</value>
-  </data>
-  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
-    <value>선택한 {1}개 중 즐겨찾기는 {0}개입니다. 클릭하면 나머지도 즐겨찾기에 추가합니다.</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>즐겨찾기를 저장할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
@@ -5323,7 +5299,7 @@ Switch display language.</value>
     <value>새 속성 만들기...</value>
   </data>
   <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
-    <value>선택한 파일에서 값을 제거합니다. 속성 자체는 남습니다.</value>
+    <value>값 제거</value>
   </data>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>값 제거</value>

@@ -110,7 +110,7 @@
 							Command="{x:Bind ToggleCommand}"
 							AutomationProperties.Name="{x:Bind Name}"
 							AutomationProperties.ItemStatus="{x:Bind local:LeftPaneActivityBar.ToStatus(ActiveCount.Value), Mode=OneWay}"
-							ToolTipService.ToolTip="{x:Bind ToolTip.Value, Mode=OneWay}"
+							ToolTipService.ToolTip="{x:Bind Name}"
 							ToolTipService.Placement="Right" >
 							<Grid Width="40" Height="40" >
 								<FontIcon Glyph="{x:Bind IconGlyph}"

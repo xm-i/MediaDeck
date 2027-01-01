@@ -170,7 +170,7 @@
 					<DataTemplate x:DataType="viewerpanesVm:ViewerPaneViewModelBase" >
 						<FontIcon Glyph="{x:Bind IconGlyph}"
 								FontSize="{StaticResource IconSizeSmall}"
-								ToolTipService.ToolTip="{x:Bind helpers:LocalizedTextHelper.ViewerTypeToolTip(ViewerType)}"
+								ToolTipService.ToolTip="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}"
 								AutomationProperties.Name="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}"
 								helpers:QuickToolTip.IsEnabled="True" />
 					</DataTemplate>

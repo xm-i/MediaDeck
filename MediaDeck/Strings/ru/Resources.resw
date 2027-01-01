@@ -682,12 +682,6 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Левая панель</value>
   </data>
-  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
-    <value>Закрыть «{0}» (Ctrl+B скрывает всю левую панель)</value>
-  </data>
-  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
-    <value>Показать «{0}» на левой панели</value>
-  </data>
   <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
     <value>Параметры отображения</value>
   </data>
@@ -791,7 +785,7 @@ Restart the app for the change to take effect.</value>
     <value>Заменяет сохраненные в этом смарт-альбоме условия теми, что сейчас указаны в поле поиска.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Смарт-альбом (при каждом открытии выполняет поиск по сохраненным условиям)</value>
+    <value>Смарт-альбом</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
     <value>Сохранить как смарт-альбом</value>
@@ -1020,7 +1014,7 @@ Restart the app for the change to take effect.</value>
     <value>Добавить строку OR</value>
   </data>
   <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Показать только избранное. Щелкните еще раз, чтобы вернуться к прежнему виду.</value>
+    <value>Показать только избранное</value>
   </data>
   <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Показать только избранное</value>
@@ -1032,7 +1026,7 @@ Restart the app for the change to take effect.</value>
     <value>Удалить эту строку</value>
   </data>
   <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Повторить поиск по условиям всех строк</value>
+    <value>Найти</value>
   </data>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Найти</value>
@@ -1050,7 +1044,7 @@ Restart the app for the change to take effect.</value>
     <value>Скрыть область сведений</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Сохраняет текущий поиск как «смарт-альбом». При каждом открытии поиск выполняется заново, поэтому подходящие файлы, добавленные позже, попадают в него автоматически.</value>
+    <value>Сохранить текущий поиск как смарт-альбом</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Сохранить текущий поиск как смарт-альбом</value>
@@ -4427,32 +4421,17 @@ Switch display language.</value>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>Сетка</value>
   </data>
-  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
-    <value>Сетка: эскизы располагаются рядами.</value>
-  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>Список</value>
-  </data>
-  <data name="ViewerType_List_ToolTip" xml:space="preserve">
-    <value>Список: по одному файлу в строке, со столбцами «Размер», «Дата создания» и другими.</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>Подробно</value>
   </data>
-  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
-    <value>Подробно: выбранный файл показывается крупно. Здесь же можно воспроизводить видео и запускать слайд-шоу.</value>
-  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>Карта</value>
   </data>
-  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
-    <value>Карта: файлы с данными о местоположении показываются на карте.</value>
-  </data>
   <data name="ViewerType_Calendar" xml:space="preserve">
     <value>Календарь</value>
-  </data>
-  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
-    <value>Календарь: для каждого дня показываются один из эскизов и количество файлов.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -4543,9 +4522,6 @@ Switch display language.</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
     <value>Добавить в избранное. Сердце рядом с полем поиска показывает только избранное.</value>
-  </data>
-  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
-    <value>Избранное среди выбранного: {0} из {1}. Щелкните, чтобы добавить и остальное.</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>Не удалось сохранить изменение избранного. Подробности см. в журнале.</value>
@@ -5737,7 +5713,7 @@ Switch display language.</value>
     <value>Создать свойство...</value>
   </data>
   <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Убирает значение у выбранных файлов. Само свойство сохраняется.</value>
+    <value>Убрать значение</value>
   </data>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Убрать значение</value>

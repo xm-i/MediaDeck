@@ -645,12 +645,6 @@
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Left pane</value>
   </data>
-  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
-    <value>Close "{0}" (press Ctrl+B to hide the whole left pane)</value>
-  </data>
-  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
-    <value>Show "{0}" in the left pane</value>
-  </data>
   <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
     <value>Display options</value>
   </data>
@@ -754,7 +748,7 @@
     <value>Replaces the conditions saved in this smart album with the ones currently in the search box.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Smart album (runs its saved search each time you open it)</value>
+    <value>Smart album</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
     <value>Save as smart album</value>
@@ -971,7 +965,7 @@
     <value>Add an OR row</value>
   </data>
   <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Show only favorites. Click again to turn this off.</value>
+    <value>Show only favorites</value>
   </data>
   <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Show only favorites</value>
@@ -983,7 +977,7 @@
     <value>Remove this row</value>
   </data>
   <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Search again using the conditions in all rows</value>
+    <value>Search</value>
   </data>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Search</value>
@@ -1001,7 +995,7 @@
     <value>Hide the detail pane</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Saves the current search as a "smart album". It searches again each time you open it, so matching files added later are included automatically.</value>
+    <value>Save current search as smart album</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Save current search as smart album</value>
@@ -4203,32 +4197,17 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>Grid</value>
   </data>
-  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
-    <value>Grid: shows thumbnails side by side.</value>
-  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>List</value>
-  </data>
-  <data name="ViewerType_List_ToolTip" xml:space="preserve">
-    <value>List: shows one file per row with columns such as size and date created.</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>Detail</value>
   </data>
-  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
-    <value>Detail: shows the selected file large. You can also play videos and start a slideshow.</value>
-  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>Map</value>
   </data>
-  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
-    <value>Map: shows files that have location information on a map.</value>
-  </data>
   <data name="ViewerType_Calendar" xml:space="preserve">
     <value>Calendar</value>
-  </data>
-  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
-    <value>Calendar: shows a representative thumbnail and the number of files for each day.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -4319,9 +4298,6 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
     <value>Add to favorites. Click the heart next to the search box to show only your favorites.</value>
-  </data>
-  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
-    <value>Favorites in the selection: {0} of {1}. Click to add the rest to favorites.</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>The change to favorites could not be saved. See the log for details.</value>
@@ -5459,7 +5435,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Create new property...</value>
   </data>
   <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Removes the value from the selected files. The property itself is kept.</value>
+    <value>Remove value</value>
   </data>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remove value</value>
