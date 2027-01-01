@@ -2745,6 +2745,24 @@ Switch display language.</value>
   <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>元の表示に戻る</value>
   </data>
+  <data name="PagedEndOverlay_Title.Text" xml:space="preserve">
+    <value>最後のページです</value>
+  </data>
+  <data name="PagedEndOverlay_NoNext.Text" xml:space="preserve">
+    <value>一覧に、次の PDF・アーカイブはありません。</value>
+  </data>
+  <data name="PagedEndOverlay_Next.Text" xml:space="preserve">
+    <value>次のファイルを開く</value>
+  </data>
+  <data name="PagedEndOverlay_CloseButton.Content" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="PagedEndOverlay_ExitFullScreenButton.Content" xml:space="preserve">
+    <value>全画面表示を終える</value>
+  </data>
+  <data name="PagedEndOverlay_BackButton.Content" xml:space="preserve">
+    <value>最後のページに戻る</value>
+  </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>{0} で開く</value>
   </data>

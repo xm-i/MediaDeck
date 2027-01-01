@@ -175,9 +175,9 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// 全画面表示を終えたら、続けてキーで操作できるよう、サムネイル列にフォーカスを戻します。
+	/// 全画面表示などを終えたら、続けてキーで操作できるよう、サムネイル列にフォーカスを戻します。
 	/// </summary>
-	private void PreviewView_FullScreenExited(object? sender, EventArgs e) {
+	private void PreviewView_FocusReturnRequested(object? sender, EventArgs e) {
 		this.List.Focus(FocusState.Programmatic);
 	}
 

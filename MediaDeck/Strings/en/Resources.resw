@@ -2797,6 +2797,24 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Back to the previous view</value>
   </data>
+  <data name="PagedEndOverlay_Title.Text" xml:space="preserve">
+    <value>This is the last page</value>
+  </data>
+  <data name="PagedEndOverlay_NoNext.Text" xml:space="preserve">
+    <value>There are no more PDFs or archives in the list.</value>
+  </data>
+  <data name="PagedEndOverlay_Next.Text" xml:space="preserve">
+    <value>Open the next file</value>
+  </data>
+  <data name="PagedEndOverlay_CloseButton.Content" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="PagedEndOverlay_ExitFullScreenButton.Content" xml:space="preserve">
+    <value>Exit full screen</value>
+  </data>
+  <data name="PagedEndOverlay_BackButton.Content" xml:space="preserve">
+    <value>Back to the last page</value>
+  </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Open with {0}</value>
   </data>

@@ -56,6 +56,11 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 	}
 
 	/// <inheritdoc/>
+	public PastEndTracker PastEnd {
+		get;
+	} = new();
+
+	/// <inheritdoc/>
 	public void ShowStagedPreview(IMediaItemViewModel item) {
 		this._deferDocumentOpenOnNextViewModelChange = true;
 		try {
@@ -87,7 +92,10 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 	}
 
 	/// <inheritdoc/>
-	public bool MovePage(int delta) {
+	public bool MovePage(int delta, bool isContinued = false) {
+		if (!isContinued) {
+			this.PastEnd.BeginOperation();
+		}
 		if (this._filePath is null) {
 			return false;
 		}
@@ -100,7 +108,13 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 			this._pendingPageDelta += delta;
 			return true;
 		}
-		if (this._pageCount <= 1 || this._session is not { } session) {
+		if (this._session is not { } session) {
+			return false;
+		}
+		if (this.PastEnd.TryTurn(this._pageIndex, delta, this._pageCount)) {
+			return true;
+		}
+		if (this._pageCount <= 1) {
 			return false;
 		}
 
@@ -108,9 +122,22 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 		if (index != this._pageIndex) {
 			this._lastPageDelta = delta < 0 ? -1 : 1;
 			this._pageIndex = index;
+			this.PastEnd.NotifyTurned(index, this._pageCount);
 			_ = this.ShowPageAsync(session, index, this.RestartLoading());
 		}
 		return true;
+	}
+
+	/// <inheritdoc/>
+	public void TurnByWheel(int wheelDelta) {
+		this.PastEnd.NotifyWheel();
+		this._wheelDeltaAccumulator += wheelDelta;
+		const int notch = 120;
+		while (Math.Abs(this._wheelDeltaAccumulator) >= notch) {
+			var step = this._wheelDeltaAccumulator > 0 ? -1 : 1;
+			this._wheelDeltaAccumulator += step * notch;
+			this.MovePage(step, isContinued: true);
+		}
 	}
 
 	/// <inheritdoc/>
@@ -132,6 +159,7 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 			return true;
 		}
 
+		this.PastEnd.Leave();
 		var index = PagedPreviewNavigation.ToPageIndex(pageNumber, this._pageCount);
 		if (index != this._pageIndex) {
 			this._lastPageDelta = index < this._pageIndex ? -1 : 1;
@@ -175,13 +203,7 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 			return;
 		}
 		e.Handled = true;
-		this._wheelDeltaAccumulator += e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-		const int notch = 120;
-		while (Math.Abs(this._wheelDeltaAccumulator) >= notch) {
-			var step = this._wheelDeltaAccumulator > 0 ? -1 : 1;
-			this._wheelDeltaAccumulator += step * notch;
-			this.MovePage(step);
-		}
+		this.TurnByWheel(e.GetCurrentPoint(this).Properties.MouseWheelDelta);
 	}
 
 	/// <summary>
@@ -220,6 +242,7 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 		this._pendingPageDelta = 0;
 		this._pendingPageNumber = null;
 		this._wheelDeltaAccumulator = 0;
+		this.PastEnd.Leave();
 		this._isOpeningDocument = false;
 		this._isDocumentOpenDeferred = item != null && !startDocumentOpenImmediately;
 		this._displayedPage = null;
@@ -303,6 +326,7 @@ public sealed partial class PdfDetailViewerPreviewControlView : PdfDetailViewerP
 		if (delta != 0) {
 			index = PagedPreviewNavigation.MovePage(index, delta, pageCount);
 			this._lastPageDelta = delta < 0 ? -1 : 1;
+			this.PastEnd.NotifyTurned(index, pageCount);
 		} else if (index > 0) {
 			this._lastPageDelta = 1;
 		}

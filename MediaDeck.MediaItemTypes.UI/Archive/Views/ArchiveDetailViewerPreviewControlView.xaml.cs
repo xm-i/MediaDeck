@@ -65,6 +65,11 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	}
 
 	/// <inheritdoc/>
+	public PastEndTracker PastEnd {
+		get;
+	} = new();
+
+	/// <inheritdoc/>
 	public void ShowStagedPreview(IMediaItemViewModel item) {
 		this._deferArchiveOpenOnNextViewModelChange = true;
 		try {
@@ -100,7 +105,10 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	}
 
 	/// <inheritdoc/>
-	public bool MovePage(int delta) {
+	public bool MovePage(int delta, bool isContinued = false) {
+		if (!isContinued) {
+			this.PastEnd.BeginOperation();
+		}
 		if (this._filePath is null) {
 			return false;
 		}
@@ -113,7 +121,13 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			this._pendingPageDelta += delta;
 			return true;
 		}
-		if (this._pages.Count <= 1 || this._session is not { } session) {
+		if (this._session is not { } session) {
+			return false;
+		}
+		if (this.PastEnd.TryTurn(this._pageIndex, delta, this._pages.Count)) {
+			return true;
+		}
+		if (this._pages.Count <= 1) {
 			return false;
 		}
 
@@ -121,9 +135,22 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		if (index != this._pageIndex) {
 			this._lastPageDelta = delta < 0 ? -1 : 1;
 			this._pageIndex = index;
+			this.PastEnd.NotifyTurned(index, this._pages.Count);
 			_ = this.ShowPageAsync(session, index, null, this.RestartLoading());
 		}
 		return true;
+	}
+
+	/// <inheritdoc/>
+	public void TurnByWheel(int wheelDelta) {
+		this.PastEnd.NotifyWheel();
+		this._wheelDeltaAccumulator += wheelDelta;
+		const int notch = 120;
+		while (Math.Abs(this._wheelDeltaAccumulator) >= notch) {
+			var step = this._wheelDeltaAccumulator > 0 ? -1 : 1;
+			this._wheelDeltaAccumulator += step * notch;
+			this.MovePage(step, isContinued: true);
+		}
 	}
 
 	/// <inheritdoc/>
@@ -140,6 +167,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			return true;
 		}
 
+		this.PastEnd.Leave();
 		var index = ArchiveMediaItemTypeProvider.FindEntryPage(this._pages, entryName) - 1;
 		if (index != this._pageIndex) {
 			this._lastPageDelta = index < this._pageIndex ? -1 : 1;
@@ -187,13 +215,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			return;
 		}
 		e.Handled = true;
-		this._wheelDeltaAccumulator += e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-		const int notch = 120;
-		while (Math.Abs(this._wheelDeltaAccumulator) >= notch) {
-			var step = this._wheelDeltaAccumulator > 0 ? -1 : 1;
-			this._wheelDeltaAccumulator += step * notch;
-			this.MovePage(step);
-		}
+		this.TurnByWheel(e.GetCurrentPoint(this).Properties.MouseWheelDelta);
 	}
 
 	/// <summary>
@@ -230,6 +252,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		this._pendingPageDelta = 0;
 		this._pendingEntry = null;
 		this._wheelDeltaAccumulator = 0;
+		this.PastEnd.Leave();
 		this._isOpeningArchive = false;
 		this._isArchiveOpenDeferred = item != null && !startArchiveOpenImmediately;
 		this._appliedPagePlan = null;
@@ -323,6 +346,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		if (delta != 0) {
 			index = ArchivePageReader.MovePage(index, delta, pages.Count);
 			this._lastPageDelta = delta < 0 ? -1 : 1;
+			this.PastEnd.NotifyTurned(index, pages.Count);
 		} else if (index > 0) {
 			this._lastPageDelta = 1;
 		}
