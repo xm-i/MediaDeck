@@ -17,6 +17,10 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
 		<!-- 一覧の幅は、英語を併記した「言語と地域」の名前が、いちばん長いイタリア語でも切れない広さにする。
 			一覧の幅を変えるときは、本文が狭くなりすぎないよう、一覧を折りたたむ境目（ExpandedModeThresholdWidth）も同じだけ変える -->
 		<NavigationView x:Name="SettingsNavView"

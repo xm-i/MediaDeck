@@ -10,7 +10,7 @@
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 
-	<Grid Padding="16,12" >
+	<Grid Padding="12,4,12,8" >
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="280" MinWidth="220" MaxWidth="420" />
 			<ColumnDefinition Width="12" />
@@ -19,10 +19,7 @@
 
 		<!-- 左ペイン: プロパティ一覧 -->
 		<Border Grid.Column="0"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
-			Background="{ThemeResource LayerFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-			BorderThickness="1" >
+			Style="{StaticResource PaneSurfaceStyle}" >
 			<Grid>
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />
@@ -31,7 +28,7 @@
 
 				<!-- ヘッダー -->
 				<Border Grid.Row="0"
-					Padding="16,12"
+					Padding="12,8"
 					BorderThickness="0,0,0,1"
 					BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
 					<Grid ColumnSpacing="8" >
@@ -43,9 +40,6 @@
 							Orientation="Horizontal"
 							Spacing="8"
 							VerticalAlignment="Center" >
-							<FontIcon Glyph="&#xE9E9;"
-								FontSize="{StaticResource IconSizeSmall}"
-								Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
 							<TextBlock x:Name="ListTitleText"
 								x:Uid="CustomPropertyManager_ListTitle"
 								Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -165,10 +159,7 @@
 
 		<!-- 右ペイン: プロパティの設定 -->
 		<Border Grid.Column="2"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-			BorderThickness="1" >
+			Style="{StaticResource PaneSurfaceStyle}" >
 			<Grid Padding="20" >
 				<!-- 1 つも作っていないとき -->
 				<StackPanel HorizontalAlignment="Center"

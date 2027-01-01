@@ -10,6 +10,16 @@
 		<Setter Property="Background" Value="Transparent" />
 	</Style>
 
+	<!-- ===== 下地の上に置く角丸の面 =====
+	     メイン画面のペイン、別ウィンドウの一覧・編集欄・カードを囲み、どこまでが 1 つのまとまりかを示す。
+	     下地は WorkspaceBackgroundBrush にする -->
+	<Style x:Key="PaneSurfaceStyle" TargetType="Border" >
+		<Setter Property="Background" Value="{ThemeResource ContentSurfaceBrush}" />
+		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+	</Style>
+
 	<!-- ===== グループジャンプ一覧（目次型）のアイテムスタイル ===== -->
 	<Style x:Key="GroupJumpItemStyle" TargetType="ListViewItem" >
 		<Setter Property="MinHeight" Value="32" />

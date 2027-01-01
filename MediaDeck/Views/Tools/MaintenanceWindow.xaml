@@ -24,6 +24,11 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Grid.RowSpan="2"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
 		<!-- 手入れの種類を切り替えるタブ。種類を増やすときは、MaintenanceTab と下の Case に足す -->
 		<toolkit:Segmented Grid.Row="1"
 			x:Uid="Maintenance_Tabs"

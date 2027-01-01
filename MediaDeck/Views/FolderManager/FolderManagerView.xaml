@@ -10,7 +10,7 @@
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 
-	<Grid Padding="12" >
+	<Grid Padding="12,4,12,12" >
 		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="320" />
 			<ColumnDefinition Width="Auto" />
@@ -18,34 +18,35 @@
 		</Grid.ColumnDefinitions>
 
 		<!-- フォルダ一覧 -->
-		<Grid Grid.Column="0" >
-			<Grid.RowDefinitions>
-				<RowDefinition Height="Auto" />
-				<RowDefinition Height="12" />
-				<RowDefinition Height="*" />
-				<RowDefinition Height="12" />
-				<RowDefinition Height="Auto" />
-			</Grid.RowDefinitions>
+		<Border Grid.Column="0"
+			Style="{StaticResource PaneSurfaceStyle}" >
+			<Grid>
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
 
-			<TextBlock Grid.Row="0"
-				x:Uid="FolderManager_RegisteredFolders"
-				FontWeight="SemiBold"
-				FontSize="{StaticResource BodyFontSize}" />
+				<TextBlock Grid.Row="0"
+					x:Uid="FolderManager_RegisteredFolders"
+					Margin="12,8"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					FontWeight="SemiBold" />
 
-			<Border Grid.Row="2"
-				BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-				BorderThickness="1"
-				CornerRadius="{StaticResource OverlayCornerRadius}"
-				Background="{ThemeResource LayerFillColorDefaultBrush}" >
-				<ListBox helpers:ScrollEdgeShadow.IsEnabled="True"
+				<ListView Grid.Row="1"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
 					ItemsSource="{x:Bind ViewModel.Folders}"
 					SelectedItem="{x:Bind ViewModel.SelectedFolder.Value, Mode=TwoWay}"
-					Padding="0,4"
-					BorderThickness="0"
-					Background="Transparent" >
-					<ItemsControl.ItemTemplate>
+					SelectionMode="Single" >
+					<ListView.ItemContainerStyle>
+						<Style TargetType="ListViewItem"
+							BasedOn="{StaticResource DefaultListViewItemStyle}" >
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+						</Style>
+					</ListView.ItemContainerStyle>
+					<ListView.ItemTemplate>
 						<DataTemplate x:DataType="folderManagerVm:FolderViewModel" >
-							<Grid Padding="12,8" >
+							<Grid Padding="0,8" >
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="Auto" />
 									<ColumnDefinition Width="*" />
@@ -81,39 +82,40 @@
 								</StackPanel>
 							</Grid>
 						</DataTemplate>
-					</ItemsControl.ItemTemplate>
-				</ListBox>
-			</Border>
+					</ListView.ItemTemplate>
+				</ListView>
 
-			<Grid Grid.Row="4" >
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="Auto" />
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-				<Button x:Name="AddFolderButton"
-					Click="AddFolderButton_Click"
-					Style="{StaticResource PrimaryButtonStyle}" >
-					<StackPanel Orientation="Horizontal"
-						Spacing="8" >
-						<FontIcon Glyph="&#xE710;"
-							FontSize="{StaticResource IconSizeSmall}" />
-						<TextBlock x:Uid="Common_Add" />
-					</StackPanel>
-				</Button>
+				<Grid Grid.Row="2"
+					Padding="12" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<Button x:Name="AddFolderButton"
+						Click="AddFolderButton_Click"
+						Style="{StaticResource PrimaryButtonStyle}" >
+						<StackPanel Orientation="Horizontal"
+							Spacing="8" >
+							<FontIcon Glyph="&#xE710;"
+								FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="Common_Add" />
+						</StackPanel>
+					</Button>
 
-				<Button x:Uid="FolderManager_ScanAllButton"
-					Grid.Column="2"
-					Command="{x:Bind ViewModel.ScanCommand}" >
-					<StackPanel Orientation="Horizontal"
-						Spacing="8" >
-						<FontIcon Glyph="&#xE721;"
-							FontSize="{StaticResource IconSizeSmall}" />
-						<TextBlock x:Uid="FolderManager_ScanAll" />
-					</StackPanel>
-				</Button>
+					<Button x:Uid="FolderManager_ScanAllButton"
+						Grid.Column="2"
+						Command="{x:Bind ViewModel.ScanCommand}" >
+						<StackPanel Orientation="Horizontal"
+							Spacing="8" >
+							<FontIcon Glyph="&#xE721;"
+								FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="FolderManager_ScanAll" />
+						</StackPanel>
+					</Button>
+				</Grid>
 			</Grid>
-		</Grid>
+		</Border>
 
 		<!-- 区切り -->
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" Grid.Column="1"
@@ -125,10 +127,7 @@
 		<!-- フォルダ詳細・設定 -->
 		<Border Grid.Column="2"
 			Padding="24"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-			BorderThickness="1"
-			CornerRadius="{StaticResource OverlayCornerRadius}" >
+			Style="{StaticResource PaneSurfaceStyle}" >
 			<Grid>
 				<!-- 何も選択されておらず、登録フォルダが0件の場合（追加を促す） -->
 				<StackPanel HorizontalAlignment="Center"

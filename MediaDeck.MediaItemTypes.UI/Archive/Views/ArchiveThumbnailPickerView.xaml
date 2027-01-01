@@ -14,7 +14,7 @@
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
-		<Grid Grid.Row="0" Margin="20,16">
+		<Grid Grid.Row="0" Margin="20,4,20,12">
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="320" MinWidth="220" />
 				<ColumnDefinition Width="Auto" />
@@ -24,10 +24,7 @@
 			<!-- 左ペイン: アーカイブ内エントリ一覧 -->
 			<Border
 				Grid.Column="0"
-				Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-				BorderThickness="1"
-				CornerRadius="{StaticResource OverlayCornerRadius}"
+				Style="{StaticResource PaneSurfaceStyle}"
 				Padding="12">
 				<Grid RowSpacing="8">
 					<Grid.RowDefinitions>

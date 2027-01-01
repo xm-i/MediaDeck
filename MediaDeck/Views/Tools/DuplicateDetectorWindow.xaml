@@ -20,6 +20,10 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
 		<local:DuplicateDetectorContent Grid.Row="1"
 			ViewModel="{x:Bind ViewModel}" />
 	</Grid>

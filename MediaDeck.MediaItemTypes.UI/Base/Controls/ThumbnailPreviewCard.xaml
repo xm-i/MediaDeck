@@ -9,10 +9,7 @@
 	<Grid>
 		<Border
 			x:Name="CardBorder"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-			BorderThickness="1"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Style="{StaticResource PaneSurfaceStyle}"
 			Padding="12">
 			<Grid RowSpacing="8">
 				<Grid.RowDefinitions>

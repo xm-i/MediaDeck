@@ -56,10 +56,7 @@
 	<StackPanel Spacing="12" >
 		<!-- 地理データベース管理カード -->
 		<Border Padding="16,12"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
-			BorderThickness="1"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" >
+			Style="{StaticResource PaneSurfaceStyle}" >
 			<StackPanel Spacing="8" >
 				<Grid ColumnSpacing="8" >
 					<Grid.ColumnDefinitions>
@@ -164,10 +161,7 @@
 
 		<!-- 一括逆ジオコーディングカード -->
 		<Border Padding="16,12"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
-			BorderThickness="1"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" >
+			Style="{StaticResource PaneSurfaceStyle}" >
 			<StackPanel Spacing="8" >
 				<TextBlock x:Uid="Maintenance_GeocodingBatchHeader"
 					TextWrapping="Wrap"

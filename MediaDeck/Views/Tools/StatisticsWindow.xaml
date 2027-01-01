@@ -57,12 +57,9 @@
 				</Button>
 			</DataTemplate>
 			<Style x:Key="StatisticsCardStyle"
-				TargetType="Border" >
+				TargetType="Border"
+				BasedOn="{StaticResource PaneSurfaceStyle}" >
 				<Setter Property="Padding" Value="12" />
-				<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
-				<Setter Property="BorderThickness" Value="1" />
-				<Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-				<Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
 			</Style>
 		</Grid.Resources>
 		<Grid.RowDefinitions>
@@ -73,6 +70,11 @@
 
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
+
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Grid.RowSpan="2"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
 
 		<!-- ツールバー: 全体の件数と容量、集計し直す -->
 		<Grid Grid.Row="1"

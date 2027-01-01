@@ -21,16 +21,18 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Grid.RowSpan="2"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
 		<!-- メインコンテンツ -->
 		<local:CustomPropertyManagerView Grid.Row="1"
 			ViewModel="{x:Bind ViewModel, Mode=OneWay}" />
 
 		<!-- フッター -->
 		<Border Grid.Row="2"
-			Padding="20,12"
-			Background="{ThemeResource LayerFillColorDefaultBrush}"
-			BorderThickness="0,1,0,0"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
+			Padding="16,0,16,12" >
 			<TextBlock x:Uid="CustomPropertyManager_FooterHint"
 				VerticalAlignment="Center"
 				TextWrapping="Wrap"

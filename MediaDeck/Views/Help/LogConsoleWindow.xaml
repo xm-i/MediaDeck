@@ -25,6 +25,11 @@
 		<!-- カスタムタイトルバー -->
 		<controls:WindowTitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{x:Bind Title}" />
 
+		<!-- 下地 -->
+		<Border Grid.Row="1"
+			Grid.RowSpan="4"
+			Background="{ThemeResource WorkspaceBackgroundBrush}" />
+
 		<!-- 絞り込み -->
 		<Grid Grid.Row="1"
 			Padding="16,8"
@@ -69,10 +74,7 @@
 		<!-- ログ一覧 -->
 		<Border Grid.Row="2"
 			Margin="16,0,16,8"
-			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-			BorderThickness="1"
-			CornerRadius="{StaticResource ControlCornerRadius}" >
+			Style="{StaticResource PaneSurfaceStyle}" >
 			<Grid>
 				<!-- Shift / Ctrl / Ctrl+A で複数選択し、Ctrl+C か右クリックのメニューでまとめてコピーできる -->
 				<ListView x:Name="LogList"
@@ -166,9 +168,7 @@
 
 		<!-- フッター -->
 		<Border Grid.Row="4"
-			Padding="16,8"
-			BorderThickness="0,1,0,0"
-			BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
+			Padding="16,0,16,12" >
 			<Grid RowSpacing="4" ColumnSpacing="8" >
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />
