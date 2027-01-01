@@ -976,7 +976,7 @@ public sealed class GeocodingDatabaseService : ServiceBase, IGeocodingDatabaseSe
 			if (totalRead > maxBytes) {
 				throw new GeocodingTransferException(GeocodingDatabaseFailureReason.InvalidManifest, "マニフェストのサイズが上限を超えています。");
 			}
-			memory.Write(buffer, 0, read);
+			await memory.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
 		}
 
 		return memory.ToArray();

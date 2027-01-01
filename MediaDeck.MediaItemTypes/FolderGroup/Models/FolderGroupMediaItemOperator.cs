@@ -67,7 +67,7 @@ public partial class FolderGroupMediaItemOperator : BaseMediaItemOperator {
 		}
 
 		var analysis = await this.AnalyzeMediaItemAsync(filePath, createThumbnail: true, cancellationToken);
-		return analysis is null ? null : await this.RegisterFromAnalysisAsync(filePath, analysis);
+		return analysis is null ? null : await this.RegisterFromAnalysisAsync(filePath, analysis, cancellationToken);
 	}
 
 	/// <inheritdoc />

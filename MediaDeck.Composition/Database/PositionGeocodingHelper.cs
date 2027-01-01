@@ -29,17 +29,14 @@ public static class PositionGeocodingHelper {
 			return null;
 		}
 
-		bool? isAcquired;
+		Position? position;
 		await using (var db = await dbFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false)) {
-			isAcquired = await db.Positions
-				.AsNoTracking()
-				.Where(p => p.Latitude == latitude && p.Longitude == longitude)
-				.Select(p => (bool?)p.IsAcquired)
-				.FirstOrDefaultAsync(cancellationToken)
+			position = await db.Positions
+				.FindAsync([latitude, longitude], cancellationToken)
 				.ConfigureAwait(false);
 		}
 
-		if (isAcquired == true) {
+		if (position?.IsAcquired == true) {
 			return null;
 		}
 
@@ -65,8 +62,7 @@ public static class PositionGeocodingHelper {
 		ArgumentNullException.ThrowIfNull(db);
 
 		var position = await db.Positions
-			.Include(p => p.Addresses)
-			.FirstOrDefaultAsync(p => p.Latitude == latitude && p.Longitude == longitude, cancellationToken)
+			.FindAsync([latitude, longitude], cancellationToken)
 			.ConfigureAwait(false);
 
 		if (position is null) {
@@ -83,6 +79,13 @@ public static class PositionGeocodingHelper {
 		}
 
 		if (!position.IsAcquired && geocodeResult is not null) {
+			var addressesEntry = db.Entry(position).Collection(p => p.Addresses);
+			if (db.Entry(position).State != EntityState.Added && !addressesEntry.IsLoaded) {
+				// Position.Addresses の getter は未初期化時に InvalidOperationException を送出するため、
+				// 既存住所が 0 件でも安全に Clear() できるようロード前に空コレクションで初期化する
+				position.Addresses = [];
+				await addressesEntry.LoadAsync(cancellationToken).ConfigureAwait(false);
+			}
 			position.Addresses.Clear();
 			ApplyGeocodeResult(position, geocodeResult);
 		}

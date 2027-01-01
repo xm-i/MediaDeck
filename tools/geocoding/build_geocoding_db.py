@@ -47,7 +47,6 @@ import mdpg  # noqa: E402
 STAC_CATALOG_URL = "https://stac.overturemaps.org/catalog.json"
 S3_BUCKET_PREFIX = "s3://overturemaps-us-west-2/release"
 S3_HTTP_ENDPOINT = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com"
-_S3_XML_NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
 _RELEASE_TAG_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.(\d+)$")
 SCHEMA_VERSION = 1
 DIVISION_COORD_SCALE = 100_000
@@ -172,16 +171,16 @@ def _s3_list_objects_v2(
     root = ET.fromstring(xml_data)
     prefixes = [
         el.text
-        for el in root.findall(".//s3:CommonPrefixes/s3:Prefix", _S3_XML_NS)
+        for el in root.findall(".//{*}CommonPrefixes/{*}Prefix")
         if el.text
     ]
     keys = [
         el.text
-        for el in root.findall(".//s3:Contents/s3:Key", _S3_XML_NS)
+        for el in root.findall(".//{*}Contents/{*}Key")
         if el.text
     ]
-    truncated_el = root.find("s3:IsTruncated", _S3_XML_NS)
-    next_token_el = root.find("s3:NextContinuationToken", _S3_XML_NS)
+    truncated_el = root.find("{*}IsTruncated")
+    next_token_el = root.find("{*}NextContinuationToken")
     next_token = (
         next_token_el.text
         if truncated_el is not None and truncated_el.text == "true" and next_token_el is not None and next_token_el.text

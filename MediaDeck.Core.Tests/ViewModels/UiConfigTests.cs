@@ -138,7 +138,7 @@ public sealed class UiConfigTests {
 
 		var json = JsonSerializer.Serialize(UiConfigModelForJson.CreateJson(uiConfig), ConfigJsonSerializerContext.Default.UiConfigModelForJson);
 
-		JsonDocument.Parse(json).RootElement.GetProperty("VideoEndAction").GetInt32().ShouldBe(number);
+		JsonElement.Parse(json).GetProperty("VideoEndAction").GetInt32().ShouldBe(number);
 		ReadUiConfig(json).VideoEndAction.Value.ShouldBe(action);
 	}
 
