@@ -19,8 +19,7 @@
 		<!-- Header -->
 		<controls:PaneHeaderControl Grid.Row="0"
 			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}"
-			x:Uid="Sort_Header"
-			Glyph="&#xE8CB;">
+			x:Uid="Sort_Header">
 			<Button
 				Style="{StaticResource IconButtonStyle}"
 				x:Uid="Sort_Settings"
@@ -31,9 +30,6 @@
 		</controls:PaneHeaderControl>
 
 		<!-- Content（左ペイン表示） -->
-		<Border Grid.Row="1"
-			Background="{ThemeResource LayerFillColorDefaultBrush}"
-			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}" />
 		<Grid Grid.Row="1"
 			Padding="12,8"
 			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}" >

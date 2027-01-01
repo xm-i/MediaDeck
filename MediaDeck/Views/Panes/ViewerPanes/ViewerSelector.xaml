@@ -10,7 +10,7 @@
 	xmlns:stateModel="using:MediaDeck.Composition.Stores.State.Model"
 	mc:Ignorable="d" >
 	<!-- サムネイルの色が背景（Mica / Acrylic に透ける壁紙の色）に影響されないよう、ビューア領域は無彩色の単色にする -->
-	<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+	<Grid Background="{ThemeResource ContentSurfaceBrush}">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
@@ -45,7 +45,7 @@
 
 		<!-- 検索結果が 0 件のときの空状態（理由と戻し方を示す） -->
 		<Grid Grid.Row="1"
-			Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+			Background="{ThemeResource ContentSurfaceBrush}"
 			Visibility="{x:Bind ViewModel.IsEmptyResult.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 			<StackPanel HorizontalAlignment="Center"
 				VerticalAlignment="Center"
@@ -115,7 +115,7 @@
 
 		<!-- 検索中で結果がまだ 1 件もないときの表示 -->
 		<Grid Grid.Row="1"
-			Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+			Background="{ThemeResource ContentSurfaceBrush}"
 			Visibility="{x:Bind ViewModel.IsSearchingWithoutResults.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 			<StackPanel HorizontalAlignment="Center"
 				VerticalAlignment="Center"

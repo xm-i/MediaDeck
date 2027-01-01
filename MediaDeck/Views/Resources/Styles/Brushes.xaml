@@ -5,6 +5,10 @@
 	<!-- ===== Dark Theme Brush Overrides ===== -->
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Default">
+			<!-- メイン画面の面。ペインの間に見える下地、ペインと一覧の面、面を囲む細い線 -->
+			<SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="#181818" />
+			<SolidColorBrush x:Key="ContentSurfaceBrush" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="SurfaceLineBrush" Color="#2E2E2E" />
 			<!-- Make NavigationView / TabView backgrounds transparent for acrylic effect -->
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
 			<!-- タブ行は中身より暗くし、中身と同じ色の選択タブが浮き上がって見えるようにする -->
@@ -69,7 +73,7 @@
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FF555555" />
 
 			<!-- Sticky group header background -->
-			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2202020" />
+			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F21F1F1F" />
 
 			<!-- お気に入りのハート -->
 			<SolidColorBrush x:Key="FavoriteBrush" Color="#FFFB7185" />
@@ -77,6 +81,9 @@
 
 		<!-- ===== Light Theme Brush Overrides ===== -->
 		<ResourceDictionary x:Key="Light">
+			<SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="#F3F3F3" />
+			<SolidColorBrush x:Key="ContentSurfaceBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="SurfaceLineBrush" Color="#E2E2E2" />
 			<!-- Make NavigationView / TabView backgrounds transparent for acrylic effect -->
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
 			<!-- タブ行は中身より少し暗くし、中身と同じ色の選択タブが浮き上がって見えるようにする -->
@@ -141,7 +148,7 @@
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FFCCCCCC" />
 
 			<!-- Sticky group header background -->
-			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2F3F3F3" />
+			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2FFFFFF" />
 
 			<!-- お気に入りのハート -->
 			<SolidColorBrush x:Key="FavoriteBrush" Color="#FFE11D48" />
@@ -150,6 +157,9 @@
 		<!-- ===== High Contrast Brush Overrides ===== -->
 		<!-- 半透明の白や固定色はハイコントラスト（特に白背景のテーマ）で見えなくなるため、システムのハイコントラスト色に置き換える -->
 		<ResourceDictionary x:Key="HighContrast">
+			<SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ContentSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="SurfaceLineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<!-- ハイコントラストでは影を出さず、三角だけシステム色で出す -->
 			<Color x:Key="ScrollEdgeShadowColor">#00000000</Color>
 			<SolidColorBrush x:Key="ScrollEdgeArrowBrush" Color="{ThemeResource SystemColorWindowTextColor}" />

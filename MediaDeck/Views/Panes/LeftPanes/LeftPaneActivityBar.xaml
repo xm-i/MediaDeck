@@ -81,9 +81,7 @@
 		</Style>
 	</local:LeftPaneActivityBarUserControl.Resources>
 
-	<Border Padding="4"
-		BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-		BorderThickness="0,0,1,0" >
+	<Border Padding="4" >
 		<!-- Tab キーでは列全体を 1 つとして移り、項目の間は上下の矢印キーで移る -->
 		<ItemsControl x:Uid="LeftPane_ActivityBar"
 			IsTabStop="False"

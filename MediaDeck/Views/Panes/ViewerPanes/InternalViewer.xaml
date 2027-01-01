@@ -13,7 +13,7 @@
 	PointerWheelChanged="View_PointerWheelChanged"
 	PreviewKeyDown="View_PreviewKeyDown" >
 	<!-- 下の一覧が透けないよう、一覧と同じ無彩色の単色で覆う -->
-	<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+	<Grid Background="{ThemeResource ContentSurfaceBrush}"
 		KeyboardAcceleratorPlacementMode="Hidden" >
 		<!-- サイドバーなど、ビューアの外にフォーカスがあるときも Esc で戻れるようにする -->
 		<Grid.KeyboardAccelerators>

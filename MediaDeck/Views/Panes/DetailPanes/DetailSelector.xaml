@@ -18,8 +18,7 @@
 
 		<!-- Header -->
 		<controls:PaneHeaderControl Grid.Row="0"
-			x:Uid="Details_Header"
-			Glyph="&#xE946;" >
+			x:Uid="Details_Header" >
 			<!-- 詳細ペインを隠すボタン（隠したあとは一覧の右端のボタンで開く） -->
 			<Button
 				Style="{StaticResource IconButtonStyle}"
@@ -31,8 +30,7 @@
 		</controls:PaneHeaderControl>
 
 		<!-- Content -->
-		<Border Grid.Row="1"
-			Background="{ThemeResource LayerFillColorDefaultBrush}" >
+		<Border Grid.Row="1" >
 			<Grid>
 				<!-- 選択時: 詳細情報。上段のプロパティと下段のタグは別々にスクロールし、境目をドラッグで動かせる -->
 				<Grid x:Name="DetailContentGrid"
