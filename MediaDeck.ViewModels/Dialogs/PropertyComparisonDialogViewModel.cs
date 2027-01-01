@@ -4,6 +4,9 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
+using MediaDeck.Core.Services.PropertyValues;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MediaDeck.ViewModels.Dialogs;
 
@@ -13,6 +16,8 @@ namespace MediaDeck.ViewModels.Dialogs;
 [Inject(InjectServiceLifetime.Transient)]
 public class PropertyComparisonDialogViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
+	private readonly IPropertyValueSuggestionProvider _suggestionProvider;
+	private readonly ValueSuggestionController _suggestionController;
 
 	/// <summary>対象プロパティの記述情報を取得します。</summary>
 	public MediaItemPropertyDescriptor Descriptor {
@@ -41,16 +46,24 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 	}
 
 	/// <summary>文字列入力値を取得します。</summary>
-	public ReactiveProperty<string> StringValue { get; } = new("");
+	public BindableReactiveProperty<string> StringValue {
+		get;
+	}
 
 	/// <summary>数値入力値を取得します。</summary>
-	public ReactiveProperty<double> NumberValue { get; } = new(0.0);
+	public ReactiveProperty<double> NumberValue {
+		get;
+	} = new(0.0);
 
 	/// <summary>日時入力値を取得します。</summary>
-	public ReactiveProperty<DateTimeOffset?> DateTimeValue { get; } = new(null);
+	public ReactiveProperty<DateTimeOffset?> DateTimeValue {
+		get;
+	} = new(null);
 
 	/// <summary>選択肢から選んだ値を取得します。</summary>
-	public ReactiveProperty<object?> ChoiceValue { get; } = new(null);
+	public ReactiveProperty<object?> ChoiceValue {
+		get;
+	} = new(null);
 
 	/// <summary>値を選択肢から選ぶプロパティ（列挙値、はい・いいえ）の場合の選択肢一覧を取得します。</summary>
 	public IReadOnlyList<DisplayObject<object>> ChoiceItems {
@@ -58,14 +71,66 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 		private set;
 	} = [];
 
+	/// <summary>AutoSuggestBox に表示する値候補一覧を取得します。</summary>
+	public BindableReactiveProperty<IReadOnlyList<string>> ValueSuggestions {
+		get {
+			return this._suggestionController.Suggestions;
+		}
+	}
+
+	/// <summary>値候補一覧を読み込み中かどうかを取得します。</summary>
+	public BindableReactiveProperty<bool> IsLoadingValues {
+		get {
+			return this._suggestionController.IsLoading;
+		}
+	}
+
+	/// <summary>現在のプロパティが実データからの値候補サジェストに対応しているかどうかを取得します。</summary>
+	public bool SupportsValueSuggestions {
+		get {
+			return this._descriptor?.InputKind == MediaItemPropertyInputKind.Text;
+		}
+	}
+
+	/// <summary>現在進行中の候補読み込みタスクを取得します（テスト用）。</summary>
+	internal Task PendingSuggestionTask {
+		get {
+			return this._suggestionController.PendingTask;
+		}
+	}
+
 	/// <summary>
 	/// <see cref="PropertyComparisonDialogViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	/// <param name="stringProvider">文字列プロバイダー</param>
-	public PropertyComparisonDialogViewModel(IStringProvider stringProvider) {
+	/// <param name="stringProvider">文字列プロバイダー。</param>
+	/// <param name="suggestionProvider">プロパティ値サジェストプロバイダー。</param>
+	/// <param name="logger">ロガー（省略可）。</param>
+	public PropertyComparisonDialogViewModel(
+		IStringProvider stringProvider,
+		IPropertyValueSuggestionProvider suggestionProvider,
+		ILogger<PropertyComparisonDialogViewModel>? logger = null)
+		: this(stringProvider, suggestionProvider, logger, debounceDelay: null) {
+	}
+
+	/// <summary>
+	/// テスト用にデバウンス時間を指定して <see cref="PropertyComparisonDialogViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="stringProvider">文字列プロバイダー。</param>
+	/// <param name="suggestionProvider">プロパティ値サジェストプロバイダー。</param>
+	/// <param name="logger">ロガー（省略可）。</param>
+	/// <param name="debounceDelay">DB 再検索のデバウンス時間。</param>
+	internal PropertyComparisonDialogViewModel(
+		IStringProvider stringProvider,
+		IPropertyValueSuggestionProvider suggestionProvider,
+		ILogger<PropertyComparisonDialogViewModel>? logger,
+		TimeSpan? debounceDelay) {
 		this._stringProvider = stringProvider;
+		this._suggestionProvider = suggestionProvider;
+		this._suggestionController = new ValueSuggestionController(
+			logger ?? NullLogger<PropertyComparisonDialogViewModel>.Instance,
+			debounceDelay).AddTo(this.CompositeDisposable);
 		this.SelectedOperator = new ReactiveProperty<DisplayObject<SearchTypeComparison>?>().AddTo(this.CompositeDisposable);
-		this.StringValue.AddTo(this.CompositeDisposable);
+		this.StringValue = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.NumberValue.AddTo(this.CompositeDisposable);
 		this.DateTimeValue.AddTo(this.CompositeDisposable);
 		this.ChoiceValue.AddTo(this.CompositeDisposable);
@@ -77,6 +142,7 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 	/// <param name="descriptor">プロパティ記述情報。</param>
 	public void Initialize(MediaItemPropertyDescriptor descriptor) {
 		this._descriptor = descriptor;
+		this._suggestionController.Reset();
 		this.PropertyNameText = SearchConditionDisplayHelper.GetPropertyDisplayName(descriptor.Name, this._stringProvider);
 
 		this.OperatorItems = descriptor.SupportedOperators
@@ -87,6 +153,27 @@ public class PropertyComparisonDialogViewModel : ViewModelBase {
 
 		this.ChoiceItems = this.CreateChoiceItems(descriptor);
 		this.ChoiceValue.Value = this.ChoiceItems.Count > 0 ? this.ChoiceItems[0].Value : null;
+	}
+
+	/// <summary>
+	/// データベースから現在の文字列プロパティの値候補を非同期に読み込みます。
+	/// </summary>
+	/// <returns>読み込みタスク。サジェスト非対応のプロパティでは即座に完了します。</returns>
+	public Task LoadValueSuggestionsAsync() {
+		if (this._descriptor is not { InputKind: MediaItemPropertyInputKind.Text } descriptor) {
+			return Task.CompletedTask;
+		}
+		return this._suggestionController.LoadAsync(
+			(filter, maxCount, ct) => this._suggestionProvider.GetMediaItemPropertyValuesAsync(descriptor.Name, filter, maxCount, ct));
+	}
+
+	/// <summary>
+	/// ユーザー直接入力による値の絞り込み文字列を更新し、値候補を再計算または再検索します。
+	/// 候補の矢印キー選択によるテキスト変更では呼び出さないこと。
+	/// </summary>
+	/// <param name="text">ユーザーが入力した値検索文字列。</param>
+	public void UpdateValueFilter(string? text) {
+		this._suggestionController.UpdateFilter(text);
 	}
 
 	/// <summary>

@@ -6,6 +6,7 @@ using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
 using MediaDeck.Core.Services.MetadataKeys;
+using MediaDeck.Core.Services.PropertyValues;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Shouldly;
@@ -65,12 +66,14 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	/// <param name="operatorMock">オペレーターのモック</param>
 	/// <param name="coordinator">書き込み直列化サービス（省略時は実装を使用）</param>
 	/// <param name="metadataKeyProvider">メタデータキー一覧プロバイダー（省略可）</param>
+	/// <param name="propertyValueSuggestionProvider">プロパティ値サジェストプロバイダー（省略可）</param>
 	/// <returns>テスト対象のサービス</returns>
 	private MediaItemMetadataUpdaterService CreateService(
 		SqliteTestDbFactory dbFactory,
 		Mock<IMediaItemOperator> operatorMock,
 		IDatabaseWriteCoordinator? coordinator = null,
-		IMetadataKeyProvider? metadataKeyProvider = null) {
+		IMetadataKeyProvider? metadataKeyProvider = null,
+		IPropertyValueSuggestionProvider? propertyValueSuggestionProvider = null) {
 		var typeServiceMock = new Mock<IMediaItemTypeService>();
 		typeServiceMock.Setup(x => x.CreateMediaItemOperators()).Returns([operatorMock.Object]);
 		typeServiceMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>())).Returns((IQueryable<MediaItem> q) => q);
@@ -80,7 +83,12 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 			this._disposables.Add(realCoordinator);
 			coordinator = realCoordinator;
 		}
-		var service = new MediaItemMetadataUpdaterService(dbFactory, typeServiceMock.Object, coordinator, metadataKeyProvider);
+		var service = new MediaItemMetadataUpdaterService(
+			dbFactory,
+			typeServiceMock.Object,
+			coordinator,
+			metadataKeyProvider,
+			propertyValueSuggestionProvider: propertyValueSuggestionProvider);
 		this._disposables.Add(service);
 		return service;
 	}
@@ -169,19 +177,25 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	}
 
 	/// <summary>
-	/// メタデータ更新完了後に <see cref="IMetadataKeyProvider.Invalidate"/> が呼ばれることを検証します。
+	/// メタデータ更新完了後に <see cref="IMetadataKeyProvider.Invalidate"/> および <see cref="IPropertyValueSuggestionProvider.Invalidate"/> が呼ばれることを検証します。
 	/// </summary>
 	[Fact]
 	public async Task Enqueue_ShouldInvalidateMetadataKeyProviderAfterSave() {
 		var dbFactory = await this.CreateDbWithItemsAsync(1);
 		var operatorMock = CreateOperatorMock();
 		var metadataKeyProviderMock = new Mock<IMetadataKeyProvider>();
-		var service = this.CreateService(dbFactory, operatorMock, metadataKeyProvider: metadataKeyProviderMock.Object);
+		var propertyValueSuggestionProviderMock = new Mock<IPropertyValueSuggestionProvider>();
+		var service = this.CreateService(
+			dbFactory,
+			operatorMock,
+			metadataKeyProvider: metadataKeyProviderMock.Object,
+			propertyValueSuggestionProvider: propertyValueSuggestionProviderMock.Object);
 
 		service.Enqueue([1]);
 		await WaitUntilIdleAsync(service);
 
 		metadataKeyProviderMock.Verify(x => x.Invalidate(), Times.Once);
+		propertyValueSuggestionProviderMock.Verify(x => x.Invalidate(), Times.Once);
 	}
 
 	/// <summary>

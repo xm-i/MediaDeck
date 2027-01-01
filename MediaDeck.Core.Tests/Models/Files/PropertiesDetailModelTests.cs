@@ -342,10 +342,13 @@ public sealed class PropertiesDetailModelTests : IDisposable {
 	public async Task UpdateDescriptionAsync_DelegatesToFile() {
 		var fileMock = new Mock<IMediaItemModel>();
 		fileMock.Setup(x => x.UpdateDescriptionAsync("New Desc")).Returns(Task.CompletedTask);
+		var notified = false;
+		using var subscription = FileNotifications.DescriptionUpdated.Subscribe(_ => notified = true);
 
 		await this._sut.UpdateDescriptionAsync(fileMock.Object, "New Desc");
 
 		fileMock.Verify(x => x.UpdateDescriptionAsync("New Desc"), Times.Once);
+		notified.ShouldBeTrue();
 	}
 
 	/// <summary>

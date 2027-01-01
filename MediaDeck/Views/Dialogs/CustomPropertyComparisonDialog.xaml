@@ -24,10 +24,41 @@
 
 		<!-- 比べる値。「値が入っている」などの演算子では使わないため隠す -->
 		<Grid Visibility="{x:Bind ViewModel.NeedsValue.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-			<TextBox x:Name="ValueTextBox"
+			<StackPanel Spacing="4"
+						Visibility="{x:Bind ViewModel.IsTextInput, Converter={StaticResource BoolToVisibilityConverter}}">
+				<AutoSuggestBox x:Name="ValueSuggestBox"
+								helpers:ScrollEdgeShadow.IsEnabled="True"
+								x:Uid="PropertyComparisonDialog_Value"
+								Text="{x:Bind ViewModel.InputText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+								ItemsSource="{x:Bind ViewModel.ValueSuggestions.Value, Mode=OneWay}"
+								GotFocus="ValueSuggestBox_GotFocus"
+								TextChanged="ValueSuggestBox_TextChanged"
+								QuerySubmitted="ValueSuggestBox_QuerySubmitted">
+					<AutoSuggestBox.ItemTemplate>
+						<DataTemplate x:DataType="x:String">
+							<TextBlock Text="{x:Bind}"
+									   MaxLines="1"
+									   TextTrimming="CharacterEllipsis" />
+						</DataTemplate>
+					</AutoSuggestBox.ItemTemplate>
+				</AutoSuggestBox>
+
+				<StackPanel Orientation="Horizontal"
+							Spacing="8"
+							Visibility="{x:Bind ViewModel.IsLoadingValues.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+					<ProgressRing Width="14"
+								  Height="14"
+								  IsActive="{x:Bind ViewModel.IsLoadingValues.Value, Mode=OneWay}" />
+					<TextBlock x:Uid="MetadataComparisonDialog_LoadingValues"
+							   Style="{StaticResource CaptionTextBlockStyle}"
+							   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							   VerticalAlignment="Center" />
+				</StackPanel>
+			</StackPanel>
+			<TextBox x:Name="ValueNumberTextBox"
 					 x:Uid="PropertyComparisonDialog_Value"
 					 IsSpellCheckEnabled="False"
-					 Visibility="{x:Bind ViewModel.IsTextInput, Converter={StaticResource BoolToVisibilityConverter}}"
+					 Visibility="{x:Bind ViewModel.IsNumberInput, Converter={StaticResource BoolToVisibilityConverter}}"
 					 Text="{x:Bind ViewModel.InputText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 			<CalendarDatePicker x:Name="ValueDatePicker"
 								x:Uid="PropertyComparisonDialog_Date"
