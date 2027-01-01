@@ -11,5 +11,9 @@ public enum VideoBulkThumbnailMode {
 	/// <summary>
 	/// 全体長の N% 地点。
 	/// </summary>
-	Percentage
+	Percentage,
+	/// <summary>
+	/// 動画の全体から、ファイルごとにランダムに選んだ地点。
+	/// </summary>
+	Random
 }

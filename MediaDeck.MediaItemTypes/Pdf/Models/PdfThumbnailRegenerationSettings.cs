@@ -6,4 +6,5 @@ namespace MediaDeck.MediaItemTypes.Pdf.Models;
 /// PDF のサムネイルを作り直すときの設定値です。
 /// </summary>
 /// <param name="PageNumber">対象ページ番号 (1 始まり)。</param>
-public sealed record PdfThumbnailRegenerationSettings(int PageNumber) : ThumbnailRegenerationSettings;
+/// <param name="IsRandom">ページ番号を使わず、ファイルごとにランダムに選んだページから作るかどうか。</param>
+public sealed record PdfThumbnailRegenerationSettings(int PageNumber, bool IsRandom = false) : ThumbnailRegenerationSettings;

@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
@@ -15,6 +16,7 @@ namespace MediaDeck.MediaItemTypes.Pdf.ViewModels;
 public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThumbnailPickerModel> {
 	private readonly IPdfDocumentOperator _pdfDocumentOperator;
 	private readonly ILogger<PdfThumbnailPickerViewModel> _logger;
+	private readonly Random _random;
 
 	/// <summary>
 	/// <see cref="PdfThumbnailPickerViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -24,19 +26,27 @@ public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThum
 	/// <param name="logger">ロガー。</param>
 	/// <param name="filePickerService">ファイル選択サービス。</param>
 	/// <param name="config">アプリケーション設定モデル。</param>
+	/// <param name="random">ページをランダムに選ぶときの乱数（省略時は共有の乱数）。</param>
 	public PdfThumbnailPickerViewModel(
 		BaseThumbnailPickerModel thumbnailPickerModel,
 		IPdfDocumentOperator pdfDocumentOperator,
 		ILogger<PdfThumbnailPickerViewModel> logger,
 		IFilePickerService filePickerService,
-		ConfigModel config)
+		ConfigModel config,
+		Random? random = null)
 		: base(thumbnailPickerModel, filePickerService, config) {
 		this._pdfDocumentOperator = pdfDocumentOperator;
 		this._logger = logger;
+		this._random = random ?? Random.Shared;
 		this.PageNumber = new BindableReactiveProperty<int>(1).AddTo(this.CompositeDisposable);
 		this.PageCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
 		this.MaxPageNumber = new BindableReactiveProperty<double>(int.MaxValue).AddTo(this.CompositeDisposable);
 		this.HasPageCount = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.RandomThumbnailCommand = this.IsBusy
+			.CombineLatest(this.HasPageCount, (isBusy, hasPageCount) => !isBusy && hasPageCount)
+			.ToReactiveCommand()
+			.AddTo(this.CompositeDisposable);
+		this.RandomThumbnailCommand.SubscribeAwait(async (_, _) => await this.RunBusyAsync(this.CreateFromRandomPageAsync), AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -68,6 +78,13 @@ public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThum
 	}
 
 	/// <summary>
+	/// ページをランダムに選び、そのページから候補サムネイルを作るコマンドを取得します。総ページ数が分からない場合は実行できません。
+	/// </summary>
+	public ReactiveCommand RandomThumbnailCommand {
+		get;
+	}
+
+	/// <summary>
 	/// 対象の PDF を読み込み、記録済みのサムネイルのページがあればそのページを初期値にします。
 	/// </summary>
 	/// <param name="fileViewModel">対象メディアアイテムの ViewModel。</param>
@@ -95,12 +112,27 @@ public class PdfThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseThum
 	}
 
 	/// <inheritdoc />
-	public override async Task RecreateThumbnailAsync() {
+	public override Task RecreateThumbnailAsync() {
+		return this.CreateCandidateAsync(this.PageNumber.Value);
+	}
+
+	/// <summary>
+	/// ページをランダムに選び、ページ番号の入力欄を合わせて、候補サムネイルを作ります。ほかにページがあれば、入力欄のページは選びません。
+	/// </summary>
+	private Task CreateFromRandomPageAsync() {
+		var pageNumber = this._random.NextOtherIndex(this.PageCount.Value, this.PageNumber.Value - 1) + 1;
+		this.PageNumber.Value = pageNumber;
+		return this.CreateCandidateAsync(pageNumber);
+	}
+
+	/// <summary>
+	/// 指定したページから候補サムネイルを作ります。失敗した場合は候補を消して、画面に失敗を表示します。
+	/// </summary>
+	/// <param name="pageNumber">ページの番号（1 始まり）。作っている間に入力欄が変わっても、記録するページと画像が食い違わないように引数で受け取ります。</param>
+	private async Task CreateCandidateAsync(int pageNumber) {
 		if (this.targetFileViewModel is null) {
 			return;
 		}
-		// 生成中にページ番号が変わっても、記録するページと画像が食い違わないよう先に取り出す
-		var pageNumber = this.PageNumber.Value;
 		try {
 			int? largeSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 				? this._config.ThumbnailConfig.LargeThumbnailSize.Value

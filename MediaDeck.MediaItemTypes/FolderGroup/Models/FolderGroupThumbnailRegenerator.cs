@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -14,16 +15,20 @@ namespace MediaDeck.MediaItemTypes.FolderGroup.Models;
 /// <param name="model">フォルダ内のアイテムとそのサムネイルを読み込むモデル。</param>
 /// <param name="thumbnailPickerModel">サムネイルの保存に使うモデル。</param>
 /// <param name="config">アプリケーション設定。</param>
+/// <param name="random">アイテムをランダムに選ぶときの乱数（省略時は共有の乱数）。</param>
 [Inject(InjectServiceLifetime.Singleton, typeof(IThumbnailRegenerator))]
-public class FolderGroupThumbnailRegenerator(FolderGroupThumbnailPickerModel model, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
+public class FolderGroupThumbnailRegenerator(FolderGroupThumbnailPickerModel model, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config, Random? random = null)
 	: ThumbnailRegeneratorBase<FolderGroupThumbnailRegenerationSettings>(MediaType.FolderGroup, thumbnailPickerModel, config) {
 	private readonly FolderGroupThumbnailPickerModel _model = model;
+	private readonly Random _random = random ?? Random.Shared;
 
 	/// <inheritdoc />
 	protected override Task<ThumbnailGenerationResult?> GenerateAsync(IMediaItemModel target, FolderGroupThumbnailRegenerationSettings settings, ThumbnailGenerationSize size, CancellationToken cancellationToken) {
 		return this.CopyThumbnailAsync(
 			target,
-			items => items.Count > 0 ? items[Math.Clamp(settings.ItemIndex - 1, 0, items.Count - 1)] : null,
+			items => settings.IsRandom
+				? this.PickRandomItem(items, target)
+				: items.Count > 0 ? items[Math.Clamp(settings.ItemIndex - 1, 0, items.Count - 1)] : null,
 			false,
 			size,
 			cancellationToken);
@@ -58,6 +63,19 @@ public class FolderGroupThumbnailRegenerator(FolderGroupThumbnailPickerModel mod
 			true,
 			size,
 			cancellationToken).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// サムネイルに使うアイテムをランダムに選びます。サムネイルのないアイテムは使えないため選ばず、
+	/// ほかにアイテムがあれば、今のサムネイルと同じアイテムも選びません。
+	/// </summary>
+	/// <param name="items">フォルダ内のアイテムの一覧。</param>
+	/// <param name="target">対象のフォルダグループ。</param>
+	/// <returns>選んだアイテム。サムネイルのあるアイテムがない場合は null。</returns>
+	private IMediaItemModel? PickRandomItem(IReadOnlyList<IMediaItemModel> items, IMediaItemModel target) {
+		IMediaItemModel[] candidates = [.. items.Where(x => x.ThumbnailFilePath != null)];
+		return this._random.NextOther(candidates, x => target.ThumbnailItemPath is { Length: > 0 } recorded
+			&& FolderGroupThumbnailPickerModel.IsThumbnailItem(x.FilePath, target.FilePath, recorded));
 	}
 
 	/// <summary>

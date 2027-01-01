@@ -25,9 +25,13 @@ public class BulkThumbnailConfigViewModelTests {
 	[Fact]
 	public void ApplySettings_RestoresCreatedSettings() {
 		AssertRestored(new VideoBulkThumbnailConfigViewModel(), new VideoThumbnailRegenerationSettings(VideoBulkThumbnailMode.Seconds, 12.5, 60));
+		AssertRestored(new VideoBulkThumbnailConfigViewModel(), new VideoThumbnailRegenerationSettings(VideoBulkThumbnailMode.Random, 12.5, 60));
 		AssertRestored(new PdfBulkThumbnailConfigViewModel(), new PdfThumbnailRegenerationSettings(3));
+		AssertRestored(new PdfBulkThumbnailConfigViewModel(), new PdfThumbnailRegenerationSettings(3, IsRandom: true));
 		AssertRestored(new ArchiveBulkThumbnailConfigViewModel(), new ArchiveThumbnailRegenerationSettings(4));
+		AssertRestored(new ArchiveBulkThumbnailConfigViewModel(), new ArchiveThumbnailRegenerationSettings(4, IsRandom: true));
 		AssertRestored(new FolderGroupBulkThumbnailConfigViewModel(), new FolderGroupThumbnailRegenerationSettings(5));
+		AssertRestored(new FolderGroupBulkThumbnailConfigViewModel(), new FolderGroupThumbnailRegenerationSettings(5, IsRandom: true));
 		AssertRestored(new ImageBulkThumbnailConfigViewModel(), new ThumbnailRegenerationSettings());
 		AssertRestored(new UnknownBulkThumbnailConfigViewModel(), new ThumbnailRegenerationSettings());
 	}

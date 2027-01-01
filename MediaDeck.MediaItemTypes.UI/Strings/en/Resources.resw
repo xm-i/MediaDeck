@@ -120,6 +120,16 @@
     <value>Number of the image in the archive, counting from 1</value>
   </data>
 
+  <data name="BulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Selection method</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeNumber.Content" xml:space="preserve">
+    <value>By number</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeRandom.Content" xml:space="preserve">
+    <value>Random for each file</value>
+  </data>
+
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specifies which item in the folder to use as the representative thumbnail.</value>
   </data>
@@ -138,7 +148,7 @@
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Specify the page number to extract as a thumbnail.</value>
+    <value>Specify the page to extract as a thumbnail.</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Page number</value>
@@ -179,6 +189,12 @@
   </data>
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Remakes the thumbnail and shows it under "New thumbnail". The current thumbnail does not change until you select "Save".</value>
+  </data>
+  <data name="ThumbnailPicker_Random.Text" xml:space="preserve">
+    <value>Random</value>
+  </data>
+  <data name="ThumbnailPicker_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Picks a random playback position, page, or image, makes a thumbnail from it, and shows it under "New thumbnail". The pick changes each time you select this button. The current thumbnail does not change until you select "Save".</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Browse for image...</value>

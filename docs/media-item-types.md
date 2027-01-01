@@ -76,6 +76,7 @@
 - **`BaseMediaItemOperator` / `MediaItemAnalysisResult`**: 共通の DB 登録・重複/例外時の生成済みサムネイル削除・`Positions` 作成・`MediaCaptureInfoReader.ApplyTo`・`IFileHashUpdaterService.EnqueueHashUpdate`・祖先パス `IN` 照合による `GetIsUnderFolderGroup`・読み込みエラー登録（`RegisterFallbackErrorItemAsync`）・再解析（`ReanalyzeMediaItemAsync`: 成功時は登録済みのサムネイル・手動 GPS・`ThumbnailTime` 等を保持し、サムネイルが無い場合だけ作成）。
 - **`BaseThumbnailPickerModel`**: `SafeFileUtility.WriteAllBytesAtomicAsync` で小/大サムネイルを原子的書き込み → モデル更新 → `IDatabaseWriteCoordinator` 経由で DB 更新 → 差し替えられた旧サムネイル削除。
 - **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットします。現行維持の再生成（`settings == null`）では、Video / Pdf / Archive / FolderGroup の各 Regenerator は記録済みの再生位置・ページ・エントリ・アイテムがあれば手動で選んだサムネイルでも同じ位置から作り直します。記録がないときだけ `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）で判定し、別画像を指定したサムネイルは作り直さないようにします（画像は常に元ファイルから作り直します）。
+- **サムネイルの位置をランダムに選ぶ方法**: Video / Pdf / Archive / FolderGroup の個別（ピッカーの「ランダム」）と一括（「ファイルごとにランダム」）で使えます。選んだ位置は、手動で選んだときと同じ列（`ThumbnailTime` / `ThumbnailPage` / `ThumbnailEntry` / `ThumbnailItemPath`）に記録します。件数のあるものは `RandomEx.NextOtherIndex` / `NextOther`（`MediaDeck.Common/Extensions/`）で、ほかにあれば今と同じものを避けて選びます。
 - **`BaseMediaItemViewModel`**: `ThumbnailFilePath`, `LargeThumbnailFilePath`, `BestThumbnailFilePath`, 不在/エラーオーバーレイ、キャッシュバスター `?refresh={ticks}` 付き `RefreshThumbnail()`。
 - **画像・サムネイル支援**:
   - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小の順に WebP（品質 85）を生成。CMYK は sRGB へ変換し（印刷用の大きなカラープロファイルは付けない）、透明な部分はそのまま残す（透明度の情報があっても実際には透明な部分がない画像からは取り除く）。Windows の「WebP 画像拡張機能」がなく WebP を表示できない PC では、透明な部分を白で塗った JPEG（品質 90）にする（`UseJpeg`）。どちらにするかは、起動時に `WebPDisplaySupport`（`MediaDeck/Services/`）が小さな WebP を実際に読み込んで決める。すでに作ったサムネイルは変換しない。
@@ -125,13 +126,14 @@
 - プレイヤーは一時停止や再生終了のあとも動画を開いたままにし、FFmpeg は削除の共有を許可せずにファイルを開くため、その間は Windows でファイルの名前の変更や移動ができません。`VideoPlayerControl` は動画を開いている間だけ `IOpenFileReleaseService` に登録し、`FileRelocator`（名前の変更・移動）と `FileRecycler`（ごみ箱へ移動）が、ファイルを動かす前に閉じさせます。閉じたあとは、同じ位置から再生できる待機状態に戻ります。解析などで短い間だけ動画を開く ffprobe と ffmpeg とぶつかったときは、`FileRelocator` が 3 秒ほど試し直します。
 - **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
 - **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
-- 一括再生成は「秒指定」または「% 指定」（既定 20%）。
+- 一括再生成は「秒指定」「% 指定」（既定 20%）「ファイルごとにランダム」。ランダムは動画の全体から選び、最初と最後も外しません（カメラで撮った動画を想定し、真っ黒な場面は避けません）。
+- サムネイル選択のプレイヤーは、入力欄の時刻やランダムに選んだ位置に正確に合わせます（`VideoPlayerControl.IsSeekAccurate`）。シークバーの操作とほかの画面では、すぐに表示できる手前のキーフレームに合わせます。
 
 ### 4.3 `Pdf`
 
 - 外部 PDF ライブラリは使わず、WinRT **`Windows.Data.Pdf`** を使用します。
 - 解析とサムネイルの作成（`PdfDocumentOperator`）は、削除・名前の変更を妨げない共有モードで開いた `FileStream` を渡し、終わったらすぐに閉じます。`PdfDocument.LoadFromFileAsync` はメモリーが回収されるまでファイルを開いたままにするため使いません。
-- 既定サムネイルは 1 ページ目（`PdfFiles.ThumbnailPage`、1 始まり）。`Metadata` に `PageCount` を保存します。
+- 既定サムネイルは 1 ページ目（`PdfFiles.ThumbnailPage`、1 始まり）。`Metadata` に `PageCount` を保存します。一括再生成のランダムだけは、今のファイルのページ数を知るために、PDF を 1 回余分に開きます。
 - 詳細ビューア（`PdfDetailViewerPreviewControlView`）は `PdfPageSession` で最大 3 ページキャッシュ、長辺上限 4096、15 秒アイドルで文書ハンドルを解放します。ホイール・`PageUp`/`PageDown`・`ShowPage`・進行方向優先先読みに対応します。描画できないページでは、前のページの絵を消して「このページを表示できません」と表示します。
 
 ### 4.4 `Archive`
@@ -145,7 +147,7 @@
 ### 4.5 `FolderGroup`
 
 - 拡張子ではなく `Directory.Exists(path)` で判定し、`FolderModel.IsGroupingRoot == true` の直下サブディレクトリが対象になります。
-- `FolderGroupFiles.ThumbnailItemPath` は移動・改名に耐えるようルートからの相対パスで保存します。
+- `FolderGroupFiles.ThumbnailItemPath` は移動・改名に耐えるようルートからの相対パスで保存します。ランダムに選ぶときは、サムネイルのないアイテムを除きます。
 - サムネイルは `FolderGroupThumbnailSource` が用意します。代表のアイテムのサムネイルが大小ともそろっていればコピーし、大きいサムネイルのコピー元がない場合（代表が画像のときや、設定のサイズを変えたあと）は、大小とも作ります。
 - ハッシュ更新・移動/リネーム・ごみ箱移動・`GET_FILE_EXTENSION`・Web ビューアからは除外されます。
 - **順序依存と `IsUnderFolderGroup`**:

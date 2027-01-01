@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
@@ -20,6 +21,7 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 	private readonly ArchiveMediaItemOperator _ArchiveMediaItemOperator;
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly ILogger<ArchiveThumbnailPickerViewModel> _logger;
+	private readonly Random _random;
 
 	private readonly ObservableList<string> _entries = [];
 
@@ -32,10 +34,12 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 	/// <param name="logger">ロガー。</param>
 	/// <param name="filePickerService">ファイル選択サービス。</param>
 	/// <param name="config">アプリケーション設定モデル。</param>
-	public ArchiveThumbnailPickerViewModel(BaseThumbnailPickerModel thumbnailPickerModel, ArchiveMediaItemOperator PdfMediaItemOperator, IMediaItemTypeService mediaItemTypeService, ILogger<ArchiveThumbnailPickerViewModel> logger, IFilePickerService filePickerService, ConfigModel config) : base(thumbnailPickerModel, filePickerService, config) {
+	/// <param name="random">画像をランダムに選ぶときの乱数（省略時は共有の乱数）。</param>
+	public ArchiveThumbnailPickerViewModel(BaseThumbnailPickerModel thumbnailPickerModel, ArchiveMediaItemOperator PdfMediaItemOperator, IMediaItemTypeService mediaItemTypeService, ILogger<ArchiveThumbnailPickerViewModel> logger, IFilePickerService filePickerService, ConfigModel config, Random? random = null) : base(thumbnailPickerModel, filePickerService, config) {
 		this._ArchiveMediaItemOperator = PdfMediaItemOperator;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._logger = logger;
+		this._random = random ?? Random.Shared;
 		this.FileName = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
 		this.SelectedEntry = new BindableReactiveProperty<string?>().AddTo(this.CompositeDisposable);
 		this.EntryCount = new BindableReactiveProperty<int>(0).AddTo(this.CompositeDisposable);
@@ -49,6 +53,11 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 				await this.RunBusyAsync(() => this.RecreateThumbnailCoreAsync(x, ct));
 			}
 		}, AwaitOperation.Switch).AddTo(this.CompositeDisposable);
+		this.RandomThumbnailCommand = this.IsBusy
+			.CombineLatest(this.HasEntries, (isBusy, hasEntries) => !isBusy && hasEntries)
+			.ToReactiveCommand()
+			.AddTo(this.CompositeDisposable);
+		this.RandomThumbnailCommand.SubscribeAwait(async (_, _) => await this.RunBusyAsync(this.SelectRandomEntryAsync), AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -86,6 +95,13 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 		get;
 	}
 
+	/// <summary>
+	/// アーカイブ内の画像をランダムに選び、候補サムネイルを作るコマンドを取得します。画像がない場合は実行できません。
+	/// </summary>
+	public ReactiveCommand RandomThumbnailCommand {
+		get;
+	}
+
 	/// <inheritdoc />
 	public override async Task RecreateThumbnailAsync() {
 		if (this.targetFileViewModel is null) {
@@ -97,6 +113,23 @@ public class ArchiveThumbnailPickerViewModel : BaseThumbnailPickerViewModel<Base
 		}
 
 		await this.RecreateThumbnailCoreAsync(fileName, CancellationToken.None);
+	}
+
+	/// <summary>
+	/// 一覧の画像をランダムに選びます。候補サムネイルは、選択の変化を受けて作られます。ほかに画像があれば、今選ばれているものは選びません。
+	/// </summary>
+	private async Task SelectRandomEntryAsync() {
+		var selected = this.SelectedEntry.Value;
+		if (this._random.NextOther(this._entries, x => string.Equals(x, selected, StringComparison.Ordinal)) is not { } entry) {
+			return;
+		}
+		if (!string.Equals(entry, selected, StringComparison.Ordinal)) {
+			this.SelectedEntry.Value = entry;
+			return;
+		}
+		// 画像が 1 件だけで選択が変わらないときも候補を作る。入力欄で名前を書き換えていた場合は元に戻す
+		this.FileName.Value = entry;
+		await this.RecreateThumbnailAsync();
 	}
 
 	/// <summary>

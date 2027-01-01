@@ -87,6 +87,17 @@ public class VideoMediaItemOperator : BaseMediaItemOperator {
 	}
 
 	/// <summary>
+	/// サムネイルにするフレームの再生位置を、動画の全体からランダムに選びます。
+	/// </summary>
+	/// <param name="duration">動画の長さ。</param>
+	/// <param name="random">乱数。</param>
+	/// <returns>サムネイルにするフレームの再生位置。</returns>
+	public static TimeSpan GetRandomThumbnailTime(TimeSpan duration, Random random) {
+		ArgumentNullException.ThrowIfNull(random);
+		return duration * random.NextDouble();
+	}
+
+	/// <summary>
 	/// 動画の長さを求めます。
 	/// </summary>
 	/// <param name="filePath">動画ファイルパス</param>

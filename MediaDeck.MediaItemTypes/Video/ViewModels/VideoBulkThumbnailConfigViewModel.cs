@@ -6,7 +6,7 @@ using MediaDeck.MediaItemTypes.Video.Models;
 namespace MediaDeck.MediaItemTypes.Video.ViewModels;
 
 /// <summary>
-/// 動画用の一括サムネイル再生成設定ViewModel。秒指定/%指定を切り替え可能。
+/// 動画用の一括サムネイル再生成設定ViewModel。秒指定・%指定・ランダムを切り替え可能。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class VideoBulkThumbnailConfigViewModel : BulkThumbnailConfigViewModelBase {

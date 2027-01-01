@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Stores.Config.Model;
@@ -13,14 +14,19 @@ namespace MediaDeck.MediaItemTypes.Pdf.Models;
 /// <param name="pdfDocumentOperator">PDF ドキュメントの操作。</param>
 /// <param name="thumbnailPickerModel">サムネイルの保存に使うモデル。</param>
 /// <param name="config">アプリケーション設定。</param>
+/// <param name="random">ページをランダムに選ぶときの乱数（省略時は共有の乱数）。</param>
 [Inject(InjectServiceLifetime.Singleton, typeof(IThumbnailRegenerator))]
-public class PdfThumbnailRegenerator(IPdfDocumentOperator pdfDocumentOperator, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
+public class PdfThumbnailRegenerator(IPdfDocumentOperator pdfDocumentOperator, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config, Random? random = null)
 	: ThumbnailRegeneratorBase<PdfThumbnailRegenerationSettings>(MediaType.Pdf, thumbnailPickerModel, config) {
 	private readonly IPdfDocumentOperator _pdfDocumentOperator = pdfDocumentOperator;
+	private readonly Random _random = random ?? Random.Shared;
 
 	/// <inheritdoc />
 	protected override async Task<ThumbnailGenerationResult?> GenerateAsync(IMediaItemModel target, PdfThumbnailRegenerationSettings settings, ThumbnailGenerationSize size, CancellationToken cancellationToken) {
-		return await this.CreateThumbnailsAtAsync(target, Math.Max(1, settings.PageNumber), false, size).ConfigureAwait(false);
+		var page = settings.IsRandom
+			? await this.PickRandomPageAsync(target).ConfigureAwait(false)
+			: Math.Max(1, settings.PageNumber);
+		return await this.CreateThumbnailsAtAsync(target, page, false, size).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
@@ -33,6 +39,17 @@ public class PdfThumbnailRegenerator(IPdfDocumentOperator pdfDocumentOperator, B
 			return null;
 		}
 		return await this.CreateThumbnailsAtAsync(target, PdfMediaItemOperator.DefaultThumbnailPage, true, size).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// サムネイルにするページをランダムに選びます。ほかにページがあれば、今のサムネイルのページは選びません。
+	/// </summary>
+	/// <param name="target">対象のメディアアイテム。</param>
+	/// <returns>ページの番号（1 始まり）。</returns>
+	private async Task<int> PickRandomPageAsync(IMediaItemModel target) {
+		// 登録したあとに PDF が差し替えられていることもあるため、記録ではなく今のファイルのページ数を使う
+		var properties = await this._pdfDocumentOperator.GetPdfPropertiesAsync(target.FilePath).ConfigureAwait(false);
+		return this._random.NextOtherIndex(properties.PageCount, (target.ThumbnailPage ?? 0) - 1) + 1;
 	}
 
 	/// <summary>

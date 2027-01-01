@@ -65,6 +65,7 @@
 						<ListView
 							ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"
 							SelectedItem="{x:Bind ViewModel.SelectedItem.Value, Mode=TwoWay}"
+							SelectionChanged="ItemList_SelectionChanged"
 							SelectionMode="Single">
 							<ListView.ItemTemplate>
 								<DataTemplate x:DataType="vm:IMediaItemViewModel">
@@ -137,6 +138,12 @@
 						<StackPanel Orientation="Horizontal" Spacing="8">
 							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
 							<TextBlock x:Uid="ThumbnailPicker_Recreate" />
+						</StackPanel>
+					</Button>
+					<Button x:Uid="ThumbnailPicker_RandomButton" Command="{x:Bind ViewModel.RandomThumbnailCommand}">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<FontIcon Glyph="&#xE8B1;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="ThumbnailPicker_Random" />
 						</StackPanel>
 					</Button>
 					<Rectangle

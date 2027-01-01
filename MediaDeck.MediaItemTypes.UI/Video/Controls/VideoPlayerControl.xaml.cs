@@ -228,7 +228,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		}
 		set {
 			if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
-				player.CurTime = value;
+				// 動画を開いてシークバーの最大値が決まると、バーから今の位置がそのまま書き戻される。シークし直すと手前のキーフレームに戻るため、同じ位置なら何もしない
+				if (Math.Abs(value - player.CurTime) >= TimeSpan.TicksPerMillisecond) {
+					player.CurTime = value;
+				}
 				return;
 			}
 
@@ -345,6 +348,16 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	/// </remarks>
 	public bool IsVideoStretched {
 		get;
+	}
+
+	/// <summary>
+	/// <see cref="Seek"/> で指定した位置に、正確に合わせるかどうかを取得または設定します。
+	/// <c>false</c> の場合はすぐに表示できるように、指定した位置の手前のキーフレームに合わせます（動画によっては何秒もずれます）。
+	/// シークバーの操作は、動かしている間の反応を優先するため対象にしません。
+	/// </summary>
+	public bool IsSeekAccurate {
+		get;
+		set;
 	}
 
 	/// <summary>
@@ -1054,7 +1067,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	public void Seek(TimeSpan time) {
 		if (this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false, CanPlay: true } player) {
 			if (Math.Abs(player.CurTime - time.Ticks) > TimeSpan.FromMilliseconds(100).Ticks) {
-				player.CurTime = time.Ticks;
+				this.SeekPlayer(player, time.Ticks);
 			}
 			return;
 		}
@@ -1065,6 +1078,19 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			if (request is { } req) {
 				_ = this.ExecuteOpenRequestAsync(req);
 			}
+		}
+	}
+
+	/// <summary>
+	/// 開いているプレイヤーの再生位置を変えます。<see cref="IsSeekAccurate"/> が <c>true</c> の場合は、指定した位置に正確に合わせます。
+	/// </summary>
+	/// <param name="player">対象のプレイヤー。</param>
+	/// <param name="ticks">シーク先の再生位置（Ticks）。</param>
+	private void SeekPlayer(Player player, long ticks) {
+		if (this.IsSeekAccurate) {
+			player.SeekAccurate((int)Math.Min(int.MaxValue, ticks / TimeSpan.TicksPerMillisecond));
+		} else {
+			player.CurTime = ticks;
 		}
 	}
 
@@ -1253,7 +1279,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 					player.Pause();
 				}
 				if (postCommand.TargetTicks is { } target) {
-					player.CurTime = VideoPlaybackHelper.ClampTime(target, player.Duration);
+					this.SeekPlayer(player, VideoPlaybackHelper.ClampTime(target, player.Duration));
 				}
 				this.DismissThumbnailForPlayback();
 				break;

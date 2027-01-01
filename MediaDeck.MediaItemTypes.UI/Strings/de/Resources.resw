@@ -120,6 +120,16 @@
     <value>Nummer der Bildeinträge im Archiv, beginnend bei 1</value>
   </data>
 
+  <data name="BulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Auswahlmethode</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeNumber.Content" xml:space="preserve">
+    <value>Nach Nummer</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeRandom.Content" xml:space="preserve">
+    <value>Zufällig je Datei</value>
+  </data>
+
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Gibt an, welches Element im Ordner als repräsentative Miniaturansicht verwendet wird.</value>
   </data>
@@ -138,7 +148,7 @@
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Geben Sie die Seitennummer an, die als Miniaturansicht extrahiert werden soll.</value>
+    <value>Geben Sie die Seite an, die als Miniaturansicht extrahiert werden soll.</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Seitennummer</value>
@@ -179,6 +189,12 @@
   </data>
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Erstellt die Miniaturansicht neu und zeigt sie unter „Neue Miniaturansicht“ an. Die aktuelle Miniaturansicht ändert sich erst, wenn Sie auf „Speichern“ klicken.</value>
+  </data>
+  <data name="ThumbnailPicker_Random.Text" xml:space="preserve">
+    <value>Zufällig</value>
+  </data>
+  <data name="ThumbnailPicker_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Wählt zufällig eine Wiedergabeposition, eine Seite oder ein Bild aus, erstellt daraus eine Miniaturansicht und zeigt sie unter „Neue Miniaturansicht“ an. Bei jedem Klick wird neu ausgewählt. Die aktuelle Miniaturansicht ändert sich erst, wenn Sie auf „Speichern“ klicken.</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Anderes Bild auswählen...</value>
