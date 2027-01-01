@@ -136,6 +136,24 @@
 
 			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
 				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE8EE;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="VideoEndActionLabelText" x:Uid="UiConfigPage_VideoEndActionLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="UiConfigPage_VideoEndActionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind VideoEndActionLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
+					MinWidth="240"
+					ItemsSource="{x:Bind ViewModel.VideoEndActionOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedVideoEndAction.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayString" />
+			</toolkit:SettingsCard>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
 					<FontIcon Glyph="&#xE714;" />
 				</toolkit:SettingsCard.HeaderIcon>
 				<toolkit:SettingsCard.Header>

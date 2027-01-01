@@ -125,6 +125,11 @@
 - 動画を開けなかったときは `VideoPlayerControl.OpenFailed` で知らせ、詳細ビューアがアプリ内の通知を出します。
 - プレイヤーは一時停止や再生終了のあとも動画を開いたままにし、FFmpeg は削除の共有を許可せずにファイルを開くため、その間は Windows でファイルの名前の変更や移動ができません。`VideoPlayerControl` は動画を開いている間だけ `IOpenFileReleaseService` に登録し、`FileRelocator`（名前の変更・移動）と `FileRecycler`（ごみ箱へ移動）が、ファイルを動かす前に閉じさせます。閉じたあとは、同じ位置から再生できる待機状態に戻ります。解析などで短い間だけ動画を開く ffprobe と ffmpeg とぶつかったときは、`FileRelocator` が 3 秒ほど試し直します。
 - **レジューム再生（`VideoResumePositionService` / `VideoResumePolicy`）**: `UiConfigModel.ResumeVideoPlayback` 有効時、動画長 5 分以上・位置 10 秒以上・残り 5% 超の条件でメモリ即時保持＋30 秒間隔または停止/切替/終了時に `VideoFiles.ResumeTime` へ保存します（Web ビューアとも共有）。
+- **再生が終わったあとの動き（`UiConfigModel.VideoEndAction`）**: 詳細ビューアと内部ビューアで、動画を最後まで再生したあとの動きを選べます（何もしない・閉じる・1 ファイルをループ・検索結果をループ）。
+  - 「1 ファイルをループ」は、`VideoDetailViewerPreviewControlView` が動画を表示するたびに、プレイヤーのループを最初からオンにします。ほかの動きは、`VideoPlayerControl.PlaybackEnded` → `IPlayablePreview.PlaybackEnded` → `MediaPreviewView` の順に伝わり、次に行うことを `MediaPreviewViewModel.HandleVideoEnded` が決めます。
+  - ループ再生がオンの動画と A-B リピート中は `PlaybackEnded` が発生せず、スライドショー中は何もしません。シークバーを押している間は、離すまで待ちます。
+  - 「検索結果をループ」は、読み込み済みの一覧（`Library.Files`）の次の動画へ移ります。一覧にないファイル（閲覧履歴から開いたものなど）では何もしません。移った先を続けて 3 本開けなければ止めます（`MaxConsecutiveOpenFailures`）。
+  - メニューやダイアログを開いている間と、詳細ペインに入力している間は、操作や入力の続きが次のファイルに効かないよう、何もしません（`MediaPreviewView.IsOperatingOnFile`）。
 - **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
 - 一括再生成は「秒指定」「% 指定」（既定 20%）「ファイルごとにランダム」。ランダムは動画の全体から選び、最初と最後も外しません（カメラで撮った動画を想定し、真っ黒な場面は避けません）。
 - サムネイル選択のプレイヤーは、入力欄の時刻やランダムに選んだ位置に正確に合わせます（`VideoPlayerControl.IsSeekAccurate`）。シークバーの操作とほかの画面では、すぐに表示できる手前のキーフレームに合わせます。

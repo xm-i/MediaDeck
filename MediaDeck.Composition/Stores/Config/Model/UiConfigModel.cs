@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Stores.State.Model;
 
 namespace MediaDeck.Composition.Stores.Config.Model;
@@ -85,6 +86,13 @@ public class UiConfigModel {
 	public ReactiveProperty<bool> ResumeVideoPlayback {
 		get;
 	} = new(true);
+
+	/// <summary>
+	/// 詳細ビューアと内部ビューアで、動画を最後まで再生したあとの動き（定義にない番号は、何もしない場合と同じに扱う）
+	/// </summary>
+	public ReactiveProperty<VideoEndAction> VideoEndAction {
+		get;
+	} = new(Enum.VideoEndAction.None);
 
 	/// <summary>
 	/// グリッドで動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうか

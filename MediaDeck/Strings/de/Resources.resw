@@ -4265,6 +4265,24 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Merkt sich, wo Sie die Wiedergabe beendet haben, und setzt sie beim nächsten Öffnen dort fort. Videos unter 5 Minuten und fast zu Ende gesehene Videos werden von Anfang an abgespielt. Wenn deaktiviert, starten Videos immer von Anfang an und Positionen werden nicht gespeichert.</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>Am Ende des Videos</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>Legt fest, was nach dem Ende eines Videos geschieht. „Schließen“ beendet das Vollbild und schließt auch ein in MediaDeck geöffnetes Video. „Suchergebnisse wiederholen“ spielt das nächste Video in der Reihenfolge der Liste ab und beginnt nach dem letzten wieder von vorn.</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>Nichts tun</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>Datei wiederholen</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>Suchergebnisse wiederholen</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Videovorschau beim Zeigen mit der Maus</value>
   </data>

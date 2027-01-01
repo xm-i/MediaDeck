@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
@@ -76,11 +77,7 @@ public sealed class UiConfigTests {
 	/// </summary>
 	[Fact]
 	public void UiConfigModel_FileWithRemovedToolbarItems_IgnoresThem() {
-		using var provider = new ServiceCollection().AddTransient<UiConfigModel>().BuildServiceProvider();
-		var json = """{ "ShowTabCloseButton": false, "ShowSortInToolbar": true, "ShowGroupInToolbar": true, "ShowFilterInToolbar": false }""";
-
-		var dto = JsonSerializer.Deserialize(json, ConfigJsonSerializerContext.Default.UiConfigModelForJson).ShouldNotBeNull();
-		var uiConfig = UiConfigModelForJson.CreateModel(dto, provider);
+		var uiConfig = ReadUiConfig("""{ "ShowTabCloseButton": false, "ShowSortInToolbar": true, "ShowGroupInToolbar": true, "ShowFilterInToolbar": false }""");
 
 		uiConfig.ShowTabCloseButton.Value.ShouldBeFalse();
 		uiConfig.ShowSortInSearchBar.Value.ShouldBeFalse();
@@ -101,6 +98,63 @@ public sealed class UiConfigTests {
 
 		vm.ResumeVideoPlayback.Value = false;
 		uiConfig.ResumeVideoPlayback.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 「再生が終わったとき」が既定で「何もしない」で、設定ページで選んだ動きが反映され、選択が外れても変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void VideoEndAction_DefaultsToNoneAndFollowsConfigPage() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.VideoEndAction.Value.ShouldBe(VideoEndAction.None);
+
+		using var vm = CreateUiConfigPage(uiConfig);
+		vm.VideoEndActionOptions.Select(x => x.Value).ShouldBe(Enum.GetValues<VideoEndAction>());
+		vm.VideoEndActionOptions.Select(x => x.DisplayString).ShouldBe(vm.VideoEndActionOptions.Select(x => $"Config_Ui_VideoEndAction_{x.Value}"));
+		vm.SelectedVideoEndAction.Value.ShouldBeSameAs(vm.VideoEndActionOptions[0]);
+
+		vm.SelectedVideoEndAction.Value = vm.VideoEndActionOptions.Single(x => x.Value == VideoEndAction.LoopSearchResults);
+		uiConfig.VideoEndAction.Value.ShouldBe(VideoEndAction.LoopSearchResults);
+		vm.SelectedVideoEndAction.Value = null;
+		uiConfig.VideoEndAction.Value.ShouldBe(VideoEndAction.LoopSearchResults);
+
+		using var reopened = CreateUiConfigPage(uiConfig);
+		reopened.SelectedVideoEndAction.Value!.Value.ShouldBe(VideoEndAction.LoopSearchResults);
+	}
+
+	/// <summary>
+	/// 「再生が終わったとき」を、設定ファイルに決まった番号で保存して読み込めることを検証します。
+	/// </summary>
+	/// <param name="action">動き。</param>
+	/// <param name="number">保存する番号。</param>
+	[Theory]
+	[InlineData(VideoEndAction.None, 0)]
+	[InlineData(VideoEndAction.Close, 1)]
+	[InlineData(VideoEndAction.LoopFile, 2)]
+	[InlineData(VideoEndAction.LoopSearchResults, 3)]
+	public void VideoEndAction_IsSavedAsNumberAndRestored(VideoEndAction action, int number) {
+		var uiConfig = new UiConfigModel();
+		uiConfig.VideoEndAction.Value = action;
+
+		var json = JsonSerializer.Serialize(UiConfigModelForJson.CreateJson(uiConfig), ConfigJsonSerializerContext.Default.UiConfigModelForJson);
+
+		JsonDocument.Parse(json).RootElement.GetProperty("VideoEndAction").GetInt32().ShouldBe(number);
+		ReadUiConfig(json).VideoEndAction.Value.ShouldBe(action);
+	}
+
+	/// <summary>
+	/// 「再生が終わったとき」がない前の版の設定ファイルと、定義にない番号の設定ファイルを読んでも、ほかの設定を保ち、設定ページには「何もしない」を表示することを検証します。
+	/// </summary>
+	/// <param name="json">設定ファイルの内容。</param>
+	[Theory]
+	[InlineData("""{ "ShowTabCloseButton": false }""")]
+	[InlineData("""{ "ShowTabCloseButton": false, "VideoEndAction": 99 }""")]
+	public void VideoEndAction_MissingOrUnknownNumber_ShowsNone(string json) {
+		var uiConfig = ReadUiConfig(json);
+
+		uiConfig.ShowTabCloseButton.Value.ShouldBeFalse();
+		using var vm = CreateUiConfigPage(uiConfig);
+		vm.SelectedVideoEndAction.Value!.Value.ShouldBe(VideoEndAction.None);
 	}
 
 	/// <summary>
@@ -205,6 +259,17 @@ public sealed class UiConfigTests {
 		uiConfig.IsViewerVisible(ViewerType.List).ShouldBeFalse();
 		uiConfig.GetFileListViewer().ShouldBe(ViewerType.Wrap);
 		vm.ViewerVisibilities.ShouldAllBe(x => x.CanChange.Value);
+	}
+
+	/// <summary>
+	/// 設定ファイルの内容から UI 設定を読み込みます。
+	/// </summary>
+	/// <param name="json">UI 設定の JSON</param>
+	/// <returns>UI 設定</returns>
+	private static UiConfigModel ReadUiConfig(string json) {
+		using var provider = new ServiceCollection().AddTransient<UiConfigModel>().BuildServiceProvider();
+		var dto = JsonSerializer.Deserialize(json, ConfigJsonSerializerContext.Default.UiConfigModelForJson).ShouldNotBeNull();
+		return UiConfigModelForJson.CreateModel(dto, provider);
 	}
 
 	/// <summary>

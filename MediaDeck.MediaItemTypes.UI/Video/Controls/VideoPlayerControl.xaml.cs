@@ -106,6 +106,12 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	public event EventHandler<VideoOpenFailure>? OpenFailed;
 
 	/// <summary>
+	/// 動画を最後まで再生して止まったことを、UI スレッドで知らせます。ループ再生がオンの場合は発生しません。
+	/// プレイヤーの通知の途中で発生するため、動画を閉じたり切り替えたりする処理は、通知が終わってから行ってください。
+	/// </summary>
+	public event EventHandler? PlaybackEnded;
+
+	/// <summary>
 	/// プレイヤープロパティの依存関係プロパティ。
 	/// </summary>
 	public static readonly DependencyProperty PlayerProperty =
@@ -328,6 +334,15 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	public bool IsPlaying {
 		get {
 			return this.IsOpened && this.Player!.Status == Status.Playing;
+		}
+	}
+
+	/// <summary>
+	/// 動画を最後まで再生して止まっているかどうかを取得します。
+	/// </summary>
+	public bool IsEnded {
+		get {
+			return this.IsOpened && this.Player!.Status == Status.Ended;
 		}
 	}
 
@@ -1399,6 +1414,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 						this.ReportPlaybackPosition(isSuspended: true);
 					}
 					this.NotifyPlaybackPropertiesChanged();
+					// ループ再生でも、先頭へ戻る前に一度「終わった」状態になる
+					if (this.IsEnded && !this.LoopPlayback) {
+						this.PlaybackEnded?.Invoke(this, EventArgs.Empty);
+					}
 				});
 				break;
 
@@ -1517,6 +1536,16 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 			if (request is { } req) {
 				_ = this.ExecuteOpenRequestAsync(req);
 			}
+		}
+	}
+
+	/// <summary>
+	/// 再生を始めます。待機中の場合は遅延オープンして再生を開始し、最後まで再生したあとの場合は最初から再生します。
+	/// すでに再生しているか、再生するために開いている途中の場合は何もしません。
+	/// </summary>
+	public void StartPlayback() {
+		if (!this.IsPlaying && !this._openCoordinator.IsOpeningForPlayback) {
+			this.TogglePlayPause();
 		}
 	}
 

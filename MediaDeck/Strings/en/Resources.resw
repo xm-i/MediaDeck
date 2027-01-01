@@ -4263,6 +4263,24 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Remembers where you stopped and resumes from there the next time you open the video. Videos shorter than 5 minutes and videos watched almost to the end play from the beginning. When turned off, videos always play from the beginning and positions are not remembered.</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>When a video ends</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>What happens after a video plays to the end. "Close" exits full screen and also closes a video opened in MediaDeck. "Loop search results" plays the next video in list order and goes back to the first one after the last.</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>Do nothing</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>Loop the file</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>Loop search results</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Preview videos on hover</value>
   </data>

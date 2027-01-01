@@ -4265,6 +4265,24 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Memorizza il punto in cui la riproduzione è stata interrotta e riprende da lì alla successiva apertura. I video di durata inferiore a 5 minuti e quelli visti quasi fino alla fine vengono riprodotti dall'inizio. Se disattivato, i video partono sempre dall'inizio e la posizione non viene memorizzata.</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>Al termine del video</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>Cosa succede quando un video viene riprodotto fino alla fine. “Chiudi” esce dallo schermo intero e chiude anche il video aperto in MediaDeck. “Ripeti i risultati della ricerca” riproduce il video successivo nell'ordine dell'elenco e, dopo l'ultimo, torna al primo.</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>Non fare nulla</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>Ripeti il file</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>Ripeti i risultati della ricerca</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Anteprima dei video al passaggio del mouse</value>
   </data>

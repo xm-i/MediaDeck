@@ -6,11 +6,13 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using FlyleafLib.MediaFramework.MediaStream;
 using FlyleafLib.MediaPlayer;
 using MediaDeck.Composition.Constants;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.MediaItemTypes.UI.Video.Controls;
 using MediaDeck.MediaItemTypes.UI.Video.Services;
@@ -27,7 +29,7 @@ namespace MediaDeck.MediaItemTypes.UI.Video.Views;
 /// <summary>
 /// ビデオプレビュー詳細ビューのコントロール。
 /// </summary>
-public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailViewerPreviewControlViewUserControl, ISeekablePreview, IDeferredDetailPreview {
+public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailViewerPreviewControlViewUserControl, ISeekablePreview, IDeferredDetailPreview, IPlayablePreview {
 	/// <summary>
 	/// 操作バーを 1 行から 2 行のコンパクト配置へ切り替える幅のしきい値。
 	/// </summary>
@@ -40,6 +42,8 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 
 	private readonly ILogger<VideoDetailViewerPreviewControlView>? _logger = Ioc.Default.GetService<ILogger<VideoDetailViewerPreviewControlView>>();
 	private readonly IVideoResumePositionService? _resumePositionService = Ioc.Default.GetService<IVideoResumePositionService>();
+	private readonly UiConfigModel? _uiConfig = Ioc.Default.GetService<UiConfigModel>();
+	private readonly SerialDisposable _loopDefaultSubscription = new();
 	private IMediaItemModel? _playbackFile;
 	private bool _isSettingThumbnail;
 	private bool _deferLargeThumbnailOnNextViewModelChange;
@@ -69,6 +73,12 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		}
 	}
 
+	/// <inheritdoc />
+	public event EventHandler? PlaybackEnded;
+
+	/// <inheritdoc />
+	public event EventHandler? PlaybackFailed;
+
 	/// <summary>
 	/// プレイヤーインスタンスを取得します。未初期化の場合は null を返します。
 	/// </summary>
@@ -87,6 +97,8 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		this.PlayerControl.CurTimeChanged += this.OnPlayerCurTimeChanged;
 		this.PlayerControl.PlaybackPositionReported += this.OnPlaybackPositionReported;
 		this.PlayerControl.OpenFailed += this.OnPlayerOpenFailed;
+		this.PlayerControl.PlaybackEnded += this.OnPlayerPlaybackEnded;
+		this.SeekBar.Released += this.OnSeekBarReleased;
 		this.VideoArea.AddHandler(UIElement.TappedEvent, new TappedEventHandler(this.VideoArea_Tapped), handledEventsToo: true);
 		this.Loaded += this.OnLoaded;
 		this.Unloaded += this.OnUnloaded;
@@ -222,6 +234,11 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		return this.PlayerControl.PlayFrom(position);
 	}
 
+	/// <inheritdoc />
+	public void Play() {
+		this.PlayerControl.StartPlayback();
+	}
+
 	/// <summary>
 	/// 動画を開けなかったことを通知します。
 	/// </summary>
@@ -230,6 +247,57 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	private void OnPlayerOpenFailed(object? sender, VideoOpenFailure e) {
 		this._logger?.LogWarning("Failed to open video {FilePath}: {Reason}", e.FilePath, e.Reason);
 		Ioc.Default.GetService<IAppNotificationService>()?.Notify(AppNotification.Error(GetString("VideoPlayer_OpenFailed", Path.GetFileName(e.FilePath))));
+		this.PostPlaybackEvent(() => this.PlaybackFailed?.Invoke(this, EventArgs.Empty));
+	}
+
+	/// <summary>
+	/// 動画の再生が終わったことを知らせます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OnPlayerPlaybackEnded(object? sender, EventArgs e) {
+		this.PostPlaybackEnded();
+	}
+
+	/// <summary>
+	/// シークバーを最後までドラッグしている間に再生が終わっていたら、離したときに知らせます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void OnSeekBarReleased(object? sender, EventArgs e) {
+		if (this.PlayerControl.IsEnded) {
+			this.PostPlaybackEnded();
+		}
+	}
+
+	/// <summary>
+	/// 再生が終わったままであれば、<see cref="PlaybackEnded"/> を発生させます。A-B リピート中は、A 地点へ戻って再生を続けるため知らせません。
+	/// シークバーを押している間は、次の動画へ移ると押したままの操作がその動画に効いてしまうため、離すまで待ちます。
+	/// </summary>
+	private void PostPlaybackEnded() {
+		this.PostPlaybackEvent(() => {
+			if (this.PlayerControl.IsEnded
+				&& !this.SeekBar.IsPressed
+				&& !VideoPlaybackHelper.ShouldRepeat(this._repeatStartTicks, this._repeatEndTicks, long.MaxValue)) {
+				this.PlaybackEnded?.Invoke(this, EventArgs.Empty);
+			}
+		});
+	}
+
+	/// <summary>
+	/// 再生が終わったことや開けなかったことを、プレイヤーの通知が終わってから知らせます。
+	/// 受け取った側が動画を閉じたり切り替えたりするためです。待つ間に別の動画へ移った場合と、シークバーだけを出すプレビューでは知らせません。
+	/// </summary>
+	/// <param name="raise">イベントを発生させる処理。</param>
+	private void PostPlaybackEvent(Action raise) {
+		if (this.IsSeekBarOnly || this._playbackFile is not { } file) {
+			return;
+		}
+		this.DispatcherQueue.TryEnqueue(() => {
+			if (this.IsLoaded && ReferenceEquals(this._playbackFile, file)) {
+				raise();
+			}
+		});
 	}
 
 	/// <summary>
@@ -653,6 +721,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 	protected override void OnViewModelChanged(IMediaItemViewModel? oldViewModel, IMediaItemViewModel? newViewModel) {
 		if (newViewModel is null) {
 			this.ClearRepeatRange();
+			this._loopDefaultSubscription.Disposable = null;
 			this.PlayerControl.Stop();
 			this._playbackFile = null;
 			this.PlayerControl.ClearThumbnail();
@@ -681,6 +750,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			newViewModel.FilePath,
 			knownDuration,
 			this._resumePositionService?.GetResumePosition(newViewModel.FileModel));
+		this.SubscribeLoopDefault();
 		this.PlayerControl.SetProgressiveThumbnail(
 			newViewModel.ThumbnailFilePath.Value,
 			newViewModel.LargeThumbnailFilePath.Value,
@@ -689,6 +759,19 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			(int?)newViewModel.FileModel.Resolution?.Width,
 			(int?)newViewModel.FileModel.Resolution?.Height,
 			startStage2Immediately: startStage2Immediately);
+	}
+
+	/// <summary>
+	/// 表示中の動画のループ再生を、「再生が終わったとき」の設定に合わせます。表示している間に設定が変わったときも合わせます。
+	/// ほかの選択肢どうしの変更では、利用者がメニューで切り替えたループを変えません。
+	/// </summary>
+	private void SubscribeLoopDefault() {
+		this._loopDefaultSubscription.Disposable = this.IsSeekBarOnly
+			? null
+			: this._uiConfig?.VideoEndAction
+				.Select(action => action == VideoEndAction.LoopFile)
+				.DistinctUntilChanged()
+				.Subscribe(isLoop => this.PlayerControl.LoopPlayback = isLoop);
 	}
 
 	/// <summary>
@@ -702,6 +785,7 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 			return;
 		}
 		this.ClearRepeatRange();
+		this._loopDefaultSubscription.Disposable = null;
 		this.PlayerControl.Stop();
 		this.PlayerControl.ClearThumbnail();
 	}

@@ -940,6 +940,27 @@ foreach ($theme in $Themes) {
     Invoke-Element (Get-Element $texts['Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $window -Type $types::Button)
   }
 
+  # UI の設定の「動画の再生」はページの下のほうにあるため、選択欄が見えるところまで送る
+  Step 'config-video-playback' {
+    $window = Open-Window { Invoke-Menu 'NavMenu_Config' }
+    Invoke-Click (Get-Element $texts['Config_Ui_Name'] -Root $window -Type $types::ListItem)
+    # Find-Element は見えている部品だけを返すため、送り終えるまでは使えない
+    $combo = Wait-For '再生が終わったときの選択欄' { $automation::FromHandle($window).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
+      [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['UiConfigPage_VideoEndActionLabel.Text']),
+      [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ComboBox))) }
+    $scrolls = $automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::IsScrollPatternAvailableProperty, $true)) |
+      ForEach-Object { $_.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern) } | Where-Object { $_.Current.VerticallyScrollable }
+    foreach ($percent in 1..20 | ForEach-Object { $_ * 5 }) {
+      foreach ($scroll in $scrolls) { $scroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, $percent) }
+      Start-Sleep -Milliseconds 200
+      if (-not $combo.Current.IsOffscreen -and $combo.Current.BoundingRectangle.Bottom -lt [Native]::Bounds($window).Bottom - 200) { break }
+    }
+    Save-Picture 'config-video-playback' $window
+    Invoke-Element $combo
+    $null = Get-Element $texts['Config_Ui_VideoEndAction_LoopSearchResults'] -Type $types::ListItem
+    Save-Picture 'config-video-playback-options' $window
+  }
+
   # 設定は、左の一覧にあるページをすべて撮る
   Step 'config' {
     $window = Open-Window { Invoke-Menu 'NavMenu_Config' }

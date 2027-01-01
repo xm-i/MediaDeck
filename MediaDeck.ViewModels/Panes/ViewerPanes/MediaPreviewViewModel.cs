@@ -1,17 +1,28 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Stores.Config.Model;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
 /// <summary>
 /// 1 件のファイルを大きく表示するプレビューの ViewModel。詳細ビューアと内部ビューアで共通です。
-/// 表示するファイル、前後のファイルへの移動、スライドショー、評価、閲覧履歴の記録を受け持ちます。
+/// 表示するファイル、前後のファイルへの移動、スライドショー、動画の再生が終わったあとの動き、評価、閲覧履歴の記録を受け持ちます。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class MediaPreviewViewModel : ViewModelBase {
+	/// <summary>
+	/// 自動で移った動画を続けて開けなかったときに、次へ進むのをやめる本数。
+	/// 外付けドライブが外れたときなどに、すべての動画を試してエラーを出し続けないようにする。
+	/// </summary>
+	public const int MaxConsecutiveOpenFailures = 3;
+
 	private readonly RateShortcutViewModel _rateShortcut;
 	private readonly DetailViewHistoryRecorder _viewHistoryRecorder;
+	private readonly UiConfigModel _uiConfig;
 	private readonly SerialDisposable _source = new();
+	private IMediaItemViewModel? _autoPlayedFile;
+	private int _openFailureCount;
 
 	/// <summary>
 	/// <see cref="MediaPreviewViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -20,10 +31,12 @@ public class MediaPreviewViewModel : ViewModelBase {
 	/// <param name="slideshow">スライドショーの ViewModel。</param>
 	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
 	/// <param name="viewHistoryRecorder">表示したファイルを履歴に記録するクラス。</param>
-	public MediaPreviewViewModel(MediaContentLibraryViewModel library, SlideshowViewModel slideshow, RateShortcutViewModel rateShortcut, DetailViewHistoryRecorder viewHistoryRecorder) {
+	/// <param name="uiConfig">UI 設定。動画の再生が終わったあとの動きに使います。</param>
+	public MediaPreviewViewModel(MediaContentLibraryViewModel library, SlideshowViewModel slideshow, RateShortcutViewModel rateShortcut, DetailViewHistoryRecorder viewHistoryRecorder, UiConfigModel uiConfig) {
 		this.Library = library;
 		this._rateShortcut = rateShortcut;
 		this._viewHistoryRecorder = viewHistoryRecorder;
+		this._uiConfig = uiConfig;
 		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.IsActive = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
@@ -76,6 +89,9 @@ public class MediaPreviewViewModel : ViewModelBase {
 		this._source.Disposable = isActive
 			.CombineLatest(file, (active, current) => (IsActive: active, File: active ? current : null))
 			.Subscribe(x => {
+				if (!ReferenceEquals(x.File, this._autoPlayedFile)) {
+					this._autoPlayedFile = null;
+				}
 				this.IsActive.Value = x.IsActive;
 				this.SelectedFile.Value = x.File;
 			});
@@ -118,6 +134,40 @@ public class MediaPreviewViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 表示中の動画の再生が終わったときに、設定に従って次に行うことを決めます。「検索結果をループ」では次の動画へ移ります。
+	/// 「1 ファイルをループ」はプレイヤーが繰り返すため、ここに届くのは利用者がその動画のループを切ったときだけで、何もしません。
+	/// </summary>
+	/// <param name="file">再生が終わった動画。</param>
+	/// <returns>ビューアが続けて行うこと。</returns>
+	public VideoEndStep HandleVideoEnded(IMediaItemViewModel file) {
+		this._openFailureCount = 0;
+		if (!this.CanFollowVideoEndAction(file)) {
+			return VideoEndStep.None;
+		}
+		return this._uiConfig.VideoEndAction.Value switch {
+			VideoEndAction.Close => VideoEndStep.Close,
+			VideoEndAction.LoopSearchResults => this.SelectNextVideo(),
+			_ => VideoEndStep.None
+		};
+	}
+
+	/// <summary>
+	/// 表示中の動画を開けなかったときに、次に行うことを決めます。「検索結果をループ」で自動で移った動画なら、その次の動画へ移ります。
+	/// 続けて <see cref="MaxConsecutiveOpenFailures"/> 本を開けなかったときは、そこで止めます。
+	/// </summary>
+	/// <param name="file">開けなかった動画。</param>
+	/// <returns>ビューアが続けて行うこと。</returns>
+	public VideoEndStep HandleVideoOpenFailed(IMediaItemViewModel file) {
+		if (!ReferenceEquals(file, this._autoPlayedFile)
+			|| this._uiConfig.VideoEndAction.Value != VideoEndAction.LoopSearchResults
+			|| !this.CanFollowVideoEndAction(file)) {
+			return VideoEndStep.None;
+		}
+		this._openFailureCount++;
+		return this._openFailureCount < MaxConsecutiveOpenFailures ? this.SelectNextVideo() : VideoEndStep.None;
+	}
+
+	/// <summary>
 	/// 表示中のファイルに評価を付けます。設定がオンのときは、続けて次のファイルへ進みます。
 	/// </summary>
 	/// <param name="rate">付ける評価。</param>
@@ -142,6 +192,51 @@ public class MediaPreviewViewModel : ViewModelBase {
 	/// <returns>記録を止める <see cref="IDisposable"/>。View が表示されなくなったときに破棄します。</returns>
 	public IDisposable StartRecordingViews() {
 		return this._viewHistoryRecorder.Start(this.SelectedFile);
+	}
+
+	/// <summary>
+	/// 再生が終わったあとの設定に従ってよいかどうかを判定します。別のファイルへ移ったあとに届いた通知と、スライドショー中は対象外です。
+	/// </summary>
+	/// <param name="file">再生が終わった、または開けなかった動画。</param>
+	/// <returns>従ってよい場合は <c>true</c>。</returns>
+	private bool CanFollowVideoEndAction(IMediaItemViewModel file) {
+		return this.IsActive.Value
+			&& ReferenceEquals(this.SelectedFile.Value, file)
+			&& !this.Slideshow.IsRunning.Value;
+	}
+
+	/// <summary>
+	/// 一覧の並びで次の動画へ移ります。最後まで行ったら先頭に戻り、動画が 1 本だけなら同じ動画のままにします。
+	/// 一覧にないファイル（閲覧履歴から開いたものなど）を表示している間は、次がないため移りません。
+	/// </summary>
+	/// <returns>再生する動画がある場合は <see cref="VideoEndStep.Play"/>。</returns>
+	private VideoEndStep SelectNextVideo() {
+		var nextIndex = this.GetNextVideoIndex();
+		if (nextIndex < 0) {
+			return VideoEndStep.None;
+		}
+		this.SelectAt(nextIndex);
+		this._autoPlayedFile = this.SelectedFile.Value;
+		return VideoEndStep.Play;
+	}
+
+	/// <summary>
+	/// 表示中のファイルの次にある、再生できる動画の位置を取得します。動画以外と、なくなったファイル、読み込めなかったファイルは飛ばします。
+	/// </summary>
+	/// <returns>位置。ほかに動画がなければ表示中のファイルの位置。見つからない場合は -1。</returns>
+	private int GetNextVideoIndex() {
+		var currentIndex = this.GetCurrentIndex();
+		if (currentIndex < 0) {
+			return -1;
+		}
+		var files = this.Library.Files;
+		for (var offset = 1; offset <= files.Count; offset++) {
+			var index = (currentIndex + offset) % files.Count;
+			if (files[index] is { MediaType: MediaType.Video, Exists: true, HasReadError: false }) {
+				return index;
+			}
+		}
+		return -1;
 	}
 
 	/// <summary>

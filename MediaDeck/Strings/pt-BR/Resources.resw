@@ -4265,6 +4265,24 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Memoriza onde você parou e continua desse ponto na próxima vez que abrir o vídeo. Vídeos com menos de 5 minutos e vídeos assistidos quase até o fim são reproduzidos do início. Quando desativado, os vídeos sempre começam do início e a posição não é memorizada.</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>Ao terminar o vídeo</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>O que acontece depois que um vídeo é reproduzido até o fim. “Fechar” sai da tela cheia e também fecha o vídeo aberto no MediaDeck. “Repetir os resultados da pesquisa” reproduz o próximo vídeo na ordem da lista e, após o último, volta ao primeiro.</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>Não fazer nada</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>Repetir o arquivo</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>Repetir os resultados da pesquisa</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Prévia de vídeos ao passar o mouse</value>
   </data>

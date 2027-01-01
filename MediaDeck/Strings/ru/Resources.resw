@@ -4487,6 +4487,24 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Запоминает, где вы остановились, и при следующем открытии продолжает с этого места. Видео короче 5 минут и видео, просмотренные почти до конца, воспроизводятся с начала. Если отключено, видео всегда воспроизводятся с начала, а позиция не запоминается.</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>По окончании видео</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>Что происходит, когда видео воспроизведено до конца. «Закрыть» выходит из полноэкранного режима и закрывает видео, открытое в MediaDeck. «Повторять результаты поиска» воспроизводит следующее видео в порядке списка, а после последнего возвращается к первому.</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>Ничего не делать</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>Повторять файл</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>Повторять результаты поиска</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Предпросмотр видео при наведении</value>
   </data>

@@ -4154,6 +4154,24 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>记录停止播放的位置，下次打开时从该位置继续播放。不足 5 分钟的视频和几乎看完的视频从头播放。关闭后始终从头播放，且不记录位置。</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>播放结束时</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>视频播放到结尾后的操作。“关闭”会退出全屏显示，并关闭在 MediaDeck 中打开的画面。“循环搜索结果”会按列表顺序播放下一个视频，播完最后一个后回到第一个。</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>不执行任何操作</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>循环单个文件</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>循环搜索结果</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>悬停时预览视频</value>
   </data>

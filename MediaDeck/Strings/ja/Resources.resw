@@ -4154,6 +4154,24 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>再生をやめた位置を記録し、次に開いたときに続きから再生します。5 分未満の動画や、ほぼ最後まで見た動画は最初から再生します。オフにすると常に最初から再生し、位置も記録しません。</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>再生が終わったとき</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>動画を最後まで再生したあとの動作です。「閉じる」は、全画面表示を終え、MediaDeck 内で開いた画面も閉じます。「検索結果をループ」は、一覧の並び順で次の動画を再生し、最後まで行くと先頭に戻ります。</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>何もしない</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>1 ファイルをループ</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>検索結果をループ</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>カーソルを載せた動画をプレビューする</value>
   </data>

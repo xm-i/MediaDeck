@@ -47,6 +47,7 @@
 			Grid.Row="1"
 			ShowsSelectionHint="False"
 			ViewModel="{x:Bind ViewModel.Preview, Mode=OneWay}"
-			FullScreenExited="PreviewView_FullScreenExited" />
+			FullScreenExited="PreviewView_FullScreenExited"
+			CloseRequested="PreviewView_CloseRequested" />
 	</Grid>
 </local:InternalViewerUserControl>
