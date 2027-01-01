@@ -677,6 +677,20 @@ foreach ($theme in $Themes) {
     Set-FileFocus
   }
 
+  # ステータスバーには、1 件だけ選ぶとその情報、複数選ぶと件数と合計サイズが出る。幅が足りないときは、ファイル名を縮めて、入らない項目を右から隠す
+  Step 'main-status-bar' {
+    Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
+    Save-Picture 'main-status-bar' $main
+    (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+    Save-Picture 'main-status-bar-multiple' $main
+    Invoke-Element (Get-Element '一覧やカードで長い名前がどこで省略されるかを確かめるための画像_2026年12月24日.jpg' -Root $main -Type $types::ListItem)
+    Save-Picture 'main-status-bar-long-name' $main
+    $null = [Native]::MoveWindow($main, 200, 60, 1000, 900, $true)
+    Save-Picture 'main-status-bar-narrow' $main
+    $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)
+    Set-FileFocus
+  }
+
   # 検索欄の候補。収まらないときだけ、続きのある方向に影と三角が出る
   Step 'main-search-suggestions' {
     [System.Windows.Forms.SendKeys]::SendWait('^f')
@@ -953,7 +967,12 @@ foreach ($theme in $Themes) {
     $name = '[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'
     $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)
     Select-Tab 'グリッド'
-    Invoke-Click (Get-Element $texts["StatusBar_DisplayOptions.$name"] -Root $main -Type $types::Button)
+    # 左ペインのフォルダにも同じ名前のボタンがあるため、いちばん後ろにあるステータスバーのものを選ぶ
+    Invoke-Click (Wait-For 'ステータスバーの表示オプション' {
+      $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.AndCondition]::new(
+        [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts["StatusBar_DisplayOptions.$name"]),
+        [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Button))) | Select-Object -Last 1
+    })
     $menuItem = Get-Element $texts['StatusBar_DisplayItemsMenuItem.Text'] -Type $types::MenuItem
     Save-Picture 'main-display-options-menu' $main
     $window = Open-Window { Invoke-Element $menuItem }
@@ -1016,6 +1035,13 @@ foreach ($theme in $Themes) {
     & $addProperty '価格' 'Details_Property_UsageCount'
     & $addProperty '用途' 'Details_Property_UsageCount'
     Save-Picture 'config-display-items-tooltip' $window
+
+    # ステータスバーには、上の項目から順に左から並ぶ
+    Invoke-Element (Get-Element $texts['DisplayItems_StatusBar_Name'] -Root $window -Type $types::ListItem)
+    & $addItem 'SearchProperty_Rate'
+    Invoke-Element (& $getPart 'SearchProperty_Rate' $texts["DisplayItems_MoveUp.$name"])
+    & $addProperty '価格' 'Details_Property_UsageCount'
+    Save-Picture 'config-display-items-statusbar' $window
     Close-Window $window
 
     Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)

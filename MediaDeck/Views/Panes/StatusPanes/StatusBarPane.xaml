@@ -105,6 +105,17 @@
 				</StackPanel>
 			</StackPanel>
 
+			<!-- 選択中のファイルの情報: 出す項目は、設定の「表示する項目」で選ぶ -->
+			<Border Grid.Column="1"
+				VerticalAlignment="Center"
+				Padding="20,0,0,0"
+				BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+				BorderThickness="1,0,0,0"
+				Visibility="{x:Bind ViewModel.SelectedFileInfo.HasItems.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<local:StatusBarItemsPanel Spacing="16"
+					Items="{x:Bind ViewModel.SelectedFileInfo.Items.Value, Mode=OneWay}" />
+			</Border>
+
 			<!-- 表示オプション: ビューアによって使えない場合も位置を変えず、無効化する -->
 			<DropDownButton Grid.Column="2"
 				x:Uid="StatusBar_DisplayOptions"

@@ -5192,6 +5192,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>Erscheint, wenn Sie auf eine Datei zeigen, und gilt für „Raster“, „Liste“, „Details“ und „Karte“ gemeinsam. Zeigen Sie in „Raster“ auf den Bereich unter der Miniaturansicht, in „Details“ auf die Miniaturansichten am unteren Rand und in „Karte“ auf eine Markierung mit nur einer Datei. Elemente ohne Wert werden nicht angezeigt.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>Statusleiste</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>Zum Umordnen ziehen oder die Pfeile verwenden. Die Elemente stehen von links nach rechts</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>Erscheint rechts neben der Elementanzahl unten im Fenster, wenn eine einzelne Datei ausgewählt ist. Elemente ohne Wert werden nicht angezeigt. Sind mehrere Dateien ausgewählt, werden statt der hier ausgewählten Elemente die Anzahl und die Gesamtgröße angezeigt. Reicht die Breite nicht aus, werden lange Elemente wie der Dateiname gekürzt; was dann noch nicht passt, wird von rechts her ausgeblendet.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Oben links</value>
   </data>
@@ -5253,7 +5262,7 @@ Switch display language.</value>
     <value>Angezeigte Elemente auswählen...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Öffnet die Einstellungen, in denen Sie die Elemente auf und unter den Miniaturansichten, im Detailbereich und in der QuickInfo sowie deren Reihenfolge auswählen.</value>
+    <value>Öffnet die Einstellungen, in denen Sie die Elemente auf und unter den Miniaturansichten, im Detailbereich, in der QuickInfo und in der Statusleiste sowie deren Reihenfolge auswählen.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

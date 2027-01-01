@@ -205,7 +205,7 @@ public class FilesLoader : DisposableBase {
 	}
 
 	/// <summary>
-	/// カスタムプロパティの値も読み込むかどうかを判定します。カードやツールチップに出さない設定なら、読み込みを増やさないよう読みません。
+	/// カスタムプロパティの値も読み込むかどうかを判定します。カード・ツールチップ・ステータスバーに出さない設定なら、読み込みを増やさないよう読みません。
 	/// </summary>
 	/// <returns>読み込む場合は <c>true</c></returns>
 	private bool ShouldLoadCustomProperties() {

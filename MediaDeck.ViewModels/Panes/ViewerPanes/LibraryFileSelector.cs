@@ -3,8 +3,10 @@ using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.Files.Loaders;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -30,6 +32,9 @@ public class LibraryFileSelector : ViewModelBase {
 	/// <summary>一覧にないためにこのクラスで作ったファイル</summary>
 	private readonly SerialDisposable _ownedFiles = new();
 
+	/// <summary>一覧にないためにこのクラスで作った、選択中のファイルのモデル</summary>
+	private IReadOnlyList<IMediaItemModel> _ownedModels = [];
+
 	/// <summary>このクラスで設定した選択。設定していない場合は <c>null</c></summary>
 	private IMediaItemViewModel[]? _selection;
 
@@ -51,6 +56,10 @@ public class LibraryFileSelector : ViewModelBase {
 		this._requested.AddTo(this.CompositeDisposable);
 		this._requested
 			.SubscribeAwait(async (read, ct) => await this.ApplyAsync(read, ct), AwaitOperation.Switch)
+			.AddTo(this.CompositeDisposable);
+		// 一覧にあるファイルの値は MediaContentLibrary が書き換える
+		FileNotifications.CustomPropertiesUpdated
+			.Subscribe(this.ApplyCustomPropertyValues)
 			.AddTo(this.CompositeDisposable);
 	}
 
@@ -136,6 +145,7 @@ public class LibraryFileSelector : ViewModelBase {
 	private void SelectModels(List<IMediaItemModel> models) {
 		var loadedFiles = this._library.Files.ToDictionary(x => x.FileModel.Id);
 		var owned = new List<IDisposable>();
+		var ownedModels = new List<IMediaItemModel>();
 		var selection = new List<IMediaItemViewModel>(models.Count);
 		foreach (var model in models) {
 			if (loadedFiles.TryGetValue(model.Id, out var loadedFile)) {
@@ -150,8 +160,23 @@ public class LibraryFileSelector : ViewModelBase {
 				owned.Add(disposable);
 			}
 			owned.Add(model);
+			ownedModels.Add(model);
 		}
 		this.ReplaceSelection([.. selection], owned);
+		this._ownedModels = ownedModels;
+	}
+
+	/// <summary>
+	/// 変わったカスタムプロパティの値を、このクラスで作ったファイルのうち、値を読み込んでいるものに反映します。
+	/// </summary>
+	/// <param name="values">変わったファイルの ID と、新しい値すべて。</param>
+	private void ApplyCustomPropertyValues(IReadOnlyDictionary<long, CustomPropertyValueSet> values) {
+		foreach (var model in this._ownedModels) {
+			if (model.CustomPropertyValues is not null && values.TryGetValue(model.Id, out var value)) {
+				model.CustomPropertyValues = value;
+				model.NotifyChanged();
+			}
+		}
 	}
 
 	/// <summary>
@@ -168,6 +193,7 @@ public class LibraryFileSelector : ViewModelBase {
 			this._library.SelectedFiles.Value = [];
 		}
 		this._selection = selection;
+		this._ownedModels = [];
 		// 表示を終えてから破棄する
 		this._ownedFiles.Disposable = owned.Count == 0 ? null : Disposable.Create(owned, DisposeAll);
 	}

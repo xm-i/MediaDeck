@@ -5054,6 +5054,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>ファイルにマウスを乗せると出ます。「グリッド」「リスト」「詳細」「地図」で共通です。「グリッド」ではサムネイルの下、「詳細」では下に並ぶサムネイル、「地図」では 1 件だけのピンに乗せたときに出ます。値がない項目は出ません。</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>ステータスバー</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>ドラッグか矢印で並べ替えます。上から順に、左から並びます</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>1 件だけ選んだときに、画面の下の件数の右に出ます。値がない項目は出ません。複数選んだときは、ここで選んだ項目の代わりに、件数と合計サイズが出ます。幅が足りないときは、ファイル名などを縮めて、入らない項目は右から隠します。</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>左上</value>
   </data>
@@ -5115,7 +5124,7 @@ Switch display language.</value>
     <value>表示する項目を選ぶ...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>サムネイルの上や下、詳細ペイン、ツールチップに出す項目と並び順を、設定で選びます。</value>
+    <value>サムネイルの上や下、詳細ペイン、ツールチップ、ステータスバーに出す項目と並び順を、設定で選びます。</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

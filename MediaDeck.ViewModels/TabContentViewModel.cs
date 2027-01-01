@@ -182,6 +182,11 @@ public class TabContentViewModel : ViewModelBase {
 				this.DetailSelectorViewModel.SetTargetItems(x);
 			}).AddTo(this.CompositeDisposable);
 
+		// ステータスバーにも、詳細ペインと同じファイルの情報を出す
+		this.DetailSelectorViewModel.TargetFiles
+			.Subscribe(x => this.StatusBarViewModel.SelectedFileInfo.SetFiles(x ?? []))
+			.AddTo(this.CompositeDisposable);
+
 		// 詳細ビューア・画像の比較画面・内部ビューアではすでに大きく表示しているため、詳細ペインのプレビューは隠す
 		this.ViewerSelectorViewModel.SelectedViewerPane
 			.Select(pane => pane?.ViewerType == ViewerType.Detail)

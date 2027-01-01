@@ -112,7 +112,7 @@
 - **詳細ペインの入力欄**: 値の入っているプロパティを並べ、ほかは「プロパティを追加」から足します。`InputMediaTypes` で種類を選んだプロパティは、選択中のファイルがすべて選んだ種類なら、値がなくても並べます（`CustomPropertyDefinition.AlwaysShowsInput`）。ファイルを選ぶたびにフォーカスを取ると一覧のキー操作が途切れるため、フォーカスを移すのは「プロパティを追加」で足した欄だけです。
 - **検索（`CustomPropertySearch`）**: 相関サブクエリの `EXISTS` に変換します。複数の値のうち 1 つでも一致すれば一致です。比較方法は、文字が「含む」「等しい」、数値と日付が大小の比較、はい・いいえと選択肢が「等しい」で、どの種類でも「値がある」「値がない」を選べます。索引は（`CustomPropertyId`, `MediaItemId`）と（`CustomPropertyChoiceId`, `MediaItemId`）です。
 - **並べ替え（`CustomPropertySortItem`）**: 複数の値は最初の値、選択肢は設定した並び順で並べます。値のないファイルは、昇順でも降順でも最後になります。
-- **一覧での読み込み**: カードやツールチップに出す設定（`DisplayItemCatalog.UsesCustomProperties`）のときだけ、タグと同じく 500 件ごとに 1 回の別クエリで読みます。出す設定に変えたときは、`MediaContentLibrary` が読み込み済みのファイルの分を読み足します。詳細ペインは選択のたびに `CustomPropertiesDetailModel` が読みます。
+- **一覧での読み込み**: カード・ツールチップ・ステータスバーに出す設定（`DisplayItemCatalog.UsesCustomProperties`）のときだけ、タグと同じく 500 件ごとに 1 回の別クエリで読みます。出す設定に変えたときは、`MediaContentLibrary` が読み込み済みのファイルの分を読み足します。閲覧履歴やカレンダーで選んだ、一覧にないファイルの値の変更は `LibraryFileSelector` が反映します。詳細ペインは選択のたびに `CustomPropertiesDetailModel` が読みます。
 - **まだ対応していない場所**: フィルター、グループ化、統計、LAN 内 Web ビューア。
 
 ---

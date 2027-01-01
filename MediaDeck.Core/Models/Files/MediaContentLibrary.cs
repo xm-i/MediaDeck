@@ -124,13 +124,14 @@ public class MediaContentLibrary : ModelBase {
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
 
-		// カスタムプロパティの値は、カードやツールチップに出す設定のときだけ一覧と一緒に読む。
+		// カスタムプロパティの値は、カード・ツールチップ・ステータスバーに出す設定のときだけ一覧と一緒に読む。
 		// 出す設定に変わったら、読み込み済みのファイルの値を足りない分だけ読む。
 		if (displayItemsConfig is not null) {
 			Observable.Merge(
 					displayItemsConfig.OverlayItems.AsUnitObservable(),
 					displayItemsConfig.InfoRows.AsUnitObservable(),
-					displayItemsConfig.ToolTipItems.AsUnitObservable())
+					displayItemsConfig.ToolTipItems.AsUnitObservable(),
+					displayItemsConfig.StatusBarItems.AsUnitObservable())
 				.Select(_ => DisplayItemCatalog.UsesCustomProperties(displayItemsConfig))
 				.DistinctUntilChanged()
 				.Where(x => x)

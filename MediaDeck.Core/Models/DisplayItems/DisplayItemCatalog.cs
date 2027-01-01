@@ -8,7 +8,7 @@ using MediaDeck.Core.Models.CustomProperties;
 namespace MediaDeck.Core.Models.DisplayItems;
 
 /// <summary>
-/// 詳細ペイン・グリッドのカード・ファイルのツールチップに表示できる項目の一覧と初期状態を持ち、保存した設定を表示できる形に整えるクラス。
+/// 詳細ペイン・グリッドのカード・ファイルのツールチップ・ステータスバーに表示できる項目の一覧と初期状態を持ち、保存した設定を表示できる形に整えるクラス。
 /// </summary>
 /// <remarks>
 /// 設定ファイルには、別のバージョンのアプリが保存した知らない項目や、手で書き換えた値が入っていることがあるため、
@@ -105,6 +105,16 @@ public static class DisplayItemCatalog {
 	} = InfoItems;
 
 	/// <summary>
+	/// ステータスバーに表示できる項目の ID（設定画面の「追加できる項目」に並べる順）
+	/// </summary>
+	/// <remarks>
+	/// 一覧の読み込みで取得済みの値だけで作れるように、ツールチップと同じ項目にする。
+	/// </remarks>
+	public static IReadOnlyList<string> StatusBarItems {
+		get;
+	} = ToolTipItems;
+
+	/// <summary>
 	/// 詳細ペインに初期状態で表示する項目の ID（上から表示する順）
 	/// </summary>
 	public static IReadOnlyList<string> DefaultDetailPaneItems {
@@ -161,6 +171,19 @@ public static class DisplayItemCatalog {
 		DisplayItemIds.FilePath,
 		DisplayItemIds.DisplayTime,
 		DisplayItemIds.Resolution,
+	];
+
+	/// <summary>
+	/// ステータスバーに初期状態で表示する項目の ID（左から表示する順）
+	/// </summary>
+	public static IReadOnlyList<string> DefaultStatusBarItems {
+		get;
+	} = [
+		DisplayItemIds.FileName,
+		DisplayItemIds.DisplayTime,
+		DisplayItemIds.Resolution,
+		DisplayItemIds.Duration,
+		DisplayItemIds.FileSize,
 	];
 
 	/// <summary>
@@ -221,6 +244,15 @@ public static class DisplayItemCatalog {
 	/// <returns>表示する項目の ID（上から表示する順）</returns>
 	public static IReadOnlyList<string> ResolveToolTipItems(IReadOnlyList<DisplayItemEntry?>? saved) {
 		return saved is null ? DefaultToolTipItems : [.. SelectKnownItems(saved.Select(x => x?.Item), ToolTipItems, [], allowsCustomProperty: true)];
+	}
+
+	/// <summary>
+	/// 保存した設定から、ステータスバーに表示する項目を決めます。
+	/// </summary>
+	/// <param name="saved">保存した設定（初期状態の場合は <see langword="null"/>）</param>
+	/// <returns>表示する項目の ID（左から表示する順）</returns>
+	public static IReadOnlyList<string> ResolveStatusBarItems(IReadOnlyList<DisplayItemEntry?>? saved) {
+		return saved is null ? DefaultStatusBarItems : [.. SelectKnownItems(saved.Select(x => x?.Item), StatusBarItems, [], allowsCustomProperty: true)];
 	}
 
 	/// <summary>
@@ -288,7 +320,7 @@ public static class DisplayItemCatalog {
 	}
 
 	/// <summary>
-	/// 一覧のカードかツールチップに、カスタムプロパティを表示する設定かどうかを判定します。
+	/// 一覧のカード・ツールチップ・ステータスバーのどれかに、カスタムプロパティを表示する設定かどうかを判定します。
 	/// </summary>
 	/// <param name="config">表示する項目の設定</param>
 	/// <returns>1 つでも表示する場合は <see langword="true"/></returns>
@@ -296,7 +328,8 @@ public static class DisplayItemCatalog {
 		ArgumentNullException.ThrowIfNull(config);
 		return ResolveOverlayItems(config.OverlayItems.Value).Any(x => DisplayItemIds.GetCustomPropertyId(x.Item) is not null)
 			|| ResolveInfoRows(config.InfoRows.Value).Any(row => row.Any(x => DisplayItemIds.GetCustomPropertyId(x) is not null))
-			|| ResolveToolTipItems(config.ToolTipItems.Value).Any(x => DisplayItemIds.GetCustomPropertyId(x) is not null);
+			|| ResolveToolTipItems(config.ToolTipItems.Value).Any(x => DisplayItemIds.GetCustomPropertyId(x) is not null)
+			|| ResolveStatusBarItems(config.StatusBarItems.Value).Any(x => DisplayItemIds.GetCustomPropertyId(x) is not null);
 	}
 
 	/// <summary>

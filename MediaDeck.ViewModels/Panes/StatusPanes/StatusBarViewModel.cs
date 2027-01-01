@@ -33,6 +33,13 @@ public class StatusBarViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 選択中のファイルの情報のViewModel
+	/// </summary>
+	public SelectedFileInfoViewModel SelectedFileInfo {
+		get;
+	}
+
+	/// <summary>
 	/// アイテムの表示サイズ
 	/// </summary>
 	public BindableReactiveProperty<int> ItemSize {
@@ -102,13 +109,20 @@ public class StatusBarViewModel : ViewModelBase {
 	/// <param name="viewerSelector">表示モード切り替え用のViewModel</param>
 	/// <param name="backgroundTasks">バックグラウンドタスク表示ViewModel</param>
 	/// <param name="logErrorIndicator">エラー件数バッジのViewModel</param>
+	/// <param name="selectedFileInfo">選択中のファイルの情報のViewModel</param>
 	/// <param name="tabState">タブの状態モデル</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
-	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, LogErrorIndicatorViewModel logErrorIndicator, TabStateModel tabState, IStringProvider stringProvider) {
+	public StatusBarViewModel(MediaContentLibraryViewModel mediaContentLibrary, ViewerSelectorViewModel viewerSelector, BackgroundTasksViewModel backgroundTasks, LogErrorIndicatorViewModel logErrorIndicator, SelectedFileInfoViewModel selectedFileInfo, TabStateModel tabState, IStringProvider stringProvider) {
 		this.MediaContentLibrary = mediaContentLibrary;
 		this.ViewerSelector = viewerSelector;
 		this.BackgroundTasks = backgroundTasks;
 		this.LogErrorIndicator = logErrorIndicator;
+		this.SelectedFileInfo = selectedFileInfo;
+
+		// 複数選択時は個別ファイルの変更を受け取らないため、一括再解析などで変わった合計サイズは、まとまりが終わったときに作り直す
+		mediaContentLibrary.BatchUpdated
+			.Subscribe(_ => selectedFileInfo.Refresh())
+			.AddTo(this.CompositeDisposable);
 
 		// タブを開いてから最初の検索が始まるまでは、まだ 0 件と決まっていないため、検索中として扱う
 		var isSearching = mediaContentLibrary.IsSearching.SkipWhile(x => !x).Prepend(true);

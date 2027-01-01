@@ -5054,6 +5054,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>파일에 마우스 포인터를 올리면 표시되며, '그리드', '목록', '상세 보기', '지도'에 공통으로 적용됩니다. '그리드'에서는 썸네일 아래, '상세 보기'에서는 아래쪽에 나열된 썸네일, '지도'에서는 파일이 하나뿐인 핀에 올리면 표시됩니다. 값이 없는 항목은 표시되지 않습니다.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>상태 표시줄</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>드래그하거나 화살표로 순서를 바꿉니다. 위에서부터 차례로 왼쪽부터 표시됩니다</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>파일을 하나만 선택하면 창 아래쪽의 항목 수 오른쪽에 표시됩니다. 값이 없는 항목은 표시되지 않습니다. 여러 파일을 선택하면 여기서 고른 항목 대신 선택한 개수와 합계 크기가 표시됩니다. 너비가 부족하면 파일 이름 등 긴 항목을 줄이고, 그래도 들어가지 않는 항목은 오른쪽부터 숨깁니다.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>왼쪽 위</value>
   </data>
@@ -5115,7 +5124,7 @@ Switch display language.</value>
     <value>표시할 항목 선택...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>설정을 열어 썸네일 위와 아래, 세부 정보 창, 도구 설명에 표시할 항목과 순서를 고릅니다.</value>
+    <value>설정을 열어 썸네일 위와 아래, 세부 정보 창, 도구 설명, 상태 표시줄에 표시할 항목과 순서를 고릅니다.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

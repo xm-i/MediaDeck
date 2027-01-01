@@ -7,6 +7,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Threading;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Tables;
@@ -313,6 +314,39 @@ public sealed class ViewHistoryRepositoryViewModelTests {
 		env.History.SelectedItem.Value.ShouldBe(env.History.Items[1]);
 		env.Library.SelectedFiles.Value = [];
 		env.History.SelectedItem.Value.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 中央の一覧にないファイルを選んでいる間に変えたカスタムプロパティの値は、値を読み込んでいるときだけ、そのファイルに反映することを検証します。
+	/// </summary>
+	/// <param name="isLoaded">値を読み込んでいるかどうか</param>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void Select_FileOutsideList_FollowsCustomPropertyValues(bool isLoaded) {
+		using var env = new TestEnvironment();
+		env.Seed(1, 2);
+		env.View((1, BaseTime));
+		env.UpdateConditions(list => list.Add(new WordSearchCondition { Word = "2.jpg" }));
+		env.WaitUntil(() => env.Library.Files.Count == 1);
+		env.History.Show();
+		env.WaitForItems(1);
+		env.History.Select(env.History.Items[0]);
+		env.WaitForSelection(1);
+		var file = env.Library.SelectedFiles.Value[0].FileModel;
+		file.CustomPropertyValues = isLoaded ? CustomPropertyValueSet.Empty : null;
+		var changedCount = 0;
+		using var subscription = file.Changed.Subscribe(_ => changedCount++);
+
+		var values = new CustomPropertyValueSet([(5, CustomPropertyValue.FromNumber(100))]);
+		FileNotifications.CustomPropertiesUpdated.OnNext(new Dictionary<long, CustomPropertyValueSet> { [1] = values });
+		file.CustomPropertyValues.ShouldBe(isLoaded ? values : null);
+		changedCount.ShouldBe(isLoaded ? 1 : 0);
+
+		// ほかのファイルの値が変わっても、書き換えない
+		FileNotifications.CustomPropertiesUpdated.OnNext(new Dictionary<long, CustomPropertyValueSet> { [2] = CustomPropertyValueSet.Empty });
+		file.CustomPropertyValues.ShouldBe(isLoaded ? values : null);
+		changedCount.ShouldBe(isLoaded ? 1 : 0);
 	}
 
 	/// <summary>
