@@ -1,8 +1,13 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.CustomProperties;
+using MediaDeck.Core.Models.Files.SearchConditions;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
 
@@ -12,7 +17,10 @@ namespace MediaDeck.ViewModels.Panes.DetailPanes;
 [Inject(InjectServiceLifetime.Scoped)]
 public class CustomPropertiesDetailViewModel : ViewModelBase {
 	private readonly CustomPropertiesDetailModel _model;
+	private readonly CustomPropertiesManager _manager;
 	private readonly CustomPropertyValueEditor _editor;
+	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
+	private readonly IClipboardService _clipboardService;
 	private readonly IStringProvider _stringProvider;
 	private readonly ObservableList<CustomPropertyDetailItemViewModel> _items = [];
 
@@ -42,14 +50,21 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	/// <param name="model">選択中のファイルの値を読み込むモデル</param>
 	/// <param name="manager">カスタムプロパティの設定の管理</param>
 	/// <param name="editor">値を読み書きするクラス</param>
+	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャー</param>
+	/// <param name="clipboardService">クリップボードサービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	public CustomPropertiesDetailViewModel(
 		CustomPropertiesDetailModel model,
 		CustomPropertiesManager manager,
 		CustomPropertyValueEditor editor,
+		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
+		IClipboardService clipboardService,
 		IStringProvider stringProvider) {
 		this._model = model.AddTo(this.CompositeDisposable);
+		this._manager = manager;
 		this._editor = editor;
+		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
+		this._clipboardService = clipboardService;
 		this._stringProvider = stringProvider;
 		this.IsVisible = manager.Definitions.Select(x => x.Count > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.Candidates = new BindableReactiveProperty<IReadOnlyList<CustomPropertyCandidate>>([]).AddTo(this.CompositeDisposable);
@@ -138,7 +153,14 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 		var removedItems = this._items.SyncWith(
 			shownProperties,
 			(vm, x) => vm.Id == x.Definition.Id && vm.ValueType == x.Definition.ValueType && vm.IsArray == x.Definition.IsArray,
-			x => new CustomPropertyDetailItemViewModel(x, detail.MediaItemIds, this._editor, this._stringProvider, this.SetKeepsVisible) {
+			x => new CustomPropertyDetailItemViewModel(
+				x,
+				detail.MediaItemIds,
+				this._editor,
+				this._stringProvider,
+				this.SetKeepsVisible,
+				value => this.SearchByValue(x.Definition.Id, value),
+				this.CopyValue) {
 				IsNew = x.Definition.Id == this._addingId,
 			},
 			(vm, x) => vm.Update(x, detail.MediaItemIds));
@@ -154,6 +176,37 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 					CustomPropertyTypeDisplay.GetSummary(x.Definition, this._stringProvider),
 					CustomPropertyTypeDisplay.GetIconGlyph(x.Definition.ValueType))),
 		];
+	}
+
+	/// <summary>
+	/// 指定したカスタムプロパティの値と一致するファイルを検索します。現在の検索条件は置き換えます。
+	/// </summary>
+	/// <param name="customPropertyId">カスタムプロパティID</param>
+	/// <param name="value">検索する値</param>
+	private void SearchByValue(int customPropertyId, CustomPropertyValue value) {
+		var condition = new CustomPropertySearchCondition(this._manager) {
+			CustomPropertyId = customPropertyId,
+			Operator = CustomPropertySearchOperator.Equal,
+			Value = CustomPropertySearch.Serialize(value),
+			IsConfigured = true,
+		};
+		if (!condition.IsAvailable()) {
+			return;
+		}
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
+			conditions.Clear();
+			conditions.Add(condition);
+		});
+	}
+
+	/// <summary>
+	/// 指定した値をクリップボードにコピーします。
+	/// </summary>
+	/// <param name="text">コピーする文字</param>
+	private void CopyValue(string text) {
+		if (!string.IsNullOrEmpty(text)) {
+			this._clipboardService.SetText(text);
+		}
 	}
 
 	/// <summary>

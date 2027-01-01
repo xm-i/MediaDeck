@@ -5466,6 +5466,24 @@ Switch display language.</value>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Wert entfernen</value>
   </data>
+  <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nach diesem Wert suchen</value>
+  </data>
+  <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Nach diesem Wert suchen</value>
+  </data>
+  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
+    <value>Nach diesem Wert suchen</value>
+  </data>
+  <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
+    <value>Wert kopieren</value>
+  </data>
+  <data name="Details_CustomProperty_RemoveValue.Text" xml:space="preserve">
+    <value>Wert entfernen</value>
+  </data>
+  <data name="Details_CustomProperty_ChipAssignedCountFormat" xml:space="preserve">
+    <value>Ausgewählt: {0} von {1} Elementen</value>
+  </data>
   <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
     <value>{0} hinzufügen...</value>
   </data>

@@ -5328,6 +5328,24 @@ Switch display language.</value>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>移除值</value>
   </data>
+  <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>依此值搜尋</value>
+  </data>
+  <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>依此值搜尋</value>
+  </data>
+  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
+    <value>依此值搜尋</value>
+  </data>
+  <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
+    <value>複製值</value>
+  </data>
+  <data name="Details_CustomProperty_RemoveValue.Text" xml:space="preserve">
+    <value>移除值</value>
+  </data>
+  <data name="Details_CustomProperty_ChipAssignedCountFormat" xml:space="preserve">
+    <value>已選取: {0} / {1} 個項目</value>
+  </data>
   <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
     <value>新增{0}...</value>
   </data>

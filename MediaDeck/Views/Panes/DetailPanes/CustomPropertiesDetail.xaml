@@ -49,15 +49,28 @@
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									TextWrapping="Wrap"
 									VerticalAlignment="Center" />
-								<Button Grid.Column="1"
-									x:Uid="Details_CustomProperty_Clear"
-									Style="{StaticResource SubtleButtonStyle}"
-									Padding="4"
-									VerticalAlignment="Center"
-									Command="{x:Bind ClearCommand}" >
-									<FontIcon Glyph="&#xE711;"
-										FontSize="{StaticResource IconSizeXSmall}" />
-								</Button>
+								<StackPanel Grid.Column="1"
+									Orientation="Horizontal"
+									Spacing="2"
+									VerticalAlignment="Center" >
+									<Button x:Uid="Details_CustomProperty_Search"
+										Style="{StaticResource SubtleButtonStyle}"
+										Padding="4"
+										VerticalAlignment="Center"
+										Visibility="{x:Bind ShowsSearchButton}"
+										Command="{x:Bind SearchCommand}" >
+										<FontIcon Glyph="&#xE721;"
+											FontSize="{StaticResource IconSizeXSmall}" />
+									</Button>
+									<Button x:Uid="Details_CustomProperty_Clear"
+										Style="{StaticResource SubtleButtonStyle}"
+										Padding="4"
+										VerticalAlignment="Center"
+										Command="{x:Bind ClearCommand}" >
+										<FontIcon Glyph="&#xE711;"
+											FontSize="{StaticResource IconSizeXSmall}" />
+									</Button>
+								</StackPanel>
 							</Grid>
 
 							<!-- 複数の値。一部のファイルにだけ入っている値は、その件数を付ける -->
@@ -76,13 +89,17 @@
 										<Border CornerRadius="12"
 											Padding="12,0,4,0"
 											MinHeight="28"
+											Tag="{x:Bind}"
+											IsDoubleTapEnabled="True"
+											DoubleTapped="Chip_DoubleTapped"
+											ContextRequested="Chip_ContextRequested"
+											ToolTipService.ToolTip="{x:Bind ToolTipText}"
 											Background="{ThemeResource TagChipBackground1}"
 											BorderBrush="{ThemeResource TagChipBorder1}"
 											BorderThickness="1" >
 											<StackPanel Orientation="Horizontal"
 												Spacing="4" >
 												<TextBlock Text="{x:Bind Text}"
-													ToolTipService.ToolTip="{x:Bind Text}"
 													FontSize="{StaticResource CaptionFontSize}"
 													MaxWidth="180"
 													TextTrimming="CharacterEllipsis"
@@ -107,6 +124,32 @@
 														FontSize="{StaticResource IconSizeXSmall}" />
 												</Button>
 											</StackPanel>
+											<FlyoutBase.AttachedFlyout>
+												<MenuFlyout>
+													<MenuFlyoutItem x:Uid="Details_CustomProperty_SearchValue"
+														Tag="{x:Bind}"
+														Click="SearchChipMenuItem_Click" >
+														<MenuFlyoutItem.Icon>
+															<FontIcon Glyph="&#xE721;" />
+														</MenuFlyoutItem.Icon>
+													</MenuFlyoutItem>
+													<MenuFlyoutItem x:Uid="Details_CustomProperty_CopyValue"
+														Tag="{x:Bind}"
+														Click="CopyChipMenuItem_Click" >
+														<MenuFlyoutItem.Icon>
+															<FontIcon Glyph="&#xE8C8;" />
+														</MenuFlyoutItem.Icon>
+													</MenuFlyoutItem>
+													<MenuFlyoutSeparator />
+													<MenuFlyoutItem x:Uid="Details_CustomProperty_RemoveValue"
+														Tag="{x:Bind}"
+														Click="RemoveChipMenuItem_Click" >
+														<MenuFlyoutItem.Icon>
+															<FontIcon Glyph="&#xE74D;" />
+														</MenuFlyoutItem.Icon>
+													</MenuFlyoutItem>
+												</MenuFlyout>
+											</FlyoutBase.AttachedFlyout>
 										</Border>
 									</DataTemplate>
 								</ItemsControl.ItemTemplate>

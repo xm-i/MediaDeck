@@ -18,8 +18,12 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	private readonly CustomPropertyValueEditor _editor;
 	private readonly IStringProvider _stringProvider;
 	private readonly Action<int, bool> _setKeepsVisible;
+	private readonly Action<CustomPropertyValue> _search;
+	private readonly Action<string> _copy;
 	private CustomPropertyDetail _detail;
 	private IReadOnlyList<long> _mediaItemIds;
+	private CustomPropertyValue? _searchableValue;
+	private Task _lastSaveTask = Task.CompletedTask;
 
 	/// <summary>
 	/// 最後に表示した入力欄の内容（<see cref="Text"/> がこれと違えば、保存していない入力がある）
@@ -39,18 +43,26 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// <param name="editor">値を読み書きするクラス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="setKeepsVisible">値がなくなっても入力欄を残すかどうかを、カスタムプロパティID とともに伝える処理</param>
+	/// <param name="search">指定した値で検索する処理</param>
+	/// <param name="copy">指定した値をクリップボードにコピーする処理</param>
 	public CustomPropertyDetailItemViewModel(
 		CustomPropertyDetail detail,
 		IReadOnlyList<long> mediaItemIds,
 		CustomPropertyValueEditor editor,
 		IStringProvider stringProvider,
-		Action<int, bool> setKeepsVisible) {
+		Action<int, bool> setKeepsVisible,
+		Action<CustomPropertyValue> search,
+		Action<string> copy) {
 		ArgumentNullException.ThrowIfNull(detail);
+		ArgumentNullException.ThrowIfNull(search);
+		ArgumentNullException.ThrowIfNull(copy);
 		this._detail = detail;
 		this._mediaItemIds = mediaItemIds;
 		this._editor = editor;
 		this._stringProvider = stringProvider;
 		this._setKeepsVisible = setKeepsVisible;
+		this._search = search;
+		this._copy = copy;
 		this.Id = detail.Definition.Id;
 		this.ValueType = detail.Definition.ValueType;
 		this.IsArray = detail.Definition.IsArray;
@@ -70,6 +82,10 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		this.Breakdown = new BindableReactiveProperty<IReadOnlyList<FilePropertyBreakdownItem>>([]).AddTo(this.CompositeDisposable);
 		this.Message = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.HasMessage = this.Message.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.SearchCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.SearchCommand
+			.SubscribeAwait(async (_, ct) => await this.SearchAsync(ct), AwaitOperation.Drop)
+			.AddTo(this.CompositeDisposable);
 		this.ClearCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.ClearCommand.Subscribe(_ => this.Clear()).AddTo(this.CompositeDisposable);
 
@@ -261,6 +277,23 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// ヘッダー行に検索ボタンを表示するかどうかを取得します。複数の値を入れられるプロパティではチップから検索します。
+	/// </summary>
+	public bool ShowsSearchButton {
+		get {
+			return !this.IsArray;
+		}
+	}
+
+	/// <summary>
+	/// 選択中のファイルに共通する値で検索するコマンドを取得します。
+	/// 複数の値を入れられる場合、または値が空・混在している場合は実行できません。
+	/// </summary>
+	public ReactiveCommand SearchCommand {
+		get;
+	}
+
+	/// <summary>
 	/// 選択中のファイルから、このカスタムプロパティの値をすべて外すコマンドを取得します。
 	/// いつも入力欄を表示するプロパティで、外す値がないときは実行できません。
 	/// </summary>
@@ -295,6 +328,8 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			this.ShowInput(keepsInput);
 			this.Chips.Value = this.IsArray ? [.. detail.Values.Select(this.CreateChip)] : [];
 			this.Breakdown.Value = this.CreateBreakdown();
+			this._searchableValue = !this.IsArray && !detail.IsMixed && detail.Values is [var single] ? single.Value : null;
+			this.SearchCommand.ChangeCanExecute(this._searchableValue is not null);
 			this.ClearCommand.ChangeCanExecute(detail.HasValue || !detail.AlwaysShowsInput);
 			if (!keepsInput) {
 				this.Message.Value = this.CreateRangeWarning();
@@ -374,6 +409,11 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		var task = this.IsArray
 			? this._editor.AddAsync(this._mediaItemIds, this.Id, value)
 			: this._editor.SetAsync(this._mediaItemIds, this.Id, value);
+		this._lastSaveTask = task;
+		if (!this.IsArray) {
+			this._searchableValue = value;
+			this.SearchCommand.ChangeCanExecute(true);
+		}
 		task.ReportFailure();
 	}
 
@@ -399,7 +439,11 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			this.Save(CustomPropertyValue.FromBoolean(value));
 		} else {
 			this._setKeepsVisible(this.Id, true);
-			this._editor.ClearAsync(this._mediaItemIds, this.Id).ReportFailure();
+			this._searchableValue = null;
+			this.SearchCommand.ChangeCanExecute(false);
+			var task = this._editor.ClearAsync(this._mediaItemIds, this.Id);
+			this._lastSaveTask = task;
+			task.ReportFailure();
 		}
 	}
 
@@ -414,7 +458,36 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			this.Message.Value = string.Empty;
 		}
 		this._setKeepsVisible(this.Id, false);
-		this._editor.ClearAsync(this._mediaItemIds, this.Id).ReportFailure();
+		this._searchableValue = null;
+		this.SearchCommand.ChangeCanExecute(false);
+		var task = this._editor.ClearAsync(this._mediaItemIds, this.Id);
+		this._lastSaveTask = task;
+		task.ReportFailure();
+	}
+
+	/// <summary>
+	/// 未保存の入力があれば確定し、保存が終わってから現在の値で検索します。
+	/// </summary>
+	/// <param name="ct">キャンセルトークン</param>
+	/// <returns>検索の開始処理を表すタスク</returns>
+	private async Task SearchAsync(CancellationToken ct) {
+		if (this.IsArray || this.DisposeState != DisposeState.NotDisposed) {
+			return;
+		}
+		this.Commit();
+		if (this.HasUnsavedText() || this._searchableValue is not { } value) {
+			return;
+		}
+		if (!this._lastSaveTask.IsCompleted) {
+			try {
+				await this._lastSaveTask.WaitAsync(ct);
+			} catch (Exception) {
+				return;
+			}
+		}
+		if (this.DisposeState == DisposeState.NotDisposed) {
+			this._search(value);
+		}
 	}
 
 	/// <summary>
@@ -475,11 +548,14 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// <param name="value">値と、その値が入ったファイルの件数</param>
 	/// <returns>値の ViewModel</returns>
 	private CustomPropertyChipViewModel CreateChip(ValueCountPair<CustomPropertyValue> value) {
+		var text = CustomPropertyValueText.Format(this._detail.Definition, value.Value, this._stringProvider);
 		return new CustomPropertyChipViewModel(
-			CustomPropertyValueText.Format(this._detail.Definition, value.Value, this._stringProvider),
+			text,
 			value.Count,
 			this._detail.FileCount,
 			this._stringProvider,
+			() => this._search(value.Value),
+			() => this._copy(text),
 			() => {
 				// 最後の値を外しても、続けて別の値を入れられるように入力欄を残す
 				this._setKeepsVisible(this.Id, true);

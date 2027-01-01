@@ -6,7 +6,9 @@ using MediaDeck.Views.CustomProperties;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace MediaDeck.Views.Panes.DetailPanes;
 
@@ -87,6 +89,90 @@ public sealed partial class CustomPropertiesDetail {
 		};
 		createItem.Click += (_, _) => this.CreateNewProperty();
 		this.AddPropertyMenu.Items.Add(createItem);
+	}
+
+	/// <summary>
+	/// 値のチップがダブルタップされたときに、その値で検索します。チップ内のボタン（×）上の操作は無視します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void Chip_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
+		if (sender is not FrameworkElement { Tag: CustomPropertyChipViewModel chip } root) {
+			return;
+		}
+		if (IsFromChildButton(e.OriginalSource as DependencyObject, root)) {
+			return;
+		}
+		chip.SearchCommand.Execute(R3.Unit.Default);
+	}
+
+	/// <summary>
+	/// 値のチップ上でコンテキストメニューが要求されたときに、アタッチされたメニューを表示します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="args">イベント引数。</param>
+	private void Chip_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
+		if (sender is not FrameworkElement element || FlyoutBase.GetAttachedFlyout(element) is not { } flyout) {
+			return;
+		}
+
+		if (args.TryGetPosition(element, out var point)) {
+			flyout.ShowAt(element, new FlyoutShowOptions { Position = point });
+		} else {
+			flyout.ShowAt(element);
+		}
+
+		args.Handled = true;
+	}
+
+	/// <summary>
+	/// コンテキストメニューから「この値で検索」が選択されたときの処理。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchChipMenuItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: CustomPropertyChipViewModel chip }) {
+			chip.SearchCommand.Execute(R3.Unit.Default);
+		}
+	}
+
+	/// <summary>
+	/// コンテキストメニューから「値をコピー」が選択されたときの処理。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void CopyChipMenuItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: CustomPropertyChipViewModel chip }) {
+			chip.CopyCommand.Execute(R3.Unit.Default);
+		}
+	}
+
+	/// <summary>
+	/// コンテキストメニューから「値を外す」が選択されたときの処理。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void RemoveChipMenuItem_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: CustomPropertyChipViewModel chip }) {
+			chip.RemoveCommand.Execute(R3.Unit.Default);
+		}
+	}
+
+	/// <summary>
+	/// 発生元の要素から指定した親要素までの間にボタンがあるかどうかを判定します。
+	/// </summary>
+	/// <param name="source">イベントの発生元。</param>
+	/// <param name="stopAt">探索を止める親要素。</param>
+	/// <returns>ボタン内の操作であれば <see langword="true"/>。</returns>
+	private static bool IsFromChildButton(DependencyObject? source, DependencyObject stopAt) {
+		var current = source;
+		while (current is not null && !ReferenceEquals(current, stopAt)) {
+			if (current is ButtonBase) {
+				return true;
+			}
+			current = VisualTreeHelper.GetParent(current);
+		}
+		return false;
 	}
 
 	/// <summary>

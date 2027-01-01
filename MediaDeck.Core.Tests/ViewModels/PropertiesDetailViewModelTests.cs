@@ -5,6 +5,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Core.Models.CustomProperties;
@@ -432,6 +433,8 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 			new CustomPropertiesDetailModel(manager, editor, NullLogger<CustomPropertiesDetailModel>.Instance),
 			manager,
 			editor,
+			Mock.Of<ISearchConditionNotificationDispatcher>(),
+			Mock.Of<IClipboardService>(),
 			stringProvider);
 	}
 
