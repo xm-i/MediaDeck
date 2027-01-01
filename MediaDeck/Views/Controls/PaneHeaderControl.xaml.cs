@@ -10,16 +10,6 @@ namespace MediaDeck.Views.Controls;
 [ContentProperty(Name = nameof(ActionContent))]
 public sealed partial class PaneHeaderControl : UserControl {
 	/// <summary>
-	/// アイコングリフの依存関係プロパティ。
-	/// </summary>
-	public static readonly DependencyProperty GlyphProperty =
-		DependencyProperty.Register(
-			nameof(Glyph),
-			typeof(string),
-			typeof(PaneHeaderControl),
-			new PropertyMetadata(string.Empty));
-
-	/// <summary>
 	/// タイトルの依存関係プロパティ。
 	/// </summary>
 	public static readonly DependencyProperty TitleProperty =
@@ -48,19 +38,6 @@ public sealed partial class PaneHeaderControl : UserControl {
 			typeof(object),
 			typeof(PaneHeaderControl),
 			new PropertyMetadata(null));
-
-	/// <summary>
-	/// アイコングリフを取得または設定します。
-	/// </summary>
-	public string Glyph {
-		get {
-			return (string)this.GetValue(GlyphProperty);
-		}
-
-		set {
-			this.SetValue(GlyphProperty, value);
-		}
-	}
 
 	/// <summary>
 	/// タイトルを取得または設定します。

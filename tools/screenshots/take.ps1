@@ -455,7 +455,15 @@ $openThumbnailPicker = { param([string]$File)
 
 # 「サムネイル選択」で「ランダム」を押し、新しいサムネイルができるのを待つ。選ばれる場所は、撮影のたびに変わる
 $pickRandomThumbnail = {
-  Invoke-Element (Get-Owner (Get-Element $texts['ThumbnailPicker_Random.Text'] -Root $window -Type $types::Text) $types::Button)
+  # 開いた直後は部品が作り直されることがあり、見つけたボタンが押す前になくなると失敗するため、探し直す
+  $null = Wait-For $texts['ThumbnailPicker_Random.Text'] {
+    try {
+      Invoke-Element (Get-Owner (Get-Element $texts['ThumbnailPicker_Random.Text'] -Root $window -Type $types::Text) $types::Button)
+      $true
+    } catch {
+      if ($_.Exception.GetBaseException() -isnot [System.Windows.Automation.ElementNotAvailableException]) { throw }
+    }
+  }
   $null = Wait-For '新しいサムネイル' { -not (Find-Element $texts['ThumbnailPicker_NoCandidateThumbnail.Text'] -Root $window) } 30
 }
 

@@ -10,10 +10,8 @@
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	mc:Ignorable="d" >
 
-	<Grid BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-		BorderThickness="0,1,0,0"
-		Padding="16,0"
-		Height="36"
+	<Grid Padding="12,0"
+		Height="28"
 		ColumnSpacing="8" >
 		<Grid ColumnSpacing="20">
 			<Grid.ColumnDefinitions>
@@ -120,7 +118,10 @@
 			<DropDownButton Grid.Column="2"
 				x:Uid="StatusBar_DisplayOptions"
 				VerticalAlignment="Center"
-				Padding="8,4"
+				Padding="8,0"
+				Height="24"
+				MinHeight="0"
+				Background="Transparent"
 				IsEnabled="{x:Bind ViewModel.CanToggleOverlayAndInfo.Value, Mode=OneWay}" >
 				<StackPanel Orientation="Horizontal" Spacing="8" >
 					<FontIcon Glyph="&#xE890;" FontSize="{StaticResource IconSizeSmall}" />
@@ -156,6 +157,8 @@
 			<controls:Segmented x:Name="ViewerModeSegmented"
 				Grid.Column="3"
 				SelectionMode="Single"
+				Height="28"
+				VerticalAlignment="Center"
 				ItemsSource="{x:Bind ViewModel.ViewerSelector.VisibleViewerPaneViewModels, Mode=OneWay}"
 				SelectedItem="{x:Bind ViewModel.ViewerSelector.SelectedViewerPane.Value, Mode=OneWay}"
 				SelectionChanged="ViewerModeSegmented_SelectionChanged" >
@@ -192,7 +195,7 @@
 					StepFrequency="10"
 					Minimum="50"
 					Maximum="500"
-					Width="200"
+					Width="120"
 					VerticalAlignment="Center"
 					Margin="0,0,0,0"
 					Value="{x:Bind ViewModel.ItemSize.Value, Mode=TwoWay}" />

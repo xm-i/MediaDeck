@@ -19,8 +19,7 @@
 		<!-- Header -->
 		<controls:PaneHeaderControl Grid.Row="0"
 			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}"
-			x:Uid="Filter_Header"
-			Glyph="&#xE71C;">
+			x:Uid="Filter_Header">
 			<StackPanel Orientation="Horizontal"
 				Spacing="4"
 				VerticalAlignment="Center" >
@@ -102,8 +101,7 @@
 		<!-- Content（コンパクト表示ではフライアウトの中に移す） -->
 		<Border x:Name="StandardListHost"
 			Grid.Row="1"
-			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}"
-			Background="{ThemeResource LayerFillColorDefaultBrush}" >
+			Visibility="{x:Bind ToStandardVisibility(IsCompact), Mode=OneWay}" >
 			<Grid x:Name="FilterListContent" >
 				<Grid.RowDefinitions>
 					<RowDefinition Height="*" />

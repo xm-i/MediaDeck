@@ -67,7 +67,7 @@
 							</Grid>
 						</TabViewItem.Header>
 						<!-- 選択タブと同じ色の面を敷き、タブと中身をつなげて見せる -->
-						<Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" >
+						<Grid Background="{ThemeResource WorkspaceBackgroundBrush}" >
 							<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
 						</Grid>
 					</TabViewItem>
