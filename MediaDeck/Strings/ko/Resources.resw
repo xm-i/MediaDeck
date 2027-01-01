@@ -5328,6 +5328,24 @@ Switch display language.</value>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>값 제거</value>
   </data>
+  <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 값으로 검색</value>
+  </data>
+  <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>이 값으로 검색</value>
+  </data>
+  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
+    <value>이 값으로 검색</value>
+  </data>
+  <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
+    <value>값 복사</value>
+  </data>
+  <data name="Details_CustomProperty_RemoveValue.Text" xml:space="preserve">
+    <value>값 제거</value>
+  </data>
+  <data name="Details_CustomProperty_ChipAssignedCountFormat" xml:space="preserve">
+    <value>선택: {0} / {1}개</value>
+  </data>
   <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
     <value>{0} 추가...</value>
   </data>

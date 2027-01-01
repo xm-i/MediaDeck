@@ -100,6 +100,8 @@ public sealed class DetailSelectorViewModelTests : IDisposable {
 			new CustomPropertiesDetailModel(customPropertiesManager, customPropertiesEditor, NullLogger<CustomPropertiesDetailModel>.Instance),
 			customPropertiesManager,
 			customPropertiesEditor,
+			Mock.Of<ISearchConditionNotificationDispatcher>(),
+			Mock.Of<IClipboardService>(),
 			stringProvider);
 		using var favoriteToggle = new FavoriteToggleViewModel(
 			new MediaItemFavoriteEditor(this._dbFactory, new DatabaseWriteCoordinator()),

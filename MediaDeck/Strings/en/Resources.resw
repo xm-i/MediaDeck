@@ -5464,6 +5464,24 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Remove value</value>
   </data>
+  <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Search by this value</value>
+  </data>
+  <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search by this value</value>
+  </data>
+  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
+    <value>Search by this value</value>
+  </data>
+  <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
+    <value>Copy value</value>
+  </data>
+  <data name="Details_CustomProperty_RemoveValue.Text" xml:space="preserve">
+    <value>Remove value</value>
+  </data>
+  <data name="Details_CustomProperty_ChipAssignedCountFormat" xml:space="preserve">
+    <value>Set on {0} of {1} selected items</value>
+  </data>
   <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
     <value>Add {0}...</value>
   </data>

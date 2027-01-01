@@ -5742,6 +5742,24 @@ Switch display language.</value>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Убрать значение</value>
   </data>
+  <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Искать по этому значению</value>
+  </data>
+  <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Искать по этому значению</value>
+  </data>
+  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
+    <value>Искать по этому значению</value>
+  </data>
+  <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
+    <value>Копировать значение</value>
+  </data>
+  <data name="Details_CustomProperty_RemoveValue.Text" xml:space="preserve">
+    <value>Убрать значение</value>
+  </data>
+  <data name="Details_CustomProperty_ChipAssignedCountFormat" xml:space="preserve">
+    <value>Выбрано: {0} из {1}</value>
+  </data>
   <data name="Details_CustomProperty_AddPlaceholderFormat" xml:space="preserve">
     <value>Добавить: {0}...</value>
   </data>

@@ -1,10 +1,15 @@
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.CustomProperties;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using ObservableCollections;
 using R3;
 using Shouldly;
 
@@ -20,7 +25,12 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 	private readonly CustomPropertiesManager _manager;
 	private readonly CustomPropertyValueEditor _editor;
 	private readonly CustomPropertiesDetailModel _model;
+	private readonly Subject<Action<ObservableList<ISearchCondition>>> _updateRequest = new();
+	private readonly ObservableList<ISearchCondition> _searchConditions = [];
+	private readonly IDisposable _updateRequestSubscription;
+	private readonly Mock<IClipboardService> _clipboardMock = new();
 	private readonly CustomPropertiesDetailViewModel _sut;
+	private TaskCompletionSource? _nextSearchUpdate;
 
 	/// <summary>
 	/// <see cref="CustomPropertiesDetailViewModelTests"/> クラスの新しいインスタンスを初期化します。
@@ -29,7 +39,19 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 		this._manager = TestCustomProperties.CreateManager(this._dbFactory);
 		this._editor = TestCustomProperties.CreateEditor(this._dbFactory);
 		this._model = new CustomPropertiesDetailModel(this._manager, this._editor, NullLogger<CustomPropertiesDetailModel>.Instance);
-		this._sut = new CustomPropertiesDetailViewModel(this._model, this._manager, this._editor, new StubStringProvider());
+		var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
+		dispatcherMock.SetupGet(x => x.UpdateRequest).Returns(this._updateRequest);
+		this._updateRequestSubscription = this._updateRequest.Subscribe(update => {
+			update(this._searchConditions);
+			this._nextSearchUpdate?.TrySetResult();
+		});
+		this._sut = new CustomPropertiesDetailViewModel(
+			this._model,
+			this._manager,
+			this._editor,
+			dispatcherMock.Object,
+			this._clipboardMock.Object,
+			new StubStringProvider());
 	}
 
 	/// <summary>
@@ -37,6 +59,8 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 	/// </summary>
 	public void Dispose() {
 		this._sut.Dispose();
+		this._updateRequestSubscription.Dispose();
+		this._updateRequest.Dispose();
 		this._manager.Dispose();
 		this._uiThread.Dispose();
 		this._dbFactory.Dispose();
@@ -406,6 +430,238 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 		this._sut.Dispose();
 
 		await this.WaitForValuesAsync(1, author.Id, CustomPropertyValue.FromText("山田"));
+	}
+
+	/// <summary>
+	/// 単一値プロパティ（全 5 種類）の検索コマンドを実行すると、既存の検索条件を置き換えて一致検索条件を設定することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SingleValue_SearchCommand_ReplacesConditionsForAllValueTypes() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var text = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		var number = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		var date = await TestCustomProperties.AddPropertyAsync(this._manager, "購入日", CustomPropertyValueType.Date);
+		var flag = await TestCustomProperties.AddPropertyAsync(this._manager, "整理済み", CustomPropertyValueType.Boolean);
+		var choice = await TestCustomProperties.AddPropertyAsync(this._manager, "用途", CustomPropertyValueType.Choice, false, "壁紙", "印刷");
+		var choiceId = choice.Choices[1].Id;
+
+		await this._editor.SetAsync([1], text.Id, CustomPropertyValue.FromText("山田"));
+		await this._editor.SetAsync([1], number.Id, CustomPropertyValue.FromNumber(1200));
+		await this._editor.SetAsync([1], date.Id, CustomPropertyValue.FromDate(new DateOnly(2026, 11, 2)));
+		await this._editor.SetAsync([1], flag.Id, CustomPropertyValue.FromBoolean(true));
+		await this._editor.SetAsync([1], choice.Id, CustomPropertyValue.FromChoice(choiceId));
+		await this.SelectAsync(1);
+
+		var expected = new (int Id, string Value)[] {
+			(text.Id, "山田"),
+			(number.Id, "1200"),
+			(date.Id, "2026-11-02"),
+			(flag.Id, "1"),
+			(choice.Id, choiceId.ToString()),
+		};
+
+		this.Items.Count.ShouldBe(expected.Length);
+		for (var i = 0; i < expected.Length; i++) {
+			var item = this.Items[i];
+			item.ShowsSearchButton.ShouldBeTrue();
+			item.SearchCommand.CanExecute().ShouldBeTrue();
+
+			this.SeedExistingSearchCondition();
+			var updated = this.ExpectNextSearchUpdate();
+			item.SearchCommand.Execute(Unit.Default);
+			await updated;
+
+			var condition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
+			condition.CustomPropertyId.ShouldBe(expected[i].Id);
+			condition.Operator.ShouldBe(CustomPropertySearchOperator.Equal);
+			condition.Value.ShouldBe(expected[i].Value);
+			condition.IsConfigured.ShouldBeTrue();
+			condition.IsExcluded.ShouldBeFalse();
+		}
+	}
+
+	/// <summary>
+	/// 単一値プロパティで値が空または複数選択で混在しているときは検索できず、全ファイルが同じ値なら検索できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SingleValue_SearchCommand_CanExecuteDependsOnSingleCommonValue() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._manager.SetInputMediaTypeAsync(price.Id, MediaType.Image, true);
+
+		// 値なし
+		await this.SelectAsync(1);
+		this.Items.ShouldHaveSingleItem().SearchCommand.CanExecute().ShouldBeFalse();
+
+		// 値なしが混在
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(500));
+		await this.SelectAsync(1, 2);
+		this.Items.ShouldHaveSingleItem().SearchCommand.CanExecute().ShouldBeFalse();
+
+		// 異なる値が混在
+		await this._editor.SetAsync([2], price.Id, CustomPropertyValue.FromNumber(800));
+		await this.SelectAsync(1, 2);
+		this.Items.ShouldHaveSingleItem().SearchCommand.CanExecute().ShouldBeFalse();
+
+		// 全ファイル同じ値
+		await this._editor.SetAsync([2], price.Id, CustomPropertyValue.FromNumber(500));
+		await this.SelectAsync(1, 2);
+		var item = this.Items.ShouldHaveSingleItem();
+		item.SearchCommand.CanExecute().ShouldBeTrue();
+
+		this.SeedExistingSearchCondition();
+		var updated = this.ExpectNextSearchUpdate();
+		item.SearchCommand.Execute(Unit.Default);
+		await updated;
+
+		var condition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
+		condition.CustomPropertyId.ShouldBe(price.Id);
+		condition.Operator.ShouldBe(CustomPropertySearchOperator.Equal);
+		condition.Value.ShouldBe("500");
+	}
+
+	/// <summary>
+	/// 単一値プロパティでテキストを書き換えて Commit せず直接検索を実行した場合、
+	/// 有効な値は保存完了後に新しい値で検索し、無効な数値や空文字では検索しないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SingleValue_SearchCommand_CommitsValidTextAndSkipsInvalidOrEmpty() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1], price.Id, CustomPropertyValue.FromNumber(500));
+		await this.SelectAsync(1);
+		var item = this.Items.ShouldHaveSingleItem();
+
+		// 有効な新しい値を入力して Commit せずに検索を実行する
+		this.SeedExistingSearchCondition();
+		var updated = this.ExpectNextSearchUpdate();
+		item.Text.Value = "900";
+		item.SearchCommand.Execute(Unit.Default);
+		await updated;
+
+		(await this.ReadAsync(1, price.Id)).ShouldBe([CustomPropertyValue.FromNumber(900)]);
+		var condition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
+		condition.Value.ShouldBe("900");
+		condition.Operator.ShouldBe(CustomPropertySearchOperator.Equal);
+		condition.IsConfigured.ShouldBeTrue();
+
+		// 無効な数値入力では検索されない
+		this.SeedExistingSearchCondition();
+		item.Text.Value = "abc";
+		item.SearchCommand.Execute(Unit.Default);
+		await WaitUntilAsync(() => item.HasMessage.Value);
+		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
+
+		// 空文字へ消した場合も検索されない（値も外される）
+		await this._manager.SetInputMediaTypeAsync(price.Id, MediaType.Image, true);
+		await this.SelectAsync(1);
+		item = this.Items.ShouldHaveSingleItem();
+		this.SeedExistingSearchCondition();
+		item.Text.Value = string.Empty;
+		item.SearchCommand.Execute(Unit.Default);
+		await this.WaitForValuesAsync(1, price.Id);
+		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
+	}
+
+	/// <summary>
+	/// 複数値（配列）プロパティではヘッダーの検索ボタンを出さず、各チップから検索・コピー・ツールチップ表示ができることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ArrayProperty_Chips_SearchCopyAndToolTip() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text, isArray: true);
+		var purpose = await TestCustomProperties.AddPropertyAsync(this._manager, "用途", CustomPropertyValueType.Choice, isArray: true, "壁紙", "印刷");
+		await this._editor.AddAsync([1], author.Id, CustomPropertyValue.FromText("山田"));
+		await this._editor.AddAsync([1, 2], purpose.Id, CustomPropertyValue.FromChoice(purpose.Choices[1].Id));
+
+		// 単一選択時のツールチップ
+		await this.SelectAsync(1);
+		var authorItem = this.Items[0];
+		authorItem.ShowsSearchButton.ShouldBeFalse();
+		var singleChip = authorItem.Chips.Value.ShouldHaveSingleItem();
+		singleChip.ToolTipText.ShouldBe(string.Join(Environment.NewLine, "山田", "Details_TagToolTip_Hint"));
+
+		// 複数選択時のツールチップ・コピー・検索（Text と Choice）
+		await this.SelectAsync(1, 2);
+		var textChip = this.Items[0].Chips.Value.ShouldHaveSingleItem();
+		textChip.ToolTipText.ShouldBe(string.Join(
+			Environment.NewLine,
+			"山田",
+			"Details_CustomProperty_ChipAssignedCountFormat",
+			"Details_TagToolTip_Hint"));
+
+		textChip.CopyCommand.Execute(Unit.Default);
+		this._clipboardMock.Verify(x => x.SetText("山田"), Times.Once);
+
+		this.SeedExistingSearchCondition();
+		var textUpdated = this.ExpectNextSearchUpdate();
+		textChip.SearchCommand.Execute(Unit.Default);
+		await textUpdated;
+
+		var textCondition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
+		textCondition.CustomPropertyId.ShouldBe(author.Id);
+		textCondition.Operator.ShouldBe(CustomPropertySearchOperator.Equal);
+		textCondition.Value.ShouldBe("山田");
+		textCondition.IsConfigured.ShouldBeTrue();
+		textCondition.IsExcluded.ShouldBeFalse();
+
+		var choiceChip = this.Items[1].Chips.Value.ShouldHaveSingleItem();
+		choiceChip.CopyCommand.Execute(Unit.Default);
+		this._clipboardMock.Verify(x => x.SetText("印刷"), Times.Once);
+
+		this.SeedExistingSearchCondition();
+		var choiceUpdated = this.ExpectNextSearchUpdate();
+		choiceChip.SearchCommand.Execute(Unit.Default);
+		await choiceUpdated;
+
+		var choiceCondition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
+		choiceCondition.CustomPropertyId.ShouldBe(purpose.Id);
+		choiceCondition.Operator.ShouldBe(CustomPropertySearchOperator.Equal);
+		choiceCondition.Value.ShouldBe(purpose.Choices[1].Id.ToString());
+		choiceCondition.IsConfigured.ShouldBeTrue();
+		choiceCondition.IsExcluded.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// カスタムプロパティ削除後など条件が無効な状態では、検索条件が更新されないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DeletedProperty_SearchCommand_DoesNotUpdateConditions() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await TestCustomProperties.AddPropertyAsync(this._manager, "備考", CustomPropertyValueType.Text);
+		await this._editor.SetAsync([1], author.Id, CustomPropertyValue.FromText("山田"));
+		await this.SelectAsync(1);
+		var item = this.Items.ShouldHaveSingleItem();
+
+		this.SeedExistingSearchCondition();
+		await this._manager.DeleteAsync(author.Id);
+		item.SearchCommand.Execute(Unit.Default);
+
+		await WaitUntilAsync(() => this.Items.Count == 0);
+		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
+	}
+
+	/// <summary>
+	/// 既存の検索条件としてダミーの単語条件を 1 件設定します。
+	/// </summary>
+	private void SeedExistingSearchCondition() {
+		this._searchConditions.Clear();
+		this._searchConditions.Add(new WordSearchCondition { Word = "existing" });
+	}
+
+	/// <summary>
+	/// 次の検索条件更新の完了を待つタスクを作成します。
+	/// </summary>
+	/// <returns>更新完了タスク</returns>
+	private Task ExpectNextSearchUpdate() {
+		this._nextSearchUpdate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		return this._nextSearchUpdate.Task.WaitAsync(TestTimeouts.Wait);
 	}
 
 	/// <summary>
