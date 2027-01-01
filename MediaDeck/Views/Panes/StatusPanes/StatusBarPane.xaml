@@ -171,7 +171,8 @@
 						<FontIcon Glyph="{x:Bind IconGlyph}"
 								FontSize="{StaticResource IconSizeSmall}"
 								ToolTipService.ToolTip="{x:Bind helpers:LocalizedTextHelper.ViewerTypeToolTip(ViewerType)}"
-								AutomationProperties.Name="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}" />
+								AutomationProperties.Name="{x:Bind ViewerType, Converter={StaticResource ViewerTypeToDisplayNameConverter}}"
+								helpers:QuickToolTip.IsEnabled="True" />
 					</DataTemplate>
 				</controls:Segmented.ItemTemplate>
 			</controls:Segmented>
@@ -186,7 +187,8 @@
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"
-					VerticalAlignment="Center" >
+					VerticalAlignment="Center"
+					helpers:QuickToolTip.IsEnabled="True" >
 					<FontIcon Glyph="&#xE71F;"
 						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -210,7 +212,8 @@
 					Padding="4"
 					Background="Transparent"
 					BorderThickness="0"
-					VerticalAlignment="Center" >
+					VerticalAlignment="Center"
+					helpers:QuickToolTip.IsEnabled="True" >
 					<FontIcon Glyph="&#xE8A3;"
 						FontSize="{StaticResource IconSizeSmall}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

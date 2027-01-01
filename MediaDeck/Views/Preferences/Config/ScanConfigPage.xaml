@@ -130,7 +130,8 @@
 																Padding="4"
 																MinWidth="0"
 																MinHeight="0"
-																CornerRadius="10" >
+																CornerRadius="10"
+																helpers:QuickToolTip.IsEnabled="True" >
 																<FontIcon Glyph="&#xE711;"
 																	FontSize="{StaticResource IconSizeXSmall}"
 																	Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

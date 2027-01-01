@@ -134,7 +134,8 @@
 												Padding="8"
 												Style="{StaticResource SubtleButtonStyle}"
 												Click="OpenDetailButton_Click"
-												Visibility="{x:Bind CanOpenDetail.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+												Visibility="{x:Bind CanOpenDetail.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+												helpers:QuickToolTip.IsEnabled="True">
 												<FontIcon Glyph="&#xE8A7;"
 													FontSize="{StaticResource IconSizeSmall}" />
 											</Button>
@@ -143,7 +144,8 @@
 												Padding="8"
 												Style="{StaticResource SubtleButtonStyle}"
 												Command="{x:Bind ReRunCommand, Mode=OneWay}"
-												Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+												Visibility="{x:Bind CanReRun.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+												helpers:QuickToolTip.IsEnabled="True">
 												<FontIcon Glyph="&#xE72C;"
 													FontSize="{StaticResource IconSizeSmall}" />
 											</Button>
@@ -152,7 +154,8 @@
 												Padding="8"
 												Style="{StaticResource SubtleButtonStyle}"
 												Command="{x:Bind CancelCommand, Mode=OneWay}"
-												Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+												Visibility="{x:Bind IsRunning.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+												helpers:QuickToolTip.IsEnabled="True">
 												<FontIcon Glyph="&#xE711;"
 													FontSize="{StaticResource IconSizeSmall}" />
 											</Button>

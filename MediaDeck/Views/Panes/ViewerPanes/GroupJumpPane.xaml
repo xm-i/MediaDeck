@@ -2,6 +2,7 @@
 <local:GroupJumpPaneUserControl x:Class="MediaDeck.Views.Panes.ViewerPanes.GroupJumpPane"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Panes.ViewerPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -39,7 +40,8 @@
 				Padding="0"
 				Background="Transparent"
 				BorderThickness="0"
-				Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}" >
+				Command="{x:Bind ViewModel.ToggleGroupJumpPaneCommand, Mode=OneWay}"
+				helpers:QuickToolTip.IsEnabled="True" >
 				<FontIcon Glyph="&#xE70E;"
 					FontSize="{StaticResource IconSizeXSmall}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

@@ -2,6 +2,7 @@
 <local:TabContentPaneUserControl x:Class="MediaDeck.Views.Panes.TabPanes.TabContentPane"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Panes.TabPanes"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -136,7 +137,8 @@
 				HorizontalContentAlignment="Center"
 				VerticalContentAlignment="Top"
 				CornerRadius="{StaticResource ControlCornerRadius}"
-				Command="{x:Bind ViewModel.ToggleRightPaneCommand, Mode=OneWay}" >
+				Command="{x:Bind ViewModel.ToggleRightPaneCommand, Mode=OneWay}"
+				helpers:QuickToolTip.IsEnabled="True" >
 				<StackPanel Spacing="12" >
 					<FontIcon Glyph="&#xE76B;"
 						FontSize="{StaticResource IconSizeSmall}" />

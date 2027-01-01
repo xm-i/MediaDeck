@@ -174,7 +174,8 @@
 					Style="{StaticResource SubtleButtonStyle}"
 					Padding="4"
 					VerticalAlignment="Center"
-					Command="{x:Bind ViewModel.CopyFilePathCommand}" >
+					Command="{x:Bind ViewModel.CopyFilePathCommand}"
+					helpers:QuickToolTip.IsEnabled="True" >
 					<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
 				</Button>
 			</Grid>

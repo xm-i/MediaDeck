@@ -221,7 +221,8 @@
 								Style="{StaticResource SubtleButtonStyle}"
 								x:Uid="Execution_RemoveProgram"
 								Padding="8"
-								BorderThickness="0" >
+								BorderThickness="0"
+								helpers:QuickToolTip.IsEnabled="True" >
 								<FontIcon Glyph="&#xE74D;"
 									FontSize="{StaticResource IconSizeSmall}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
