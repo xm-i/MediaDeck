@@ -286,7 +286,7 @@ public sealed partial class SearchConditionManagerView {
 	}
 
 	/// <summary>
-	/// トークンが表示されたときに、トークンの右クリックメニューを本アプリのメニュー（除外の切り替え・削除）に差し替えます。
+	/// トークンが表示されたときに、右クリックメニューを本アプリのメニュー（除外の切り替え・削除）に差し替えます。
 	/// </summary>
 	/// <remarks>
 	/// ツールキットの TokenizingTextBox は、トークンの入れ物（TokenizingTextBoxItem）ごとに英語固定の「Remove / Select all」の
@@ -504,12 +504,13 @@ public sealed partial class SearchConditionManagerView {
 	}
 
 	/// <summary>
-	/// 行が先頭かどうかに応じて、左端の保存ボタンと右端の検索ボタンの分の余白を含めた検索欄のパディングを返します。
+	/// 行が先頭かどうかに応じて、左端の検索ボタンと右端の保存ボタンの分の余白を含めた検索欄のパディングを返します。
+	/// 2 行目以降は、左端に何も置かないが、条件の位置を先頭の行とそろえる。
 	/// </summary>
 	/// <param name="isFirst">先頭の行かどうか。</param>
 	/// <returns>検索欄に適用するパディング。</returns>
 	public static Thickness GetTextBoxPadding(bool isFirst) {
-		return isFirst ? new Thickness(36, 2, 32, 2) : new Thickness(3, 2, 3, 2);
+		return isFirst ? new Thickness(36, 2, 36, 2) : new Thickness(36, 2, 4, 2);
 	}
 
 	/// <summary>

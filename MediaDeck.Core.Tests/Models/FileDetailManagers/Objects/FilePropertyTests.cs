@@ -20,5 +20,6 @@ public class FilePropertyTests {
 		property.SubText.ShouldBeNull();
 		property.Description.ShouldBeNull();
 		property.Breakdown.ShouldBeEmpty();
+		property.HasBreakdown.ShouldBeFalse();
 	}
 }

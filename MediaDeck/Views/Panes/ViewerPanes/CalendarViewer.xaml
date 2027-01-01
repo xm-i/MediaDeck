@@ -11,13 +11,13 @@
 	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
 	mc:Ignorable="d" >
 	<local:CalendarViewerUserControl.Resources>
-		<!-- 件数のない日や月は、カードと同じ背景だけを出す -->
-		<Style x:Key="CalendarCellStyle"
-			TargetType="GridViewItem"
-			BasedOn="{StaticResource MediaCardStyle}" >
-			<Setter Property="Margin" Value="2" />
-			<Setter Property="MinWidth" Value="0" />
-			<Setter Property="MinHeight" Value="0" />
+		<!-- 日の数字。写真の上ではバッジに入れ、件数のない日は数字だけを出す -->
+		<Style x:Key="CalendarDayBadgeTextStyle"
+			TargetType="TextBlock"
+			BasedOn="{StaticResource MediaCardBadgeTextStyle}" >
+			<Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+			<Setter Property="HorizontalAlignment" Value="Center" />
+			<Setter Property="VerticalAlignment" Value="Center" />
 		</Style>
 		<Style x:Key="CalendarNavigationButtonStyle"
 			TargetType="Button"
@@ -49,6 +49,8 @@
 						<Setter Target="IndexPane.(Grid.Column)" Value="0" />
 						<Setter Target="IndexPane.(Grid.ColumnSpan)" Value="2" />
 						<Setter Target="IndexPane.Margin" Value="0,0,0,8" />
+						<Setter Target="IndexPane.Padding" Value="0" />
+						<Setter Target="IndexPane.BorderThickness" Value="0" />
 						<Setter Target="IndexPane.ColumnSpacing" Value="4" />
 						<Setter Target="IndexPane.RowSpacing" Value="0" />
 						<Setter Target="DateBasisComboBox.(Grid.ColumnSpan)" Value="1" />
@@ -168,7 +170,7 @@
 			</Grid.RowDefinitions>
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />
-				<ColumnDefinition x:Name="IndexColumn" Width="184" />
+				<ColumnDefinition x:Name="IndexColumn" Width="197" />
 			</Grid.ColumnDefinitions>
 
 			<!-- 月表示 -->
@@ -225,49 +227,57 @@
 							<Grid Background="Transparent"
 								DoubleTapped="DayCell_DoubleTapped" >
 								<local:CalendarThumbnailImage Thumbnail="{x:Bind Thumbnail}" />
-								<!-- 日の数字。写真の上では読めるように背景を付け、今日はアクセント色にする -->
+								<!-- 日の数字。塗りつぶしの強調はせず、今日は、写真のある日はバッジの枠の色、ない日は文字の色で示す -->
 								<Grid MinWidth="24"
 									Height="24"
 									Margin="4"
 									HorizontalAlignment="Left"
-									VerticalAlignment="Top" >
-									<Border Background="{ThemeResource ThumbnailBadgeBackgroundBrush}"
-										CornerRadius="12"
-										Visibility="{x:Bind HasItemsAndIsNotToday, Converter={StaticResource BoolToVisibilityConverter}}" />
-									<Border Background="{ThemeResource AccentFillColorDefaultBrush}"
-										CornerRadius="12"
+									VerticalAlignment="Top"
+									Visibility="{x:Bind HasItems, Converter={StaticResource BoolToVisibilityConverter}}" >
+									<Border Style="{StaticResource MediaCardBadgeStyle}" >
+										<TextBlock Text="{x:Bind DayText}"
+											Style="{StaticResource CalendarDayBadgeTextStyle}" />
+									</Border>
+									<Border BorderBrush="{ThemeResource AccentIndicatorBrush}"
+										BorderThickness="1"
+										CornerRadius="{StaticResource ControlCornerRadius}"
 										Visibility="{x:Bind IsToday, Converter={StaticResource BoolToVisibilityConverter}}" />
+								</Grid>
+								<Grid MinWidth="24"
+									Height="24"
+									Margin="4"
+									HorizontalAlignment="Left"
+									VerticalAlignment="Top"
+									Visibility="{x:Bind HasItems, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 									<TextBlock Text="{x:Bind DayText}"
-										Style="{StaticResource BodyStrongTextBlockStyle}"
+										FontSize="{StaticResource BodyFontSize}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 										HorizontalAlignment="Center"
 										VerticalAlignment="Center"
 										Visibility="{x:Bind IsToday, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
 									<TextBlock Text="{x:Bind DayText}"
-										Style="{StaticResource BodyStrongTextBlockStyle}"
-										Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+										FontSize="{StaticResource BodyFontSize}"
+										FontWeight="SemiBold"
+										Foreground="{ThemeResource AccentIndicatorBrush}"
 										HorizontalAlignment="Center"
 										VerticalAlignment="Center"
 										Visibility="{x:Bind IsToday, Converter={StaticResource BoolToVisibilityConverter}}" />
 								</Grid>
-								<Border Margin="4"
-									Padding="4,0"
+								<Border Style="{StaticResource MediaCardBadgeStyle}"
+									Margin="4"
 									HorizontalAlignment="Right"
 									VerticalAlignment="Bottom"
-									CornerRadius="{StaticResource ControlCornerRadius}"
-									Background="{ThemeResource ThumbnailBadgeBackgroundBrush}"
 									Visibility="{x:Bind HasItems, Converter={StaticResource BoolToVisibilityConverter}}" >
 									<!-- 1 日に多くのファイルがあると、狭いマスでは件数が切れるため、収まる書き方を選ぶ -->
 									<controls:FirstFitPanel>
 										<TextBlock Text="{x:Bind CountText}"
-											Style="{StaticResource CaptionTextBlockStyle}"
-											TextWrapping="NoWrap" />
+											Style="{StaticResource MediaCardBadgeTextStyle}"
+											TextTrimming="None" />
 										<TextBlock Text="{x:Bind CountNumberText}"
-											Style="{StaticResource CaptionTextBlockStyle}"
-											TextWrapping="NoWrap" />
+											Style="{StaticResource MediaCardBadgeTextStyle}"
+											TextTrimming="None" />
 										<TextBlock Text="{x:Bind ShortCountText}"
-											Style="{StaticResource CaptionTextBlockStyle}"
-											TextTrimming="CharacterEllipsis"
-											TextWrapping="NoWrap" />
+											Style="{StaticResource MediaCardBadgeTextStyle}" />
 									</controls:FirstFitPanel>
 								</Border>
 							</Grid>
@@ -372,10 +382,14 @@
 				</StackPanel>
 			</Grid>
 
-			<!-- 日付の基準と、年月の一覧 -->
+			<!-- 日付の基準と、年月の一覧。左の境目の線は、画面の下端まで引く -->
 			<Grid x:Name="IndexPane"
 				Grid.Row="1"
 				Grid.Column="1"
+				Margin="0,0,0,-8"
+				Padding="12,0,0,8"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="1,0,0,0"
 				RowSpacing="8" >
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />

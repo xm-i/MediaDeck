@@ -16,7 +16,8 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 /// 詳細ビューアの View 実装。
 /// </summary>
 public sealed partial class DetailViewer {
-	private const double ItemHorizontalMargin = 8.0;
+	/// <summary>サムネイルの外側に選択中の枠を出すための余白の、両側の合計。MediaStripItemStyle の Padding に合わせる</summary>
+	private const double ItemPadding = 8.0;
 	private const double ScrollSmoothingSpeed = 25.0;
 
 	private readonly SerialDisposable _viewModelDisposable = new();
@@ -235,7 +236,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// ItemsWrapGrid のセルサイズを現在の ItemSize に揃えます。
+	/// ItemsWrapGrid のセルサイズを、現在の ItemSize に選択中の枠の余白を足した大きさに揃えます。
 	/// </summary>
 	private void UpdatePanelSize() {
 		var wrapGrid = this.GetWrapGrid();
@@ -243,8 +244,8 @@ public sealed partial class DetailViewer {
 			return;
 		}
 		var size = this.GetItemSize();
-		wrapGrid.ItemWidth = size + ItemHorizontalMargin;
-		wrapGrid.ItemHeight = size;
+		wrapGrid.ItemWidth = size + ItemPadding;
+		wrapGrid.ItemHeight = size + ItemPadding;
 	}
 
 	/// <summary>
@@ -340,7 +341,7 @@ public sealed partial class DetailViewer {
 		}
 
 		var itemSize = this.GetItemSize();
-		var stride = itemSize + ItemHorizontalMargin;
+		var stride = itemSize + ItemPadding;
 		var paddingLeft = this.List.Padding.Left;
 		var paddingRight = this.List.Padding.Right;
 

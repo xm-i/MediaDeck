@@ -25,7 +25,7 @@ public sealed partial class TabContentPane {
 	/// <summary>
 	/// ツールバーを検索欄と同じ行に置くときに、検索欄（隣のボタンを含む）に確保する最小の幅。
 	/// </summary>
-	private const double SearchBoxMinWidth = 396;
+	private const double SearchBoxMinWidth = 380;
 
 	/// <summary>ツールバーの位置の見直しを予約済みかどうか。</summary>
 	private bool _isToolbarPlacementQueued;
@@ -212,7 +212,8 @@ public sealed partial class TabContentPane {
 		this._isToolbarPlacementQueued = false;
 		var host = this.ResultToolbarHost;
 		var toolbarWidth = host.ActualWidth;
-		var availableWidth = this.SearchToolbarGrid.ActualWidth;
+		var grid = this.SearchToolbarGrid;
+		var availableWidth = grid.ActualWidth - grid.Padding.Left - grid.Padding.Right;
 		if (availableWidth <= 0) {
 			return;
 		}
@@ -223,8 +224,8 @@ public sealed partial class TabContentPane {
 		}
 		Grid.SetRow(host, wrap ? 1 : 0);
 		Grid.SetColumn(host, wrap ? 0 : 1);
-		// WrapPanel は最後の項目のあとにも間隔（8）を含むため、右側の余白は付けない
-		host.Margin = wrap ? new Thickness(8, 0, 0, 4) : new Thickness(0, 4, 0, 4);
+		// WrapPanel は最後の項目のあとにも間隔（8）を含むため、その分だけ右へはみ出させる
+		host.Margin = wrap ? new Thickness(0, 8, -8, 0) : new Thickness(8, 0, -8, 0);
 	}
 
 	/// <summary>

@@ -15,6 +15,59 @@
 	mc:Ignorable="d" >
 	<local:ListViewerUserControl.Resources>
 		<CollectionViewSource x:Name="GroupedItemsViewSource" IsSourceGrouped="True" ItemsPath="Items" />
+		<Style x:Key="ListHeaderTextStyle" TargetType="TextBlock" >
+			<Setter Property="Margin" Value="8,0" />
+			<Setter Property="FontSize" Value="{StaticResource CaptionFontSize}" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		</Style>
+		<!-- 解像度・サイズ・作成日時の列。桁がそろうよう、等幅の数字にする -->
+		<Style x:Key="ListSecondaryTextStyle" TargetType="TextBlock" >
+			<Setter Property="Margin" Value="8,0" />
+			<Setter Property="Opacity" Value="{ThemeResource ListSecondaryTextOpacity}" />
+			<Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+		</Style>
+		<!-- 列の幅を変えるつまみ。ふだんは細い線だけを出し、乗せたときとドラッグ中にアクセントカラーの太い線にする -->
+		<Style x:Key="ListHeaderResizerStyle" TargetType="primitives:Thumb" >
+			<Setter Property="Width" Value="8" />
+			<Setter Property="HorizontalAlignment" Value="Right" />
+			<Setter Property="Template" >
+				<Setter.Value>
+					<ControlTemplate TargetType="primitives:Thumb" >
+						<Grid Background="Transparent" >
+							<Rectangle x:Name="Line"
+								Width="1"
+								Margin="0,8"
+								HorizontalAlignment="Right"
+								Fill="{ThemeResource SurfaceLineBrush}" />
+							<VisualStateManager.VisualStateGroups>
+								<VisualStateGroup x:Name="CommonStates" >
+									<VisualState x:Name="Normal" />
+									<VisualState x:Name="PointerOver" >
+										<VisualState.Setters>
+											<Setter Target="Line.Width" Value="2" />
+											<Setter Target="Line.Margin" Value="0" />
+											<Setter Target="Line.Fill" Value="{ThemeResource AccentIndicatorBrush}" />
+										</VisualState.Setters>
+									</VisualState>
+									<VisualState x:Name="Pressed" >
+										<VisualState.Setters>
+											<Setter Target="Line.Width" Value="2" />
+											<Setter Target="Line.Margin" Value="0" />
+											<Setter Target="Line.Fill" Value="{ThemeResource AccentIndicatorBrush}" />
+										</VisualState.Setters>
+									</VisualState>
+									<VisualState x:Name="Disabled" />
+								</VisualStateGroup>
+							</VisualStateManager.VisualStateGroups>
+						</Grid>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
 	</local:ListViewerUserControl.Resources>
 	<Grid x:Name="RootGrid">
 		<Grid.ColumnDefinitions>
@@ -27,7 +80,7 @@
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="*" />
 			</Grid.RowDefinitions>
-		<Border Grid.Row="0" Background="{ThemeResource SubtleFillColorSecondaryBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" >
+		<Border Grid.Row="0" Background="{ThemeResource ContentSurfaceBrush}" BorderBrush="{ThemeResource SurfaceLineBrush}" BorderThickness="0,0,0,1" >
 			<ScrollViewer x:Name="HeaderScrollViewer" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden" >
 				<!-- 文字のないところ（すべての列を隠したときを含む）でも、右クリックで列を選べるように、透明の背景を付けておく -->
 				<Grid Height="32" Background="Transparent" RightTapped="HeaderGrid_RightTapped" >
@@ -41,31 +94,31 @@
 					</Grid.ColumnDefinitions>
 					<Grid Grid.Column="0" />
 					<Grid Grid.Column="1" Visibility="{x:Bind ViewModel.FileNameColumn.IsVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<TextBlock x:Uid="Viewer_ColumnFileName" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
-						<primitives:Thumb Tag="{x:Bind ViewModel.FileNameColumn, Mode=OneWay}" Width="6" HorizontalAlignment="Right" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
+						<TextBlock x:Uid="Viewer_ColumnFileName" Style="{StaticResource ListHeaderTextStyle}" />
+						<primitives:Thumb Tag="{x:Bind ViewModel.FileNameColumn, Mode=OneWay}" Style="{StaticResource ListHeaderResizerStyle}" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
 					</Grid>
 					<Grid Grid.Column="2" Visibility="{x:Bind ViewModel.ResolutionColumn.IsVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<TextBlock x:Uid="Viewer_ColumnResolution" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
-						<primitives:Thumb Tag="{x:Bind ViewModel.ResolutionColumn, Mode=OneWay}" Width="6" HorizontalAlignment="Right" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
+						<TextBlock x:Uid="Viewer_ColumnResolution" Style="{StaticResource ListHeaderTextStyle}" />
+						<primitives:Thumb Tag="{x:Bind ViewModel.ResolutionColumn, Mode=OneWay}" Style="{StaticResource ListHeaderResizerStyle}" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
 					</Grid>
 					<Grid Grid.Column="3" Visibility="{x:Bind ViewModel.FileSizeColumn.IsVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<TextBlock x:Uid="Viewer_ColumnSize" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
-						<primitives:Thumb Tag="{x:Bind ViewModel.FileSizeColumn, Mode=OneWay}" Width="6" HorizontalAlignment="Right" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
+						<TextBlock x:Uid="Viewer_ColumnSize" Style="{StaticResource ListHeaderTextStyle}" />
+						<primitives:Thumb Tag="{x:Bind ViewModel.FileSizeColumn, Mode=OneWay}" Style="{StaticResource ListHeaderResizerStyle}" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
 					</Grid>
 					<Grid Grid.Column="4" Visibility="{x:Bind ViewModel.CreationTimeColumn.IsVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<TextBlock x:Uid="Viewer_ColumnCreationTime" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
-						<primitives:Thumb Tag="{x:Bind ViewModel.CreationTimeColumn, Mode=OneWay}" Width="6" HorizontalAlignment="Right" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
+						<TextBlock x:Uid="Viewer_ColumnCreationTime" Style="{StaticResource ListHeaderTextStyle}" />
+						<primitives:Thumb Tag="{x:Bind ViewModel.CreationTimeColumn, Mode=OneWay}" Style="{StaticResource ListHeaderResizerStyle}" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
 					</Grid>
 					<Grid Grid.Column="5" Visibility="{x:Bind ViewModel.RateColumn.IsVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-						<TextBlock x:Uid="Viewer_ColumnRate" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
-						<primitives:Thumb Tag="{x:Bind ViewModel.RateColumn, Mode=OneWay}" Width="6" HorizontalAlignment="Right" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
+						<TextBlock x:Uid="Viewer_ColumnRate" Style="{StaticResource ListHeaderTextStyle}" />
+						<primitives:Thumb Tag="{x:Bind ViewModel.RateColumn, Mode=OneWay}" Style="{StaticResource ListHeaderResizerStyle}" DragDelta="HeaderResizer_DragDelta" PointerEntered="HeaderResizer_PointerEntered" PointerExited="HeaderResizer_PointerExited" />
 					</Grid>
 				</Grid>
 			</ScrollViewer>
 		</Border>
 		<ListView helpers:ScrollEdgeShadow.IsEnabled="True" x:Name="List" Grid.Row="1" SelectedItem="{x:Bind ViewModel.MediaContentLibraryViewModel.SelectedFile.Value, Mode=TwoWay}" SelectionMode="Extended" SelectionChanged="List_SelectionChanged" ContextRequested="List_ContextRequested" ScrollViewer.HorizontalScrollMode="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" >
 			<ListView.ItemContainerStyle>
-				<Style TargetType="ListViewItem" >
+				<Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}" >
 					<Setter Property="HorizontalContentAlignment" Value="Stretch" />
 					<Setter Property="VerticalContentAlignment" Value="Stretch" />
 					<Setter Property="Padding" Value="0" />
@@ -123,8 +176,13 @@
 					<!-- 列の間や右の余白でもツールチップが出るように、透明の背景を付けておく -->
 					<Grid Background="Transparent" helpers:MediaItemToolTip.MediaItem="{x:Bind}" DoubleTapped="File_DoubleTapped" Height="{Binding DataContext.RowHeight.Value, Mode=OneWay, ElementName=List}" >
 						<StackPanel Orientation="Horizontal" >
-							<Border Width="{Binding DataContext.RowHeight.Value, Mode=OneWay, ElementName=List}" Padding="4" >
-								<uiControls:ThumbnailImage MediaItem="{x:Bind}" />
+							<Border Width="{Binding DataContext.RowHeight.Value, Mode=OneWay, ElementName=List}" Padding="8,4,0,4" >
+								<!-- 左は、選択中の印と重ならないように広く空ける -->
+								<Grid CornerRadius="{StaticResource ControlCornerRadius}" >
+									<uiControls:ThumbnailImage MediaItem="{x:Bind}"
+										ImageCornerRadius="{StaticResource ControlCornerRadius}"
+										OutlineStyle="{StaticResource MediaRowOutlineStyle}" />
+								</Grid>
 							</Border>
 							<Border Width="{Binding DataContext.FileNameColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.FileNameColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<Grid>
@@ -147,13 +205,13 @@
 								</Grid>
 							</Border>
 							<Border Width="{Binding DataContext.ResolutionColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.ResolutionColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind Resolution.Value, Mode=OneWay}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind Resolution.Value, Mode=OneWay}" Style="{StaticResource ListSecondaryTextStyle}" />
 							</Border>
 							<Border Width="{Binding DataContext.FileSizeColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.FileSizeColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind FileSize.Value, Mode=OneWay, Converter={StaticResource FileSizeConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind FileSize.Value, Mode=OneWay, Converter={StaticResource FileSizeConverter}}" Style="{StaticResource ListSecondaryTextStyle}" />
 							</Border>
 							<Border Width="{Binding DataContext.CreationTimeColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.CreationTimeColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<TextBlock Text="{x:Bind CreationTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" />
+								<TextBlock Text="{x:Bind CreationTime.Value, Mode=OneWay, Converter={StaticResource DateTimeToShortStringConverter}}" Style="{StaticResource ListSecondaryTextStyle}" />
 							</Border>
 							<Border Width="{Binding DataContext.RateColumn.EffectiveWidth.Value, Mode=OneWay, ElementName=List}" Visibility="{Binding DataContext.RateColumn.IsVisible.Value, Mode=OneWay, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}" >
 								<TextBlock Text="{x:Bind Rate.Value, Mode=OneWay, Converter={StaticResource RateToStarsConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
@@ -183,8 +241,8 @@
 		</Grid>
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="GroupJumpSplitter"
 			Grid.Column="1"
-			Style="{StaticResource PaneSplitterStyle}"
-			Width="8"
+			Canvas.ZIndex="1"
+			Style="{StaticResource PaneEdgeSplitterStyle}"
 			ResizeDirection="Columns"
 			ResizeBehavior="PreviousAndNext"
 			Visibility="Collapsed" />

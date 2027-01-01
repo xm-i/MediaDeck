@@ -24,6 +24,18 @@
 			<SolidColorBrush x:Key="MediaCardBadgeFavoriteBrush" Color="#FFFB7185" />
 			<SolidColorBrush x:Key="MediaCardBadgeBorderBrush" Color="Transparent" />
 			<Thickness x:Key="MediaCardBadgeBorderThickness">0</Thickness>
+			<!-- サムネイルの輪郭。暗い写真や白い画像が、面の色に溶け込まないようにする -->
+			<SolidColorBrush x:Key="ThumbnailOutlineBrush" Color="#18FFFFFF" />
+			<!-- カレンダーのマス。ファイルのない日が目立たないよう、ビューアの面になじませる -->
+			<SolidColorBrush x:Key="CalendarCellBackgroundBrush" Color="#06FFFFFF" />
+			<SolidColorBrush x:Key="CalendarCellBorderBrush" Color="#12FFFFFF" />
+			<!-- サムネイル列の、選んでいないファイルの濃さ -->
+			<x:Double x:Key="MediaStripRestOpacity">0.7</x:Double>
+			<!-- リストの補助的な列の文字の濃さ。選択中の行で文字の色が変わるハイコントラストでも読めるよう、色ではなく濃さで差を付ける -->
+			<x:Double x:Key="ListSecondaryTextOpacity">0.78</x:Double>
+			<!-- 詳細ペインの項目をまとめるカード -->
+			<SolidColorBrush x:Key="InspectorCardBackgroundBrush" Color="#0AFFFFFF" />
+			<SolidColorBrush x:Key="InspectorCardBorderBrush" Color="#16FFFFFF" />
 			<!-- フォルダのサムネイルを囲む枠 -->
 			<SolidColorBrush x:Key="MediaCardFolderFrameBrush" Color="#59FFFFFF" />
 			<!-- フォーカスのあるウィンドウの枠線 -->
@@ -118,6 +130,18 @@
 			<SolidColorBrush x:Key="MediaCardBadgeFavoriteBrush" Color="#FFFB7185" />
 			<SolidColorBrush x:Key="MediaCardBadgeBorderBrush" Color="Transparent" />
 			<Thickness x:Key="MediaCardBadgeBorderThickness">0</Thickness>
+			<!-- サムネイルの輪郭。暗い写真や白い画像が、面の色に溶け込まないようにする -->
+			<SolidColorBrush x:Key="ThumbnailOutlineBrush" Color="#14000000" />
+			<!-- カレンダーのマス。ファイルのない日が目立たないよう、ビューアの面になじませる -->
+			<SolidColorBrush x:Key="CalendarCellBackgroundBrush" Color="#04000000" />
+			<SolidColorBrush x:Key="CalendarCellBorderBrush" Color="#12000000" />
+			<!-- サムネイル列の、選んでいないファイルの濃さ -->
+			<x:Double x:Key="MediaStripRestOpacity">0.7</x:Double>
+			<!-- リストの補助的な列の文字の濃さ。選択中の行で文字の色が変わるハイコントラストでも読めるよう、色ではなく濃さで差を付ける -->
+			<x:Double x:Key="ListSecondaryTextOpacity">0.7</x:Double>
+			<!-- 詳細ペインの項目をまとめるカード -->
+			<SolidColorBrush x:Key="InspectorCardBackgroundBrush" Color="#05000000" />
+			<SolidColorBrush x:Key="InspectorCardBorderBrush" Color="#14000000" />
 			<!-- フォルダのサムネイルを囲む枠 -->
 			<SolidColorBrush x:Key="MediaCardFolderFrameBrush" Color="#4D000000" />
 			<!-- フォーカスのあるウィンドウの枠線 -->
@@ -213,6 +237,18 @@
 			<SolidColorBrush x:Key="MediaCardBadgeFavoriteBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="MediaCardBadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<Thickness x:Key="MediaCardBadgeBorderThickness">1</Thickness>
+			<!-- サムネイルの輪郭。暗い写真や白い画像が、面の色に溶け込まないようにする -->
+			<SolidColorBrush x:Key="ThumbnailOutlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<!-- カレンダーのマス。ファイルのない日が目立たないよう、ビューアの面になじませる -->
+			<SolidColorBrush x:Key="CalendarCellBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="CalendarCellBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<!-- サムネイル列の、選んでいないファイルの濃さ -->
+			<x:Double x:Key="MediaStripRestOpacity">1</x:Double>
+			<!-- リストの補助的な列の文字の濃さ。選択中の行で文字の色が変わるハイコントラストでも読めるよう、色ではなく濃さで差を付ける -->
+			<x:Double x:Key="ListSecondaryTextOpacity">1</x:Double>
+			<!-- 詳細ペインの項目をまとめるカード -->
+			<SolidColorBrush x:Key="InspectorCardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="InspectorCardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<!-- フォルダのサムネイルを囲む枠 -->
 			<SolidColorBrush x:Key="MediaCardFolderFrameBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<!-- フォーカスのあるウィンドウの枠線 -->

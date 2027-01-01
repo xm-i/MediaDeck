@@ -138,7 +138,7 @@
 
 		<!-- 外枠は中身の上に描いて角丸の輪郭を保つ -->
 		<Border CornerRadius="{StaticResource OverlayCornerRadius}"
-			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderBrush="{ThemeResource ThumbnailOutlineBrush}"
 			BorderThickness="1"
 			IsHitTestVisible="False" />
 	</Grid>

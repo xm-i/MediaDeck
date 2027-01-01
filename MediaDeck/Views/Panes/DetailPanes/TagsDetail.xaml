@@ -27,6 +27,7 @@
 				VerticalAlignment="Center" />
 			<TextBlock x:Uid="Details_Tags"
 				Style="{ThemeResource CaptionTextBlockStyle}"
+				FontWeight="SemiBold"
 				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 				VerticalAlignment="Center" />
 			<Border CornerRadius="{StaticResource OverlayCornerRadius}"
@@ -116,8 +117,8 @@
 									<ItemsControl.ItemsPanel>
 										<ItemsPanelTemplate>
 											<controls:WrapPanel Orientation="Horizontal"
-												HorizontalSpacing="6"
-												VerticalSpacing="6" />
+												HorizontalSpacing="4"
+												VerticalSpacing="4" />
 										</ItemsPanelTemplate>
 									</ItemsControl.ItemsPanel>
 									<ItemsControl.ItemTemplate>
