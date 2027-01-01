@@ -277,7 +277,7 @@ public class PropertyValueSuggestionProvider : ServiceBase, IPropertyValueSugges
 	/// <param name="rows">上限 + 1 件まで取得した生データ。</param>
 	/// <param name="limit">保持する最大件数。</param>
 	/// <returns>整形後の候補結果。</returns>
-	private static PropertyValueSuggestionResult BuildResult(IReadOnlyList<string> rows, int limit) {
+	private static PropertyValueSuggestionResult BuildResult(List<string> rows, int limit) {
 		var isComplete = rows.Count <= limit;
 		var values = rows
 			.Take(limit)
