@@ -17,8 +17,8 @@
 			<Setter Property="MinHeight" Value="0" />
 		</Style>
 		<Style x:Key="ItemBorderStyle" TargetType="Border" >
-			<Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
-			<Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+			<Setter Property="Background" Value="{ThemeResource ManagerSectionCardBackgroundBrush}" />
+			<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
 			<Setter Property="BorderThickness" Value="1" />
 			<Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
 			<Setter Property="Padding" Value="12,4,4,4" />
@@ -218,7 +218,7 @@
 				CornerRadius="1"
 				VerticalAlignment="Top"
 				HorizontalAlignment="Stretch"
-				Background="{ThemeResource AccentFillColorDefaultBrush}"
+				Background="{ThemeResource AccentIndicatorBrush}"
 				IsHitTestVisible="False"
 				Visibility="Collapsed" >
 				<Border.RenderTransform>
@@ -234,8 +234,7 @@
 		<!-- 項目を選んでも変わらない表示などの補足 -->
 		<Border Grid.Row="2"
 			Grid.ColumnSpan="2"
-			Background="{ThemeResource LayerFillColorDefaultBrush}"
-			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Style="{StaticResource ManagerSectionCardStyle}"
 			Padding="12,8" >
 			<Grid ColumnSpacing="8" >
 				<Grid.ColumnDefinitions>

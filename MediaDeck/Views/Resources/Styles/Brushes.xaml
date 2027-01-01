@@ -108,6 +108,22 @@
 
 			<!-- お気に入りのハート -->
 			<SolidColorBrush x:Key="FavoriteBrush" Color="#FFFB7185" />
+
+			<!-- 管理系サブウィンドウのセクションカードと件数ピル -->
+			<SolidColorBrush x:Key="ManagerSectionCardBackgroundBrush" Color="#1F1F1F" />
+			<SolidColorBrush x:Key="ManagerCountPillBackgroundBrush" Color="#14FFFFFF" />
+			<SolidColorBrush x:Key="ManagerCountPillBorderBrush" Color="Transparent" />
+			<Thickness x:Key="ManagerCountPillBorderThickness">0</Thickness>
+
+			<!-- 統計水平バーのトラック -->
+			<SolidColorBrush x:Key="StatisticsBarTrackBrush" Color="#16FFFFFF" />
+			<SolidColorBrush x:Key="StatisticsBarTrackBorderBrush" Color="Transparent" />
+			<Thickness x:Key="StatisticsBarTrackBorderThickness">0</Thickness>
+
+			<!-- 重複検出の差分ハイライト -->
+			<SolidColorBrush x:Key="DuplicateHighlightBackgroundBrush" Color="{ThemeResource SystemAccentColorLight2}" Opacity="0.14" />
+			<SolidColorBrush x:Key="DuplicateHighlightBorderBrush" Color="Transparent" />
+			<Thickness x:Key="DuplicateHighlightBorderThickness">0</Thickness>
 		</ResourceDictionary>
 
 		<!-- ===== Light Theme Brush Overrides ===== -->
@@ -214,6 +230,22 @@
 
 			<!-- お気に入りのハート -->
 			<SolidColorBrush x:Key="FavoriteBrush" Color="#FFE11D48" />
+
+			<!-- 管理系サブウィンドウのセクションカードと件数ピル -->
+			<SolidColorBrush x:Key="ManagerSectionCardBackgroundBrush" Color="#FAFAFA" />
+			<SolidColorBrush x:Key="ManagerCountPillBackgroundBrush" Color="#0F000000" />
+			<SolidColorBrush x:Key="ManagerCountPillBorderBrush" Color="Transparent" />
+			<Thickness x:Key="ManagerCountPillBorderThickness">0</Thickness>
+
+			<!-- 統計水平バーのトラック -->
+			<SolidColorBrush x:Key="StatisticsBarTrackBrush" Color="#12000000" />
+			<SolidColorBrush x:Key="StatisticsBarTrackBorderBrush" Color="Transparent" />
+			<Thickness x:Key="StatisticsBarTrackBorderThickness">0</Thickness>
+
+			<!-- 重複検出の差分ハイライト -->
+			<SolidColorBrush x:Key="DuplicateHighlightBackgroundBrush" Color="{ThemeResource SystemAccentColorDark1}" Opacity="0.11" />
+			<SolidColorBrush x:Key="DuplicateHighlightBorderBrush" Color="Transparent" />
+			<Thickness x:Key="DuplicateHighlightBorderThickness">0</Thickness>
 		</ResourceDictionary>
 
 		<!-- ===== High Contrast Brush Overrides ===== -->
@@ -296,6 +328,22 @@
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="FavoriteBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+
+			<!-- 管理系サブウィンドウのセクションカードと件数ピル -->
+			<SolidColorBrush x:Key="ManagerSectionCardBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ManagerCountPillBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ManagerCountPillBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<Thickness x:Key="ManagerCountPillBorderThickness">1</Thickness>
+
+			<!-- 統計水平バーのトラック -->
+			<SolidColorBrush x:Key="StatisticsBarTrackBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="StatisticsBarTrackBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<Thickness x:Key="StatisticsBarTrackBorderThickness">1</Thickness>
+
+			<!-- 重複検出の差分ハイライト -->
+			<SolidColorBrush x:Key="DuplicateHighlightBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="DuplicateHighlightBorderBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+			<Thickness x:Key="DuplicateHighlightBorderThickness">1</Thickness>
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 

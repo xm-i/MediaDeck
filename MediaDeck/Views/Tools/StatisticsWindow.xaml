@@ -3,6 +3,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
+	xmlns:local="using:MediaDeck.Views.Tools"
 	xmlns:vm="using:MediaDeck.ViewModels.Tools"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -14,6 +15,109 @@
 	<Grid Background="Transparent"
 		Loaded="Window_Loaded" >
 		<Grid.Resources>
+			<!-- 6px の角丸水平バー（3 テーマ対応） -->
+			<Style x:Key="StatisticsBarStyle" TargetType="ProgressBar" >
+				<Setter Property="Height" Value="6" />
+				<Setter Property="MinHeight" Value="6" />
+				<Setter Property="CornerRadius" Value="3" />
+				<Setter Property="Foreground" Value="{ThemeResource AccentIndicatorBrush}" />
+				<Setter Property="Background" Value="{ThemeResource StatisticsBarTrackBrush}" />
+				<Setter Property="BorderBrush" Value="{ThemeResource StatisticsBarTrackBorderBrush}" />
+				<Setter Property="BorderThickness" Value="{ThemeResource StatisticsBarTrackBorderThickness}" />
+				<Setter Property="Template" >
+					<Setter.Value>
+						<ControlTemplate TargetType="ProgressBar" >
+							<Grid x:Name="LayoutRoot" >
+								<Border x:Name="ProgressBarRoot"
+									Height="{TemplateBinding Height}"
+									Background="{TemplateBinding Background}"
+									BorderBrush="{TemplateBinding BorderBrush}"
+									BorderThickness="{TemplateBinding BorderThickness}"
+									CornerRadius="{TemplateBinding CornerRadius}" >
+									<Border Clip="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.ClipRect}" >
+										<Grid VerticalAlignment="Stretch" >
+											<Rectangle x:Name="ProgressBarTrack" Fill="Transparent" />
+											<Rectangle x:Name="DeterminateProgressBarIndicator"
+												Fill="{TemplateBinding Foreground}"
+												HorizontalAlignment="Left"
+												VerticalAlignment="Stretch"
+												RadiusX="3"
+												RadiusY="3" />
+										</Grid>
+									</Border>
+								</Border>
+							</Grid>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+
+			<Style x:Key="StatisticsCardStyle"
+				TargetType="Border"
+				BasedOn="{StaticResource ManagerSectionCardStyle}" >
+				<Setter Property="Padding" Value="16" />
+			</Style>
+
+			<Style x:Key="StatisticsCardHeaderStyle" TargetType="Border" >
+				<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+				<Setter Property="BorderThickness" Value="0,0,0,1" />
+				<Setter Property="Padding" Value="0,0,0,8" />
+				<Setter Property="Margin" Value="0,0,0,8" />
+			</Style>
+
+			<Style x:Key="StatisticsKpiCardButtonStyle"
+				TargetType="Button"
+				BasedOn="{StaticResource DefaultButtonStyle}" >
+				<Setter Property="Background" Value="{ThemeResource ManagerSectionCardBackgroundBrush}" />
+				<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+				<Setter Property="Padding" Value="16" />
+				<Setter Property="HorizontalAlignment" Value="Stretch" />
+				<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+				<Setter Property="VerticalAlignment" Value="Stretch" />
+				<Setter Property="VerticalContentAlignment" Value="Stretch" />
+			</Style>
+
+			<DataTemplate x:Key="StatisticsKpiCardTemplate"
+				x:DataType="vm:StatisticsRow" >
+				<Button Style="{StaticResource StatisticsKpiCardButtonStyle}"
+					AutomationProperties.Name="{x:Bind AccessibleName}"
+					IsEnabled="{x:Bind CanSearch}"
+					Click="Row_Click" >
+					<StackPanel Spacing="8" >
+						<Grid ColumnSpacing="8" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<TextBlock Grid.Column="0"
+								Text="{x:Bind Label}"
+								FontSize="{StaticResource CaptionFontSize}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								VerticalAlignment="Center"
+								TextTrimming="CharacterEllipsis"
+								ToolTipService.ToolTip="{x:Bind Label}" />
+							<Border Grid.Column="1"
+								Style="{StaticResource ManagerCountPillStyle}" >
+								<TextBlock Text="{x:Bind local:StatisticsWindow.FormatPercent(Ratio)}"
+									FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center"
+									Typography.NumeralAlignment="Tabular" />
+							</Border>
+						</Grid>
+						<TextBlock Text="{x:Bind CountText}"
+							Style="{StaticResource SubtitleTextBlockStyle}"
+							Typography.NumeralAlignment="Tabular" />
+						<ProgressBar Style="{StaticResource StatisticsBarStyle}"
+							Minimum="0"
+							Maximum="1"
+							Value="{x:Bind Ratio}" />
+					</StackPanel>
+				</Button>
+			</DataTemplate>
+
 			<DataTemplate x:Key="StatisticsRowTemplate"
 				x:DataType="vm:StatisticsRow" >
 				<Button AutomationProperties.Name="{x:Bind AccessibleName}"
@@ -37,30 +141,29 @@
 							TextTrimming="CharacterEllipsis"
 							ToolTipService.ToolTip="{x:Bind Label}" />
 						<ProgressBar Grid.Column="1"
+							Style="{StaticResource StatisticsBarStyle}"
 							VerticalAlignment="Center"
 							Minimum="0"
 							Maximum="1"
 							Value="{x:Bind Ratio}" />
 						<TextBlock Grid.Column="2"
-							MinWidth="56"
+							MinWidth="64"
 							Text="{x:Bind CountText}"
 							HorizontalTextAlignment="Right"
-							VerticalAlignment="Center" />
+							VerticalAlignment="Center"
+							Typography.NumeralAlignment="Tabular" />
 						<TextBlock Grid.Column="3"
-							MinWidth="72"
+							MinWidth="76"
 							Text="{x:Bind DetailText}"
 							HorizontalTextAlignment="Right"
 							VerticalAlignment="Center"
 							FontSize="{StaticResource CaptionFontSize}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							Typography.NumeralAlignment="Tabular"
+							Visibility="{x:Bind local:StatisticsWindow.VisibleIfText(DetailText)}" />
 					</Grid>
 				</Button>
 			</DataTemplate>
-			<Style x:Key="StatisticsCardStyle"
-				TargetType="Border"
-				BasedOn="{StaticResource PaneSurfaceStyle}" >
-				<Setter Property="Padding" Value="12" />
-			</Style>
 		</Grid.Resources>
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
@@ -76,44 +179,70 @@
 			Grid.RowSpan="2"
 			Background="{ThemeResource WorkspaceBackgroundBrush}" />
 
-		<!-- ツールバー: 全体の件数と容量、集計し直す -->
-		<Grid Grid.Row="1"
-			Padding="16,8"
-			ColumnSpacing="8" >
-			<Grid.ColumnDefinitions>
-				<ColumnDefinition Width="*" />
-				<ColumnDefinition Width="Auto" />
-				<ColumnDefinition Width="Auto" />
-			</Grid.ColumnDefinitions>
-			<TextBlock Grid.Column="0"
-				VerticalAlignment="Center"
-				TextTrimming="CharacterEllipsis"
-				Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}" />
-			<ProgressRing Grid.Column="1"
-				Width="20"
-				Height="20"
-				IsActive="{x:Bind ViewModel.IsLoading.Value, Mode=OneWay}" />
-			<Button Style="{StaticResource IconButtonStyle}"
-				Grid.Column="2"
-				x:Uid="Statistics_Refresh"
-				Command="{x:Bind ViewModel.RefreshCommand}" >
-				<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
-			</Button>
-		</Grid>
+		<!-- 上部サマリー帯: 全体の件数と容量、ヒント、再集計 -->
+		<Border Grid.Row="1"
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,0,0,1"
+			Padding="16,12" >
+			<Grid ColumnSpacing="12" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<StackPanel Grid.Column="0" Spacing="4" >
+					<TextBlock Style="{StaticResource SubtitleTextBlockStyle}"
+						Typography.NumeralAlignment="Tabular"
+						TextTrimming="CharacterEllipsis"
+						Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}" />
+					<TextBlock x:Uid="Statistics_Hint"
+						TextWrapping="Wrap"
+						FontSize="{StaticResource CaptionFontSize}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+				</StackPanel>
+				<ProgressRing Grid.Column="1"
+					Width="20"
+					Height="20"
+					VerticalAlignment="Center"
+					IsActive="{x:Bind ViewModel.IsLoading.Value, Mode=OneWay}" />
+				<Button Style="{StaticResource IconButtonStyle}"
+					Grid.Column="2"
+					x:Uid="Statistics_Refresh"
+					VerticalAlignment="Center"
+					Command="{x:Bind ViewModel.RefreshCommand}" >
+					<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+			</Grid>
+		</Border>
 
 		<ScrollViewer Grid.Row="2"
 			helpers:ScrollEdgeShadow.IsEnabled="True"
-			Padding="16,0,16,16"
+			Padding="16"
 			VerticalScrollBarVisibility="Auto" >
-			<StackPanel Spacing="12" >
+			<StackPanel Spacing="16" >
 				<InfoBar x:Uid="Statistics_Error"
 					Severity="Error"
 					IsClosable="False"
 					IsOpen="{x:Bind ViewModel.HasError.Value, Mode=OneWay}" />
-				<TextBlock x:Uid="Statistics_Hint"
-					TextWrapping="Wrap"
-					FontSize="{StaticResource CaptionFontSize}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+				<!-- KPI サマリーカード群（整理状況） -->
+				<StackPanel Spacing="8" >
+					<TextBlock x:Uid="Statistics_CleanupHeader"
+						Style="{StaticResource BodyStrongTextBlockStyle}" />
+					<ItemsRepeater ItemsSource="{x:Bind ViewModel.CleanupRows.Value, Mode=OneWay}"
+						ItemTemplate="{StaticResource StatisticsKpiCardTemplate}" >
+						<ItemsRepeater.Layout>
+							<UniformGridLayout MinColumnSpacing="12"
+								MinRowSpacing="12"
+								MaximumRowsOrColumns="3"
+								ItemsStretch="Fill"
+								MinItemWidth="200" />
+						</ItemsRepeater.Layout>
+					</ItemsRepeater>
+				</StackPanel>
+
+				<!-- 詳細カード（2 カラム） -->
 				<Grid ColumnSpacing="12" >
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="*" />
@@ -121,30 +250,27 @@
 					</Grid.ColumnDefinitions>
 					<StackPanel Grid.Column="0"
 						Spacing="12" >
-						<!-- 整理状況 -->
-						<Border Style="{StaticResource StatisticsCardStyle}" >
-							<StackPanel Spacing="4" >
-								<TextBlock x:Uid="Statistics_CleanupHeader"
-									Style="{StaticResource BodyStrongTextBlockStyle}" />
-								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.CleanupRows.Value, Mode=OneWay}"
-									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
-							</StackPanel>
-						</Border>
 						<!-- 種類別 -->
 						<Border Style="{StaticResource StatisticsCardStyle}" >
-							<StackPanel Spacing="4" >
-								<TextBlock x:Uid="Statistics_MediaTypeHeader"
-									Style="{StaticResource BodyStrongTextBlockStyle}" />
-								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.MediaTypeRows.Value, Mode=OneWay}"
+							<StackPanel>
+								<Border Style="{StaticResource StatisticsCardHeaderStyle}" >
+									<TextBlock x:Uid="Statistics_MediaTypeHeader"
+										Style="{StaticResource BodyStrongTextBlockStyle}" />
+								</Border>
+								<ItemsControl IsTabStop="False"
+									ItemsSource="{x:Bind ViewModel.MediaTypeRows.Value, Mode=OneWay}"
 									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
 							</StackPanel>
 						</Border>
 						<!-- 撮影年別 -->
 						<Border Style="{StaticResource StatisticsCardStyle}" >
-							<StackPanel Spacing="4" >
-								<TextBlock x:Uid="Statistics_YearHeader"
-									Style="{StaticResource BodyStrongTextBlockStyle}" />
-								<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.YearRows.Value, Mode=OneWay}"
+							<StackPanel>
+								<Border Style="{StaticResource StatisticsCardHeaderStyle}" >
+									<TextBlock x:Uid="Statistics_YearHeader"
+										Style="{StaticResource BodyStrongTextBlockStyle}" />
+								</Border>
+								<ItemsControl IsTabStop="False"
+									ItemsSource="{x:Bind ViewModel.YearRows.Value, Mode=OneWay}"
 									ItemTemplate="{StaticResource StatisticsRowTemplate}" />
 							</StackPanel>
 						</Border>
@@ -153,10 +279,13 @@
 					<Border Grid.Column="1"
 						VerticalAlignment="Top"
 						Style="{StaticResource StatisticsCardStyle}" >
-						<StackPanel Spacing="4" >
-							<TextBlock x:Uid="Statistics_TagHeader"
-								Style="{StaticResource BodyStrongTextBlockStyle}" />
-							<ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.TagRows.Value, Mode=OneWay}"
+						<StackPanel>
+							<Border Style="{StaticResource StatisticsCardHeaderStyle}" >
+								<TextBlock x:Uid="Statistics_TagHeader"
+									Style="{StaticResource BodyStrongTextBlockStyle}" />
+							</Border>
+							<ItemsControl IsTabStop="False"
+								ItemsSource="{x:Bind ViewModel.TagRows.Value, Mode=OneWay}"
 								ItemTemplate="{StaticResource StatisticsRowTemplate}" />
 						</StackPanel>
 					</Border>

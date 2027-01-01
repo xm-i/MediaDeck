@@ -29,7 +29,10 @@
 		<!-- 対象ファイルヘッダーバー -->
 		<Border
 			Grid.Row="1"
-			Padding="20,8"
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,0,0,1"
+			Padding="20,12"
 			Visibility="{x:Bind ViewModel.HasTargetFile.Value, Mode=OneWay}">
 			<Grid ColumnSpacing="12">
 				<Grid.ColumnDefinitions>
@@ -42,8 +45,8 @@
 					Width="36"
 					Height="36"
 					CornerRadius="{StaticResource ControlCornerRadius}"
-					Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-					BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+					Background="{ThemeResource ManagerCountPillBackgroundBrush}"
+					BorderBrush="{ThemeResource SurfaceLineBrush}"
 					BorderThickness="1">
 					<FontIcon
 						Glyph="{x:Bind ViewModel.TargetMediaIconGlyph.Value, Mode=OneWay}"

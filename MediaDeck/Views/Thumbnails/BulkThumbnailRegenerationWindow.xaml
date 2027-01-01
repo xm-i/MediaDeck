@@ -34,7 +34,10 @@
 		<!-- サマリーヘッダーバー -->
 		<Border
 			Grid.Row="1"
-			Padding="20,8" >
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,0,0,1"
+			Padding="20,12" >
 			<Grid ColumnSpacing="16" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="*" />
@@ -52,8 +55,8 @@
 						Width="36"
 						Height="36"
 						CornerRadius="{StaticResource ControlCornerRadius}"
-						Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+						Background="{ThemeResource ManagerCountPillBackgroundBrush}"
+						BorderBrush="{ThemeResource SurfaceLineBrush}"
 						BorderThickness="1" >
 						<FontIcon
 							Glyph="&#xE72C;"
@@ -69,15 +72,13 @@
 								x:Uid="BulkThumbnailRegeneration_HeaderTitle"
 								Style="{StaticResource BodyStrongTextBlockStyle}"
 								VerticalAlignment="Center" />
-							<Border
-								CornerRadius="10"
-								Padding="8,2"
-								Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-								VerticalAlignment="Center" >
+							<Border Style="{StaticResource ManagerCountPillStyle}" >
 								<TextBlock
 									Text="{x:Bind ViewModel.TargetCountText.Value, Mode=OneWay}"
 									Style="{StaticResource CaptionTextBlockStyle}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+									Typography.NumeralAlignment="Tabular"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center" />
 							</Border>
 						</StackPanel>
 						<TextBlock
@@ -96,7 +97,7 @@
 					ItemsSource="{x:Bind ViewModel.ConfigSections}" >
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate>
-							<toolkit:WrapPanel HorizontalSpacing="6" VerticalSpacing="6" />
+							<toolkit:WrapPanel HorizontalSpacing="8" VerticalSpacing="8" />
 						</ItemsPanelTemplate>
 					</ItemsControl.ItemsPanel>
 					<ItemsControl.ItemTemplate>
@@ -104,8 +105,8 @@
 							<Border
 								CornerRadius="12"
 								Padding="12,4"
-								Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-								BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+								Background="{ThemeResource ManagerSectionCardBackgroundBrush}"
+								BorderBrush="{ThemeResource SurfaceLineBrush}"
 								BorderThickness="1" >
 								<StackPanel Orientation="Horizontal" Spacing="8" >
 									<FontIcon
@@ -121,6 +122,7 @@
 										Text="{x:Bind ItemCount}"
 										Style="{StaticResource CaptionTextBlockStyle}"
 										FontWeight="SemiBold"
+										Typography.NumeralAlignment="Tabular"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 										VerticalAlignment="Center" />
 								</StackPanel>
@@ -132,25 +134,24 @@
 		</Border>
 
 		<!-- メイン 2 ペイン領域 -->
-		<Grid Grid.Row="2" Margin="20,4,20,12" >
+		<Grid Grid.Row="2" >
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="380" MinWidth="260" />
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="*" MinWidth="360" />
 			</Grid.ColumnDefinitions>
 
-			<!-- 左ペイン: 対象アイテム一覧カード -->
-			<Border
-				Grid.Column="0"
-				Style="{StaticResource PaneSurfaceStyle}"
-				Padding="12" >
-				<Grid RowSpacing="8" >
-					<Grid.RowDefinitions>
-						<RowDefinition Height="Auto" />
-						<RowDefinition Height="*" />
-					</Grid.RowDefinitions>
+			<!-- 左ペイン: 対象アイテム一覧 -->
+			<Grid Grid.Column="0"
+				Background="{ThemeResource ContentSurfaceBrush}" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+				</Grid.RowDefinitions>
 
-					<Grid Grid.Row="0" ColumnSpacing="8" >
+				<Border Grid.Row="0"
+					Style="{StaticResource ManagerPaneHeaderStyle}" >
+					<Grid ColumnSpacing="8" >
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="Auto" />
@@ -162,49 +163,56 @@
 								Style="{StaticResource BodyStrongTextBlockStyle}"
 								TextTrimming="CharacterEllipsis" />
 						</StackPanel>
-						<TextBlock
-							Grid.Column="1"
-							Text="{x:Bind ViewModel.TargetCountText.Value, Mode=OneWay}"
-							Style="{StaticResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-							VerticalAlignment="Center" />
+						<Border Grid.Column="1"
+							Style="{StaticResource ManagerCountPillStyle}" >
+							<TextBlock
+								Text="{x:Bind ViewModel.TargetCountText.Value, Mode=OneWay}"
+								Style="{StaticResource CaptionTextBlockStyle}"
+								Typography.NumeralAlignment="Tabular"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								VerticalAlignment="Center" />
+						</Border>
 					</Grid>
+				</Border>
 
-					<ListView
-						x:Name="TargetItemsListView"
-						Grid.Row="1"
-						ItemsSource="{x:Bind ViewModel.Items}"
-						SelectionMode="None" >
-						<ListView.ItemContainerStyle>
-							<Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}" >
-								<Setter Property="HorizontalContentAlignment" Value="Stretch" />
-								<Setter Property="Padding" Value="4,2" />
-							</Style>
-						</ListView.ItemContainerStyle>
-						<ListView.ItemTemplate>
-							<DataTemplate x:DataType="vm:BulkThumbnailItemViewModel" >
-								<Grid ColumnSpacing="12" Padding="4,8" >
-									<Grid.ColumnDefinitions>
-										<ColumnDefinition Width="Auto" />
-										<ColumnDefinition Width="*" />
-										<ColumnDefinition Width="Auto" />
-									</Grid.ColumnDefinitions>
+				<ListView
+					x:Name="TargetItemsListView"
+					Grid.Row="1"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
+					Padding="4"
+					ItemsSource="{x:Bind ViewModel.Items}"
+					SelectionMode="None" >
+					<ListView.ItemContainerStyle>
+						<Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}" >
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="Padding" Value="8,2" />
+						</Style>
+					</ListView.ItemContainerStyle>
+					<ListView.ItemTemplate>
+						<DataTemplate x:DataType="vm:BulkThumbnailItemViewModel" >
+							<Grid ColumnSpacing="12" Padding="4,8" >
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" />
+								</Grid.ColumnDefinitions>
 
+								<Grid Grid.Column="0"
+									Width="44"
+									Height="44"
+									VerticalAlignment="Center" >
 									<Border
-										Grid.Column="0"
-										Width="44"
-										Height="44"
 										CornerRadius="{StaticResource ControlCornerRadius}"
-										Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-										BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-										BorderThickness="1"
-										VerticalAlignment="Center" >
+										Background="{ThemeResource ViewerCanvasBrush}" >
 										<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}">
 											<Image
 												Source="{x:Bind ThumbnailFilePath.Value, Mode=OneWay}"
 												Stretch="UniformToFill" />
 										</Border>
 									</Border>
+									<Border Style="{StaticResource MediaRowOutlineStyle}"
+										IsHitTestVisible="False" />
+								</Grid>
 
 									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" >
 										<TextBlock
@@ -328,19 +336,17 @@
 							</DataTemplate>
 						</ListView.ItemTemplate>
 					</ListView>
-				</Grid>
-			</Border>
+			</Grid>
 
 			<!-- 区切り -->
 			<toolkit:GridSplitter x:Uid="Common_PaneSplitter"
 				Grid.Column="1"
-				Width="12"
-				HorizontalAlignment="Center"
-				Background="Transparent"
+				Canvas.ZIndex="1"
+				Style="{StaticResource PaneEdgeSplitterStyle}"
 				ResizeBehavior="BasedOnAlignment" />
 
 			<!-- 右ペイン: メディアタイプ毎の設定パネル -->
-			<Grid Grid.Column="2" RowSpacing="12" >
+			<Grid Grid.Column="2" Padding="20,16" RowSpacing="12" >
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto" />
 					<RowDefinition Height="*" />
@@ -399,7 +405,8 @@
 							<DataTemplate x:DataType="vm:BulkThumbnailConfigSectionViewModel" >
 								<Border
 									Margin="0,0,0,12"
-									Style="{StaticResource PaneSurfaceStyle}" >
+									Style="{StaticResource ManagerSectionCardStyle}"
+									Padding="0" >
 									<Grid>
 										<Grid.RowDefinitions>
 											<RowDefinition Height="Auto" />
@@ -410,7 +417,7 @@
 											Grid.Row="0"
 											Padding="16,12"
 											BorderThickness="0,0,0,1"
-											BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
+											BorderBrush="{ThemeResource SurfaceLineBrush}" >
 											<Grid ColumnSpacing="12" >
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="*" />
@@ -422,7 +429,9 @@
 														Width="32"
 														Height="32"
 														CornerRadius="{StaticResource ControlCornerRadius}"
-														Background="{ThemeResource SubtleFillColorSecondaryBrush}" >
+														Background="{ThemeResource ManagerCountPillBackgroundBrush}"
+														BorderBrush="{ThemeResource ManagerCountPillBorderBrush}"
+														BorderThickness="{ThemeResource ManagerCountPillBorderThickness}" >
 														<FontIcon
 															Glyph="{x:Bind MediaIconGlyph}"
 															FontSize="{StaticResource IconSizeSmall}"
@@ -438,14 +447,13 @@
 
 												<Border
 													Grid.Column="1"
-													CornerRadius="10"
-													Padding="8,2"
-													Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-													VerticalAlignment="Center" >
+													Style="{StaticResource ManagerCountPillStyle}" >
 													<TextBlock
 														Text="{x:Bind ItemCountText}"
 														Style="{StaticResource CaptionTextBlockStyle}"
-														Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+														Typography.NumeralAlignment="Tabular"
+														Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+														VerticalAlignment="Center" />
 												</Border>
 											</Grid>
 										</Border>
@@ -469,7 +477,10 @@
 		<!-- 下部フッター: 進捗バー & 操作ボタン -->
 		<Border
 			Grid.Row="3"
-			Padding="20,0,20,16" >
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,1,0,0"
+			Padding="20,12" >
 			<Grid ColumnSpacing="20" >
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="*" />
@@ -571,6 +582,7 @@
 							<TextBlock
 								Style="{StaticResource CaptionTextBlockStyle}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								Typography.NumeralAlignment="Tabular"
 								VerticalAlignment="Center"
 								Text="{x:Bind helpers:LocalizedTextHelper.ProgressWithPercentage(ViewModel.CompletedCount.Value, ViewModel.TotalCount.Value, ViewModel.ProgressPercentageText.Value), Mode=OneWay}" />
 						</StackPanel>

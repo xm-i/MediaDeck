@@ -32,7 +32,7 @@
 
 		<!-- フッター -->
 		<Border Grid.Row="2"
-			Padding="16,0,16,12" >
+			Style="{StaticResource ManagerFooterBarStyle}" >
 			<TextBlock x:Uid="SortManager_FooterHint"
 				VerticalAlignment="Center"
 				TextWrapping="Wrap"

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Core.Stores.Config;
@@ -50,6 +51,24 @@ public sealed partial class StatisticsWindow : Window {
 	public Action<IReadOnlyList<ISearchCondition>>? SearchHandler {
 		get;
 		set;
+	}
+
+	/// <summary>
+	/// 割合（0〜1）をパーセント表記の文字列にします（x:Bind の関数バインディング用）。
+	/// </summary>
+	/// <param name="ratio">割合（0〜1）。</param>
+	/// <returns>パーセント表記の文字列。</returns>
+	public static string FormatPercent(double ratio) {
+		return ratio.ToString("P1", CultureInfo.CurrentCulture);
+	}
+
+	/// <summary>
+	/// 文字列が空でないときだけ表示状態を返します（x:Bind の関数バインディング用）。
+	/// </summary>
+	/// <param name="value">文字列。</param>
+	/// <returns>空でない場合は <see cref="Visibility.Visible"/>。</returns>
+	public static Visibility VisibleIfText(string? value) {
+		return !string.IsNullOrEmpty(value) ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	/// <summary>

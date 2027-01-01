@@ -48,6 +48,16 @@ public sealed partial class ThumbnailComparisonView : UserControl {
 			new PropertyMetadata(Orientation.Horizontal, OnOrientationChanged));
 
 	/// <summary>
+	/// 更新候補のサムネイル右下に表示するバッジ文字列の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty CandidateBadgeTextProperty =
+		DependencyProperty.Register(
+			nameof(CandidateBadgeText),
+			typeof(string),
+			typeof(ThumbnailComparisonView),
+			new PropertyMetadata(null));
+
+	/// <summary>
 	/// 現在のサムネイル画像バイト配列を取得または設定します。
 	/// </summary>
 	public byte[]? OriginalThumbnail {
@@ -92,6 +102,18 @@ public sealed partial class ThumbnailComparisonView : UserControl {
 		}
 		set {
 			this.SetValue(OrientationProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// 更新候補のサムネイル右下に表示するバッジ文字列を取得または設定します。
+	/// </summary>
+	public string? CandidateBadgeText {
+		get {
+			return (string?)this.GetValue(CandidateBadgeTextProperty);
+		}
+		set {
+			this.SetValue(CandidateBadgeTextProperty, value);
 		}
 	}
 

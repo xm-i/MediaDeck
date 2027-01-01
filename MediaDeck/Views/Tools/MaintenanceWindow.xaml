@@ -30,18 +30,22 @@
 			Background="{ThemeResource WorkspaceBackgroundBrush}" />
 
 		<!-- 手入れの種類を切り替えるタブ。種類を増やすときは、MaintenanceTab と下の Case に足す -->
-		<toolkit:Segmented Grid.Row="1"
-			x:Uid="Maintenance_Tabs"
-			Margin="16,8,16,4"
-			HorizontalAlignment="Left"
-			SelectionMode="Single"
-			ItemsSource="{x:Bind ViewModel.Tabs}"
-			SelectedItem="{x:Bind ViewModel.SelectedTab.Value, Mode=TwoWay}"
-			DisplayMemberPath="DisplayString" />
+		<Border Grid.Row="1"
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,0,0,1"
+			Padding="16,8" >
+			<toolkit:Segmented x:Uid="Maintenance_Tabs"
+				HorizontalAlignment="Left"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.Tabs}"
+				SelectedItem="{x:Bind ViewModel.SelectedTab.Value, Mode=TwoWay}"
+				DisplayMemberPath="DisplayString" />
+		</Border>
 
 		<ScrollViewer Grid.Row="2"
 			helpers:ScrollEdgeShadow.IsEnabled="True"
-			Padding="16,8,16,16"
+			Padding="16"
 			VerticalScrollBarVisibility="Auto" >
 			<toolkit:SwitchPresenter VerticalAlignment="Top"
 				TargetType="vm:MaintenanceTab"

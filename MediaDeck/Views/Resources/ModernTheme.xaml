@@ -12,6 +12,7 @@
 		<ResourceDictionary Source="ms-appx:///Views/Resources/Styles/SearchBox.xaml" />
 		<ResourceDictionary Source="ms-appx:///Views/Resources/Styles/TabView.xaml" />
 		<ResourceDictionary Source="ms-appx:///Views/Resources/Styles/TagChip.xaml" />
+		<ResourceDictionary Source="ms-appx:///Views/Resources/Styles/Manager.xaml" />
 	</ResourceDictionary.MergedDictionaries>
 
 </ResourceDictionary>

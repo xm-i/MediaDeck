@@ -7,13 +7,30 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d">
 	<Grid
-		Height="32"
+		Height="38"
 		Background="{ThemeResource TitleBarBackgroundBrush}"
-		Padding="12,0,0,0"
+		BorderBrush="{ThemeResource SurfaceLineBrush}"
+		BorderThickness="0,0,0,1"
+		Padding="12,0,140,0"
+		ColumnSpacing="8"
 		VerticalAlignment="Top">
-		<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-			<Image Source="/Assets/Square44x44Logo.scale-200.png" Width="16" Height="16" Margin="4,0,8,0" />
-			<TextBlock Text="{x:Bind Title, Mode=OneWay}" FontSize="{StaticResource CaptionFontSize}" VerticalAlignment="Center" />
-		</StackPanel>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="Auto" />
+			<ColumnDefinition Width="*" />
+		</Grid.ColumnDefinitions>
+		<Image
+			Grid.Column="0"
+			Source="/Assets/Square44x44Logo.scale-200.png"
+			Width="16"
+			Height="16"
+			VerticalAlignment="Center" />
+		<TextBlock
+			Grid.Column="1"
+			Text="{x:Bind Title, Mode=OneWay}"
+			FontSize="{StaticResource BodyFontSize}"
+			Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+			TextTrimming="CharacterEllipsis"
+			MaxLines="1"
+			VerticalAlignment="Center" />
 	</Grid>
 </UserControl>

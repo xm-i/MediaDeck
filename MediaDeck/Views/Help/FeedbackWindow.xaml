@@ -9,7 +9,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
 	<Window.SystemBackdrop>
-		<MicaBackdrop Kind="BaseAlt"/>
+		<DesktopAcrylicBackdrop/>
 	</Window.SystemBackdrop>
 
 	<Grid Background="Transparent" Loaded="Window_Loaded" >
@@ -79,7 +79,7 @@
 							</StackPanel>
 						</Button>
 					</StackPanel>
-					<Border Style="{StaticResource PaneSurfaceStyle}"
+					<Border Style="{StaticResource ManagerSectionCardStyle}"
 						Padding="8"
 						HorizontalAlignment="Left"
 						Visibility="{x:Bind ViewModel.HasScreenshot.Value, Mode=OneWay}" >
@@ -165,6 +165,9 @@
 
 		<!-- フッター -->
 		<Border Grid.Row="2"
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,1,0,0"
 			Padding="24,12" >
 			<Grid>
 				<Grid.ColumnDefinitions>

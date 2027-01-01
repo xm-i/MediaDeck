@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" >
+
+	<!--
+		===== 管理系画面スコープ限定の 32px 基準フォームリソース =====
+		ModernTheme.xaml にはマージせず、管理系 6 画面と TagDetailView の UserControl.Resources にのみマージして
+		他画面（Controls.xaml）への副作用を避ける。色キーは一切上書きしない。
+	-->
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Default" >
+			<x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
+		</ResourceDictionary>
+		<ResourceDictionary x:Key="Light" >
+			<x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
+		</ResourceDictionary>
+		<ResourceDictionary x:Key="HighContrast" >
+			<x:Double x:Key="TextControlThemeMinHeight">32</x:Double>
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+
+	<x:Double x:Key="ComboBoxMinHeight">32</x:Double>
+
+	<Style TargetType="TextBox" BasedOn="{StaticResource ManagerTextBoxStyle}" />
+	<Style TargetType="ComboBox" BasedOn="{StaticResource ManagerComboBoxStyle}" />
+	<Style TargetType="AutoSuggestBox" BasedOn="{StaticResource ManagerAutoSuggestBoxStyle}" />
+	<Style TargetType="Button" BasedOn="{StaticResource ManagerButtonStyle}" />
+	<Style TargetType="ToggleButton" BasedOn="{StaticResource ManagerToggleButtonStyle}" />
+	<Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ManagerPrimaryButtonStyle}" />
+	<Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource ManagerIconButtonStyle}" />
+
+</ResourceDictionary>

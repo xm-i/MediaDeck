@@ -8,7 +8,7 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
 	<Window.SystemBackdrop>
-		<MicaBackdrop Kind="BaseAlt"/>
+		<DesktopAcrylicBackdrop/>
 	</Window.SystemBackdrop>
 
 	<Grid Background="Transparent" Loaded="Window_Loaded" >
@@ -27,7 +27,7 @@
 			Background="{ThemeResource WorkspaceBackgroundBrush}" />
 
 		<!-- メインコンテンツ -->
-		<Grid Grid.Row="1" Padding="24,8,24,16" RowSpacing="16" >
+		<Grid Grid.Row="1" Padding="24,16" RowSpacing="16" >
 			<Grid.RowDefinitions>
 				<RowDefinition Height="Auto" />
 				<RowDefinition Height="*" />
@@ -36,15 +36,15 @@
 
 			<!-- ヘッダー情報 -->
 			<Border Grid.Row="0"
-				Style="{StaticResource PaneSurfaceStyle}"
+				Style="{StaticResource ManagerSectionCardStyle}"
 				Padding="16" >
 				<Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" >
 					<Border Grid.Column="0"
 						Width="44"
 						Height="44"
 						CornerRadius="{StaticResource OverlayCornerRadius}"
-						Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-						BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+						Background="{ThemeResource ManagerCountPillBackgroundBrush}"
+						BorderBrush="{ThemeResource SurfaceLineBrush}"
 						BorderThickness="1"
 						VerticalAlignment="Center" >
 						<FontIcon FontFamily="Segoe Fluent Icons"
@@ -85,7 +85,8 @@
 				</StackPanel>
 
 				<Border Grid.Row="1"
-					Style="{StaticResource PaneSurfaceStyle}" >
+					Style="{StaticResource ManagerSectionCardStyle}"
+					Padding="0" >
 					<ScrollViewer helpers:ScrollEdgeShadow.IsEnabled="True" VerticalScrollBarVisibility="Auto" Padding="16" >
 						<TextBlock Text="{x:Bind ViewModel.ReleaseNotes.Value, Mode=OneWay}"
 							TextWrapping="Wrap"
@@ -109,7 +110,7 @@
 					Message="{x:Bind ViewModel.InstallStatusText.Value, Mode=OneWay}"
 					Visibility="{x:Bind ViewModel.IsRestartPending.Value, Mode=OneWay}" />
 
-				<Border Style="{StaticResource PaneSurfaceStyle}"
+				<Border Style="{StaticResource ManagerSectionCardStyle}"
 					Padding="16,12"
 					Visibility="{x:Bind ViewModel.IsInstalling.Value, Mode=OneWay}" >
 					<StackPanel Spacing="8" >
@@ -127,7 +128,10 @@
 
 		<!-- フッター -->
 		<Border Grid.Row="2"
-			Padding="24,0,24,16" >
+			Background="{ThemeResource ContentSurfaceBrush}"
+			BorderBrush="{ThemeResource SurfaceLineBrush}"
+			BorderThickness="0,1,0,0"
+			Padding="24,12" >
 			<Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" >
 				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" >
 					<Button Command="{x:Bind ViewModel.OpenReleasePageCommand}"

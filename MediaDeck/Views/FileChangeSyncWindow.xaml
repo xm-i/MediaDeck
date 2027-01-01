@@ -5,6 +5,7 @@
 	xmlns:services="using:MediaDeck.Core.Services.FileChangeMonitor"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
+	xmlns:local="using:MediaDeck.Views"
 	xmlns:viewmodels="using:MediaDeck.ViewModels" >
 	<Window.SystemBackdrop>
 		<DesktopAcrylicBackdrop/>
@@ -30,116 +31,201 @@
 				<RowDefinition Height="Auto" />
 			</Grid.RowDefinitions>
 
-		<StackPanel Grid.Row="0"
-			Margin="16" >
-			<Grid>
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="Auto" />
-				</Grid.ColumnDefinitions>
-				<StackPanel Grid.Column="0" >
-					<TextBlock x:Uid="FileChangeSync_Header"
-						Style="{ThemeResource TitleTextBlockStyle}" />
-					<TextBlock x:Uid="FileChangeSync_Description"
-						Margin="0,4,0,0"
-						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				</StackPanel>
-				<TextBlock Grid.Column="1"
-					VerticalAlignment="Bottom"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					Text="{x:Bind helpers:LocalizedTextHelper.FileChangeShowingCount(ViewModel.FilteredCount.Value), Mode=OneWay}" />
-			</Grid>
-
-			<RadioButtons x:Uid="FileChangeSync_FilterRadioButtons"
-				ItemsSource="{x:Bind ViewModel.Filters}"
-				SelectedItem="{x:Bind ViewModel.FilterType.Value, Mode=TwoWay}"
-				Margin="0,16,0,0"
-				MaxColumns="3" >
-				<RadioButtons.ItemTemplate>
-					<DataTemplate x:DataType="viewmodels:FileChangeFilter" >
-						<TextBlock Text="{Binding Converter={StaticResource FileChangeFilterToDisplayNameConverter}}"
-							Margin="0,0,16,0" />
-					</DataTemplate>
-				</RadioButtons.ItemTemplate>
-			</RadioButtons>
-		</StackPanel>
-
-		<Border Grid.Row="1"
-			Margin="16,0"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<ListView helpers:ScrollEdgeShadow.IsEnabled="True"
-				ItemsSource="{x:Bind ViewModel.FileChangeItems.Value, Mode=OneWay}"
-				SelectionMode="None" >
-				<ListView.ItemTemplate>
-					<DataTemplate x:DataType="services:FileChangeItem" >
-						<Grid Padding="12"
-							BorderThickness="0,0,0,1"
-							BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" >
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="*" />
-								<ColumnDefinition Width="Auto" />
-							</Grid.ColumnDefinitions>
-							<StackPanel Grid.Column="0"
+			<!-- ヘッダー帯 -->
+			<Border Grid.Row="0"
+				Background="{ThemeResource ContentSurfaceBrush}"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="0,0,0,1"
+				Padding="16,12" >
+				<StackPanel Spacing="8" >
+					<Grid ColumnSpacing="12" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<StackPanel Grid.Column="0" Spacing="4" >
+							<TextBlock x:Uid="FileChangeSync_Header"
+								Style="{StaticResource SubtitleTextBlockStyle}" />
+							<TextBlock x:Uid="FileChangeSync_Description"
+								FontSize="{StaticResource CaptionFontSize}"
+								TextWrapping="Wrap"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						</StackPanel>
+						<Border Grid.Column="1"
+							Style="{StaticResource ManagerCountPillStyle}"
+							VerticalAlignment="Top" >
+							<TextBlock FontSize="{StaticResource CaptionFontSize}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+								Typography.NumeralAlignment="Tabular"
 								VerticalAlignment="Center"
-								Spacing="2" >
-								<TextBlock Text="{Binding ChangeType, Converter={StaticResource FileChangeTypeToDisplayNameConverter}}"
-									FontWeight="Bold"
-									Margin="0,0,0,4" />
+								Text="{x:Bind helpers:LocalizedTextHelper.FileChangeShowingCount(ViewModel.FilteredCount.Value), Mode=OneWay}" />
+						</Border>
+					</Grid>
 
-								<StackPanel Orientation="Horizontal"
-									Spacing="4"
-									Visibility="{Binding OldPath, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" >
-									<TextBlock x:Uid="FileChangeSync_OldPathLabel"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										FontSize="{StaticResource CaptionFontSize}"
-										MinWidth="60" />
-									<TextBlock Text="{x:Bind OldPath}"
-										TextWrapping="Wrap"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										FontSize="{StaticResource CaptionFontSize}" />
-								</StackPanel>
-
-								<StackPanel Orientation="Horizontal"
-									Spacing="4"
-									Visibility="{Binding NewPath, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" >
-									<TextBlock x:Uid="FileChangeSync_NewPathLabel"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										FontSize="{StaticResource CaptionFontSize}"
-										MinWidth="60" />
-									<TextBlock Text="{x:Bind NewPath}"
-										TextWrapping="Wrap"
-										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										FontSize="{StaticResource CaptionFontSize}" />
-								</StackPanel>
+					<!-- 種別内訳ピル -->
+					<StackPanel Orientation="Horizontal"
+						Spacing="8" >
+						<Border Style="{StaticResource ManagerCountPillStyle}"
+							Visibility="{x:Bind local:FileChangeSyncWindow.HasAdded(ViewModel.FileChangeItems.Value), Mode=OneWay}" >
+							<StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" >
+								<FontIcon Glyph="&#xE710;"
+									FontSize="{StaticResource IconSizeXSmall}"
+									Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+								<TextBlock FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									Typography.NumeralAlignment="Tabular"
+									Text="{x:Bind FormatAddedPillText(ViewModel.FileChangeItems.Value), Mode=OneWay}" />
 							</StackPanel>
-							<StackPanel Grid.Column="1"
-								Orientation="Horizontal"
-								Spacing="8"
-								VerticalAlignment="Center" >
-								<Button x:Uid="FileChangeSync_ApplyItemButton"
-									Click="ApplyItem_Click"
-									Tag="{x:Bind}" />
-								<Button x:Uid="FileChangeSync_DiscardItemButton"
-									Click="DiscardItem_Click"
-									Tag="{x:Bind}" />
+						</Border>
+						<Border Style="{StaticResource ManagerCountPillStyle}"
+							Visibility="{x:Bind local:FileChangeSyncWindow.HasMoved(ViewModel.FileChangeItems.Value), Mode=OneWay}" >
+							<StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" >
+								<FontIcon Glyph="&#xE8DE;"
+									FontSize="{StaticResource IconSizeXSmall}"
+									Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+								<TextBlock FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									Typography.NumeralAlignment="Tabular"
+									Text="{x:Bind FormatMovedPillText(ViewModel.FileChangeItems.Value), Mode=OneWay}" />
 							</StackPanel>
-						</Grid>
-					</DataTemplate>
-				</ListView.ItemTemplate>
-			</ListView>
-		</Border>
+						</Border>
+						<Border Style="{StaticResource ManagerCountPillStyle}"
+							Visibility="{x:Bind local:FileChangeSyncWindow.HasRenamed(ViewModel.FileChangeItems.Value), Mode=OneWay}" >
+							<StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" >
+								<FontIcon Glyph="&#xE8AC;"
+									FontSize="{StaticResource IconSizeXSmall}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+								<TextBlock FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									Typography.NumeralAlignment="Tabular"
+									Text="{x:Bind FormatRenamedPillText(ViewModel.FileChangeItems.Value), Mode=OneWay}" />
+							</StackPanel>
+						</Border>
+						<Border Style="{StaticResource ManagerCountPillStyle}"
+							Visibility="{x:Bind local:FileChangeSyncWindow.HasDeleted(ViewModel.FileChangeItems.Value), Mode=OneWay}" >
+							<StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" >
+								<FontIcon Glyph="&#xE74D;"
+									FontSize="{StaticResource IconSizeXSmall}"
+									Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+								<TextBlock FontSize="{StaticResource CaptionFontSize}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									Typography.NumeralAlignment="Tabular"
+									Text="{x:Bind FormatDeletedPillText(ViewModel.FileChangeItems.Value), Mode=OneWay}" />
+							</StackPanel>
+						</Border>
+					</StackPanel>
 
-		<StackPanel Grid.Row="2"
-			Orientation="Horizontal"
-			HorizontalAlignment="Right"
-			Margin="16"
-			Spacing="8" >
-			<Button x:Uid="FileChangeSync_ApplyAllButton"
-				Command="{x:Bind ViewModel.ApplyAllCommand}"
-				Style="{StaticResource PrimaryButtonStyle}" />
-			<Button x:Uid="FileChangeSync_DiscardAllButton"
-				Command="{x:Bind ViewModel.DiscardAllCommand}" />
-		</StackPanel>
-	</Grid>
+					<RadioButtons x:Uid="FileChangeSync_FilterRadioButtons"
+						ItemsSource="{x:Bind ViewModel.Filters}"
+						SelectedItem="{x:Bind ViewModel.FilterType.Value, Mode=TwoWay}"
+						Margin="0,4,0,0"
+						MaxColumns="5" >
+						<RadioButtons.ItemTemplate>
+							<DataTemplate x:DataType="viewmodels:FileChangeFilter" >
+								<TextBlock Text="{Binding Converter={StaticResource FileChangeFilterToDisplayNameConverter}}"
+									Margin="0,0,16,0" />
+							</DataTemplate>
+						</RadioButtons.ItemTemplate>
+					</RadioButtons>
+				</StackPanel>
+			</Border>
+
+			<!-- ファイル一覧（1 枚のリストカード＋区切り線） -->
+			<Border Grid.Row="1"
+				Margin="16"
+				Style="{StaticResource ManagerSectionCardStyle}"
+				Padding="0" >
+				<ListView helpers:ScrollEdgeShadow.IsEnabled="True"
+					ItemsSource="{x:Bind ViewModel.FileChangeItems.Value, Mode=OneWay}"
+					SelectionMode="None" >
+					<ListView.ItemContainerStyle>
+						<Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}" >
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="Padding" Value="0" />
+							<Setter Property="MinHeight" Value="0" />
+						</Style>
+					</ListView.ItemContainerStyle>
+					<ListView.ItemTemplate>
+						<DataTemplate x:DataType="services:FileChangeItem" >
+							<Border Padding="16,12"
+								BorderThickness="0,0,0,1"
+								BorderBrush="{ThemeResource SurfaceLineBrush}" >
+								<Grid ColumnSpacing="12" >
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" />
+									</Grid.ColumnDefinitions>
+									<StackPanel Grid.Column="0"
+										VerticalAlignment="Center"
+										Spacing="4" >
+										<Border Style="{StaticResource ManagerCountPillStyle}"
+											HorizontalAlignment="Left" >
+											<TextBlock Text="{Binding ChangeType, Converter={StaticResource FileChangeTypeToDisplayNameConverter}}"
+												FontSize="{StaticResource CaptionFontSize}"
+												FontWeight="SemiBold"
+												VerticalAlignment="Center" />
+										</Border>
+
+										<StackPanel Orientation="Horizontal"
+											Spacing="4"
+											Visibility="{Binding OldPath, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" >
+											<TextBlock x:Uid="FileChangeSync_OldPathLabel"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												FontSize="{StaticResource CaptionFontSize}"
+												MinWidth="60" />
+											<TextBlock Text="{x:Bind OldPath}"
+												TextWrapping="Wrap"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												FontSize="{StaticResource CaptionFontSize}" />
+										</StackPanel>
+
+										<StackPanel Orientation="Horizontal"
+											Spacing="4"
+											Visibility="{Binding NewPath, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" >
+											<TextBlock x:Uid="FileChangeSync_NewPathLabel"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												FontSize="{StaticResource CaptionFontSize}"
+												MinWidth="60" />
+											<TextBlock Text="{x:Bind NewPath}"
+												TextWrapping="Wrap"
+												Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+												FontSize="{StaticResource CaptionFontSize}" />
+										</StackPanel>
+									</StackPanel>
+									<StackPanel Grid.Column="1"
+										Orientation="Horizontal"
+										Spacing="8"
+										VerticalAlignment="Center" >
+										<Button x:Uid="FileChangeSync_ApplyItemButton"
+											Click="ApplyItem_Click"
+											Tag="{x:Bind}" />
+										<Button x:Uid="FileChangeSync_DiscardItemButton"
+											Click="DiscardItem_Click"
+											Tag="{x:Bind}" />
+									</StackPanel>
+								</Grid>
+							</Border>
+						</DataTemplate>
+					</ListView.ItemTemplate>
+				</ListView>
+			</Border>
+
+			<!-- フッター実行バー -->
+			<Border Grid.Row="2"
+				Background="{ThemeResource ContentSurfaceBrush}"
+				BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="0,1,0,0"
+				Padding="16,12" >
+				<StackPanel Orientation="Horizontal"
+					HorizontalAlignment="Right"
+					Spacing="8" >
+					<Button x:Uid="FileChangeSync_ApplyAllButton"
+						Command="{x:Bind ViewModel.ApplyAllCommand}"
+						Style="{StaticResource PrimaryButtonStyle}" />
+					<Button x:Uid="FileChangeSync_DiscardAllButton"
+						Command="{x:Bind ViewModel.DiscardAllCommand}" />
+				</StackPanel>
+			</Border>
+		</Grid>
 	</Grid>
 </Window>

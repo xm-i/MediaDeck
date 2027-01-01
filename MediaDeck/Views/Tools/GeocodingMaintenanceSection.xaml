@@ -10,11 +10,9 @@
 	<UserControl.Resources>
 		<DataTemplate x:Key="GeocodingPackItemTemplate"
 			x:DataType="vm:GeocodingPackItem" >
-			<Border Padding="12,8"
-				CornerRadius="{StaticResource ControlCornerRadius}"
-				BorderThickness="1"
-				Background="{ThemeResource SubtleFillColorTransparentBrush}"
-				BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" >
+			<Border BorderBrush="{ThemeResource SurfaceLineBrush}"
+				BorderThickness="0,1,0,0"
+				Padding="16,12" >
 				<Grid ColumnSpacing="12" >
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="*" />
@@ -28,14 +26,12 @@
 							<TextBlock Text="{x:Bind DisplayName}"
 								VerticalAlignment="Center"
 								TextWrapping="Wrap" />
-							<Border CornerRadius="10"
-								Padding="8,2"
-								VerticalAlignment="Center"
-								Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+							<Border Style="{StaticResource ManagerCountPillStyle}"
 								Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(StatusBadgeText)}" >
 								<TextBlock Text="{x:Bind StatusBadgeText}"
 									FontSize="{StaticResource CaptionFontSize}"
-									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									VerticalAlignment="Center" />
 							</Border>
 						</StackPanel>
 						<TextBlock Text="{x:Bind DetailText}"
@@ -55,96 +51,110 @@
 
 	<StackPanel Spacing="12" >
 		<!-- 地理データベース管理カード -->
-		<Border Padding="16,12"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<StackPanel Spacing="8" >
-				<Grid ColumnSpacing="8" >
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*" />
-						<ColumnDefinition Width="Auto" />
-					</Grid.ColumnDefinitions>
-					<TextBlock Grid.Column="0"
-						x:Uid="Maintenance_GeocodingDbHeader"
-						VerticalAlignment="Center"
-						TextWrapping="Wrap"
-						Style="{StaticResource BodyStrongTextBlockStyle}" />
-					<ProgressRing Grid.Column="1"
-						Width="20"
-						Height="20"
-						IsActive="{x:Bind local:GeocodingMaintenanceSection.IsWorking(ViewModel.IsCheckingPacks.Value, ViewModel.IsDeletingDatabase.Value), Mode=OneWay}" />
-				</Grid>
-
-				<TextBlock x:Uid="Maintenance_GeocodingDbDescription"
-					TextWrapping="Wrap"
-					FontSize="{StaticResource CaptionFontSize}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-
-				<TextBlock Text="{x:Bind ViewModel.InstalledStatusText.Value, Mode=OneWay}"
-					TextWrapping="Wrap" />
-
-				<InfoBar Severity="Warning"
-					IsClosable="False"
-					IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.IncompatibleWarningMessage.Value), Mode=OneWay}"
-					Message="{x:Bind ViewModel.IncompatibleWarningMessage.Value, Mode=OneWay}"
-					Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.IncompatibleWarningMessage.Value), Mode=OneWay}" />
-
-				<StackPanel Orientation="Horizontal"
-					Spacing="8" >
-					<Button x:Uid="Maintenance_GeocodingCheckPacksButton"
-						Command="{x:Bind ViewModel.CheckPacksCommand, Mode=OneWay}" />
-					<Button x:Uid="Maintenance_GeocodingDeleteDbButton"
-						IsEnabled="{x:Bind ViewModel.CanDeleteDatabase.Value, Mode=OneWay}"
-						Click="DeleteDbButton_Click" />
-				</StackPanel>
-
-				<!-- ダウンロード・展開・配置中の進捗 -->
-				<StackPanel Spacing="8"
-					Visibility="{x:Bind ViewModel.IsTransferring.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-					<Grid ColumnSpacing="8" >
+		<Border Style="{StaticResource ManagerSectionCardStyle}"
+			Padding="0" >
+			<StackPanel>
+				<StackPanel Padding="16"
+					Spacing="12" >
+					<Grid ColumnSpacing="16" >
 						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" />
 							<ColumnDefinition Width="*" />
 							<ColumnDefinition Width="Auto" />
 						</Grid.ColumnDefinitions>
-						<TextBlock Grid.Column="0"
-							Text="{x:Bind ViewModel.TransferStatusText.Value, Mode=OneWay}"
+						<FontIcon Grid.Column="0"
+							Glyph="&#xE707;"
+							FontSize="{StaticResource IconSizeMedium}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							VerticalAlignment="Top"
+							Margin="0,2,0,0" />
+						<StackPanel Grid.Column="1"
 							VerticalAlignment="Center"
-							TextWrapping="Wrap"
-							FontSize="{StaticResource CaptionFontSize}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-						<Button Grid.Column="1"
-							x:Uid="Maintenance_GeocodingCancelButton"
-							VerticalAlignment="Center"
-							Command="{x:Bind ViewModel.CancelDownloadCommand, Mode=OneWay}" />
+							Spacing="4" >
+							<TextBlock x:Uid="Maintenance_GeocodingDbHeader"
+								TextWrapping="Wrap"
+								Style="{StaticResource BodyStrongTextBlockStyle}" />
+							<TextBlock x:Uid="Maintenance_GeocodingDbDescription"
+								TextWrapping="Wrap"
+								FontSize="{StaticResource CaptionFontSize}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							<TextBlock Text="{x:Bind ViewModel.InstalledStatusText.Value, Mode=OneWay}"
+								Margin="0,4,0,0"
+								TextWrapping="Wrap" />
+						</StackPanel>
+						<StackPanel Grid.Column="2"
+							Orientation="Horizontal"
+							Spacing="8"
+							VerticalAlignment="Center" >
+							<ProgressRing Width="20"
+								Height="20"
+								VerticalAlignment="Center"
+								IsActive="{x:Bind local:GeocodingMaintenanceSection.IsWorking(ViewModel.IsCheckingPacks.Value, ViewModel.IsDeletingDatabase.Value), Mode=OneWay}" />
+							<Button x:Uid="Maintenance_GeocodingCheckPacksButton"
+								Style="{StaticResource PrimaryButtonStyle}"
+								Command="{x:Bind ViewModel.CheckPacksCommand, Mode=OneWay}" />
+							<Button x:Uid="Maintenance_GeocodingDeleteDbButton"
+								Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+								IsEnabled="{x:Bind ViewModel.CanDeleteDatabase.Value, Mode=OneWay}"
+								Click="DeleteDbButton_Click" />
+						</StackPanel>
 					</Grid>
-					<ProgressBar Minimum="0"
-						Maximum="100"
-						Value="{x:Bind ViewModel.TransferProgressPercent.Value, Mode=OneWay}"
-						IsIndeterminate="{x:Bind ViewModel.IsTransferIndeterminate.Value, Mode=OneWay}" />
+
+					<InfoBar Severity="Warning"
+						IsClosable="False"
+						IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.IncompatibleWarningMessage.Value), Mode=OneWay}"
+						Message="{x:Bind ViewModel.IncompatibleWarningMessage.Value, Mode=OneWay}"
+						Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.IncompatibleWarningMessage.Value), Mode=OneWay}" />
+
+					<!-- ダウンロード・展開・配置中の進捗 -->
+					<StackPanel Spacing="8"
+						Visibility="{x:Bind ViewModel.IsTransferring.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+						<Grid ColumnSpacing="8" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<TextBlock Grid.Column="0"
+								Text="{x:Bind ViewModel.TransferStatusText.Value, Mode=OneWay}"
+								VerticalAlignment="Center"
+								TextWrapping="Wrap"
+								FontSize="{StaticResource CaptionFontSize}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+							<Button Grid.Column="1"
+								x:Uid="Maintenance_GeocodingCancelButton"
+								VerticalAlignment="Center"
+								Command="{x:Bind ViewModel.CancelDownloadCommand, Mode=OneWay}" />
+						</Grid>
+						<ProgressBar Minimum="0"
+							Maximum="100"
+							Value="{x:Bind ViewModel.TransferProgressPercent.Value, Mode=OneWay}"
+							IsIndeterminate="{x:Bind ViewModel.IsTransferIndeterminate.Value, Mode=OneWay}" />
+					</StackPanel>
+
+					<InfoBar Severity="Success"
+						IsClosable="False"
+						IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.DatabaseSuccessMessage.Value), Mode=OneWay}"
+						Message="{x:Bind ViewModel.DatabaseSuccessMessage.Value, Mode=OneWay}"
+						Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.DatabaseSuccessMessage.Value), Mode=OneWay}" />
+					<InfoBar Severity="Informational"
+						IsClosable="False"
+						IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.DatabaseNoticeMessage.Value), Mode=OneWay}"
+						Message="{x:Bind ViewModel.DatabaseNoticeMessage.Value, Mode=OneWay}"
+						Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.DatabaseNoticeMessage.Value), Mode=OneWay}" />
+					<InfoBar Severity="Error"
+						IsClosable="False"
+						IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.DatabaseErrorMessage.Value), Mode=OneWay}"
+						Message="{x:Bind ViewModel.DatabaseErrorMessage.Value, Mode=OneWay}"
+						Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.DatabaseErrorMessage.Value), Mode=OneWay}" />
+
+					<TextBlock Text="{x:Bind ViewModel.ManifestSummaryText.Value, Mode=OneWay}"
+						FontSize="{StaticResource CaptionFontSize}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						TextWrapping="Wrap"
+						Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.ManifestSummaryText.Value), Mode=OneWay}" />
 				</StackPanel>
 
-				<InfoBar Severity="Success"
-					IsClosable="False"
-					IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.DatabaseSuccessMessage.Value), Mode=OneWay}"
-					Message="{x:Bind ViewModel.DatabaseSuccessMessage.Value, Mode=OneWay}"
-					Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.DatabaseSuccessMessage.Value), Mode=OneWay}" />
-				<InfoBar Severity="Informational"
-					IsClosable="False"
-					IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.DatabaseNoticeMessage.Value), Mode=OneWay}"
-					Message="{x:Bind ViewModel.DatabaseNoticeMessage.Value, Mode=OneWay}"
-					Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.DatabaseNoticeMessage.Value), Mode=OneWay}" />
-				<InfoBar Severity="Error"
-					IsClosable="False"
-					IsOpen="{x:Bind local:GeocodingMaintenanceSection.HasText(ViewModel.DatabaseErrorMessage.Value), Mode=OneWay}"
-					Message="{x:Bind ViewModel.DatabaseErrorMessage.Value, Mode=OneWay}"
-					Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.DatabaseErrorMessage.Value), Mode=OneWay}" />
-
-				<TextBlock Text="{x:Bind ViewModel.ManifestSummaryText.Value, Mode=OneWay}"
-					FontSize="{StaticResource CaptionFontSize}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					TextWrapping="Wrap"
-					Margin="0,4,0,0"
-					Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfText(ViewModel.ManifestSummaryText.Value), Mode=OneWay}" />
-
+				<!-- パック一覧（1 枚のリストカード＋極細区切り線） -->
 				<ItemsControl IsTabStop="False"
 					IsEnabled="{x:Bind ViewModel.CanOperateDatabase.Value, Mode=OneWay}"
 					ItemsSource="{x:Bind ViewModel.Packs.Value, Mode=OneWay}"
@@ -152,7 +162,7 @@
 					Visibility="{x:Bind local:GeocodingMaintenanceSection.VisibleIfAny(ViewModel.Packs.Value), Mode=OneWay}" >
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate>
-							<StackPanel Spacing="8" />
+							<StackPanel Spacing="0" />
 						</ItemsPanelTemplate>
 					</ItemsControl.ItemsPanel>
 				</ItemsControl>
@@ -160,27 +170,47 @@
 		</Border>
 
 		<!-- 一括逆ジオコーディングカード -->
-		<Border Padding="16,12"
-			Style="{StaticResource PaneSurfaceStyle}" >
-			<StackPanel Spacing="8" >
-				<TextBlock x:Uid="Maintenance_GeocodingBatchHeader"
-					TextWrapping="Wrap"
-					Style="{StaticResource BodyStrongTextBlockStyle}" />
-				<TextBlock x:Uid="Maintenance_GeocodingBatchDescription"
-					TextWrapping="Wrap"
-					FontSize="{StaticResource CaptionFontSize}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<TextBlock Text="{x:Bind ViewModel.PositionCountsText.Value, Mode=OneWay}"
-					TextWrapping="Wrap" />
-
-				<StackPanel Orientation="Horizontal"
-					Spacing="8" >
-					<Button x:Uid="Maintenance_GeocodingRunUnacquiredButton"
-						Command="{x:Bind ViewModel.RunUnacquiredCommand, Mode=OneWay}" />
-					<Button x:Uid="Maintenance_GeocodingRunAllButton"
-						IsEnabled="{x:Bind ViewModel.CanRunBatchAll.Value, Mode=OneWay}"
-						Click="RunAllBatchButton_Click" />
-				</StackPanel>
+		<Border Style="{StaticResource ManagerSectionCardStyle}" >
+			<StackPanel Spacing="12" >
+				<Grid ColumnSpacing="16" >
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" />
+						<ColumnDefinition Width="*" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
+					<FontIcon Grid.Column="0"
+						Glyph="&#xE909;"
+						FontSize="{StaticResource IconSizeMedium}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						VerticalAlignment="Top"
+						Margin="0,2,0,0" />
+					<StackPanel Grid.Column="1"
+						VerticalAlignment="Center"
+						Spacing="4" >
+						<TextBlock x:Uid="Maintenance_GeocodingBatchHeader"
+							TextWrapping="Wrap"
+							Style="{StaticResource BodyStrongTextBlockStyle}" />
+						<TextBlock x:Uid="Maintenance_GeocodingBatchDescription"
+							TextWrapping="Wrap"
+							FontSize="{StaticResource CaptionFontSize}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+						<TextBlock Text="{x:Bind ViewModel.PositionCountsText.Value, Mode=OneWay}"
+							Margin="0,4,0,0"
+							Typography.NumeralAlignment="Tabular"
+							TextWrapping="Wrap" />
+					</StackPanel>
+					<StackPanel Grid.Column="2"
+						Orientation="Horizontal"
+						Spacing="8"
+						VerticalAlignment="Center" >
+						<Button x:Uid="Maintenance_GeocodingRunUnacquiredButton"
+							Style="{StaticResource PrimaryButtonStyle}"
+							Command="{x:Bind ViewModel.RunUnacquiredCommand, Mode=OneWay}" />
+						<Button x:Uid="Maintenance_GeocodingRunAllButton"
+							IsEnabled="{x:Bind ViewModel.CanRunBatchAll.Value, Mode=OneWay}"
+							Click="RunAllBatchButton_Click" />
+					</StackPanel>
+				</Grid>
 
 				<!-- 一括逆ジオコーディングの進捗 -->
 				<StackPanel Spacing="8"

@@ -6,6 +6,9 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:controls="using:MediaDeck.Views.Controls"
 	mc:Ignorable="d" >
+	<Window.SystemBackdrop>
+		<DesktopAcrylicBackdrop/>
+	</Window.SystemBackdrop>
 	<Grid Background="Transparent"
 		Loaded="Window_Loaded"
 		KeyDown="Window_KeyDown" >
@@ -33,6 +36,47 @@
 			CompactModeThresholdWidth="720"
 			ExpandedModeThresholdWidth="972"
 			SelectionChanged="SettingsNavView_SelectionChanged" >
+			<NavigationView.Resources>
+				<ResourceDictionary>
+					<ResourceDictionary.ThemeDictionaries>
+						<ResourceDictionary x:Key="Default">
+							<SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#1F1F1F" />
+							<SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#1F1F1F" />
+							<SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#2E2E2E" />
+							<SolidColorBrush x:Key="SettingsCardBackground" Color="#1F1F1F" />
+							<SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#2E2E2E" />
+							<SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#1F1F1F" />
+							<SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#2E2E2E" />
+							<SolidColorBrush x:Key="ExpanderContentBackground" Color="#1F1F1F" />
+							<SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#2E2E2E" />
+						</ResourceDictionary>
+						<ResourceDictionary x:Key="Light">
+							<SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#FFFFFF" />
+							<SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#FFFFFF" />
+							<SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#E2E2E2" />
+							<SolidColorBrush x:Key="SettingsCardBackground" Color="#FAFAFA" />
+							<SolidColorBrush x:Key="SettingsCardBorderBrush" Color="#E2E2E2" />
+							<SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FAFAFA" />
+							<SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#E2E2E2" />
+							<SolidColorBrush x:Key="ExpanderContentBackground" Color="#FAFAFA" />
+							<SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#E2E2E2" />
+						</ResourceDictionary>
+						<ResourceDictionary x:Key="HighContrast">
+							<SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SystemColorWindowColor}" />
+							<SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{ThemeResource SystemColorWindowColor}" />
+							<SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+							<SolidColorBrush x:Key="SettingsCardBackground" Color="{ThemeResource SystemColorWindowColor}" />
+							<SolidColorBrush x:Key="SettingsCardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+							<SolidColorBrush x:Key="ExpanderHeaderBackground" Color="{ThemeResource SystemColorWindowColor}" />
+							<SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+							<SolidColorBrush x:Key="ExpanderContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
+							<SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+						</ResourceDictionary>
+					</ResourceDictionary.ThemeDictionaries>
+					<Thickness x:Key="NavigationViewContentGridBorderThickness">1,0,0,0</Thickness>
+					<CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+				</ResourceDictionary>
+			</NavigationView.Resources>
 
 			<!-- コンテンツ領域（変更は即時反映され、ウィンドウを閉じるときに保存する） -->
 			<Grid>
@@ -42,19 +86,24 @@
 				</Grid.RowDefinitions>
 
 				<!-- 共通ページヘッダー -->
-				<Grid Grid.Row="0" Padding="36,20,36,12" >
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*" MaxWidth="840" />
-						<ColumnDefinition Width="Auto" />
-					</Grid.ColumnDefinitions>
-					<StackPanel Grid.Column="0" Spacing="4" >
-						<TextBlock Text="{x:Bind ViewModel.SelectedPage.Value.PageName, Mode=OneWay}"
-							Style="{StaticResource TitleTextBlockStyle}"
-							TextWrapping="Wrap" />
-						<TextBlock Text="{x:Bind ViewModel.SelectedPage.Value.PageDescription, Mode=OneWay}"
-							Style="{StaticResource ConfigSectionDescriptionStyle}" />
-					</StackPanel>
-				</Grid>
+				<Border Grid.Row="0"
+					BorderBrush="{ThemeResource SurfaceLineBrush}"
+					BorderThickness="0,0,0,1"
+					Padding="36,16,36,12" >
+					<Grid>
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="*" MaxWidth="840" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<StackPanel Grid.Column="0" Spacing="4" >
+							<TextBlock Text="{x:Bind ViewModel.SelectedPage.Value.PageName, Mode=OneWay}"
+								Style="{StaticResource TitleTextBlockStyle}"
+								TextWrapping="Wrap" />
+							<TextBlock Text="{x:Bind ViewModel.SelectedPage.Value.PageDescription, Mode=OneWay}"
+								Style="{StaticResource ConfigSectionDescriptionStyle}" />
+						</StackPanel>
+					</Grid>
+				</Border>
 
 				<Frame x:Name="ContentFrame"
 					Grid.Row="1"
