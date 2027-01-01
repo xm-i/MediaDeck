@@ -85,6 +85,7 @@ public static class MediaItemToolTip {
 			? Ioc.Default.GetRequiredService<MediaItemToolTipProvider>().GetText(item.FileModel)
 			: null;
 		toolTip.Content = text;
-		toolTip.Visibility = text is null ? Visibility.Collapsed : Visibility.Visible;
+		// カーソルの出入りのイベントは内側の部品から順に届くため、内側で見えないようにしたあとにここへ来ることがある
+		QuickToolTip.SetVisibility(toolTip, text is null ? Visibility.Collapsed : Visibility.Visible);
 	}
 }
