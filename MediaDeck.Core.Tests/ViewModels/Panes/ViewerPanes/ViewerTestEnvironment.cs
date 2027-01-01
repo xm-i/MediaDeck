@@ -158,6 +158,16 @@ internal sealed class ViewerTestEnvironment : IDisposable {
 	}
 
 	/// <summary>
+	/// メディアのレコードをそのまま登録します。
+	/// </summary>
+	/// <param name="items">登録するレコード。</param>
+	public void SeedItems(params MediaItem[] items) {
+		using var db = this._dbFactory.CreateDbContext();
+		db.MediaItems.AddRange(items);
+		db.SaveChanges();
+	}
+
+	/// <summary>
 	/// フォルダの一覧を差し替えます。
 	/// </summary>
 	/// <param name="folders">フォルダのパスとファイル数。</param>

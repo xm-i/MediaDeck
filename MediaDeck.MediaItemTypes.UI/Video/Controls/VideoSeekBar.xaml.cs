@@ -47,6 +47,19 @@ public sealed partial class VideoSeekBar : UserControl {
 	}
 
 	/// <summary>
+	/// シークバーを押したまま（ドラッグ中を含む）かどうかを取得します。
+	/// </summary>
+	public bool IsPressed {
+		get;
+		private set;
+	}
+
+	/// <summary>
+	/// 押していたシークバーを離したときに発生します。
+	/// </summary>
+	public event EventHandler? Released;
+
+	/// <summary>
 	/// 操作対象の <see cref="VideoPlayerControl"/> を取得または設定します。
 	/// </summary>
 	public VideoPlayerControl? PlayerControl {
@@ -64,13 +77,39 @@ public sealed partial class VideoSeekBar : UserControl {
 	/// </summary>
 	public VideoSeekBar() {
 		this.InitializeComponent();
-		this.sliderProgress.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(this.OnSliderPointerAction), handledEventsToo: true);
+		this.sliderProgress.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(this.OnSliderPointerPressed), handledEventsToo: true);
+		this.sliderProgress.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(this.OnSliderPointerReleased), handledEventsToo: true);
+		this.sliderProgress.AddHandler(UIElement.PointerCanceledEvent, new PointerEventHandler(this.OnSliderPointerReleased), handledEventsToo: true);
+		this.sliderProgress.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler(this.OnSliderPointerReleased), handledEventsToo: true);
 		this.sliderProgress.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler(this.OnSliderPointerAction), handledEventsToo: true);
 		this.sliderProgress.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(this.OnSliderKeyAction), handledEventsToo: true);
 	}
 
 	/// <summary>
-	/// シークバーのポインター操作（クリック・ドラッグ・ホイール操作）時にプレイヤーへ通知します。
+	/// シークバーを押したことを覚え、プレイヤーへ通知します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">ポインターイベント引数。</param>
+	private void OnSliderPointerPressed(object sender, PointerRoutedEventArgs e) {
+		this.IsPressed = true;
+		this.PlayerControl?.NotifySeekInteraction();
+	}
+
+	/// <summary>
+	/// シークバーを離したことを知らせます。離したときと、ポインターのキャプチャが外れたときの両方で届くため、先に届いたほうだけを扱います。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">ポインターイベント引数。</param>
+	private void OnSliderPointerReleased(object sender, PointerRoutedEventArgs e) {
+		if (!this.IsPressed) {
+			return;
+		}
+		this.IsPressed = false;
+		this.Released?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>
+	/// シークバーのポインター操作（ホイール操作）時にプレイヤーへ通知します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">ポインターイベント引数。</param>

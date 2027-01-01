@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
@@ -6,6 +7,7 @@ using MediaDeck.MediaItemTypes.UI.Base.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
 using MediaDeck.Views.Helpers;
+using MediaDeck.Views.Panes.DetailPanes;
 using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
@@ -23,7 +25,7 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 
 /// <summary>
 /// 1 件のファイルを大きく表示するプレビュー。詳細ビューアと内部ビューアで共通です。
-/// 種類に合ったプレビューの表示、全画面表示、スライドショーと、表示中のファイルへのキー操作を受け持ちます。
+/// 種類に合ったプレビューの表示、全画面表示、スライドショー、動画の再生が終わったあとの動きと、表示中のファイルへのキー操作を受け持ちます。
 /// </summary>
 public sealed partial class MediaPreviewView {
 	/// <summary>
@@ -62,6 +64,11 @@ public sealed partial class MediaPreviewView {
 	/// 全画面表示を終えたときに発生します。続けてキーで操作できるよう、表示するビューアがフォーカスを戻すために使います。
 	/// </summary>
 	public event EventHandler? FullScreenExited;
+
+	/// <summary>
+	/// 動画の再生が終わり、設定に従ってビューアを閉じるときに発生します。全画面表示は、発生する前に終えています。
+	/// </summary>
+	public event EventHandler? CloseRequested;
 
 	/// <summary>
 	/// 表示するファイルがないときに、一覧からの選択を促す案内を出すかどうかを取得または設定します。
@@ -365,7 +372,7 @@ public sealed partial class MediaPreviewView {
 
 		pool.Activate(
 			file.MediaType,
-			factory: () => DetailPreviewHostHelper.CreatePreviewElement(file, host, this.Resources),
+			factory: () => this.CreatePreviewElement(file, host),
 			onAdded: element => {
 				element.Visibility = Visibility.Collapsed;
 				host.Children.Add(element);
@@ -390,13 +397,88 @@ public sealed partial class MediaPreviewView {
 
 		pool.Activate(
 			file.MediaType,
-			factory: () => DetailPreviewHostHelper.CreatePreviewElement(file, host, this.Resources),
+			factory: () => this.CreatePreviewElement(file, host),
 			onAdded: element => {
 				element.Visibility = Visibility.Collapsed;
 				host.Children.Add(element);
 			},
 			onDeactivate: DetailPreviewHostHelper.DeactivatePreviewElement,
 			onActivate: element => DetailPreviewHostHelper.ActivateStagedPreviewElement(element, file));
+	}
+
+	/// <summary>
+	/// ファイルの種類に合ったプレビュー要素を作ります。再生できるプレビューでは、再生が終わったことと開けなかったことを受け取ります。
+	/// </summary>
+	/// <param name="file">表示するファイル。</param>
+	/// <param name="host">表示先の Grid ホスト。</param>
+	/// <returns>作ったプレビュー要素。</returns>
+	private FrameworkElement CreatePreviewElement(IMediaItemViewModel file, Grid host) {
+		var element = DetailPreviewHostHelper.CreatePreviewElement(file, host, this.Resources);
+		if (element is IPlayablePreview playable) {
+			playable.PlaybackEnded += this.Preview_PlaybackEnded;
+			playable.PlaybackFailed += this.Preview_PlaybackFailed;
+		}
+		return element;
+	}
+
+	/// <summary>
+	/// 動画の再生が終わったら、設定に従って、閉じるか次の動画を再生します。
+	/// </summary>
+	private void Preview_PlaybackEnded(object? sender, EventArgs e) {
+		this.FollowVideoEndAction(sender, (viewModel, file) => viewModel.HandleVideoEnded(file));
+	}
+
+	/// <summary>
+	/// 自動で移った動画を開けなかったら、その次の動画を再生します。
+	/// </summary>
+	private void Preview_PlaybackFailed(object? sender, EventArgs e) {
+		this.FollowVideoEndAction(sender, (viewModel, file) => viewModel.HandleVideoOpenFailed(file));
+	}
+
+	/// <summary>
+	/// 表示中の動画について、ViewModel が決めたことを行います。表示していないプレビューからの通知と、利用者がほかの操作をしている間は何もしません。
+	/// </summary>
+	/// <param name="sender">通知したプレビュー。</param>
+	/// <param name="decide">次に行うことを決める処理。次の動画へ移る場合は、この中で選択が変わります。</param>
+	private void FollowVideoEndAction(object? sender, Func<MediaPreviewViewModel, IMediaItemViewModel, VideoEndStep> decide) {
+		if (!this.IsLoaded
+			|| this.ViewModel is not { } viewModel
+			|| sender is not MediaItemUserControlBase { ViewModel: { } file }
+			|| !ReferenceEquals((this._fullScreenPreviewPool ?? this._normalPreviewPool).ActiveView, sender)
+			|| this.IsOperatingOnFile()) {
+			return;
+		}
+		// 移った先は待たずに本プレビューを表示する。移らなかったときは、次の選択に持ち越さない
+		this._promoteNextSelectionImmediately = true;
+		var step = decide(viewModel, file);
+		this._promoteNextSelectionImmediately = false;
+		switch (step) {
+			case VideoEndStep.Close:
+				this.ExitFullScreen();
+				this.CloseRequested?.Invoke(this, EventArgs.Empty);
+				break;
+			case VideoEndStep.Play:
+				if ((this._fullScreenPreviewPool ?? this._normalPreviewPool).ActiveView is IPlayablePreview playable) {
+					playable.Play();
+				}
+				break;
+			default:
+				break;
+		}
+	}
+
+	/// <summary>
+	/// 利用者が表示中のファイルを操作している途中かどうかを判定します。メニューやダイアログを開いている間と、詳細ペインに入力している間です。
+	/// この間に別のファイルへ移ると、操作や入力の続きがそのファイルに対するものになってしまいます。
+	/// </summary>
+	/// <returns>操作している途中の場合は <c>true</c>。</returns>
+	private bool IsOperatingOnFile() {
+		if (KeyboardInputHelper.HasOpenPopup(this.XamlRoot, this._fullScreenPopup)) {
+			return true;
+		}
+		return FocusManager.GetFocusedElement(this.XamlRoot) is DependencyObject focused
+			&& KeyboardInputHelper.IsTextInput(focused)
+			&& focused.FindAscendant<DetailSelector>() is not null;
 	}
 
 	/// <summary>

@@ -1,7 +1,9 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
+using MediaDeck.Core.Primitives;
 
 namespace MediaDeck.ViewModels.Preferences.Config;
 
@@ -74,6 +76,20 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// 動画の再生が終わったあとの動きの選択肢
+	/// </summary>
+	public IReadOnlyList<DisplayObject<VideoEndAction>> VideoEndActionOptions {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中の、動画の再生が終わったあとの動き
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<VideoEndAction>?> SelectedVideoEndAction {
+		get;
+	}
+
+	/// <summary>
 	/// グリッドで動画のカードにマウスカーソルを載せたとき、音なしのプレビューを再生するかどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> VideoHoverPreview {
@@ -134,6 +150,16 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 			.AddTo(this.CompositeDisposable);
 		this.ResumeVideoPlayback
 			.Subscribe(value => uiConfig.ResumeVideoPlayback.Value = value)
+			.AddTo(this.CompositeDisposable);
+		this.VideoEndActionOptions = Enum.GetValues<VideoEndAction>()
+			.Select(x => new DisplayObject<VideoEndAction>(stringProvider.GetString($"Config_Ui_VideoEndAction_{x}"), x))
+			.ToArray();
+		this.SelectedVideoEndAction = new BindableReactiveProperty<DisplayObject<VideoEndAction>?>(
+				this.VideoEndActionOptions.FirstOrDefault(x => x.Value == uiConfig.VideoEndAction.Value) ?? this.VideoEndActionOptions[0])
+			.AddTo(this.CompositeDisposable);
+		// 画面側の選択が外れて null が届いても、設定は変えない
+		this.SelectedVideoEndAction
+			.Subscribe(option => uiConfig.VideoEndAction.Value = option?.Value ?? uiConfig.VideoEndAction.Value)
 			.AddTo(this.CompositeDisposable);
 		this.VideoHoverPreview = new BindableReactiveProperty<bool>(uiConfig.VideoHoverPreview.Value)
 			.AddTo(this.CompositeDisposable);

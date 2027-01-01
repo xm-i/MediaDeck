@@ -24,7 +24,7 @@ public sealed partial class InternalViewer {
 	}
 
 	/// <summary>
-	/// 利用者がこの画面の操作で内部ビューアを閉じたことを通知します。元の画面へフォーカスを戻すために使います。
+	/// この画面にフォーカスがあるときに内部ビューアを閉じたことを通知します。元の画面へフォーカスを戻すために使います。
 	/// </summary>
 	public event EventHandler? ClosedByUser;
 
@@ -125,7 +125,19 @@ public sealed partial class InternalViewer {
 	}
 
 	/// <summary>
-	/// 利用者の操作で内部ビューアを閉じます。
+	/// 動画の再生が終わり、設定に従って閉じます。
+	/// 利用者がサイドバーなどを操作している間は、その操作を妨げないよう、一覧へフォーカスを移さずに閉じます。
+	/// </summary>
+	private void PreviewView_CloseRequested(object? sender, EventArgs e) {
+		if (FocusManager.GetFocusedElement(this.XamlRoot) is null || this.IsFocusWithin()) {
+			this.CloseByUser();
+		} else {
+			this.ViewModel?.CloseViewer();
+		}
+	}
+
+	/// <summary>
+	/// 内部ビューアを閉じ、元の画面へフォーカスを戻します。
 	/// </summary>
 	private void CloseByUser() {
 		this.ViewModel?.CloseViewer();

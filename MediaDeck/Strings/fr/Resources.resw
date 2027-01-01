@@ -4265,6 +4265,24 @@ Switch display language.</value>
   <data name="UiConfigPage_ResumeVideoPlaybackDescription.Text" xml:space="preserve">
     <value>Mémorise l’endroit où vous avez arrêté la lecture et reprend à cet endroit à la prochaine ouverture. Les vidéos de moins de 5 minutes et celles visionnées presque jusqu’à la fin sont lues depuis le début. Si cette option est désactivée, la lecture commence toujours depuis le début et la position n’est pas mémorisée.</value>
   </data>
+  <data name="UiConfigPage_VideoEndActionLabel.Text" xml:space="preserve">
+    <value>À la fin de la vidéo</value>
+  </data>
+  <data name="UiConfigPage_VideoEndActionDescription.Text" xml:space="preserve">
+    <value>Ce qui se passe lorsqu’une vidéo a été lue jusqu’à la fin. « Fermer » quitte le plein écran et ferme aussi la vidéo ouverte dans MediaDeck. « Lire les résultats de la recherche en boucle » lit la vidéo suivante dans l’ordre de la liste et revient à la première après la dernière.</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_None" xml:space="preserve">
+    <value>Ne rien faire</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopFile" xml:space="preserve">
+    <value>Lire le fichier en boucle</value>
+  </data>
+  <data name="Config_Ui_VideoEndAction_LoopSearchResults" xml:space="preserve">
+    <value>Lire les résultats de la recherche en boucle</value>
+  </data>
   <data name="UiConfigPage_VideoHoverPreviewLabel.Text" xml:space="preserve">
     <value>Aperçu des vidéos au survol</value>
   </data>
