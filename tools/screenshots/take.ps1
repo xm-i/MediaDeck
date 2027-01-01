@@ -430,10 +430,19 @@ $selectTag = {
   Invoke-Element (Wait-For 'タグの一覧の項目' { (Get-Element 'TagList' -Root $window).FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ListItem)) })
 }
 
+# タグ管理のタグの一覧から、名前の合う項目を返す。なければ何も返さない
+$findTagItem = { param([string]$Name)
+  $nameMatch = [System.Windows.Automation.AndCondition]::new(
+    [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $Name),
+    [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Text))
+  $text = (Get-Element 'TagList' -Root $window).FindFirst($descendants, $nameMatch)
+  if ($text) { Get-Owner $text $types::ListItem }
+}
+
 # タグ管理で「ネコ」を選び、別のタグに統合するダイアログを開く。統合先の候補は、ダイアログが開くと出る
 $openTagMerge = {
   Invoke-Element (Get-Owner (Get-Element '動物' -Root $window -Type $types::Text) $types::ListItem)
-  Invoke-Element (Get-Owner (Get-Element 'ネコ（3）' -Root $window -Type $types::Text) $types::ListItem)
+  Invoke-Element (Wait-For 'タグ「ネコ」' { & $findTagItem 'ネコ' })
   Invoke-Element (Get-Element 'MergeTagButton' -Root $window -Type $types::Button)
   $null = Get-Element 'SuggestionsList'
 }
@@ -1296,7 +1305,10 @@ Step 'tag-manager-merged' {
   & $selectMergeTarget
   Invoke-Element (Get-Element $texts['TagMergeDialog.PrimaryButtonText'] -Root $window -Type $types::Button)
   $null = Wait-For 'ダイアログが閉じること' { -not (Find-Element $texts['TagMergeDialog.PrimaryButtonText'] -Root $window -Type $types::Button) }
-  $null = Get-Element '猫（4）' -Root $window -Type $types::Text
+  $null = Wait-For 'タグ「猫」の件数が 4 件になること' {
+    $item = & $findTagItem '猫'
+    if ($item) { $item.FindFirst($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, '4')) }
+  }
   Save-Picture 'tag-manager-merged' $window
 }
 # 値の入ったプロパティを削除するときは、値の入ったファイルの件数を示して確認する。すべて削除すると、最初の 1 つを作る案内に変わる

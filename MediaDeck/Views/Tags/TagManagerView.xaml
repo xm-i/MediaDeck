@@ -264,6 +264,7 @@
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="Auto" />
 								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
 							</Grid.ColumnDefinitions>
 							<Border Grid.Column="0"
 								Width="{x:Bind TreeIndent.Value, Mode=OneWay}" />
@@ -277,15 +278,21 @@
 									<Run Text="{x:Bind ParentPathText.Value, Mode=OneWay}" />
 									<Run Text=" ›" />
 								</TextBlock>
-								<TextBlock TextTrimming="CharacterEllipsis" >
-									<Run Text="{x:Bind TagName.Value, Mode=OneWay}" /><Run Text="{x:Bind UsageCount.Value, Mode=OneWay, Converter={StaticResource CountSuffixConverter}}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-								</TextBlock>
+								<TextBlock Text="{x:Bind TagName.Value, Mode=OneWay}"
+									TextTrimming="CharacterEllipsis" />
 								<TextBlock
 									Visibility="{x:Bind RepresentativeText.Value, Mode=OneWay, Converter={StaticResource NullToCollapseConverter}}"
 									Text="{x:Bind RepresentativeText.Value, Mode=OneWay}"
 									FontSize="{StaticResource CaptionFontSize}"
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 							</StackPanel>
+							<!-- 件数は、メイン画面のタグ・フォルダーの一覧と同じく、右端に数字だけで出す -->
+							<TextBlock Grid.Column="2"
+								Margin="8,0,0,0"
+								Text="{x:Bind UsageCount.Value, Mode=OneWay, Converter={StaticResource NumberToGroupedStringConverter}}"
+								VerticalAlignment="Center"
+								FontSize="{StaticResource CaptionFontSize}"
+								Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 						</Grid>
 					</DataTemplate>
 				</ListView.ItemTemplate>
