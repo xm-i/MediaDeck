@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Threading.Tasks;
 using CommunityToolkit.WinUI;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
@@ -6,6 +7,7 @@ using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Dialogs;
 using MediaDeck.Views.Helpers;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
@@ -25,6 +27,8 @@ public sealed partial class PropertyComparisonDialog : ContentDialog {
 	}
 
 	private readonly CompositeDisposable _disposable = new();
+	private AutoSuggestBox? _valueSuggestBox;
+	private bool _isOpened;
 
 	/// <summary>
 	/// <see cref="PropertyComparisonDialog"/> クラスの新しいインスタンスを初期化します。
@@ -38,9 +42,21 @@ public sealed partial class PropertyComparisonDialog : ContentDialog {
 		ThemeHelper.BindTheme(this, configStore, this._disposable);
 
 		this.PrimaryButtonClick += this.OnPrimaryButtonClick;
+		this.Opened += (_, _) => {
+			this._isOpened = true;
+			this.TryOpenSuggestions();
+		};
 		this.Closed += (_, _) => {
-			this.ViewModel.Dispose();
-			this._disposable.Dispose();
+			this._isOpened = false;
+			// AutoSuggestBox のポップアップ破棄と競合しないよう、破棄を遅らせる
+			var dispatcherQueue = this.DispatcherQueue;
+			if (dispatcherQueue is null || !dispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => {
+				this.ViewModel.Dispose();
+				this._disposable.Dispose();
+			})) {
+				this.ViewModel.Dispose();
+				this._disposable.Dispose();
+			}
 		};
 	}
 
@@ -50,6 +66,9 @@ public sealed partial class PropertyComparisonDialog : ContentDialog {
 	/// <param name="descriptor">プロパティ記述情報。</param>
 	public void Initialize(MediaItemPropertyDescriptor descriptor) {
 		this.ViewModel.Initialize(descriptor);
+		if (this.ViewModel.SupportsValueSuggestions) {
+			_ = this.LoadValueSuggestionsAsync();
+		}
 	}
 
 	/// <summary>確定後の比較演算子。</summary>
@@ -64,6 +83,14 @@ public sealed partial class PropertyComparisonDialog : ContentDialog {
 		get {
 			return this.ViewModel.ConfirmedValue;
 		}
+	}
+
+	/// <summary>
+	/// 値候補を非同期に読み込み、ダイアログ表示完了後であれば候補一覧を開きます。
+	/// </summary>
+	private async Task LoadValueSuggestionsAsync() {
+		await this.ViewModel.LoadValueSuggestionsAsync();
+		this.TryOpenSuggestions();
 	}
 
 	private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args) {
@@ -111,15 +138,83 @@ public sealed partial class PropertyComparisonDialog : ContentDialog {
 	/// <param name="e">イベント引数。</param>
 	private void ComboBox_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
 		if (sender is not ComboBox { IsDropDownOpen: false }
-			|| !KeyboardInputHelper.IsPlainEnter(e)
-			|| this.GetTemplateChild("PrimaryButton") is not Button primaryButton) {
+			|| !KeyboardInputHelper.IsPlainEnter(e)) {
 			return;
 		}
 		e.Handled = true;
-		new ButtonAutomationPeer(primaryButton).Invoke();
+		this.InvokePrimaryButton();
+	}
+
+	/// <summary>
+	/// 既定のボタン（OK）を押したことにします。
+	/// </summary>
+	private void InvokePrimaryButton() {
+		if (this.GetTemplateChild("PrimaryButton") is Button primaryButton) {
+			new ButtonAutomationPeer(primaryButton).Invoke();
+		}
+	}
+
+	/// <summary>
+	/// 値入力欄がフォーカスを受けたときに、表示完了後であれば候補一覧を開きます。
+	/// </summary>
+	/// <param name="sender">イベント発生元の入力欄。</param>
+	/// <param name="e">イベント引数。</param>
+	private void ValueSuggestBox_GotFocus(object sender, RoutedEventArgs e) {
+		if (this._isOpened) {
+			this.TryOpenSuggestions();
+		}
+	}
+
+	/// <summary>
+	/// 値入力欄のテキスト変更時に、ユーザー直接入力のみ候補を再絞り込みします。
+	/// </summary>
+	/// <param name="sender">イベント発生元の AutoSuggestBox。</param>
+	/// <param name="args">テキスト変更イベント引数。</param>
+	private void ValueSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) {
+		// 矢印キーでの候補選択によるテキスト変更では候補を絞り込まない
+		if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) {
+			this.ViewModel.UpdateValueFilter(sender.Text);
+			SuggestionListHelper.ScrollToTop(sender);
+		}
+	}
+
+	/// <summary>
+	/// 値入力欄で Enter が押されたときに、自由入力であれば OK を押したことにします。
+	/// 候補を選んだ Enter ではダイアログを閉じません。
+	/// </summary>
+	/// <param name="sender">イベント発生元の AutoSuggestBox。</param>
+	/// <param name="args">クエリ確定イベント引数。</param>
+	private void ValueSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args) {
+		if (args.ChosenSuggestion is not null) {
+			return;
+		}
+		this.InvokePrimaryButton();
+	}
+
+	/// <summary>
+	/// ダイアログ表示完了後かつ入力欄が未入力でフォーカスされている場合に、候補一覧を開きます。
+	/// </summary>
+	private void TryOpenSuggestions() {
+		if (!this._isOpened
+			|| this._valueSuggestBox is not { } box
+			|| this.ViewModel.ValueSuggestions.Value.Count == 0
+			|| !string.IsNullOrEmpty(box.Text)
+			|| this.XamlRoot is null) {
+			return;
+		}
+		var focused = FocusManager.GetFocusedElement(this.XamlRoot) as DependencyObject;
+		if (!ReferenceEquals(focused, box) && focused?.FindAscendant<AutoSuggestBox>() != box) {
+			return;
+		}
+		// 閉じているのに開いたことになっている場合があるため、一度閉じてから開く
+		box.IsSuggestionListOpen = false;
+		box.IsSuggestionListOpen = true;
 	}
 
 	private void ValueControl_Loaded(object sender, RoutedEventArgs e) {
+		if (sender is AutoSuggestBox suggestBox) {
+			this._valueSuggestBox = suggestBox;
+		}
 		if (sender is Control control) {
 			control.Focus(FocusState.Programmatic);
 		}

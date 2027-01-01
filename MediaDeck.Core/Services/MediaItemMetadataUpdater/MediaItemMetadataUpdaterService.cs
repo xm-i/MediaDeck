@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Core.Services.BackgroundWorkers;
 using MediaDeck.Core.Services.MetadataKeys;
+using MediaDeck.Core.Services.PropertyValues;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -23,6 +24,7 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly IMetadataKeyProvider? _metadataKeyProvider;
+	private readonly IPropertyValueSuggestionProvider? _propertyValueSuggestionProvider;
 	private readonly Lazy<Dictionary<MediaType, IMediaItemOperator>> _operators;
 	private readonly BackgroundWorker<long> _worker;
 
@@ -44,17 +46,20 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 	/// <param name="metadataKeyProvider">メタデータキー一覧プロバイダー（省略可）</param>
 	/// <param name="logger">ロガー（省略可）</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
+	/// <param name="propertyValueSuggestionProvider">プロパティ値サジェストプロバイダー（省略可）</param>
 	public MediaItemMetadataUpdaterService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IMediaItemTypeService mediaItemTypeService,
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		IMetadataKeyProvider? metadataKeyProvider = null,
 		ILogger<MediaItemMetadataUpdaterService>? logger = null,
-		BackgroundWorkPriorityGate? priorityGate = null) {
+		BackgroundWorkPriorityGate? priorityGate = null,
+		IPropertyValueSuggestionProvider? propertyValueSuggestionProvider = null) {
 		this._dbFactory = dbFactory;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._metadataKeyProvider = metadataKeyProvider;
+		this._propertyValueSuggestionProvider = propertyValueSuggestionProvider;
 		// オペレーターの生成は初回の処理まで遅らせる（同時実行数 1 のため、生成後は 1 スレッドからのみ使用される）
 		this._operators = new Lazy<Dictionary<MediaType, IMediaItemOperator>>(
 			() => this._mediaItemTypeService.CreateMediaItemOperators().ToDictionary(x => x.TargetMediaType));
@@ -118,5 +123,6 @@ public class MediaItemMetadataUpdaterService : ServiceBase {
 			await db.SaveChangesAsync(writeCt);
 		}, ct);
 		this._metadataKeyProvider?.Invalidate();
+		this._propertyValueSuggestionProvider?.Invalidate();
 	}
 }

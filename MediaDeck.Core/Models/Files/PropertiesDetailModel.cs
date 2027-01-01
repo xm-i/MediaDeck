@@ -230,6 +230,7 @@ public class PropertiesDetailModel : ModelBase {
 	/// <param name="description">新しい説明文</param>
 	public async Task UpdateDescriptionAsync(IMediaItemModel file, string description) {
 		await file.UpdateDescriptionAsync(description);
+		FileNotifications.DescriptionUpdated.OnNext(Unit.Default);
 	}
 
 	/// <summary>

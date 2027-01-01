@@ -5,6 +5,9 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
+using MediaDeck.Core.Services.PropertyValues;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MediaDeck.ViewModels.Dialogs;
 
@@ -14,6 +17,8 @@ namespace MediaDeck.ViewModels.Dialogs;
 [Inject(InjectServiceLifetime.Transient)]
 public class CustomPropertyComparisonDialogViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
+	private readonly IPropertyValueSuggestionProvider _suggestionProvider;
+	private readonly ValueSuggestionController _suggestionController;
 
 	private CustomPropertyDefinition? _definition;
 
@@ -21,8 +26,32 @@ public class CustomPropertyComparisonDialogViewModel : ViewModelBase {
 	/// <see cref="CustomPropertyComparisonDialogViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	public CustomPropertyComparisonDialogViewModel(IStringProvider stringProvider) {
+	/// <param name="suggestionProvider">プロパティ値サジェストプロバイダー。</param>
+	/// <param name="logger">ロガー（省略可）。</param>
+	public CustomPropertyComparisonDialogViewModel(
+		IStringProvider stringProvider,
+		IPropertyValueSuggestionProvider suggestionProvider,
+		ILogger<CustomPropertyComparisonDialogViewModel>? logger = null)
+		: this(stringProvider, suggestionProvider, logger, debounceDelay: null) {
+	}
+
+	/// <summary>
+	/// テスト用にデバウンス時間を指定して <see cref="CustomPropertyComparisonDialogViewModel"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="suggestionProvider">プロパティ値サジェストプロバイダー。</param>
+	/// <param name="logger">ロガー（省略可）。</param>
+	/// <param name="debounceDelay">DB 再検索のデバウンス時間。</param>
+	internal CustomPropertyComparisonDialogViewModel(
+		IStringProvider stringProvider,
+		IPropertyValueSuggestionProvider suggestionProvider,
+		ILogger<CustomPropertyComparisonDialogViewModel>? logger,
+		TimeSpan? debounceDelay) {
 		this._stringProvider = stringProvider;
+		this._suggestionProvider = suggestionProvider;
+		this._suggestionController = new ValueSuggestionController(
+			logger ?? NullLogger<CustomPropertyComparisonDialogViewModel>.Instance,
+			debounceDelay).AddTo(this.CompositeDisposable);
 		this.SelectedOperator = new BindableReactiveProperty<DisplayObject<CustomPropertySearchOperator>?>(null).AddTo(this.CompositeDisposable);
 		this.InputText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.SelectedDate = new BindableReactiveProperty<DateTimeOffset?>(null).AddTo(this.CompositeDisposable);
@@ -64,9 +93,17 @@ public class CustomPropertyComparisonDialogViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 比べる値を文字で入力する種類（文字・数値）かどうかを取得します。
+	/// 比べる値を文字で入力する種類（文字）かどうかを取得します。
 	/// </summary>
 	public bool IsTextInput {
+		get;
+		private set;
+	}
+
+	/// <summary>
+	/// 比べる値を数値で入力する種類（数値）かどうかを取得します。
+	/// </summary>
+	public bool IsNumberInput {
 		get;
 		private set;
 	}
@@ -117,6 +154,33 @@ public class CustomPropertyComparisonDialogViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// AutoSuggestBox に表示する値候補一覧を取得します。
+	/// </summary>
+	public BindableReactiveProperty<IReadOnlyList<string>> ValueSuggestions {
+		get {
+			return this._suggestionController.Suggestions;
+		}
+	}
+
+	/// <summary>
+	/// 値候補一覧を読み込み中かどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsLoadingValues {
+		get {
+			return this._suggestionController.IsLoading;
+		}
+	}
+
+	/// <summary>
+	/// 現在進行中の候補読み込みタスクを取得します（テスト用）。
+	/// </summary>
+	internal Task PendingSuggestionTask {
+		get {
+			return this._suggestionController.PendingTask;
+		}
+	}
+
+	/// <summary>
 	/// 確定した演算子を取得します。
 	/// </summary>
 	public CustomPropertySearchOperator ConfirmedOperator {
@@ -139,13 +203,15 @@ public class CustomPropertyComparisonDialogViewModel : ViewModelBase {
 	public void Initialize(CustomPropertyDefinition definition) {
 		ArgumentNullException.ThrowIfNull(definition);
 		this._definition = definition;
+		this._suggestionController.Reset();
 		this.PropertyNameText = definition.Name;
 		this.OperatorItems = [
 			.. CustomPropertySearch.GetOperators(definition.ValueType)
 				.Select(x => new DisplayObject<CustomPropertySearchOperator>(this.GetOperatorLabel(x), x)),
 		];
 		this.SelectedOperator.Value = this.OperatorItems[0];
-		this.IsTextInput = definition.ValueType is CustomPropertyValueType.Text or CustomPropertyValueType.Number;
+		this.IsTextInput = definition.ValueType == CustomPropertyValueType.Text;
+		this.IsNumberInput = definition.ValueType == CustomPropertyValueType.Number;
 		this.IsDateInput = definition.ValueType == CustomPropertyValueType.Date;
 		this.IsChoiceInput = definition.ValueType is CustomPropertyValueType.Boolean or CustomPropertyValueType.Choice;
 		this.ChoiceItems = definition.ValueType switch {
@@ -154,6 +220,27 @@ public class CustomPropertyComparisonDialogViewModel : ViewModelBase {
 			_ => [],
 		};
 		this.SelectedChoice.Value = this.ChoiceItems.FirstOrDefault();
+	}
+
+	/// <summary>
+	/// データベースから現在の文字型カスタムプロパティの値候補を非同期に読み込みます。
+	/// </summary>
+	/// <returns>読み込みタスク。文字型以外では即座に完了します。</returns>
+	public Task LoadValueSuggestionsAsync() {
+		if (this._definition is not { ValueType: CustomPropertyValueType.Text } definition) {
+			return Task.CompletedTask;
+		}
+		return this._suggestionController.LoadAsync(
+			(filter, maxCount, ct) => this._suggestionProvider.GetCustomPropertyValuesAsync(definition.Id, filter, maxCount, ct));
+	}
+
+	/// <summary>
+	/// ユーザー直接入力による値の絞り込み文字列を更新し、値候補を再計算または再検索します。
+	/// 候補の矢印キー選択によるテキスト変更では呼び出さないこと。
+	/// </summary>
+	/// <param name="text">ユーザーが入力した値検索文字列。</param>
+	public void UpdateValueFilter(string? text) {
+		this._suggestionController.UpdateFilter(text);
 	}
 
 	/// <summary>

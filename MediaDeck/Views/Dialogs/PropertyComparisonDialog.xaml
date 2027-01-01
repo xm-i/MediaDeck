@@ -14,9 +14,36 @@
 
 	<ContentDialog.Resources>
 		<DataTemplate x:Key="StringTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
-			<TextBox Text="{x:Bind StringValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-					 x:Uid="PropertyComparisonDialog_Value"
-					 Loaded="ValueControl_Loaded" />
+			<StackPanel Spacing="4">
+				<AutoSuggestBox helpers:ScrollEdgeShadow.IsEnabled="True"
+								x:Uid="PropertyComparisonDialog_Value"
+								Text="{x:Bind StringValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+								ItemsSource="{x:Bind ValueSuggestions.Value, Mode=OneWay}"
+								GotFocus="ValueSuggestBox_GotFocus"
+								TextChanged="ValueSuggestBox_TextChanged"
+								QuerySubmitted="ValueSuggestBox_QuerySubmitted"
+								Loaded="ValueControl_Loaded">
+					<AutoSuggestBox.ItemTemplate>
+						<DataTemplate x:DataType="x:String">
+							<TextBlock Text="{x:Bind}"
+									   MaxLines="1"
+									   TextTrimming="CharacterEllipsis" />
+						</DataTemplate>
+					</AutoSuggestBox.ItemTemplate>
+				</AutoSuggestBox>
+
+				<StackPanel Orientation="Horizontal"
+							Spacing="8"
+							Visibility="{x:Bind IsLoadingValues.Value, Mode=OneWay}">
+					<ProgressRing Width="14"
+								  Height="14"
+								  IsActive="{x:Bind IsLoadingValues.Value, Mode=OneWay}" />
+					<TextBlock x:Uid="MetadataComparisonDialog_LoadingValues"
+							   Style="{StaticResource CaptionTextBlockStyle}"
+							   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							   VerticalAlignment="Center" />
+				</StackPanel>
+			</StackPanel>
 		</DataTemplate>
 		<!-- ファイルサイズは「400MB」「1.5GB」のような単位付きの入力を受け付ける -->
 		<DataTemplate x:Key="FileSizeTemplate" x:DataType="viewmodels:PropertyComparisonDialogViewModel">
