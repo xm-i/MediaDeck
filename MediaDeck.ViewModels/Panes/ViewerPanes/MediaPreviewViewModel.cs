@@ -190,6 +190,14 @@ public class MediaPreviewViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 表示中のファイルを、お気に入りに追加するか、お気に入りから外します。
+	/// </summary>
+	/// <returns>画面に出す結果。表示中のファイルがない場合は <c>null</c>。</returns>
+	public RateFeedback? ToggleFavorite() {
+		return this.SelectedFile.Value is { } file ? this.Library.FavoriteToggle.ToggleByShortcut([file.FileModel]) : null;
+	}
+
+	/// <summary>
 	/// 表示中のファイルに評価を付けます。設定がオンのときは、続けて次のファイルへ進みます。
 	/// </summary>
 	/// <param name="rate">付ける評価。</param>

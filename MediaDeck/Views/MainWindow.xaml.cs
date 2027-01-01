@@ -73,6 +73,7 @@ public sealed partial class MainWindow : Window {
 		this._viewModel = viewModel;
 		this._stringProvider = stringProvider;
 		this.InitializeComponent();
+		MainWindowShortcuts.Register(this.MainTabView, viewModel, this.NavigationMenuControl);
 
 		this.Title = stringProvider.GetString("App_Title");
 

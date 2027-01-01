@@ -159,6 +159,19 @@ public class ViewerSelectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 切り替えボタンの並びで数えた番号のビューに切り替えます。番号のビューがない場合は何もしません。
+	/// </summary>
+	/// <param name="number">ビューの番号（1 始まり）。</param>
+	/// <returns>番号のビューがある場合は <c>true</c>。</returns>
+	public bool SelectViewerByNumber(int number) {
+		if (number < 1 || number > this._visibleViewerPanes.Count) {
+			return false;
+		}
+		this.SelectedViewerPane.Value = this._visibleViewerPanes[number - 1];
+		return true;
+	}
+
+	/// <summary>
 	/// 比較画面を、一覧の状態に合わせて閉じます。
 	/// </summary>
 	private void SubscribeComparison() {

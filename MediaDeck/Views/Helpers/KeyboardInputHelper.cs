@@ -14,6 +14,21 @@ namespace MediaDeck.Views.Helpers;
 /// キー入力の判定をまとめたヘルパーです。
 /// </summary>
 internal static class KeyboardInputHelper {
+	/// <summary>「,」のキー。</summary>
+	public const VirtualKey CommaKey = (VirtualKey)188;
+
+	/// <summary>「.」のキー。</summary>
+	public const VirtualKey PeriodKey = (VirtualKey)190;
+
+	/// <summary>文字キーの側にある「+」のキー（日本語キーボードでは「;」）。</summary>
+	public const VirtualKey PlusKey = (VirtualKey)187;
+
+	/// <summary>文字キーの側にある「-」のキー。</summary>
+	public const VirtualKey MinusKey = (VirtualKey)189;
+
+	/// <summary>入力欄（<see cref="AutoSuggestBox"/>）のテンプレートにある、候補の一覧のポップアップの名前。</summary>
+	private const string SuggestionsPopupName = "SuggestionsPopup";
+
 	/// <summary>
 	/// Enter キーだけが新しく押されたかどうかを判定します。押しっぱなしによる繰り返しと、修飾キーとの組み合わせは含めません。
 	/// </summary>
@@ -44,6 +59,72 @@ internal static class KeyboardInputHelper {
 	}
 
 	/// <summary>
+	/// 全画面表示・ダイアログ・メニューなど、後ろの画面を操作させないポップアップを表示しているかどうかを判定します。
+	/// 入力欄の候補の一覧は、表示したまま別の操作へ移れるため含めません。
+	/// </summary>
+	/// <param name="xamlRoot">キー入力を受け取る画面の <see cref="XamlRoot"/>。</param>
+	/// <returns>後ろの画面を操作させないポップアップを表示している場合は <c>true</c>。</returns>
+	public static bool HasBlockingPopup(XamlRoot? xamlRoot) {
+		return xamlRoot is not null
+			&& VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot).Any(x => x.Child is not ToolTip && x.Name != SuggestionsPopupName);
+	}
+
+	/// <summary>
+	/// ウィンドウのどこにフォーカスがあっても使えるショートカットキーを、要素に登録します。
+	/// 全画面表示・ダイアログ・メニューの表示中は動作しません。
+	/// </summary>
+	/// <param name="element">登録する要素。この要素が画面にある間だけ有効です。</param>
+	/// <param name="modifiers">同時に押す修飾キー。</param>
+	/// <param name="key">キー。</param>
+	/// <param name="action">実行する操作。</param>
+	public static void AddAccelerator(UIElement element, VirtualKeyModifiers modifiers, VirtualKey key, Action action) {
+		var accelerator = new KeyboardAccelerator { Modifiers = modifiers, Key = key };
+		accelerator.Invoked += (_, args) => {
+			if (HasBlockingPopup(element.XamlRoot)) {
+				return;
+			}
+			args.Handled = true;
+			action();
+		};
+		element.KeyboardAccelerators.Add(accelerator);
+	}
+
+	/// <summary>
+	/// 今押されている修飾キー（Ctrl・Shift・Alt）を取得します。
+	/// </summary>
+	/// <returns>押されている修飾キー。</returns>
+	public static VirtualKeyModifiers GetModifiers() {
+		var result = VirtualKeyModifiers.None;
+		if (IsKeyDown(VirtualKey.Control)) {
+			result |= VirtualKeyModifiers.Control;
+		}
+		if (IsKeyDown(VirtualKey.Shift)) {
+			result |= VirtualKeyModifiers.Shift;
+		}
+		if (IsKeyDown(VirtualKey.Menu)) {
+			result |= VirtualKeyModifiers.Menu;
+		}
+		return result;
+	}
+
+	/// <summary>
+	/// 押されたキーがお気に入りを切り替えるキー（F）かどうかを判定します。
+	/// 処理済みの入力、押しっぱなしの繰り返し、修飾キーとの組み合わせ、文字の入力中、ダイアログやメニューの表示中は対象外です。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <param name="xamlRoot">キー入力を受け取る画面の <see cref="XamlRoot"/>。</param>
+	/// <param name="hostPopup">キー入力を受け取る画面自身を表示しているポップアップ（全画面表示）。ない場合は <c>null</c>。</param>
+	/// <returns>お気に入りを切り替えるキーの場合は <c>true</c>。</returns>
+	public static bool IsFavoriteKey(KeyRoutedEventArgs e, XamlRoot? xamlRoot, Popup? hostPopup = null) {
+		return e.Key == VirtualKey.F
+			&& !e.Handled
+			&& !e.KeyStatus.WasKeyDown
+			&& !IsModifierKeyDown()
+			&& !IsTextInput(e.OriginalSource)
+			&& !HasOpenPopup(xamlRoot, hostPopup);
+	}
+
+	/// <summary>
 	/// 押されたキーが評価を付けるキー（1～5、未評価に戻す 0。テンキーも可）のとき、付ける評価を取得します。
 	/// 処理済みの入力、押しっぱなしの繰り返し、修飾キーとの組み合わせ、文字の入力中、ダイアログやメニューの表示中は対象外です。
 	/// </summary>
@@ -68,7 +149,15 @@ internal static class KeyboardInputHelper {
 	/// </summary>
 	/// <returns>いずれかの修飾キーが押されている場合は <c>true</c>。</returns>
 	public static bool IsModifierKeyDown() {
-		return new[] { VirtualKey.Control, VirtualKey.Shift, VirtualKey.Menu }
-			.Any(key => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down));
+		return GetModifiers() != VirtualKeyModifiers.None;
+	}
+
+	/// <summary>
+	/// 指定したキーが押されているかどうかを判定します。
+	/// </summary>
+	/// <param name="key">判定するキー。</param>
+	/// <returns>押されている場合は <c>true</c>。</returns>
+	private static bool IsKeyDown(VirtualKey key) {
+		return InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
 	}
 }

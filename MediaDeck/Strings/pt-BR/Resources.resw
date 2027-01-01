@@ -2877,14 +2877,8 @@ Switch display language.</value>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
     <value>Renomear...</value>
   </data>
-  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
-    <value>F2</value>
-  </data>
   <data name="Viewer_ContextMoveFile" xml:space="preserve">
     <value>Mover para...</value>
-  </data>
-  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>Não é possível abrir o arquivo</value>
@@ -5741,5 +5735,149 @@ Switch display language.</value>
   </data>
   <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
     <value>Ordenar: {0}</value>
+  </data>
+  <data name="ShortcutsWindow_Title" xml:space="preserve">
+    <value>Atalhos de teclado</value>
+  </data>
+  <data name="NavMenu_Shortcuts.Text" xml:space="preserve">
+    <value>Atalhos de teclado</value>
+  </data>
+  <data name="Shortcuts_Group_General" xml:space="preserve">
+    <value>Geral</value>
+  </data>
+  <data name="Shortcuts_Group_Tabs" xml:space="preserve">
+    <value>Guias</value>
+  </data>
+  <data name="Shortcuts_Group_Search" xml:space="preserve">
+    <value>Pesquisa e exibição</value>
+  </data>
+  <data name="Shortcuts_Group_Files" xml:space="preserve">
+    <value>Arquivos selecionados</value>
+  </data>
+  <data name="Shortcuts_Group_Files_Note" xml:space="preserve">
+    <value>Disponível quando um arquivo está com o foco na grade, na lista ou na faixa de miniaturas do visualizador de detalhes.</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer" xml:space="preserve">
+    <value>Ao visualizar um arquivo</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer_Note" xml:space="preserve">
+    <value>Disponível no visualizador de detalhes e nos arquivos abertos no MediaDeck, inclusive em tela cheia.</value>
+  </data>
+  <data name="Shortcuts_ShowList" xml:space="preserve">
+    <value>Abrir a lista de atalhos de teclado</value>
+  </data>
+  <data name="Shortcuts_OpenSettings" xml:space="preserve">
+    <value>Abrir as configurações</value>
+  </data>
+  <data name="Shortcuts_SwitchTab" xml:space="preserve">
+    <value>Alternar para a próxima guia / guia anterior</value>
+  </data>
+  <data name="Shortcuts_SelectTab" xml:space="preserve">
+    <value>Alternar para a 1ª a 8ª guia a partir da esquerda / para a última guia</value>
+  </data>
+  <data name="Shortcuts_RenameTab" xml:space="preserve">
+    <value>Renomear a guia (quando ela está com o foco)</value>
+  </data>
+  <data name="Shortcuts_Refresh" xml:space="preserve">
+    <value>Pesquisar novamente com as condições atuais</value>
+  </data>
+  <data name="Shortcuts_SwitchView" xml:space="preserve">
+    <value>Alternar a exibição (na ordem dos botões no canto inferior direito)</value>
+  </data>
+  <data name="Shortcuts_ThumbnailSize" xml:space="preserve">
+    <value>Miniaturas maiores / menores</value>
+  </data>
+  <data name="Shortcuts_SelectAll" xml:space="preserve">
+    <value>Selecionar todos os arquivos carregados (grade e lista)</value>
+  </data>
+  <data name="Shortcuts_CopyFileOrPath" xml:space="preserve">
+    <value>Copiar os arquivos / copiar os caminhos dos arquivos</value>
+  </data>
+  <data name="Shortcuts_ToggleFavorite" xml:space="preserve">
+    <value>Adicionar aos favoritos / remover dos favoritos</value>
+  </data>
+  <data name="Shortcuts_Rate" xml:space="preserve">
+    <value>Classificar / deixar sem classificação (o teclado numérico também funciona)</value>
+  </data>
+  <data name="Shortcuts_ContextMenu" xml:space="preserve">
+    <value>Abrir o menu (igual ao clique com o botão direito)</value>
+  </data>
+  <data name="Shortcuts_MoveFile" xml:space="preserve">
+    <value>Arquivo anterior / próximo</value>
+  </data>
+  <data name="Shortcuts_PlayPause" xml:space="preserve">
+    <value>Reproduzir / pausar o vídeo (durante uma apresentação de slides, pausar / retomar a apresentação)</value>
+  </data>
+  <data name="Shortcuts_Skip" xml:space="preserve">
+    <value>Voltar / avançar 5 segundos em um vídeo</value>
+  </data>
+  <data name="Shortcuts_StepFrame" xml:space="preserve">
+    <value>Voltar / avançar um quadro em um vídeo</value>
+  </data>
+  <data name="Shortcuts_Mute" xml:space="preserve">
+    <value>Ativar / desativar o mudo do vídeo</value>
+  </data>
+  <data name="Shortcuts_TurnPage" xml:space="preserve">
+    <value>Página anterior / próxima de um PDF ou de um arquivo compactado</value>
+  </data>
+  <data name="Shortcuts_FullScreen" xml:space="preserve">
+    <value>Entrar na tela cheia / sair dela</value>
+  </data>
+  <data name="Shortcuts_Slideshow" xml:space="preserve">
+    <value>Iniciar uma apresentação de slides a partir do arquivo atual</value>
+  </data>
+  <data name="Shortcuts_LeaveViewer" xml:space="preserve">
+    <value>Sair da tela cheia ou da apresentação de slides, ou voltar à lista a partir de um arquivo aberto no MediaDeck</value>
+  </data>
+  <data name="Shortcuts_CompareSwitch" xml:space="preserve">
+    <value>Alternar a imagem a classificar e marcar</value>
+  </data>
+  <data name="Shortcuts_CompareClose" xml:space="preserve">
+    <value>Fechar a comparação</value>
+  </data>
+  <data name="Shortcuts_MoveToFolder" xml:space="preserve">
+    <value>Mover para outra pasta</value>
+  </data>
+  <data name="FavoriteShortcut_Added" xml:space="preserve">
+    <value>Adicionado aos favoritos</value>
+  </data>
+  <data name="FavoriteShortcut_Removed" xml:space="preserve">
+    <value>Removido dos favoritos</value>
+  </data>
+  <data name="KeyName_Ctrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyName_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyName_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyName_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyName_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcuts_OpenFile" xml:space="preserve">
+    <value>Abrir o arquivo selecionado</value>
+  </data>
+  <data name="Shortcuts_FocusSearch" xml:space="preserve">
+    <value>Ir para a barra de pesquisa</value>
+  </data>
+  <data name="Shortcuts_NewTab" xml:space="preserve">
+    <value>Nova guia</value>
+  </data>
+  <data name="Shortcuts_CloseTab" xml:space="preserve">
+    <value>Fechar a guia</value>
+  </data>
+  <data name="Shortcuts_ToggleLeftPane" xml:space="preserve">
+    <value>Mostrar ou ocultar o painel esquerdo</value>
+  </data>
+  <data name="Shortcuts_ToggleDetailPane" xml:space="preserve">
+    <value>Mostrar ou ocultar o painel de detalhes</value>
+  </data>
+  <data name="Shortcuts_History" xml:space="preserve">
+    <value>Voltar / avançar no histórico de pesquisa</value>
   </data>
 </root>

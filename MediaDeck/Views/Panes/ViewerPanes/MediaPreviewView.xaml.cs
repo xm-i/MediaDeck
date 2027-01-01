@@ -640,13 +640,13 @@ public sealed partial class MediaPreviewView {
 	}
 
 	/// <summary>
-	/// プレビューのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブと PDF のページをめくり、数字キーで評価を付けます。
+	/// プレビューのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブと PDF のページをめくり、数字キーで評価を付け、F でお気に入りを切り替えます。
 	/// 最後のページで次の操作を選ぶ表示を出している間は、Esc で消します。
 	/// 表示するビューアの KeyDown から呼び出します。入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
 	/// </summary>
 	/// <param name="e">キー入力のイベント引数。</param>
 	public void HandleKeyDown(KeyRoutedEventArgs e) {
-		if (e.Handled || KeyboardInputHelper.IsModifierKeyDown() || this.TryHandleRateKey(e)) {
+		if (e.Handled || KeyboardInputHelper.IsModifierKeyDown() || this.TryHandleRateKey(e) || this.TryHandleFavoriteKey(e)) {
 			return;
 		}
 		switch (e.Key) {
@@ -677,6 +677,21 @@ public sealed partial class MediaPreviewView {
 	private bool TryHandleRateKey(KeyRoutedEventArgs e) {
 		if (KeyboardInputHelper.GetPressedRate(e, this.XamlRoot, this._fullScreenPopup) is not { } rate
 			|| this.ViewModel?.ApplyRate(rate) is not { } feedback) {
+			return false;
+		}
+		e.Handled = true;
+		this.ActiveRateFeedbackOverlay.Show(feedback);
+		return true;
+	}
+
+	/// <summary>
+	/// 押されたキーがお気に入りを切り替えるキー（F）のとき、表示中のファイルのお気に入りを切り替えて結果を表示します。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <returns>お気に入りを切り替えた場合は <c>true</c>。</returns>
+	private bool TryHandleFavoriteKey(KeyRoutedEventArgs e) {
+		if (!KeyboardInputHelper.IsFavoriteKey(e, this.XamlRoot, this._fullScreenPopup)
+			|| this.ViewModel?.ToggleFavorite() is not { } feedback) {
 			return false;
 		}
 		e.Handled = true;
@@ -724,16 +739,57 @@ public sealed partial class MediaPreviewView {
 	}
 
 	/// <summary>
-	/// Shift + ← / → で、表示中の動画の再生位置を 5 秒戻す・進めます。
-	/// サムネイル列が Shift + ← / → を選択の移動に使う前に受け取れるよう、表示するビューアの PreviewKeyDown から呼び出します。入力欄にフォーカスがあるときは何もしません。
+	/// Shift + ← / → で、表示中の動画の再生位置を 5 秒戻す・進めます。Space で再生と一時停止、M で音の有無を切り替え、「,」「.」で 1 コマ戻す・進めます。
+	/// サムネイル列や動画プレイヤーが同じキーを使う前に受け取れるよう、表示するビューアの PreviewKeyDown から呼び出します。入力欄にフォーカスがあるときは何もしません。
 	/// </summary>
 	/// <param name="e">キー入力のイベント引数。</param>
 	public void HandlePreviewKeyDown(KeyRoutedEventArgs e) {
-		if (e.Handled || e.OriginalSource is TextBox) {
+		if (e.Handled || KeyboardInputHelper.IsTextInput(e.OriginalSource)) {
 			return;
 		}
-		if (this.TrySkipPreview(e)) {
+		if (this.TrySkipPreview(e) || this.TryHandleVideoKey(e)) {
 			e.Handled = true;
+		}
+	}
+
+	/// <summary>
+	/// 動画を表示中なら、Space で再生と一時停止、M で音の有無を切り替え、「,」「.」で 1 コマ戻す・進めます。
+	/// ボタンにフォーカスがあるときの Space は、ボタンを押す操作を優先します。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <returns>操作を受け付けた場合は <c>true</c>。</returns>
+	private bool TryHandleVideoKey(KeyRoutedEventArgs e) {
+		if (e.Key is not (VirtualKey.Space or VirtualKey.M or KeyboardInputHelper.CommaKey or KeyboardInputHelper.PeriodKey)
+			|| (e.Key == VirtualKey.Space && e.OriginalSource is ButtonBase)
+			|| KeyboardInputHelper.IsTextInput(e.OriginalSource)
+			|| KeyboardInputHelper.IsModifierKeyDown()) {
+			return false;
+		}
+		this.PromoteStagingVideo();
+		var activeView = (this._fullScreenPreviewPool ?? this._normalPreviewPool).ActiveView;
+		if (e.Key is KeyboardInputHelper.CommaKey or KeyboardInputHelper.PeriodKey) {
+			return activeView is ISeekablePreview seekable && seekable.StepFrame(e.Key == KeyboardInputHelper.PeriodKey);
+		}
+		if (activeView is not IPlayablePreview playable) {
+			return false;
+		}
+		// 押しっぱなしで、切り替えを繰り返さないようにする
+		if (!e.KeyStatus.WasKeyDown) {
+			if (e.Key == VirtualKey.Space) {
+				playable.TogglePlayPause();
+			} else {
+				playable.ToggleMute();
+			}
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// 高速送り用の仮表示の動画を、操作できるよう、すぐに本表示へ切り替えます。
+	/// </summary>
+	private void PromoteStagingVideo() {
+		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Video) {
+			this.PromotePreviewImmediately();
 		}
 	}
 
@@ -803,9 +859,7 @@ public sealed partial class MediaPreviewView {
 	/// <param name="backward">戻す場合は <c>true</c>。</param>
 	/// <returns>プレビューが操作を受け付けた場合は true。</returns>
 	private bool SkipPreview(bool backward) {
-		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType == MediaType.Video) {
-			this.PromotePreviewImmediately();
-		}
+		this.PromoteStagingVideo();
 		var activePool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
 		var delta = backward ? -PreviewSkipStep : PreviewSkipStep;
 		return activePool.ActiveView is ISeekablePreview seekable && seekable.SkipBy(delta);
@@ -839,7 +893,7 @@ public sealed partial class MediaPreviewView {
 	}
 
 	/// <summary>
-	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、数字キーで評価を付け、F11 または Esc で全画面表示を終えます。
+	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、数字キーで評価を付け、F でお気に入りを切り替え、F11 または Esc で全画面表示を終えます。
 	/// 最後のページで次の操作を選ぶ表示を出している間の Esc は、その表示だけを消します。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
@@ -868,18 +922,20 @@ public sealed partial class MediaPreviewView {
 	}
 
 	/// <summary>
-	/// スライドショー中の Space で、一時停止と再開を切り替えます。
+	/// スライドショー中の Space で、一時停止と再開を切り替えます。ほかのときは、動画を操作するキーとして扱います。
 	/// 映像をクリックしたあとは動画プレイヤーが Space を再生 / 一時停止に使うため、先に受け取れるトンネルイベントで処理します。操作バーのボタンと入力欄では、それぞれの操作を優先します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">キー入力のイベント引数。</param>
 	private void FullScreenRoot_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
-		if (e.Handled
-			|| e.Key != VirtualKey.Space
-			|| e.OriginalSource is ButtonBase
-			|| KeyboardInputHelper.IsTextInput(e.OriginalSource)
-			|| KeyboardInputHelper.IsModifierKeyDown()
-			|| this.ViewModel?.Slideshow is not { IsRunning.Value: true } slideshow) {
+		if (e.Handled) {
+			return;
+		}
+		if (e.Key != VirtualKey.Space || this.ViewModel?.Slideshow is not { IsRunning.Value: true } slideshow) {
+			e.Handled = this.TryHandleVideoKey(e);
+			return;
+		}
+		if (e.OriginalSource is ButtonBase || KeyboardInputHelper.IsTextInput(e.OriginalSource) || KeyboardInputHelper.IsModifierKeyDown()) {
 			return;
 		}
 		slideshow.TogglePause();

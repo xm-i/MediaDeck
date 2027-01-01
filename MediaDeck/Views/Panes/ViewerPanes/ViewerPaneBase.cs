@@ -9,6 +9,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
+using MediaDeck.ViewModels.Help;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
 using MediaDeck.Views.Dialogs;
@@ -58,6 +59,11 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	protected readonly IStringProvider _stringProvider;
 	private int _contextMenuOpeningVersion;
 	private bool _isDialogOpen;
+
+	/// <summary>
+	/// 一覧のファイルをキーで操作できるビューアかどうか。
+	/// </summary>
+	private bool _hasListKeyboardShortcuts;
 
 	/// <summary>
 	/// <see cref="ViewerPaneBase{T}"/> クラスの新しいインスタンスを初期化します。
@@ -201,11 +207,12 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	}
 
 	/// <summary>
-	/// リストコントロールにキーボードショートカット（Enter で開く、Delete で DB から削除、数字キーで評価を付ける）を登録します。
+	/// リストコントロールにキーボードショートカットを登録します。
 	/// アイテムコンテナーが Enter を処理済みにしても動作するよう、処理済みイベントも受け取ります。
 	/// </summary>
 	/// <param name="listControl">対象のリストコントロール。</param>
 	protected void RegisterListKeyboardShortcuts(ListViewBase listControl) {
+		this._hasListKeyboardShortcuts = true;
 		listControl.AddHandler(KeyDownEvent, new KeyEventHandler(this.List_KeyDown), handledEventsToo: true);
 	}
 
@@ -272,7 +279,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 
 	/// <summary>
 	/// リストコントロールのキー入力ハンドラ。
-	/// フォーカスがアイテム上にあるとき、Enter で選択中のファイルを開き、F2 で名前を変更し、Delete で選択中のファイルを DB から削除し、数字キーで評価を付けます。
+	/// フォーカスがアイテム上にあるとき、選択中のファイルを、キーに割り当てた操作（<see cref="GetFileShortcut"/>）・数字キーでの評価・F でのお気に入りの対象にします。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
@@ -281,24 +288,74 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (e.KeyStatus.WasKeyDown || e.OriginalSource is not SelectorItem) {
 			return;
 		}
-		if (this.TryHandleRateKey(e)) {
+		if (this.TryHandleRateKey(e) || this.TryHandleFavoriteKey(e)) {
 			return;
 		}
-		if (e.Key is not (VirtualKey.Enter or VirtualKey.Delete or VirtualKey.F2) || KeyboardInputHelper.IsModifierKeyDown()) {
+		if (this.ViewModel?.MediaContentLibraryViewModel.SelectedFile.Value is not { } selectedFile
+			|| this.GetFileShortcut(KeyboardInputHelper.GetModifiers(), e.Key, selectedFile) is not { } shortcut) {
 			return;
 		}
-		if (this.ViewModel?.MediaContentLibraryViewModel.SelectedFile.Value is not { } selectedFile) {
-			return;
-		}
-
 		e.Handled = true;
-		if (e.Key == VirtualKey.Enter) {
-			await FileExecutionHelper.ExecuteSafelyAsync(selectedFile.ExecuteFileAsync);
-		} else if (e.Key == VirtualKey.F2) {
-			await UiActionHelper.RunSafelyAsync(() => this.ShowRenameFileDialogAsync(selectedFile), "ファイル名の変更");
-		} else {
-			await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(selectedFile), "ファイルの登録の削除");
+		await shortcut();
+	}
+
+	/// <summary>
+	/// 押されたキーに割り当てた、選択中のファイルへの操作を取得します。
+	/// </summary>
+	/// <param name="modifiers">押されている修飾キー。</param>
+	/// <param name="key">押されたキー。</param>
+	/// <param name="file">選択中のファイル。複数選択しているときは、操作ごとに選択中のすべてが対象になります。</param>
+	/// <returns>実行する操作。割り当てがない場合は <c>null</c>。</returns>
+	private Func<Task>? GetFileShortcut(VirtualKeyModifiers modifiers, VirtualKey key, IMediaItemViewModel file) {
+		return (modifiers, key) switch {
+			(VirtualKeyModifiers.None, VirtualKey.Enter) => () => FileExecutionHelper.ExecuteSafelyAsync(file.ExecuteFileAsync),
+			(VirtualKeyModifiers.None, VirtualKey.F2) => () => UiActionHelper.RunSafelyAsync(() => this.ShowRenameFileDialogAsync(file), "ファイル名の変更"),
+			(VirtualKeyModifiers.None, VirtualKey.Delete) => () => UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(file), "ファイルの登録の削除"),
+			(VirtualKeyModifiers.Shift, VirtualKey.Delete) => () => UiActionHelper.RunSafelyAsync(() => this.ConfirmAndMoveToRecycleBinAsync(file), "ごみ箱への移動"),
+			(VirtualKeyModifiers.Control, VirtualKey.C) => () => UiActionHelper.RunSafelyAsync(() => this.CopyFilesAsync(file), "ファイルのコピー"),
+			(VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift, VirtualKey.C) => () => RunAsync(() => this.CopyFilePaths(file)),
+			(VirtualKeyModifiers.Control, VirtualKey.E) => () => RunAsync(() => this.ViewModel?.ShowInExplorer(file)),
+			(VirtualKeyModifiers.Control, VirtualKey.D) => () => RunAsync(() => this.CompareSelectedFiles(file)),
+			(VirtualKeyModifiers.Control, VirtualKey.M) => () => UiActionHelper.RunSafelyAsync(() => this.ShowMoveFilesDialogAsync(file), "ファイルの移動"),
+			_ => null,
+		};
+
+		static Task RunAsync(Action action) {
+			action();
+			return Task.CompletedTask;
 		}
+	}
+
+	/// <summary>
+	/// 選択中の画像を並べて比較します。比較できる組み合わせ（画像を 2～4 枚選択）でないときは何もしません。
+	/// </summary>
+	/// <param name="file">選択中のファイル。</param>
+	private void CompareSelectedFiles(IMediaItemViewModel file) {
+		if (this.ViewModel is not { } viewModel) {
+			return;
+		}
+		var files = viewModel.ResolveContextMenuTargetFiles(file);
+		if (viewModel.CanCompareFiles(files)) {
+			viewModel.CompareFiles(files);
+		}
+	}
+
+	/// <summary>
+	/// 押されたキーがお気に入りを切り替えるキー（F）のとき、選択中のすべてのファイルのお気に入りを切り替えて結果を表示します。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <returns>お気に入りを切り替えた場合は <c>true</c>。</returns>
+	private bool TryHandleFavoriteKey(KeyRoutedEventArgs e) {
+		if (!KeyboardInputHelper.IsFavoriteKey(e, this.XamlRoot) || this.ViewModel?.MediaContentLibraryViewModel is not { } library) {
+			return false;
+		}
+		IMediaItemModel[] files = [.. (library.SelectedFiles.Value ?? []).Select(x => x.FileModel)];
+		if (library.FavoriteToggle.ToggleByShortcut(files) is not { } feedback) {
+			return false;
+		}
+		e.Handled = true;
+		this.ActiveRateFeedbackOverlay?.Show(feedback);
+		return true;
 	}
 
 	/// <summary>
@@ -419,20 +476,26 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		this.AddOpenItem(menuFlyout, viewModel.GetOpenChoices(targetFile), targetFile);
 		this.AddOpenFromThumbnailPositionItem(menuFlyout, viewModel.GetThumbnailPositionChoices(targetFile), targetFile);
 
-		menuFlyout.Items.Add(CreateMenuItem(
+		var openFolderItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextOpenFolder"),
 			OpenFolderIconGlyph,
-			(_, _) => this.ViewModel?.ShowInExplorer(targetFile)));
+			(_, _) => this.ViewModel?.ShowInExplorer(targetFile));
+		this.SetShortcutText(openFolderItem, "Ctrl E");
+		menuFlyout.Items.Add(openFolderItem);
 
-		menuFlyout.Items.Add(CreateMenuItem(
+		var copyPathItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextCopyFilePath"),
 			CopyIconGlyph,
-			(_, _) => this.CopyFilePaths(targetFile)));
+			(_, _) => this.CopyFilePaths(targetFile));
+		this.SetShortcutText(copyPathItem, "Ctrl Shift C");
+		menuFlyout.Items.Add(copyPathItem);
 
-		menuFlyout.Items.Add(CreateMenuItem(
+		var copyFileItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextCopyFile"),
 			CopyFileIconGlyph,
-			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CopyFilesAsync(targetFile), "ファイルのコピー")));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.CopyFilesAsync(targetFile), "ファイルのコピー"));
+		this.SetShortcutText(copyFileItem, "Ctrl C");
+		menuFlyout.Items.Add(copyFileItem);
 
 		// 画像として貼り付けられるのは画像だけなので、画像以外では出さない
 		if (ViewerPaneViewModelBase.CanCopyImage(targetFile)) {
@@ -445,10 +508,12 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		// 比較できる組み合わせ（画像を 2～4 枚選択）のときだけ出す
 		var targetFiles = viewModel.ResolveContextMenuTargetFiles(targetFile);
 		if (viewModel.CanCompareFiles(targetFiles)) {
-			menuFlyout.Items.Add(CreateMenuItem(
+			var compareItem = CreateMenuItem(
 				this._stringProvider.GetString("Viewer_ContextCompare"),
 				CompareIconGlyph,
-				(_, _) => this.ViewModel?.CompareFiles(targetFiles)));
+				(_, _) => this.ViewModel?.CompareFiles(targetFiles));
+			this.SetShortcutText(compareItem, "Ctrl D");
+			menuFlyout.Items.Add(compareItem);
 		}
 	}
 
@@ -556,11 +621,13 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		var viewModel = this.ViewModel!;
 		IMediaItemModel[] files = [.. viewModel.ResolveContextMenuTargetFiles(targetFile).Select(x => x.FileModel)];
 		var isFavorite = files.All(x => x.IsFavorite);
-		menuFlyout.Items.Add(CreateMenuItem(
+		var favoriteItem = CreateMenuItem(
 			this._stringProvider.GetString(isFavorite ? "Favorite_Remove" : "Favorite_Add"),
 			isFavorite ? RemoveFavoriteIconGlyph : AddFavoriteIconGlyph,
 			(_, _) => viewModel.MediaContentLibraryViewModel.FavoriteToggle.Set(files, !isFavorite),
-			isFavorite ? null : this._stringProvider.GetString("Favorite_Add_ToolTip")));
+			isFavorite ? null : this._stringProvider.GetString("Favorite_Add_ToolTip"));
+		this.SetShortcutText(favoriteItem, "F");
+		menuFlyout.Items.Add(favoriteItem);
 	}
 
 	/// <summary>
@@ -617,13 +684,15 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				this._stringProvider.GetString("Viewer_ContextRenameFile"),
 				RenameFileIconGlyph,
 				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ShowRenameFileDialogAsync(targetFile), "ファイル名の変更"));
-			renameItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutRenameKey");
+			this.SetShortcutText(renameItem, "F2");
 			menuFlyout.Items.Add(renameItem);
 		}
-		menuFlyout.Items.Add(CreateMenuItem(
+		var moveItem = CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextMoveFile"),
 			MoveFileIconGlyph,
-			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ShowMoveFilesDialogAsync(targetFile), "ファイルの移動")));
+			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ShowMoveFilesDialogAsync(targetFile), "ファイルの移動"));
+		this.SetShortcutText(moveItem, "Ctrl M");
+		menuFlyout.Items.Add(moveItem);
 		return true;
 	}
 
@@ -637,16 +706,17 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			this._stringProvider.GetString("Viewer_ContextRemoveFile"),
 			RemoveFileIconGlyph,
 			async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndRemoveFilesAsync(targetFile), "ファイルの登録の削除"));
-		// 一覧で Delete キーでも同じ操作ができることを表示する
-		removeItem.KeyboardAcceleratorTextOverride = this._stringProvider.GetString("Viewer_ShortcutDeleteKey");
+		this.SetShortcutText(removeItem, "Delete");
 		menuFlyout.Items.Add(removeItem);
 
 		// フォルダグループはフォルダごと消えてしまうため、ごみ箱へは送らない
 		if (FileRecycler.CanMoveToRecycleBin(targetFile.MediaType)) {
-			menuFlyout.Items.Add(CreateMenuItem(
+			var recycleItem = CreateMenuItem(
 				this._stringProvider.GetString("Viewer_ContextMoveToRecycleBin"),
 				RecycleFileIconGlyph,
-				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndMoveToRecycleBinAsync(targetFile), "ごみ箱への移動")));
+				async (_, _) => await UiActionHelper.RunSafelyAsync(() => this.ConfirmAndMoveToRecycleBinAsync(targetFile), "ごみ箱への移動"));
+			this.SetShortcutText(recycleItem, "Shift Delete");
+			menuFlyout.Items.Add(recycleItem);
 		}
 	}
 
@@ -668,6 +738,17 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			ToolTipService.SetToolTip(item, toolTip);
 		}
 		return item;
+	}
+
+	/// <summary>
+	/// 一覧で同じ操作ができるキーを、メニュー項目の右に表示します。キーで操作できないビューア（地図・カレンダー）では何もしません。
+	/// </summary>
+	/// <param name="item">対象のメニュー項目。</param>
+	/// <param name="keys">キーの組み合わせ（<see cref="ShortcutKeyText.Format"/> の書き方）。</param>
+	private void SetShortcutText(MenuFlyoutItem item, string keys) {
+		if (this._hasListKeyboardShortcuts) {
+			item.KeyboardAcceleratorTextOverride = ShortcutKeyText.Format(this._stringProvider, keys);
+		}
 	}
 
 	/// <summary>

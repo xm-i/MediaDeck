@@ -98,6 +98,25 @@ public sealed class TabLazyLoadTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 番号でタブを選べること、9 は最後のタブになること、番号のタブがないときは選択が変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectTabByNumber_SelectsTabFromLeft() {
+		using var env = new TestEnvironment();
+		var tabStates = new[] { env.CreateTabState("Tab 1"), env.CreateTabState("Tab 2"), env.CreateTabState("Tab 3") };
+		using var vm = env.CreateMainWindowViewModel(env.CreateWindowState([.. tabStates], tabStates[0].TabId));
+
+		vm.SelectTabByNumber(2);
+		vm.SelectedTab.Value?.TabState.TabId.ShouldBe(tabStates[1].TabId);
+
+		vm.SelectTabByNumber(4);
+		vm.SelectedTab.Value?.TabState.TabId.ShouldBe(tabStates[1].TabId);
+
+		vm.SelectTabByNumber(9);
+		vm.SelectedTab.Value?.TabState.TabId.ShouldBe(tabStates[2].TabId);
+	}
+
+	/// <summary>
 	/// 非アクティブタブを初めて選択したタイミングで、そのタブのみコンテンツ生成と初回ロードが実行されることを検証します。
 	/// </summary>
 	[Fact]

@@ -10,7 +10,9 @@
 	xmlns:stateModel="using:MediaDeck.Composition.Stores.State.Model"
 	mc:Ignorable="d" >
 	<!-- サムネイルの色が背景（Mica / Acrylic に透ける壁紙の色）に影響されないよう、ビューア領域は無彩色の単色にする -->
-	<Grid Background="{ThemeResource ViewerCanvasBrush}">
+	<Grid x:Name="RootGrid"
+		KeyboardAcceleratorPlacementMode="Hidden"
+		Background="{ThemeResource ViewerCanvasBrush}" >
 		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />

@@ -159,6 +159,21 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 | `←` / `→` | Changer l’image à classer et à étiqueter dans la vue de comparaison (`Échap` pour fermer) |
 | `Échap` | Revenir à la liste depuis un fichier ouvert dans MediaDeck (les touches de la visionneuse de détails y fonctionnent aussi) |
 | `1`–`5` / `0` | Classer les fichiers sélectionnés / les remettre sans classement dans la grille, la liste, la visionneuse de détails (y compris en plein écran et en diaporama) et la vue de comparaison (le pavé numérique fonctionne aussi) |
+| `F1` | Ouvrir la liste des raccourcis clavier |
+| `Ctrl+,` | Ouvrir les paramètres |
+| `Ctrl+1`–`Ctrl+8` / `Ctrl+9` | Passer à l’un des huit premiers onglets en partant de la gauche / au dernier onglet |
+| `Ctrl+Maj+1`–`Ctrl+Maj+5` | Changer d’affichage (dans l’ordre des boutons en bas à droite) |
+| `Ctrl+R` | Relancer la recherche avec les conditions actuelles |
+| `Ctrl++` / `Ctrl+-` | Miniatures plus grandes / plus petites |
+| `Maj+Suppr` | Déplacer vers la Corbeille |
+| `Ctrl+C` / `Ctrl+Maj+C` | Copier les fichiers / copier les chemins des fichiers |
+| `Ctrl+E` | Ouvrir le dossier |
+| `Ctrl+M` | Déplacer vers un autre dossier |
+| `Ctrl+D` | Comparer côte à côte |
+| `F` | Ajouter aux favoris / retirer des favoris |
+| `Espace` | Lire / mettre en pause la vidéo (pendant un diaporama, mettre en pause / reprendre le diaporama) |
+| `M` | Couper / rétablir le son de la vidéo |
+| `,` / `.` | Reculer / avancer d’une image dans une vidéo |
 
 ## Paramètres et options de ligne de commande
 

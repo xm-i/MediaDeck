@@ -19,4 +19,14 @@ public interface IPlayablePreview {
 	/// 表示中のアイテムの再生を始めます。最後まで再生したあとの場合は、最初から再生します。すでに再生している場合は何もしません。
 	/// </summary>
 	public void Play();
+
+	/// <summary>
+	/// 表示中のアイテムの再生と一時停止を切り替えます。
+	/// </summary>
+	public void TogglePlayPause();
+
+	/// <summary>
+	/// 音を消す・戻すを切り替えます。
+	/// </summary>
+	public void ToggleMute();
 }

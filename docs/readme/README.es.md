@@ -159,6 +159,21 @@ MediaDeck es un gestor multimedia gratuito y de código abierto para Windows. In
 | `←` / `→` | Cambiar la imagen que se clasifica y etiqueta en la vista de comparación (`Esc` para cerrar) |
 | `Esc` | Volver a la lista desde un archivo abierto en MediaDeck (también funcionan las teclas del visor de detalles) |
 | `1`–`5` / `0` | Clasificar los archivos seleccionados / dejarlos sin clasificar en la cuadrícula, la lista, el visor de detalles (incluidas la pantalla completa y la presentación) y la vista de comparación (también con el teclado numérico) |
+| `F1` | Abrir la lista de métodos abreviados de teclado |
+| `Ctrl+,` | Abrir la configuración |
+| `Ctrl+1`–`Ctrl+8` / `Ctrl+9` | Cambiar a la pestaña 1 a 8 desde la izquierda / a la última pestaña |
+| `Ctrl+Mayús+1`–`Ctrl+Mayús+5` | Cambiar la vista (en el orden de los botones de la parte inferior derecha) |
+| `Ctrl+R` | Volver a buscar con las condiciones actuales |
+| `Ctrl++` / `Ctrl+-` | Miniaturas más grandes / más pequeñas |
+| `Mayús+Supr` | Mover a la papelera de reciclaje |
+| `Ctrl+C` / `Ctrl+Mayús+C` | Copiar los archivos / copiar las rutas de archivo |
+| `Ctrl+E` | Abrir carpeta |
+| `Ctrl+M` | Mover a otra carpeta |
+| `Ctrl+D` | Comparar en paralelo |
+| `F` | Agregar a favoritos / quitar de favoritos |
+| `Space` | Reproducir / pausar el vídeo (durante una presentación, pausarla / reanudarla) |
+| `M` | Silenciar el vídeo / activar el sonido |
+| `,` / `.` | Retroceder / avanzar un fotograma en un vídeo |
 
 ## Configuración y opciones de línea de comandos
 

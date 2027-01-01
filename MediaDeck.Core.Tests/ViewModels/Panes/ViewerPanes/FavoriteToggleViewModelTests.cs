@@ -79,6 +79,25 @@ public sealed class FavoriteToggleViewModelTests {
 	}
 
 	/// <summary>
+	/// キー操作では、追加したか外したかを件数と一緒に返し、そのとおりに保存することを検証します。
+	/// </summary>
+	[Fact]
+	public void ToggleByShortcut_ReturnsFeedbackMatchingSavedValue() {
+		using var sut = this.CreateViewModel();
+		var first = CreateFile(true);
+		var second = CreateFile(false);
+
+		var added = sut.ToggleByShortcut([first, second]);
+		SpinWait.SpinUntil(() => second.IsFavorite, TestTimeouts.Wait).ShouldBeTrue();
+		var removed = sut.ToggleByShortcut([first]);
+		SpinWait.SpinUntil(() => !first.IsFavorite, TestTimeouts.Wait).ShouldBeTrue();
+
+		added.ShouldNotBeNull().Text.ShouldStartWith("FavoriteShortcut_Added (");
+		removed.ShouldNotBeNull().Text.ShouldBe("FavoriteShortcut_Removed");
+		sut.ToggleByShortcut([]).ShouldBeNull();
+	}
+
+	/// <summary>
 	/// 対象のファイルがないときは保存しないことを検証します。
 	/// </summary>
 	[Fact]

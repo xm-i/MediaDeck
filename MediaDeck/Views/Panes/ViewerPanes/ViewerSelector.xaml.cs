@@ -2,8 +2,11 @@ using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using MediaDeck.Views.Helpers;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.System;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
@@ -16,6 +19,21 @@ public sealed partial class ViewerSelector {
 	/// </summary>
 	public ViewerSelector() {
 		this.InitializeComponent();
+		for (var i = 1; i <= Enum.GetValues<ViewerType>().Length; i++) {
+			var number = i;
+			KeyboardInputHelper.AddAccelerator(this.RootGrid, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift, VirtualKey.Number0 + number, () => this.SwitchViewer(number));
+		}
+	}
+
+	/// <summary>
+	/// 切り替えボタンの並びで数えた番号のビューに切り替え、続けてキーで操作できるよう、一覧にフォーカスを移します。
+	/// </summary>
+	/// <param name="number">ビューの番号（1 始まり）。</param>
+	private void SwitchViewer(int number) {
+		if (this.ViewModel?.SelectViewerByNumber(number) == true) {
+			// 切り替えた先の一覧が画面に出るのを待つ
+			this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, this.FocusViewerList);
+		}
 	}
 
 	/// <summary>
