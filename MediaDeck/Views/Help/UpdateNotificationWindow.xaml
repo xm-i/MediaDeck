@@ -160,7 +160,7 @@
 						Command="{x:Bind ViewModel.CloseCommand}"
 						Visibility="{x:Bind ViewModel.IsNotInstalling.Value, Mode=OneWay}"
 						MinWidth="100" />
-					<Button Style="{StaticResource AccentButtonStyle}"
+					<Button Style="{StaticResource PrimaryButtonStyle}"
 						Command="{x:Bind ViewModel.OpenReleasePageCommand}"
 						Visibility="{x:Bind ViewModel.IsManualDownloadPrimary, Mode=OneTime}"
 						MinWidth="180" >
@@ -169,7 +169,7 @@
 							<TextBlock x:Uid="UpdateNotification_OpenDownloadPageButton" />
 						</StackPanel>
 					</Button>
-					<Button Style="{StaticResource AccentButtonStyle}"
+					<Button Style="{StaticResource PrimaryButtonStyle}"
 						Command="{x:Bind ViewModel.UpdateAndRestartCommand}"
 						Visibility="{x:Bind ViewModel.CanAutoUpdate, Mode=OneTime}"
 						MinWidth="170" >

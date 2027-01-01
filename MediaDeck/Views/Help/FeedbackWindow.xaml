@@ -192,7 +192,7 @@
 					<Button x:Uid="Feedback_CancelButton"
 						Command="{x:Bind ViewModel.CancelCommand}"
 						MinWidth="110" />
-					<Button Style="{StaticResource AccentButtonStyle}"
+					<Button Style="{StaticResource PrimaryButtonStyle}"
 						Command="{x:Bind ViewModel.SubmitCommand}"
 						MinWidth="120" >
 						<StackPanel Orientation="Horizontal" Spacing="8" >

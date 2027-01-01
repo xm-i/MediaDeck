@@ -143,7 +143,7 @@ function Stop-App {
 }
 
 # 名前か AutomationId が一致する、画面に見えている部品を返す。メニューは別のウィンドウになるため、アプリのすべてのウィンドウから探す
-function Find-Element([string]$Name, [IntPtr]$Root = [IntPtr]::Zero, [System.Windows.Automation.ControlType]$Type) {
+function Find-Element([string]$Name, [IntPtr]$Root = [IntPtr]::Zero, [System.Windows.Automation.ControlType]$Type, [switch]$IncludeHidden) {
   $match = [System.Windows.Automation.OrCondition]::new(
     [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $Name),
     [System.Windows.Automation.PropertyCondition]::new($automation::AutomationIdProperty, $Name))
@@ -153,13 +153,13 @@ function Find-Element([string]$Name, [IntPtr]$Root = [IntPtr]::Zero, [System.Win
   }
   foreach ($item in $roots) {
     foreach ($element in $item.FindAll($descendants, $match)) {
-      if (-not $element.Current.IsOffscreen) { return $element }
+      if ($IncludeHidden -or -not $element.Current.IsOffscreen) { return $element }
     }
   }
 }
 
-function Get-Element([string]$Name, [IntPtr]$Root = [IntPtr]::Zero, [System.Windows.Automation.ControlType]$Type) {
-  Wait-For $Name { Find-Element $Name -Root $Root -Type $Type }
+function Get-Element([string]$Name, [IntPtr]$Root = [IntPtr]::Zero, [System.Windows.Automation.ControlType]$Type, [switch]$IncludeHidden) {
+  Wait-For $Name { Find-Element $Name -Root $Root -Type $Type -IncludeHidden:$IncludeHidden }
 }
 
 # 部品を操作する。押す・選ぶ・開くの操作を受け付けない部品は、マウスでクリックする
@@ -294,6 +294,18 @@ function Open-Window([scriptblock]$Action) {
   $before = [Native]::Windows($script:app.Id)
   & $Action
   Wait-For '新しく開いたウィンドウ' { [Native]::Windows($script:app.Id) | Where-Object { $_ -notin $before } | Select-Object -First 1 }
+}
+
+# 設定のウィンドウを開き、左の一覧からページを選ぶ。開いた直後のクリックは受け付けられないことがあるため、選ばれるまで押し直す
+function Open-ConfigPage([string]$Key) {
+  $window = Open-Window { Invoke-Menu 'NavMenu_Config' }
+  $item = Get-Element $texts[$Key] -Root $window -Type $types::ListItem
+  $null = Wait-For "設定のページ $($texts[$Key])" {
+    Invoke-Click $item
+    Start-Sleep -Milliseconds 500
+    $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+  }
+  $window
 }
 
 # メインウィンドウのメニューを、文言のキーの順にたどる
@@ -648,7 +660,7 @@ foreach ($theme in $Themes) {
       [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
       $null = Wait-For '表示オプションが閉じること' { -not (Find-Element $texts['FolderRepository_IncludeSubDirectories.Content'] -Type $types::CheckBox) }
       (Get-LeftPaneIcon 'Repository_Tab_Folder').SetFocus()
-      foreach ($key in '{DOWN}', '{DOWN}', '{DOWN}', '{DOWN}', ' ') {
+      foreach ($key in '{DOWN}', '{DOWN}', '{DOWN}', '{DOWN}', '{DOWN}', ' ') {
         [System.Windows.Forms.SendKeys]::SendWait($key)
         Start-Sleep -Milliseconds 200
       }
@@ -808,21 +820,27 @@ foreach ($theme in $Themes) {
   # 詳細の「カスタムプロパティ」。値のないプロパティを足して入力し、保存できない入力では理由を出す。次のテーマでも同じ画面になるように、最後に元へ戻す
   Step 'main-custom-properties' {
     Invoke-Element (Get-Element '三角形.png' -Root $main -Type $types::ListItem)
-    # 入力欄にフォーカスを移すと、見えるところまでスクロールする
-    $price = Get-Element '価格' -Root $main -Type $types::Edit
+    # 入力欄は下に隠れていることがある。フォーカスを移すと、見えるところまでスクロールする
+    $price = Get-Element '価格' -Root $main -Type $types::Edit -IncludeHidden
     $price.SetFocus()
     [System.Windows.Forms.SendKeys]::SendWait('^aabc{ENTER}')
     $null = Get-Element $texts['Details_CustomProperty_NotNumberError'] -Root $main
+    # 入力欄の下に出る理由まで見えるように、少し下へ送る
+    Invoke-Wheel $price -1
+    Start-Sleep -Milliseconds 500
     Save-Picture 'main-custom-properties-error' $main
     [System.Windows.Forms.SendKeys]::SendWait('^a800{ENTER}')
     $null = Wait-For '理由が消えること' { -not (Find-Element $texts['Details_CustomProperty_NotNumberError'] -Root $main) }
 
-    # 「追加」のボタンは下にあって見えないことがある（Get-Element は見えている部品だけを返すため使えない）
-    $addButton = $automation::FromHandle($main).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
-      [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Details_CustomProperty_Add.Text']),
-      [System.Windows.Automation.PropertyCondition]::new($automation::IsKeyboardFocusableProperty, $true)))
-    $addButton.SetFocus()
-    Start-Sleep -Milliseconds 500
+    # 「追加」のボタンは下に隠れていることがあり、フォーカスを移しても送られないため、ホイールで見えるところまで送る
+    $box = $price.Current.BoundingRectangle
+    $addButton = Wait-For $texts['Details_CustomProperty_Add.Text'] {
+      $button = Find-Element $texts['Details_CustomProperty_Add.Text'] -Root $main -Type $types::Button
+      # 見え始めただけでは端が欠けているため、もう 1 回送ってから返す
+      [Native]::Wheel($box.X + 20, $box.Y + 20, -1)
+      Start-Sleep -Milliseconds 500
+      $button
+    }
     Invoke-Click $addButton
     $menuItem = Get-Element '整理済み' -Type $types::MenuItem
     Save-Picture 'main-custom-properties-add' $main
@@ -836,7 +854,7 @@ foreach ($theme in $Themes) {
     # 値の違うファイルを一緒に選ぶと、値ごとの件数が出る
     Invoke-Element (Get-Element $image -Root $main -Type $types::ListItem)
     (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
-    (Get-Element '価格' -Root $main -Type $types::Edit).SetFocus()
+    (Get-Element '価格' -Root $main -Type $types::Edit -IncludeHidden).SetFocus()
     $null = Get-Element '1,200' -Root $main -Type $types::Text
     Save-Picture 'main-custom-properties-mixed' $main
     Set-FileFocus
@@ -944,8 +962,7 @@ foreach ($theme in $Themes) {
 
   # 外部プログラムを 1 件足し、実行方法を「MediaDeck 内で開く」に変えたときの設定欄を撮る。ほかの画面に影響しないように、最後に消す
   Step 'config-execution' {
-    $window = Open-Window { Invoke-Menu 'NavMenu_Config' }
-    Invoke-Click (Get-Element $texts['Config_Execution_Name'] -Root $window -Type $types::ListItem)
+    $window = Open-ConfigPage 'Config_Execution_Name'
     # 左の見出しもボタンと同じ文字なので、あとにあるボタンのほうを押す
     $null = Get-Element $texts['Execution_AddProgramButton.Text'] -Root $window -Type $types::Text
     Invoke-Click ($automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.AndCondition]::new(
@@ -961,8 +978,7 @@ foreach ($theme in $Themes) {
 
   # UI の設定の「動画の再生」はページの下のほうにあるため、選択欄が見えるところまで送る
   Step 'config-video-playback' {
-    $window = Open-Window { Invoke-Menu 'NavMenu_Config' }
-    Invoke-Click (Get-Element $texts['Config_Ui_Name'] -Root $window -Type $types::ListItem)
+    $window = Open-ConfigPage 'Config_Ui_Name'
     # Find-Element は見えている部品だけを返すため、送り終えるまでは使えない
     $combo = Wait-For '再生が終わったときの選択欄' { $automation::FromHandle($window).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
       [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['UiConfigPage_VideoEndActionLabel.Text']),

@@ -63,7 +63,7 @@
 							Grid.Column="1"
 							HorizontalAlignment="Right"
 							Command="{x:Bind ViewModel.AddCommand, Mode=OneWay}"
-							Style="{StaticResource AccentButtonStyle}"
+							Style="{StaticResource PrimaryButtonStyle}"
 							Padding="12,4"
 							x:Uid="CustomPropertyManager_AddButton" >
 							<StackPanel Orientation="Horizontal"
@@ -124,17 +124,13 @@
 										VerticalAlignment="Center" >
 										<Button x:Uid="DisplayItems_MoveUp"
 											Command="{x:Bind MoveUpCommand}"
-											Padding="4,4"
-											Background="Transparent"
-											BorderThickness="0" >
+											Style="{StaticResource IconButtonStyle}" >
 											<FontIcon Glyph="&#xE70E;"
 												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 										<Button x:Uid="DisplayItems_MoveDown"
 											Command="{x:Bind MoveDownCommand}"
-											Padding="4,4"
-											Background="Transparent"
-											BorderThickness="0" >
+											Style="{StaticResource IconButtonStyle}" >
 											<FontIcon Glyph="&#xE70D;"
 												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
@@ -196,7 +192,7 @@
 						TextAlignment="Center"
 						TextWrapping="Wrap" />
 					<Button Command="{x:Bind ViewModel.AddCommand, Mode=OneWay}"
-						Style="{StaticResource AccentButtonStyle}"
+						Style="{StaticResource PrimaryButtonStyle}"
 						HorizontalAlignment="Center" >
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
@@ -495,20 +491,20 @@
 																	Orientation="Horizontal"
 																	Spacing="4"
 																	VerticalAlignment="Center" >
-																	<Button x:Uid="DisplayItems_MoveUp"
-																		Padding="8,4"
+																	<Button Style="{StaticResource IconButtonStyle}"
+																		x:Uid="DisplayItems_MoveUp"
 																		Command="{x:Bind MoveUpCommand}" >
 																		<FontIcon Glyph="&#xE70E;"
 																			FontSize="{StaticResource IconSizeXSmall}" />
 																	</Button>
-																	<Button x:Uid="DisplayItems_MoveDown"
-																		Padding="8,4"
+																	<Button Style="{StaticResource IconButtonStyle}"
+																		x:Uid="DisplayItems_MoveDown"
 																		Command="{x:Bind MoveDownCommand}" >
 																		<FontIcon Glyph="&#xE70D;"
 																			FontSize="{StaticResource IconSizeXSmall}" />
 																	</Button>
-																	<Button x:Uid="CustomPropertyManager_DeleteChoice"
-																		Padding="8,4"
+																	<Button Style="{StaticResource IconButtonStyle}"
+																		x:Uid="CustomPropertyManager_DeleteChoice"
 																		Tag="{x:Bind}"
 																		Click="DeleteChoiceButton_Click" >
 																		<FontIcon Glyph="&#xE711;"

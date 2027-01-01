@@ -40,7 +40,8 @@
 					<TextBlock x:Uid="Comparison_LinkViewsLabel" />
 				</StackPanel>
 			</ToggleButton>
-			<Button Grid.Column="2"
+			<Button Style="{StaticResource IconButtonStyle}"
+				Grid.Column="2"
 				x:Uid="Comparison_CloseButton"
 				Click="CloseButton_Click" >
 				<FontIcon Glyph="&#xE711;"

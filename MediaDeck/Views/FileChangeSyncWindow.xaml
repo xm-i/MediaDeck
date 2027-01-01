@@ -130,7 +130,7 @@
 			Spacing="8" >
 			<Button x:Uid="FileChangeSync_ApplyAllButton"
 				Command="{x:Bind ViewModel.ApplyAllCommand}"
-				Style="{ThemeResource AccentButtonStyle}" />
+				Style="{StaticResource PrimaryButtonStyle}" />
 			<Button x:Uid="FileChangeSync_DiscardAllButton"
 				Command="{x:Bind ViewModel.DiscardAllCommand}" />
 		</StackPanel>

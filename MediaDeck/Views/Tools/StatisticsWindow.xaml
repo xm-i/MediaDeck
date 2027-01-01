@@ -91,7 +91,8 @@
 				Width="20"
 				Height="20"
 				IsActive="{x:Bind ViewModel.IsLoading.Value, Mode=OneWay}" />
-			<Button Grid.Column="2"
+			<Button Style="{StaticResource IconButtonStyle}"
+				Grid.Column="2"
 				x:Uid="Statistics_Refresh"
 				Command="{x:Bind ViewModel.RefreshCommand}" >
 				<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />

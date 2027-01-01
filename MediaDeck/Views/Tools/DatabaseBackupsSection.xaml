@@ -71,7 +71,8 @@
 					VerticalAlignment="Center"
 					Text="{x:Bind ViewModel.SummaryText.Value, Mode=OneWay}"
 					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<Button Grid.Column="3"
+				<Button Style="{StaticResource IconButtonStyle}"
+					Grid.Column="3"
 					x:Uid="Maintenance_RefreshBackups"
 					Command="{x:Bind ViewModel.RefreshCommand, Mode=OneWay}" >
 					<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />

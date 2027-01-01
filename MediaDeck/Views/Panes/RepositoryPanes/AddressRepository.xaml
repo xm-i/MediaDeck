@@ -112,7 +112,7 @@
 						Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 				</StackPanel>
 				<Button Click="OpenGeocodingMaintenanceButton_Click"
-					Style="{StaticResource AccentButtonStyle}"
+					Style="{StaticResource PrimaryButtonStyle}"
 					HorizontalAlignment="Center"
 					Margin="0,4,0,0" >
 					<StackPanel Orientation="Horizontal"

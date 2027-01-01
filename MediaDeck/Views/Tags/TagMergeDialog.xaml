@@ -12,7 +12,7 @@
 	Style="{StaticResource DefaultContentDialogStyle}"
 	Title="{x:Bind ViewModel.DialogTitle.Value, Mode=OneWay}"
 	IsPrimaryButtonEnabled="{x:Bind ViewModel.CanMerge.Value, Mode=OneWay}"
-	PrimaryButtonStyle="{ThemeResource AccentButtonStyle}"
+	PrimaryButtonStyle="{StaticResource PrimaryButtonStyle}"
 	Opened="ContentDialog_Opened"
 	PrimaryButtonClick="ContentDialog_PrimaryButtonClick" >
 	<!-- 元に戻せない操作のため、統合ボタンは既定のボタンにしない（統合先のタグの欄で Enter を押しただけで統合されるのを防ぐ） -->

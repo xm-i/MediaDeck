@@ -81,8 +81,8 @@
 									VerticalAlignment="Center"
 									TextTrimming="CharacterEllipsis" />
 							</Grid>
-							<Button Grid.Column="2"
-								Padding="8,4"
+							<Button Style="{StaticResource IconButtonStyle}"
+								Grid.Column="2"
 								Command="{x:Bind AddCommand}"
 								ToolTipService.ToolTip="{x:Bind AddToolTip}"
 								AutomationProperties.Name="{x:Bind AddToolTip}" >
@@ -185,21 +185,22 @@
 										VerticalAlignment="Center"
 										IsChecked="{x:Bind JoinsPrevious.Value, Mode=TwoWay}"
 										Visibility="{x:Bind CanJoinPrevious.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-									<Button x:Uid="DisplayItems_MoveUp"
-										Padding="8,4"
+									<Button Style="{StaticResource IconButtonStyle}"
+										x:Uid="DisplayItems_MoveUp"
 										VerticalAlignment="Center"
 										Command="{x:Bind MoveUpCommand}"
 										Visibility="{x:Bind IsPinned, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 										<FontIcon Glyph="&#xE70E;" FontSize="{StaticResource IconSizeXSmall}" />
 									</Button>
-									<Button x:Uid="DisplayItems_MoveDown"
-										Padding="8,4"
+									<Button Style="{StaticResource IconButtonStyle}"
+										x:Uid="DisplayItems_MoveDown"
 										VerticalAlignment="Center"
 										Command="{x:Bind MoveDownCommand}"
 										Visibility="{x:Bind IsPinned, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 										<FontIcon Glyph="&#xE70D;" FontSize="{StaticResource IconSizeXSmall}" />
 									</Button>
-									<Button Padding="8,4"
+									<Button
+										Style="{StaticResource IconButtonStyle}"
 										VerticalAlignment="Center"
 										Command="{x:Bind RemoveCommand}"
 										ToolTipService.ToolTip="{x:Bind RemoveToolTip}"

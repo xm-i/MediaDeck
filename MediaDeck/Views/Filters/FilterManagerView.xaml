@@ -63,7 +63,7 @@
 						<Button Grid.Column="1"
 							HorizontalAlignment="Right"
 							Command="{x:Bind ViewModel.AddFilteringConditionCommand, Mode=OneWay}"
-							Style="{StaticResource AccentButtonStyle}"
+							Style="{StaticResource PrimaryButtonStyle}"
 							Padding="12,4"
 							x:Uid="FilterManager_AddConditionButton" >
 							<StackPanel Orientation="Horizontal"
@@ -117,17 +117,13 @@
 										Spacing="2"
 										VerticalAlignment="Center" >
 										<Button Command="{x:Bind MoveUpCommand}"
-											Padding="4,4"
-											Background="Transparent"
-											BorderThickness="0"
+											Style="{StaticResource IconButtonStyle}"
 											x:Uid="FilterManager_MoveConditionUp" >
 											<FontIcon Glyph="&#xE70E;"
 												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 										<Button Command="{x:Bind MoveDownCommand}"
-											Padding="4,4"
-											Background="Transparent"
-											BorderThickness="0"
+											Style="{StaticResource IconButtonStyle}"
 											x:Uid="FilterManager_MoveConditionDown" >
 											<FontIcon Glyph="&#xE70D;"
 												FontSize="{StaticResource IconSizeXSmall}" />
@@ -189,7 +185,7 @@
 						TextAlignment="Center"
 						TextWrapping="Wrap" />
 					<Button Command="{x:Bind ViewModel.AddFilteringConditionCommand, Mode=OneWay}"
-						Style="{StaticResource AccentButtonStyle}"
+						Style="{StaticResource PrimaryButtonStyle}"
 						HorizontalAlignment="Center" >
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
@@ -466,9 +462,9 @@
 													VerticalAlignment="Center"
 													TextWrapping="Wrap" />
 
-												<Button Grid.Column="3"
+												<Button Style="{StaticResource IconButtonStyle}"
+													Grid.Column="3"
 													Command="{x:Bind RemoveCommand}"
-													Padding="8,4"
 													x:Uid="FilterManager_RemoveFilterItemButton" >
 													<FontIcon Glyph="&#xE74D;"
 														FontSize="{StaticResource IconSizeXSmall}"

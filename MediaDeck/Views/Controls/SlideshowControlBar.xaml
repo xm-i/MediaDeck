@@ -19,13 +19,15 @@
 		BorderThickness="1" >
 		<StackPanel Orientation="Horizontal"
 			Spacing="8" >
-			<Button x:Uid="Slideshow_PauseButton"
+			<Button Style="{StaticResource IconButtonStyle}"
+				x:Uid="Slideshow_PauseButton"
 				Click="PauseButton_Click"
 				Visibility="{x:Bind ViewModel.IsPaused.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 				<FontIcon Glyph="&#xE769;"
 					FontSize="{StaticResource IconSizeSmall}" />
 			</Button>
-			<Button x:Uid="Slideshow_ResumeButton"
+			<Button Style="{StaticResource IconButtonStyle}"
+				x:Uid="Slideshow_ResumeButton"
 				Click="PauseButton_Click"
 				Visibility="{x:Bind ViewModel.IsPaused.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 				<FontIcon Glyph="&#xE768;"
@@ -47,12 +49,14 @@
 				Value="{x:Bind ViewModel.IntervalSeconds.Value, Mode=TwoWay}" />
 			<TextBlock x:Uid="Slideshow_SecondsLabel"
 				VerticalAlignment="Center" />
-			<ToggleButton x:Uid="Slideshow_RandomButton"
+			<ToggleButton Style="{StaticResource IconToggleButtonStyle}"
+				x:Uid="Slideshow_RandomButton"
 				IsChecked="{x:Bind ViewModel.IsRandom.Value, Mode=TwoWay}" >
 				<FontIcon Glyph="&#xE8B1;"
 					FontSize="{StaticResource IconSizeSmall}" />
 			</ToggleButton>
-			<Button x:Uid="Slideshow_CloseButton"
+			<Button Style="{StaticResource IconButtonStyle}"
+				x:Uid="Slideshow_CloseButton"
 				Click="CloseButton_Click" >
 				<FontIcon Glyph="&#xE711;"
 					FontSize="{StaticResource IconSizeSmall}" />

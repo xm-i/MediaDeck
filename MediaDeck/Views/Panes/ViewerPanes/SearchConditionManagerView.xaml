@@ -204,7 +204,8 @@
 		</ItemsControl>
 
 		<!-- お気に入りだけを表示する切り替え。押すと、すべての行に「お気に入り」の条件が入る -->
-		<ToggleButton Grid.Column="1"
+		<ToggleButton Style="{StaticResource IconToggleButtonStyle}"
+			Grid.Column="1"
 			x:Uid="Search_FavoritesOnly"
 			Width="32"
 			Height="32"

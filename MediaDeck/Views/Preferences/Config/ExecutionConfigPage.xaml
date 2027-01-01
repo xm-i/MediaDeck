@@ -47,7 +47,7 @@
 						</ComboBox.ItemTemplate>
 					</ComboBox>
 					<Button VerticalAlignment="Center"
-						Style="{StaticResource AccentButtonStyle}"
+						Style="{StaticResource PrimaryButtonStyle}"
 						Command="{x:Bind ViewModel.AddExecutionProgramCommand}" >
 						<StackPanel Orientation="Horizontal" Spacing="8" >
 							<FontIcon Glyph="&#xE710;" FontSize="{StaticResource IconSizeSmall}" />

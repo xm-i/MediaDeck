@@ -44,7 +44,7 @@
 				</StackPanel>
 
 				<Button
-					Style="{ThemeResource AccentButtonStyle}"
+					Style="{StaticResource PrimaryButtonStyle}"
 					MinWidth="104"
 					Command="{x:Bind SaveCommand, Mode=OneWay}">
 					<StackPanel Orientation="Horizontal" Spacing="8">

@@ -122,7 +122,8 @@
 				<RowDefinition Height="*" />
 			</Grid.RowDefinitions>
 			<!-- 右ペイン（詳細）を隠しているときだけ、右端に縦長の「開く」ボタンを出す -->
-			<Button x:Name="ShowRightPaneButton"
+			<Button Style="{StaticResource IconButtonStyle}"
+				x:Name="ShowRightPaneButton"
 				x:Uid="TabContent_ShowRightPane"
 				Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
 				x:Load="{x:Bind Invert(ViewModel.IsRightPaneOpen.Value), Mode=OneWay}"
