@@ -4,7 +4,7 @@ using MediaDeck.Composition.Stores.Config.Model.Objects;
 namespace MediaDeck.Composition.Stores.Config.Model;
 
 /// <summary>
-/// 詳細ペイン・グリッドのカード・ファイルのツールチップに、どの項目をどの順で表示するかの設定。
+/// 詳細ペイン・グリッドのカード・ファイルのツールチップ・ステータスバーに、どの項目をどの順で表示するかの設定。
 /// </summary>
 /// <remarks>
 /// どの設定も、<see langword="null"/> は一度も変えていない初期状態を表し、アプリの既定の項目を表示する。
@@ -38,6 +38,13 @@ public class DisplayItemsConfigModel {
 	/// ファイルのツールチップに表示する項目（上から表示する順）。どの表示モードでも共通で使う
 	/// </summary>
 	public ReactiveProperty<DisplayItemEntry[]?> ToolTipItems {
+		get;
+	} = new(null);
+
+	/// <summary>
+	/// 1 件だけ選択しているときに、ステータスバーに表示する項目（左から表示する順）
+	/// </summary>
+	public ReactiveProperty<DisplayItemEntry[]?> StatusBarItems {
 		get;
 	} = new(null);
 }

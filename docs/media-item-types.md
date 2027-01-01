@@ -194,13 +194,15 @@
 
 ### 5.3 表示できる項目を追加する場合
 
-詳細ペイン・グリッドのカード・ファイルのツールチップに表示する項目は、設定の「表示する項目」ページで利用者が選びます（`DisplayItemsConfigModel`）。利用者が変えるまで設定は `null` のままで、初期状態は `DisplayItemCatalog` が決めます。変えた場所には項目が自動では増えず、新しい項目は「追加できる項目」に出ます。カスタムプロパティは、詳細ペインでは 1 つの項目（`CustomProperties`）にまとめて出し、カードとツールチップではプロパティごとの項目（`CustomProperty:<ID>`。`DisplayItemIds.CreateCustomPropertyItemId`）として選びます。値は、カードかツールチップに出す設定のときだけ一覧と一緒に読み込みます（[検索・ソートの設計](search-and-query.md)の 2.4 節）。項目ごとの設定をあとから足せるように、項目は ID だけの文字列ではなく、ID を持つクラス（`DisplayItemEntry`、位置も持つ `OverlayItemPlacement`）の配列で保存します。詳細ペインのお気に入りは、いつも評価の横に出すため、単独の項目にはしていません。
+詳細ペイン・グリッドのカード・ファイルのツールチップ・ステータスバーに表示する項目は、設定の「表示する項目」ページで利用者が選びます（`DisplayItemsConfigModel`）。利用者が変えるまで設定は `null` のままで、初期状態は `DisplayItemCatalog` が決めます。変えた場所には項目が自動では増えず、新しい項目は「追加できる項目」に出ます。カスタムプロパティは、詳細ペインでは 1 つの項目（`CustomProperties`）にまとめて出し、カード・ツールチップ・ステータスバーではプロパティごとの項目（`CustomProperty:<ID>`。`DisplayItemIds.CreateCustomPropertyItemId`）として選びます。値は、カード・ツールチップ・ステータスバーのどれかに出す設定のときだけ一覧と一緒に読み込みます（[検索・ソートの設計](search-and-query.md)の 2.4 節）。項目ごとの設定をあとから足せるように、項目は ID だけの文字列ではなく、ID を持つクラス（`DisplayItemEntry`、位置も持つ `OverlayItemPlacement`）の配列で保存します。詳細ペインのお気に入りは、いつも評価の横に出すため、単独の項目にはしていません。
 
 ツールチップの項目（`ToolTipItems`）は、グリッド・リスト・詳細・地図で共通です。1 つのファイルを表す部品に `MediaItemToolTip.MediaItem`（添付プロパティ）を付けると出ます。文字列はマウスカーソルが乗ったときに `MediaItemToolTipProvider` が作るため、一覧に並ぶファイルの分を前もって作りません。カレンダーのマスのように、件数だけを持ち 1 つのファイルに決まらない部品には付けません。
 
+ステータスバーの項目（`StatusBarItems`）は、1 件だけ選択しているときに `SelectedFileInfoViewModel` が文字列にし、`StatusBarItemsPanel` が件数の右に 1 行で並べます。対象は詳細ペインと同じファイル（画像を並べて比較している間は、対象にしている画像）です。複数選択時は、設定にかかわらず件数と合計サイズを出します。個別ファイルの変更は購読せず、一括再解析などのまとまりが終わったときに作り直します。幅が足りないときは、ファイル名などの長さが変わる項目（`MediaCardItemFormatter.IsVariableLength`）を長いものから縮め、それでも入らない項目は右から隠します（計算は `ShrinkableRowLayout`）。
+
 1. `DisplayItemIds.cs` に ID を追加します。ID は設定ファイルに保存されるため、あとから変えません。
 2. `DisplayItemCatalog.cs` に、表示できる場所・初期状態・名前・アイコンを追加します。
-3. 詳細ペインに出す場合は `FilePropertyListBuilder.cs`（1 件の値と、複数選択時の要約）、カードやツールチップに出す場合は `MediaCardItemFormatter.cs` で値を文字にします。カードとツールチップの値は一覧の読み込み（`MediaItemListQuery`）で取得済みのものだけを使い、カードやツールチップごとにデータベースを読みません。
+3. 詳細ペインに出す場合は `FilePropertyListBuilder.cs`（1 件の値と、複数選択時の要約）、カード・ツールチップ・ステータスバーに出す場合は `MediaCardItemFormatter.cs` で値を文字にします。これらの値は一覧の読み込み（`MediaItemListQuery`）で取得済みのものだけを使い、ファイルごとにデータベースを読みません。
 4. カードの高さは一覧全体で同じため、`MediaCardInfo` は値のないファイルでも行の高さを保ちます。どのファイルにも必ず値がある項目は、`MediaCardItemFormatter.AlwaysHasText` に加えます。
 
 ---

@@ -105,7 +105,7 @@ public interface IMediaItemModel : IDisposable {
 	}
 
 	/// <summary>
-	/// カスタムプロパティの値。カードやツールチップに出す設定のときだけ読み込み、読み込んでいない場合は <c>null</c>
+	/// カスタムプロパティの値。カード・ツールチップ・ステータスバーに出す設定のときだけ読み込み、読み込んでいない場合は <c>null</c>
 	/// </summary>
 	public CustomPropertyValueSet? CustomPropertyValues {
 		get;

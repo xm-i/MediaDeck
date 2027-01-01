@@ -5192,6 +5192,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>Aparece ao passar o ponteiro sobre um arquivo e é comum a “Grade”, “Lista”, “Detalhes” e “Mapa”. Em “Grade”, aponte para a área abaixo da miniatura; em “Detalhes”, para as miniaturas na parte inferior; em “Mapa”, para um marcador com um único arquivo. Itens sem valor não são exibidos.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>Barra de status</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>Arraste ou use as setas para reordenar. Os itens são exibidos da esquerda para a direita</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>Aparece à direita do número de itens, na parte inferior da janela, quando um único arquivo está selecionado. Itens sem valor não são exibidos. Quando vários arquivos estão selecionados, a quantidade e o tamanho total são exibidos no lugar dos itens escolhidos aqui. Se faltar espaço, itens longos, como o nome do arquivo, são encurtados, e os que ainda assim não couberem são ocultados a partir da direita.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Superior esq.</value>
   </data>
@@ -5253,7 +5262,7 @@ Switch display language.</value>
     <value>Escolher itens exibidos...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Abre as configurações para escolher os itens exibidos sobre e abaixo das miniaturas, no painel de detalhes e na dica de ferramenta, e a ordem deles.</value>
+    <value>Abre as configurações para escolher os itens exibidos sobre e abaixo das miniaturas, no painel de detalhes, na dica de ferramenta e na barra de status, e a ordem deles.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

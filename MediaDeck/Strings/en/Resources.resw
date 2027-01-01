@@ -5190,6 +5190,15 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>Appears when you point to a file and is shared by "Grid", "List", "Detail", and "Map". Point below the thumbnail in "Grid", to the thumbnails at the bottom in "Detail", and to a pin with a single file in "Map". Items without a value are not shown.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>Status bar</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>Drag or use the arrows to reorder. Items are shown from left to right</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>Appears to the right of the item count at the bottom of the window when a single file is selected. Items without a value are not shown. When several files are selected, their number and total size are shown instead of the items chosen here. If there is not enough space, long items such as the file name are shortened, and items that still do not fit are hidden from the right.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Top left</value>
   </data>
@@ -5251,7 +5260,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Choose displayed items...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Opens the settings where you choose the items shown on and below thumbnails, in the detail pane, and in tooltips, and their order.</value>
+    <value>Opens the settings where you choose the items shown on and below thumbnails, in the detail pane, in tooltips, and in the status bar, and their order.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

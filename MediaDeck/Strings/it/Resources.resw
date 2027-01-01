@@ -5192,6 +5192,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>Compare quando si posiziona il puntatore su un file ed è comune a “Griglia”, “Elenco”, “Dettagli” e “Mappa”. In “Griglia” posiziona il puntatore sotto la miniatura, in “Dettagli” sulle miniature in basso, in “Mappa” su un segnaposto con un solo file. Gli elementi senza valore non vengono visualizzati.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>Barra di stato</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>Trascina o usa le frecce per riordinare. Gli elementi sono disposti da sinistra a destra</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>Compare a destra del numero di elementi, in basso nella finestra, quando è selezionato un solo file. Gli elementi senza valore non vengono visualizzati. Quando sono selezionati più file, al posto degli elementi scelti qui vengono visualizzati il loro numero e la dimensione totale. Se lo spazio non basta, gli elementi lunghi, come il nome del file, vengono abbreviati e quelli che ancora non entrano vengono nascosti a partire da destra.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>In alto a sx</value>
   </data>
@@ -5253,7 +5262,7 @@ Switch display language.</value>
     <value>Scegli gli elementi visualizzati...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Apre le impostazioni per scegliere gli elementi visualizzati sopra e sotto le miniature, nel riquadro dei dettagli e nel tooltip, e il loro ordine.</value>
+    <value>Apre le impostazioni per scegliere gli elementi visualizzati sopra e sotto le miniature, nel riquadro dei dettagli, nel tooltip e nella barra di stato, e il loro ordine.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

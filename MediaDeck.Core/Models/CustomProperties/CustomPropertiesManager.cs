@@ -496,5 +496,8 @@ public class CustomPropertiesManager : ModelBase {
 		if (this._displayItems.ToolTipItems.Value is { } toolTipItems && toolTipItems.Any(x => x?.Item == itemId)) {
 			this._displayItems.ToolTipItems.Value = [.. toolTipItems.Where(x => x?.Item != itemId)];
 		}
+		if (this._displayItems.StatusBarItems.Value is { } statusBarItems && statusBarItems.Any(x => x?.Item == itemId)) {
+			this._displayItems.StatusBarItems.Value = [.. statusBarItems.Where(x => x?.Item != itemId)];
+		}
 	}
 }

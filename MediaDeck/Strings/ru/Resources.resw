@@ -5468,6 +5468,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>Появляется при наведении указателя на файл и используется в режимах «Сетка», «Список», «Подробно» и «Карта». В режиме «Сетка» наведите указатель под эскиз, в режиме «Подробно» — на эскизы внизу, в режиме «Карта» — на метку с одним файлом. Элементы без значения не показываются.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>Строка состояния</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>Перетаскивайте или используйте стрелки, чтобы изменить порядок. Элементы располагаются слева направо</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>Появляется справа от количества элементов внизу окна, когда выбран один файл. Элементы без значения не показываются. Если выбрано несколько файлов, вместо выбранных здесь элементов показываются их количество и общий размер. Если места не хватает, длинные элементы, например имя файла, сокращаются, а те, что все равно не помещаются, скрываются начиная справа.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Слева вверху</value>
   </data>
@@ -5529,7 +5538,7 @@ Switch display language.</value>
     <value>Выбрать отображаемые элементы...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Открывает параметры, где можно выбрать элементы на эскизах, под ними, в области сведений и в подсказке, а также их порядок.</value>
+    <value>Открывает параметры, где можно выбрать элементы на эскизах, под ними, в области сведений, в подсказке и в строке состояния, а также их порядок.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

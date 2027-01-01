@@ -5192,6 +5192,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>S’affiche lorsque vous pointez sur un fichier, de la même façon dans « Grille », « Liste », « Visionneuse » et « Carte ». Pointez sous la miniature dans « Grille », sur les miniatures du bas dans « Visionneuse » et sur un repère ne contenant qu’un fichier dans « Carte ». Les éléments sans valeur ne sont pas affichés.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>Barre d’état</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>Faites glisser ou utilisez les flèches pour réordonner. Les éléments s’affichent de gauche à droite</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>S’affiche à droite du nombre d’éléments, en bas de la fenêtre, lorsqu’un seul fichier est sélectionné. Les éléments sans valeur ne sont pas affichés. Lorsque plusieurs fichiers sont sélectionnés, leur nombre et leur taille totale remplacent les éléments choisis ici. Si la place manque, les éléments longs comme le nom du fichier sont raccourcis, et ceux qui ne tiennent toujours pas sont masqués en partant de la droite.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Haut gauche</value>
   </data>
@@ -5253,7 +5262,7 @@ Switch display language.</value>
     <value>Choisir les éléments affichés...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Ouvre les paramètres pour choisir les éléments affichés sur et sous les miniatures, dans le volet de détails et dans l’info-bulle, ainsi que leur ordre.</value>
+    <value>Ouvre les paramètres pour choisir les éléments affichés sur et sous les miniatures, dans le volet de détails, dans l’info-bulle et dans la barre d’état, ainsi que leur ordre.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

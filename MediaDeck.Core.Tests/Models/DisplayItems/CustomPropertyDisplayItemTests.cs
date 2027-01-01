@@ -55,21 +55,22 @@ public sealed class CustomPropertyDisplayItemTests : IDisposable {
 	}
 
 	/// <summary>
-	/// プロパティごとの項目は、カードとツールチップでは使え、まとまりで出す詳細ペインでは無視することを検証します。
+	/// プロパティごとの項目は、カード・ツールチップ・ステータスバーでは使え、まとまりで出す詳細ペインでは無視することを検証します。
 	/// </summary>
 	[Fact]
-	public void Resolve_AllowsCustomPropertyOnlyOnCardsAndToolTips() {
+	public void Resolve_AllowsCustomPropertyExceptOnDetailPane() {
 		var itemId = DisplayItemIds.CreateCustomPropertyItemId(1);
 		DisplayItemEntry[] saved = [new(itemId), new(DisplayItemIds.FileName), new(itemId)];
 
 		DisplayItemCatalog.ResolveToolTipItems(saved).ShouldBe([itemId, DisplayItemIds.FileName]);
+		DisplayItemCatalog.ResolveStatusBarItems(saved).ShouldBe([itemId, DisplayItemIds.FileName]);
 		DisplayItemCatalog.ResolveInfoRows([saved]).ShouldHaveSingleItem().ShouldBe([itemId, DisplayItemIds.FileName]);
 		DisplayItemCatalog.ResolveOverlayItems([new(itemId, OverlayCorner.TopLeft)]).ShouldHaveSingleItem().Item.ShouldBe(itemId);
 		DisplayItemCatalog.ResolveDetailPaneItems(saved).ShouldBe([DisplayItemIds.FileName]);
 	}
 
 	/// <summary>
-	/// カードかツールチップのどこかに出しているときだけ、値を読み込む必要があると判定することを検証します。
+	/// カード・ツールチップ・ステータスバーのどこかに出しているときだけ、値を読み込む必要があると判定することを検証します。
 	/// </summary>
 	[Fact]
 	public void UsesCustomProperties_ChecksEveryPlace() {
@@ -88,6 +89,10 @@ public sealed class CustomPropertyDisplayItemTests : IDisposable {
 
 		config = new DisplayItemsConfigModel();
 		config.OverlayItems.Value = [new(entry.Item, OverlayCorner.TopLeft)];
+		DisplayItemCatalog.UsesCustomProperties(config).ShouldBeTrue();
+
+		config = new DisplayItemsConfigModel();
+		config.StatusBarItems.Value = [entry];
 		DisplayItemCatalog.UsesCustomProperties(config).ShouldBeTrue();
 	}
 

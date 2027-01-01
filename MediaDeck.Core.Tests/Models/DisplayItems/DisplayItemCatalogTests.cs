@@ -54,6 +54,8 @@ public sealed class DisplayItemCatalogTests {
 		DisplayItemCatalog.ResolveOverlayItems(DisplayItemCatalog.DefaultOverlayItems).ShouldBe(DisplayItemCatalog.DefaultOverlayItems);
 		ToText(DisplayItemCatalog.ResolveInfoRows([.. DisplayItemCatalog.DefaultInfoRows.Select(ToEntries)])).ShouldBe("FileName,Favorite/DisplayTime,Resolution");
 		DisplayItemCatalog.ResolveToolTipItems(ToEntries(DisplayItemCatalog.DefaultToolTipItems)).ShouldBe([DisplayItemIds.FilePath, DisplayItemIds.DisplayTime, DisplayItemIds.Resolution]);
+		DisplayItemCatalog.ResolveStatusBarItems(ToEntries(DisplayItemCatalog.DefaultStatusBarItems))
+			.ShouldBe([DisplayItemIds.FileName, DisplayItemIds.DisplayTime, DisplayItemIds.Resolution, DisplayItemIds.Duration, DisplayItemIds.FileSize]);
 	}
 
 	/// <summary>
@@ -65,11 +67,13 @@ public sealed class DisplayItemCatalogTests {
 		DisplayItemCatalog.ResolveOverlayItems(null).ShouldBe(DisplayItemCatalog.DefaultOverlayItems);
 		DisplayItemCatalog.ResolveInfoRows(null).ShouldBe(DisplayItemCatalog.DefaultInfoRows);
 		DisplayItemCatalog.ResolveToolTipItems(null).ShouldBe(DisplayItemCatalog.DefaultToolTipItems);
+		DisplayItemCatalog.ResolveStatusBarItems(null).ShouldBe(DisplayItemCatalog.DefaultStatusBarItems);
 
 		DisplayItemCatalog.ResolveDetailPaneItems([]).ShouldBeEmpty();
 		DisplayItemCatalog.ResolveOverlayItems([]).ShouldBeEmpty();
 		DisplayItemCatalog.ResolveInfoRows([]).ShouldBeEmpty();
 		DisplayItemCatalog.ResolveToolTipItems([]).ShouldBeEmpty();
+		DisplayItemCatalog.ResolveStatusBarItems([]).ShouldBeEmpty();
 	}
 
 	/// <summary>
@@ -115,13 +119,15 @@ public sealed class DisplayItemCatalogTests {
 	}
 
 	/// <summary>
-	/// ツールチップでは、知らない項目・表示できない項目・重複を除き、保存した順に並べることを検証します。
+	/// ツールチップとステータスバーでは、知らない項目・表示できない項目・重複を除き、保存した順に並べることを検証します。
 	/// </summary>
 	[Fact]
-	public void ResolveToolTipItems_RemovesInvalidItems() {
-		DisplayItemCatalog
-			.ResolveToolTipItems([null, .. ToEntries([DisplayItemIds.Tags, "Unknown", null, DisplayItemIds.Metadata, DisplayItemIds.Favorite, DisplayItemIds.Tags, DisplayItemIds.FileName])])
-			.ShouldBe([DisplayItemIds.Tags, DisplayItemIds.Favorite, DisplayItemIds.FileName]);
+	public void ResolveToolTipAndStatusBarItems_RemovesInvalidItems() {
+		DisplayItemEntry?[] saved = [null, .. ToEntries([DisplayItemIds.Tags, "Unknown", null, DisplayItemIds.Metadata, DisplayItemIds.Favorite, DisplayItemIds.Tags, DisplayItemIds.FileName])];
+		string[] expected = [DisplayItemIds.Tags, DisplayItemIds.Favorite, DisplayItemIds.FileName];
+
+		DisplayItemCatalog.ResolveToolTipItems(saved).ShouldBe(expected);
+		DisplayItemCatalog.ResolveStatusBarItems(saved).ShouldBe(expected);
 	}
 
 	/// <summary>

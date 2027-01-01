@@ -5054,6 +5054,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>将鼠标指针停留在文件上时显示，“网格”、“列表”、“详细信息”和“地图”通用。在“网格”中停留在缩略图下方，在“详细信息”中停留在底部的缩略图上，在“地图”中停留在只有一个文件的图钉上时显示。没有值的项目不会显示。</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>状态栏</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>拖动或用箭头调整顺序。项目从左到右依次显示</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>只选择一个文件时，显示在窗口底部的项数右侧。没有值的项目不会显示。选择多个文件时，会显示所选项数和合计大小，而不显示在此选择的项目。宽度不足时，会缩短文件名等较长的项目，仍放不下的项目从右侧开始隐藏。</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>左上</value>
   </data>
@@ -5115,7 +5124,7 @@ Switch display language.</value>
     <value>选择显示的项目...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>打开设置，选择在缩略图上、缩略图下方、详细信息窗格和工具提示中显示的项目及其顺序。</value>
+    <value>打开设置，选择在缩略图上、缩略图下方、详细信息窗格、工具提示和状态栏中显示的项目及其顺序。</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

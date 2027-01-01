@@ -1125,6 +1125,33 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 一覧でファイルを選ぶと、その情報がステータスバーに出て、検索し直して選択が外れると消えることを検証します。
+	/// </summary>
+	[Fact]
+	public void StatusBarViewModel_SelectedFileInfo_FollowsSelection() {
+		using var env = new TestEnvironment();
+		var tab = env.GetService<TabContentViewModel>();
+		var info = tab.StatusBarViewModel.SelectedFileInfo;
+		var folder = Path.Combine("media", "FolderA");
+		env.SeedMediaItems([
+			(1, Path.Combine(folder, "a1.jpg"), folder),
+			(2, Path.Combine(folder, "a2.jpg"), folder),
+		]);
+		env.LibraryVm.Reload();
+		env.WaitUntil(() => env.LibraryVm.Files.Count == 2);
+		info.HasItems.Value.ShouldBeFalse();
+
+		env.LibraryVm.SelectedFiles.Value = [env.LibraryVm.Files[0]];
+		info.Items.Value[0].Content.Text.ShouldBe(Path.GetFileName(env.LibraryVm.Files[0].FileModel.FilePath));
+
+		env.LibraryVm.SelectedFiles.Value = [env.LibraryVm.Files[0], env.LibraryVm.Files[1]];
+		info.Items.Value.Select(x => x.Content.Text).ShouldBe(["Details_Summary_SelectedCountFormat", "Details_Summary_TotalFormat"]);
+
+		env.LibraryVm.Reload();
+		env.WaitUntil(() => !info.HasItems.Value);
+	}
+
+	/// <summary>
 	/// 検索前・検索完了後の <see cref="ViewerSelectorViewModel.IsSearchIndicatorVisible"/> /
 	/// <see cref="ViewerSelectorViewModel.IsSearchingWithoutResults"/> と
 	/// <see cref="StatusBarViewModel.ItemCountText"/> が正しく保たれることを検証します。

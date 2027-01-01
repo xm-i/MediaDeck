@@ -70,6 +70,15 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// ステータスバーの設定
+	/// </summary>
+	private DisplayItemPlaceViewModel StatusBar {
+		get {
+			return this._sut.Places[4];
+		}
+	}
+
+	/// <summary>
 	/// 開いただけでは設定を変えず、初期状態の項目と、残りの追加できる項目を並べることを検証します。
 	/// </summary>
 	[Fact]
@@ -84,6 +93,8 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 		this.InfoText.ShouldBe("FileName+Favorite/DisplayTime+Resolution");
 		this.ToolTip.Items.Select(x => x.ItemId).ShouldBe(DisplayItemCatalog.DefaultToolTipItems);
 		this.ToolTip.AvailableItems.Count.ShouldBe(DisplayItemCatalog.ToolTipItems.Count - DisplayItemCatalog.DefaultToolTipItems.Count);
+		this.StatusBar.Items.Select(x => x.ItemId).ShouldBe(DisplayItemCatalog.DefaultStatusBarItems);
+		this.StatusBar.AvailableItems.Count.ShouldBe(DisplayItemCatalog.StatusBarItems.Count - DisplayItemCatalog.DefaultStatusBarItems.Count);
 
 		foreach (var place in this._sut.Places) {
 			place.CanReset.Value.ShouldBeFalse();
@@ -97,6 +108,7 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 		this._config.OverlayItems.Value.ShouldBeNull();
 		this._config.InfoRows.Value.ShouldBeNull();
 		this._config.ToolTipItems.Value.ShouldBeNull();
+		this._config.StatusBarItems.Value.ShouldBeNull();
 	}
 
 	/// <summary>
@@ -291,6 +303,31 @@ public sealed class DisplayItemsConfigPageViewModelTests : IDisposable {
 		this.ToolTip.ResetCommand.Execute(Unit.Default);
 		this._config.ToolTipItems.Value.ShouldBeNull();
 		this.ToolTip.Items.Select(x => x.ItemId).ShouldBe(DisplayItemCatalog.DefaultToolTipItems);
+	}
+
+	/// <summary>
+	/// ステータスバーの項目も、ツールチップと同じ操作で設定に反映され、すべて外した状態と初期状態を区別することを検証します。
+	/// </summary>
+	[Fact]
+	public void StatusBar_Operations_UpdateConfig() {
+		Add(this.StatusBar, DisplayItemIds.Rate);
+		this.StatusBar.MoveItem(5, 1);
+		Remove(this.StatusBar, DisplayItemIds.DisplayTime);
+
+		this._config.StatusBarItems.Value.ShouldNotBeNull().Select(x => x.Item)
+			.ShouldBe([DisplayItemIds.FileName, DisplayItemIds.Rate, DisplayItemIds.Resolution, DisplayItemIds.Duration, DisplayItemIds.FileSize]);
+		this.StatusBar.Items.ShouldAllBe(x => !x.IsPinned && !x.CanSelectCorner && !x.CanJoinPrevious.Value);
+		this._config.ToolTipItems.Value.ShouldBeNull();
+
+		foreach (var itemId in this.StatusBar.Items.Select(x => x.ItemId).ToArray()) {
+			Remove(this.StatusBar, itemId);
+		}
+		this._config.StatusBarItems.Value.ShouldNotBeNull().ShouldBeEmpty();
+		this.StatusBar.IsEmpty.Value.ShouldBeTrue();
+
+		this.StatusBar.ResetCommand.Execute(Unit.Default);
+		this._config.StatusBarItems.Value.ShouldBeNull();
+		this.StatusBar.Items.Select(x => x.ItemId).ShouldBe(DisplayItemCatalog.DefaultStatusBarItems);
 	}
 
 	/// <summary>

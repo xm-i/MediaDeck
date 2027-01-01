@@ -200,7 +200,7 @@ public sealed class CustomPropertiesManagerTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 削除すると値と選択肢も消え、並べ替え条件と、表示する項目の 4 つの場所のうち使っていた場所から取り除かれることを検証します。
+	/// 削除すると値と選択肢も消え、並べ替え条件と、表示する項目の 5 つの場所のうち使っていた場所から取り除かれることを検証します。
 	/// </summary>
 	[Fact]
 	public async Task DeleteAsync_RemovesValuesAndSettings() {
@@ -213,6 +213,7 @@ public sealed class CustomPropertiesManagerTests : IDisposable {
 		this._displayItems.OverlayItems.Value = [new(priceItem, OverlayCorner.TopLeft), new(DisplayItemIds.Rate, OverlayCorner.TopRight)];
 		this._displayItems.InfoRows.Value = [[new(priceItem)], [new(priceItem), new(otherItem)]];
 		this._displayItems.ToolTipItems.Value = [new(DisplayItemIds.FilePath), new(priceItem)];
+		this._displayItems.StatusBarItems.Value = [new(priceItem), new(DisplayItemIds.FileName), new(otherItem)];
 		var condition = this._searchDefinitions.AddSortCondition();
 		condition.AddSortItemObject(SortItemKey.CustomProperty, ListSortDirection.Ascending, price.Id);
 		condition.AddSortItemObject(SortItemKey.CustomProperty, ListSortDirection.Ascending, other.Id);
@@ -226,6 +227,7 @@ public sealed class CustomPropertiesManagerTests : IDisposable {
 		this._displayItems.OverlayItems.Value.ShouldNotBeNull().Select(x => x.Item).ShouldBe([DisplayItemIds.Rate]);
 		this._displayItems.InfoRows.Value.ShouldNotBeNull().Select(x => string.Join(',', x.Select(y => y.Item))).ShouldBe([otherItem]);
 		this._displayItems.ToolTipItems.Value.ShouldNotBeNull().Select(x => x.Item).ShouldBe([DisplayItemIds.FilePath]);
+		this._displayItems.StatusBarItems.Value.ShouldNotBeNull().Select(x => x.Item).ShouldBe([DisplayItemIds.FileName, otherItem]);
 		condition.SortItemObjects.Select(x => (x.SortItemKey, x.CustomPropertyId)).ShouldBe([(SortItemKey.CustomProperty, other.Id), (SortItemKey.Rate, null)]);
 	}
 

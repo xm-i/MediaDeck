@@ -5192,6 +5192,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>Aparece al pasar el puntero sobre un archivo y es común a «Cuadrícula», «Lista», «Detalles» y «Mapa». En «Cuadrícula», pase el puntero por debajo de la miniatura; en «Detalles», por las miniaturas de la parte inferior; en «Mapa», por un marcador con un solo archivo. Los elementos sin valor no se muestran.</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>Barra de estado</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>Arrastre o use las flechas para ordenar. Los elementos se muestran de izquierda a derecha</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>Aparece a la derecha del número de elementos, en la parte inferior de la ventana, cuando hay un solo archivo seleccionado. Los elementos sin valor no se muestran. Si hay varios archivos seleccionados, se muestran su número y el tamaño total en lugar de los elementos elegidos aquí. Si falta espacio, se acortan los elementos largos, como el nombre del archivo, y los que aun así no caben se ocultan empezando por la derecha.</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>Arriba izq.</value>
   </data>
@@ -5253,7 +5262,7 @@ Switch display language.</value>
     <value>Elegir elementos mostrados...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Abre la configuración para elegir los elementos que se muestran sobre y debajo de las miniaturas, en el panel de detalles y en la información emergente, y su orden.</value>
+    <value>Abre la configuración para elegir los elementos que se muestran sobre y debajo de las miniaturas, en el panel de detalles, en la información emergente y en la barra de estado, y su orden.</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

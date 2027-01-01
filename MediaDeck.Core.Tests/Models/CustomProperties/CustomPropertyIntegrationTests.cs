@@ -163,17 +163,20 @@ public sealed class CustomPropertyIntegrationTests : IAsyncLifetime {
 	}
 
 	/// <summary>
-	/// 値はカードやツールチップに出す設定のときだけ読み、出す設定に変えたときと値を変えたときは、読み込み済みのファイルに反映することを検証します。
+	/// 値はカード・ツールチップ・ステータスバーに出す設定のときだけ読み、出す設定に変えたときと値を変えたときは、読み込み済みのファイルに反映することを検証します。
 	/// </summary>
-	[Fact]
-	public async Task LoadedFiles_HaveValuesOnlyWhenShown() {
+	/// <param name="usesStatusBar">ステータスバーに出す場合は <c>true</c>、ツールチップに出す場合は <c>false</c></param>
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task LoadedFiles_HaveValuesOnlyWhenShown(bool usesStatusBar) {
 		var config = this._provider.GetRequiredService<DisplayItemsConfigModel>();
 		var library = this.Get<MediaContentLibrary>();
 		this._dispatcher.ReloadRequested.OnNext(Unit.Default);
 		await WaitUntilAsync(() => LoadedIds(library).Length == 3 && !library.IsSearching.Value);
 		library.Files.ShouldAllBe(x => x.CustomPropertyValues == null);
 
-		config.ToolTipItems.Value = [new(DisplayItemIds.CreateCustomPropertyItemId(this._price.Id))];
+		(usesStatusBar ? config.StatusBarItems : config.ToolTipItems).Value = [new(DisplayItemIds.CreateCustomPropertyItemId(this._price.Id))];
 		await WaitUntilAsync(() => library.Files.All(x => x.CustomPropertyValues != null));
 		this.PriceOf(library, 1).ShouldBe(100);
 		this.PriceOf(library, 2).ShouldBeNull();

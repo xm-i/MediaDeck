@@ -5054,6 +5054,15 @@ Switch display language.</value>
   <data name="DisplayItems_ToolTip_Note" xml:space="preserve">
     <value>將滑鼠指標停留在檔案上時顯示，「網格」、「清單」、「詳細資料」和「地圖」共用。在「網格」中停留在縮圖下方，在「詳細資料」中停留在底部的縮圖上，在「地圖」中停留在只有一個檔案的圖釘上時顯示。沒有值的項目不會顯示。</value>
   </data>
+  <data name="DisplayItems_StatusBar_Name" xml:space="preserve">
+    <value>狀態列</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Hint" xml:space="preserve">
+    <value>拖曳或用箭頭調整順序。項目由左至右依序顯示</value>
+  </data>
+  <data name="DisplayItems_StatusBar_Note" xml:space="preserve">
+    <value>只選取一個檔案時，顯示在視窗底部的項目數右側。沒有值的項目不會顯示。選取多個檔案時，會顯示選取的數量和合計大小，而不顯示在此選擇的項目。寬度不足時，會縮短檔案名稱等較長的項目，仍放不下的項目從右側開始隱藏。</value>
+  </data>
   <data name="DisplayItems_Corner_TopLeft" xml:space="preserve">
     <value>左上</value>
   </data>
@@ -5115,7 +5124,7 @@ Switch display language.</value>
     <value>選擇顯示的項目...</value>
   </data>
   <data name="StatusBar_DisplayItemsMenuItem.ToolTipService.ToolTip" xml:space="preserve">
-    <value>開啟設定，選擇在縮圖上、縮圖下方、詳細資料窗格和工具提示中顯示的項目及其順序。</value>
+    <value>開啟設定，選擇在縮圖上、縮圖下方、詳細資料窗格、工具提示和狀態列中顯示的項目及其順序。</value>
   </data>
   <!-- カスタムプロパティ -->
   <data name="CustomPropertyValueType_Text" xml:space="preserve">

@@ -44,7 +44,7 @@ public sealed class CustomPropertySettingsTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 「表示する項目」の候補に、カードとツールチップだけプロパティごとの項目が出て、設定の変更に開いたまま追従することを検証します。
+	/// 「表示する項目」の候補に、詳細ペイン以外ではプロパティごとの項目が出て、設定の変更に開いたまま追従することを検証します。
 	/// </summary>
 	[Fact]
 	public async Task DisplayItems_FollowDefinitions() {
@@ -63,6 +63,7 @@ public sealed class CustomPropertySettingsTests : IDisposable {
 		await this._manager.RenameAsync(price.Id, "購入価格");
 		toolTip.Items.Single(x => x.ItemId == itemId).Name.ShouldBe("購入価格");
 		sut.Places[1].AvailableItems.Single(x => x.ItemId == itemId).Name.ShouldBe("購入価格");
+		sut.Places[4].AvailableItems.Single(x => x.ItemId == itemId).Name.ShouldBe("購入価格");
 
 		await this._manager.DeleteAsync(price.Id);
 		toolTip.Items.ShouldAllBe(x => x.ItemId != itemId);

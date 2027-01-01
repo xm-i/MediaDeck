@@ -12,7 +12,7 @@ using MediaDeck.Core.Models.Tags;
 namespace MediaDeck.Core.Models.DisplayItems;
 
 /// <summary>
-/// グリッドのカードとファイルのツールチップに表示する項目の文字列を作るクラス。
+/// グリッドのカード・ファイルのツールチップ・ステータスバーに表示する項目の文字列を作るクラス。
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton)]
 public class MediaCardItemFormatter {
@@ -103,6 +103,21 @@ public class MediaCardItemFormatter {
 			or DisplayItemIds.Rate
 			or DisplayItemIds.MediaType
 			or DisplayItemIds.UsageCount;
+	}
+
+	/// <summary>
+	/// 長さがファイルによって大きく変わる項目かどうかを返します。1 行に並べて幅が足りないときは、この項目から縮めます。
+	/// </summary>
+	/// <param name="itemId">項目の ID</param>
+	/// <returns>長さが大きく変わる場合は <see langword="true"/></returns>
+	public static bool IsVariableLength(string itemId) {
+		return itemId is DisplayItemIds.FileName
+			or DisplayItemIds.FilePath
+			or DisplayItemIds.Camera
+			or DisplayItemIds.Lens
+			or DisplayItemIds.Description
+			or DisplayItemIds.Tags
+			|| DisplayItemIds.GetCustomPropertyId(itemId) is not null;
 	}
 
 	/// <summary>
