@@ -33,6 +33,7 @@
 | `pix.db.backup.tmp` / `pix.db.restore.tmp` / `pix.db.restore-request` | バックアップ作成・復元予約・入れ替え用の一時/予約ファイル |
 | `MediaDeck.config.corrupted-*` / `MediaDeck.states.corrupted-*` | 破損検出時に退避した設定・状態ファイル |
 | `thumbs/<size>/<xx>/<rest>.webp`・`thumbs/large/<size>/<xx>/<rest>.webp` | サムネイル画像（GUID 先頭 2 文字で 256 分割。`PathConfig.ThumbnailFolderPath` で変更可）。透明な部分がある画像は末尾を `-alpha.webp` にする。以前のバージョンや、WebP を表示できない PC で作ったものは `.jpg` で、作り直すまでそのまま使う。使われずに残ったものは、メンテナンス画面で削除する（下記） |
+| `thumbnail-sources/<xx>/<rest>.<元の拡張子>` | サムネイルに指定された画像の、元のファイルのコピー（`MediaItems.ThumbnailSourceFileName`）。失うと作り直せないため、サムネイルとは別の、常に今の保存先にあるフォルダーに置く。別の方法のサムネイルに変えたときと、登録を削除したときに消す。DB のバックアップには入らない |
 | `temp/` | 一時作業フォルダ（Web ビューアの変換キャッシュ等。`PathConfig.TemporaryFolderPath` で変更可） |
 | `log/.log` | Serilog 月次ローリングログ（タブ区切り）。メモリ上にも `AppLogBuffer`（上限 2000、Information 以上）を保持し、共有時は `UserInformationMasker` でユーザー名をマスク |
 | `web-viewer-sessions.json` | Web ビューアのログインセッション（SHA-256 ハッシュのみ。詳細は [web-viewer.md](web-viewer.md)） |
@@ -41,9 +42,9 @@
 
 使わなくなったサムネイルは、登録を削除したとき、作り直しで置き換えたとき、登録を DB に保存できなかったときに、その場で消します。v1.1.1 以前に残ったもの、消せなかったもの、DB に保存する前に失敗・終了したときのものは残ります。すべての場合をその場で消そうとはせず、メンテナンス画面の「サムネイル」タブでまとめて削除します。
 
-- **対象**: アプリが付ける名前と場所のファイル（書きかけの `.tmp` を含む）のうち、`MediaItems` の `ThumbnailFileName` と `ThumbnailSize` / `LargeThumbnailSize` の組み合わせに無いもの。サイズを変える前の古いファイルも含みます。
+- **対象**: アプリが付ける名前と場所のファイル（書きかけの `.tmp` を含む）のうち、`MediaItems` の `ThumbnailFileName` と `ThumbnailSize` / `LargeThumbnailSize` の組み合わせに無いもの。サイズを変える前の古いファイルも含みます。`thumbnail-sources` にある元の画像のうち、`ThumbnailSourceFileName` に無いものも対象です。
 - **除外**: 更新日時が、アプリの起動より後のもの。登録の途中で、まだ DB に保存されていないことがあるためです。
-- **負荷**: 調べるときと削除の直前に、`MediaItems` の全件から 3 列を読みます。調べるときは、サムネイルのフォルダもすべてたどります。このため、タブを開いただけでは調べず、「調べる」を押したときだけ行います。
+- **負荷**: 調べるときと削除の直前に、`MediaItems` の全件から 4 列を読みます。調べるときは、サムネイルと元の画像のフォルダもすべてたどります。このため、タブを開いただけでは調べず、「調べる」を押したときだけ行います。
 - **削除**: ごみ箱には入れません。直前に DB を読み直し、読めない場合は何も消しません。`PathConfigModel.KeepsPreviousThumbnails` のときは、前の保存先の DB が使っているものも未使用に見えるため、確認画面で警告します。
 
 ---
@@ -69,7 +70,7 @@
 
 詳細なスキーマ変更手順は [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) を参照してください。
 
-- `DatabaseMigrationRegistry`: `InitialVersion = 1`, `DbVersionRecordId = 1`, `LatestVersion = 15`（`Migration002`～`Migration015`）。
+- `DatabaseMigrationRegistry`: `InitialVersion = 1`, `DbVersionRecordId = 1`, `LatestVersion = 18`（`Migration002`～`Migration018`）。
 - 新規 DB（または 0 バイト）は `EnsureCreatedAsync` で最新スキーマを一括作成し、`DbVersions` に `LatestVersion` を登録します。
 - 既存 DB が `currentVersion > LatestVersion` の場合は `DatabaseVersionTooNewException` を送出して起動を中止します（ダウングレード破損防止）。
 - 未適用マイグレーションがある場合は、適用前に **`DatabaseBackupKind.BeforeUpdate`** のバックアップを `VACUUM INTO` で作成します（失敗時はマイグレーション中止）。

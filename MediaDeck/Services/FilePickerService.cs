@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Objects;
 
 using Microsoft.Extensions.Logging;
 
@@ -32,7 +33,7 @@ public partial class FilePickerService(ILogger<FilePickerService> logger) : IFil
 	}
 
 	/// <inheritdoc />
-	public async Task<byte[]?> PickImageAsync() {
+	public async Task<PickedImage?> PickImageAsync() {
 		var hWnd = ResolveWindowHandle(null);
 
 		var picker = new FileOpenPicker {
@@ -55,7 +56,7 @@ public partial class FilePickerService(ILogger<FilePickerService> logger) : IFil
 			return null;
 		}
 		try {
-			return await File.ReadAllBytesAsync(file.Path);
+			return new PickedImage(file.Name, await File.ReadAllBytesAsync(file.Path));
 		} catch (Exception ex) {
 			// null を返すとキャンセルと区別できず、利用者には無反応に見えるため、ログに残して呼び出し元へ送出する
 			this._logger.LogWarning(ex, "Failed to read picked image at {Path}", file.Path);

@@ -355,6 +355,7 @@ sequenceDiagram
 - 実行すると、アイテムの ID と設定値を `ThumbnailRegenerationBatch`（まとまり）にして投入します。**ウィンドウを閉じても処理は続きます**。
 - **FolderGroup は最後に処理** します（配下のアイテムのサムネイルを使うため）。
 - 1 件ごとに、DB から読み直す → `IThumbnailRegenerator.RegenerateAsync`（種別固有）→ `BaseThumbnailPickerModel.UpdateThumbnailAsync`（ファイルの書き出しと DB の更新）→ `FileNotifications.ThumbnailRegenerated` で表示中のモデルへ反映、の順に処理します。
+- 別の画像ファイルを指定したサムネイルを「現在のサムネイルと同じ方法」で作り直すときは、残しておいた元の画像（`thumbnail-sources`）から作ります。この処理は `ThumbnailRegeneratorBase` が種別によらず共通に行います。元の画像が残っていないものはスキップします。
 - 次のものはスキップします：Unknown、削除済み、読み込みエラー（対象に含める設定にした場合を除く）、画像のないアーカイブや空のフォルダー、同じ方法で作り直せないもの。
 - 失敗したアイテムはエラーを記録して次へ進みます。最後まで終わると、成功・スキップ・失敗の件数を通知します（キャンセル時は通知しません）。
 

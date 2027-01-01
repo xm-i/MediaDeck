@@ -464,7 +464,7 @@
     <value>刪除未使用的縮圖</value>
   </data>
   <data name="Maintenance_UnusedThumbnailDescription.Text" xml:space="preserve">
-    <value>刪除不再使用的縮圖（例如已從媒體櫃移除的檔案的縮圖），以釋出磁碟空間。圖片、影片等檔案以及使用中的縮圖不會被刪除。MediaDeck 啟動後建立的縮圖，會從下次啟動起納入尋找範圍。如果在還原備份後執行刪除，之後再恢復到還原前的資料庫時，部分縮圖需要重新產生。</value>
+    <value>刪除不再使用的縮圖（例如已從媒體櫃移除的檔案的縮圖），以及為縮圖指定的圖片的複本，以釋出磁碟空間。圖片、影片等檔案以及使用中的縮圖不會被刪除。MediaDeck 啟動後建立的縮圖，會從下次啟動起納入尋找範圍。如果在還原備份後執行刪除，之後再恢復到還原前的資料庫時，部分縮圖需要重新產生或重新指定圖片。</value>
   </data>
   <data name="Maintenance_FindUnusedThumbnailsButton.Content" xml:space="preserve">
     <value>尋找</value>
@@ -2596,7 +2596,7 @@ Switch display language.</value>
     <value>以與目前縮圖相同的方式重新產生</value>
   </data>
   <data name="BulkThumbnailRegeneration_UseCurrentMethodDescription.Text" xml:space="preserve">
-    <value>影片會使用與目前縮圖相同的播放位置、PDF 使用相同的頁面、封存檔使用相同的圖片、資料夾群組使用相同的項目重新產生。從其他圖片檔案指定的縮圖會略過。不過，在 v1.2.0 及更早版本中建立的縮圖，即使是手動選擇的或從其他圖片檔案指定的，也會依照檔案首次登錄到媒體櫃時的預設方式自動產生。</value>
+    <value>影片會使用與目前縮圖相同的播放位置、PDF 使用相同的頁面、封存檔使用相同的圖片、資料夾群組使用相同的項目重新產生。從其他圖片檔案指定的縮圖會使用已儲存的原圖重新產生，沒有儲存原圖時則略過。不過，在 v1.2.0 及更早版本中建立的縮圖，即使是手動選擇的或從其他圖片檔案指定的，也會依照檔案首次登錄到媒體櫃時的預設方式自動產生。</value>
   </data>
   <data name="BulkThumbnailRegeneration_SettingsLockedHint.Text" xml:space="preserve">
     <value>執行期間無法變更設定</value>

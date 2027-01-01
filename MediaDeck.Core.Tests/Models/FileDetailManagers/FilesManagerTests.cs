@@ -152,7 +152,7 @@ public sealed class FilesManagerTests : IDisposable {
 	public async Task RemoveFilesAsync_DeletesThumbnailFilesOfRemovedItems() {
 		// Arrange
 		await using (var context = await this._dbFactoryMock.Object.CreateDbContextAsync()) {
-			context.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, MediaItemId = 1, FilePath = "path1.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ThumbnailFileName = @"ab\one.jpg", ThumbnailSize = 300, LargeThumbnailSize = 1920 });
+			context.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, MediaItemId = 1, FilePath = "path1.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ThumbnailFileName = @"ab\one.jpg", ThumbnailSize = 300, LargeThumbnailSize = 1920, ThumbnailSourceFileName = @"ef\one.png" });
 			context.MediaItems.Add(new MediaItem { MediaType = MediaType.Image, MediaItemId = 2, FilePath = "path2.jpg", DirectoryPath = "dir", Description = "", IsUnderFolderGroup = false, ThumbnailFileName = @"cd\two.jpg", ThumbnailSize = 300 });
 			await context.SaveChangesAsync();
 		}
@@ -165,6 +165,7 @@ public sealed class FilesManagerTests : IDisposable {
 
 		// Assert
 		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles(@"ab\one.jpg", 300, 1920), Times.Once);
+		this._filePathServiceMock.Verify(x => x.DeleteThumbnailSourceFile(@"ef\one.png"), Times.Once);
 		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles(@"cd\two.jpg", It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 

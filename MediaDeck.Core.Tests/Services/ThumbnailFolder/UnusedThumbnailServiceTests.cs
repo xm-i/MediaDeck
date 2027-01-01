@@ -20,6 +20,7 @@ public sealed class UnusedThumbnailServiceTests : IDisposable {
 	private readonly string _root = Directory.CreateTempSubdirectory("UnusedThumbnailServiceTests_").FullName;
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly PathConfigModel _pathConfig = new();
+	private readonly StubAppPathProvider _pathProvider = new();
 
 	/// <summary>
 	/// <see cref="UnusedThumbnailServiceTests"/> クラスの新しいインスタンスを初期化します。
@@ -32,6 +33,7 @@ public sealed class UnusedThumbnailServiceTests : IDisposable {
 	public void Dispose() {
 		this._dbFactory.Dispose();
 		TestFiles.DeleteDirectory(this._root);
+		this._pathProvider.Cleanup();
 	}
 
 	/// <summary>
@@ -124,6 +126,34 @@ public sealed class UnusedThumbnailServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// サムネイルに指定された元の画像は、使われていないものだけを見つけて削除し、使用中のものとほかのファイルは残すことを検証します。
+	/// サムネイルのフォルダがない場合も、元の画像は調べます。
+	/// </summary>
+	[Fact]
+	public async Task FindAndDelete_HandlesSourceImages() {
+		this._pathConfig.ThumbnailFolderPath.Value = Path.Combine(this._root, "missing");
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(1, configure: x => x.ThumbnailSourceFileName = @"ab\00000000000000000000000000001a.png"));
+		var used = AddSource("ab/00000000000000000000000000001a.png");
+		var unused = AddSource("ab/00000000000000000000000000002b.jpeg");
+		var temporary = AddSource("ab/00000000000000000000000000003c.png.0123456789abcdef0123456789abcdef.tmp");
+		var other = AddSource("ab/photo.png");
+		using var sut = this.CreateSut();
+
+		var found = await sut.FindAsync();
+
+		found.Count.ShouldBe(2);
+		(await sut.DeleteAsync(found)).ShouldBeTrue();
+		new[] { used, unused, temporary, other }.Select(File.Exists).ShouldBe([true, false, false, true]);
+
+		string AddSource(string relativePath) {
+			var path = Path.Combine([this._pathProvider.BaseDirectory, "thumbnail-sources", .. relativePath.Split('/')]);
+			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+			File.WriteAllBytes(path, [1, 2, 3]);
+			return path;
+		}
+	}
+
+	/// <summary>
 	/// 見つけたあとに同じ名前で作り直されたファイルは、削除しないことを検証します。
 	/// </summary>
 	[Fact]
@@ -196,6 +226,6 @@ public sealed class UnusedThumbnailServiceTests : IDisposable {
 	/// <param name="appStartedAtUtc">アプリの起動日時。省略した場合は、テストで作るファイルがすべて起動より前になる日時。</param>
 	/// <returns>テスト対象。</returns>
 	private UnusedThumbnailService CreateSut(DateTime? appStartedAtUtc = null) {
-		return new(this._dbFactory, this._pathConfig, NullLogger<UnusedThumbnailService>.Instance, appStartedAtUtc ?? DateTime.UtcNow.AddHours(1));
+		return new(this._dbFactory, this._pathConfig, this._pathProvider, NullLogger<UnusedThumbnailService>.Instance, appStartedAtUtc ?? DateTime.UtcNow.AddHours(1));
 	}
 }

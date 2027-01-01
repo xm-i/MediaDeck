@@ -369,6 +369,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 					Description = string.Empty,
 					IsUnderFolderGroup = false,
 					ThumbnailFileName = "deleted-thumb.jpg",
+					ThumbnailSourceFileName = "deleted-source.png",
 					ThumbnailSize = 300,
 					LargeThumbnailSize = 1920,
 				},
@@ -393,6 +394,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		await this._sut.ApplyChangesAsync([delete, move], false);
 
 		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles("deleted-thumb.jpg", 300, 1920), Times.Once);
+		this._filePathServiceMock.Verify(x => x.DeleteThumbnailSourceFile("deleted-source.png"), Times.Once);
 		this._filePathServiceMock.Verify(x => x.DeleteThumbnailFiles("moved-thumb.jpg", It.IsAny<int>(), It.IsAny<int?>()), Times.Never);
 	}
 

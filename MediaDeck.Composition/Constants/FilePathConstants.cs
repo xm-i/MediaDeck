@@ -28,6 +28,11 @@ public static class FilePathConstants {
 	public const string LargeThumbnailFolderName = "large";
 
 	/// <summary>
+	/// サムネイルに指定された元の画像を残すフォルダ名。作り直せるサムネイルと違って失うと戻せないため、サムネイルのフォルダとは分ける。
+	/// </summary>
+	public const string ThumbnailSourceFolderName = "thumbnail-sources";
+
+	/// <summary>
 	/// サムネイル生成失敗時に表示する代替画像ファイルパスを取得します。
 	/// </summary>
 	public static string NoThumbnailFilePath {

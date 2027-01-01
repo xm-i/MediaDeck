@@ -107,6 +107,7 @@ public class FilesManager {
 		// DB から削除したアイテムのサムネイルは参照されなくなるため、コミット後に削除する
 		foreach (var item in removedItems) {
 			this._filePathService.DeleteThumbnailFiles(item.ThumbnailFileName, item.ThumbnailSize, item.LargeThumbnailSize);
+			this._filePathService.DeleteThumbnailSourceFile(item.ThumbnailSourceFileName);
 		}
 		await this._tagUsageCountUpdater.SubtractAsync(removedTagCounts);
 		return removedItems.Count;

@@ -5,6 +5,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Services;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Stores.State.Model.Objects;
@@ -90,6 +91,8 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		filePathService
 			.Setup(x => x.GetLargeThumbnailAbsoluteFilePath(It.IsAny<string>(), It.IsAny<int>()))
 			.Returns<string, int>((rel, size) => Path.Combine(this._tempDir, "large", size.ToString(), rel));
+		filePathService.Setup(x => x.GetThumbnailSourceRelativeFilePath(It.IsAny<string>())).Returns<string>(name => $"{Guid.NewGuid():N}{Path.GetExtension(name)}");
+		filePathService.Setup(x => x.GetThumbnailSourceAbsoluteFilePath(It.IsAny<string>())).Returns<string>(rel => Path.Combine(this._tempDir, "sources", rel));
 
 		this._pickerModel = new BaseThumbnailPickerModel(
 			dbFactory.Object,
@@ -214,7 +217,7 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		itemViewModel.SetupGet(x => x.MediaType).Returns(MediaType.Unknown);
 
 		var filePickerService = new Mock<IFilePickerService>();
-		filePickerService.Setup(x => x.PickImageAsync()).ReturnsAsync(sourceBytes);
+		filePickerService.Setup(x => x.PickImageAsync()).ReturnsAsync(new PickedImage("source.png", sourceBytes));
 
 		using var vm = new UnknownThumbnailPickerViewModel(this._pickerModel, filePickerService.Object, this._config);
 		await vm.LoadAsync(itemViewModel.Object);
@@ -244,6 +247,9 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 			record.ThumbnailSize.ShouldBe(300);
 			record.LargeThumbnailSize.ShouldBe(1920);
 			record.ThumbnailFileName.ShouldNotBeNull();
+			// 選んだ画像そのものも、加工せずに残す
+			Path.GetExtension(record.ThumbnailSourceFileName).ShouldBe(".png");
+			File.ReadAllBytes(Path.Combine(this._tempDir, "sources", record.ThumbnailSourceFileName!)).ShouldBe(sourceBytes);
 		}
 	}
 
@@ -299,8 +305,8 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 
 		var filePickerService = new Mock<IFilePickerService>();
 		filePickerService.SetupSequence(x => x.PickImageAsync())
-			.ReturnsAsync(sourceBytes1)
-			.ReturnsAsync(sourceBytes2);
+			.ReturnsAsync(new PickedImage("1.png", sourceBytes1))
+			.ReturnsAsync(new PickedImage("2.png", sourceBytes2));
 
 		using var vm = new UnknownThumbnailPickerViewModel(this._pickerModel, filePickerService.Object, this._config);
 		await vm.LoadAsync(itemViewModel.Object);
@@ -342,7 +348,7 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 		var filePickerService = new Mock<IFilePickerService>();
 		filePickerService.SetupSequence(x => x.PickImageAsync())
 			.ThrowsAsync(new IOException("file is locked"))
-			.ReturnsAsync(sourceBytes);
+			.ReturnsAsync(new PickedImage("source.png", sourceBytes));
 
 		using var vm = new UnknownThumbnailPickerViewModel(this._pickerModel, filePickerService.Object, this._config);
 		vm.HasError.Value.ShouldBeFalse();
