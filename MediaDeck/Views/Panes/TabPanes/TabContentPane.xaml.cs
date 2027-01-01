@@ -13,8 +13,7 @@ namespace MediaDeck.Views.Panes.TabPanes;
 /// </summary>
 public sealed partial class TabContentPane {
 	/// <summary>
-	/// 上下の段の境目を動かせるときの、リポジトリ行スプリッターの既定高さ。下の段の高さが中身で決まるときの、段の間隔にも使う。
-	/// CommunityToolkit の GridSplitter は既定の最小寸法により 8 DIP で配置される。
+	/// 上下の段の境目を動かせるときの、リポジトリ行スプリッターの既定高さ。
 	/// </summary>
 	private const double DefaultRepositorySplitterHeight = 8.0;
 
@@ -163,39 +162,30 @@ public sealed partial class TabContentPane {
 	}
 
 	/// <summary>
-	/// 下の段の余白を返します（x:Bind 用）。左はアイコンの列との間隔で、上はスプリッターのないときだけ、上の段との間を空けます。
+	/// 上の段と下の段の間の区切り線の表示状態を返します（x:Bind 用）。境目を動かせるときは、スプリッターが線を出します。
 	/// </summary>
 	/// <param name="layout">左ペインに出しているもの。</param>
-	/// <returns>余白。</returns>
-	private Thickness ConditionsMargin(LeftPaneLayout layout) {
-		return layout.IsRepositoryOpen && !layout.IsSplit ? new Thickness(4, DefaultRepositorySplitterHeight, 0, 0) : new Thickness(4, 0, 0, 0);
+	/// <returns>区切り線の表示状態。</returns>
+	private Visibility ConditionsSeparatorVisibility(LeftPaneLayout layout) {
+		return layout.IsRepositoryOpen && layout.HasConditions && !layout.IsSplit ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	/// <summary>
-	/// グループのセクションの余白を返します（x:Bind 用）。上に並べ替えがあるときだけ、間を空けます。
+	/// グループのセクションの上の区切り線の表示状態を返します（x:Bind 用）。
 	/// </summary>
 	/// <param name="layout">左ペインに出しているもの。</param>
-	/// <returns>余白。</returns>
-	private Thickness GroupMargin(LeftPaneLayout layout) {
-		return SectionMargin(layout.IsSortOpen);
+	/// <returns>区切り線の表示状態。</returns>
+	private Visibility GroupSeparatorVisibility(LeftPaneLayout layout) {
+		return layout.IsGroupOpen && layout.IsSortOpen ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	/// <summary>
-	/// フィルターのセクションの余白を返します（x:Bind 用）。上に並べ替えかグループがあるときだけ、間を空けます。
+	/// フィルターのセクションの上の区切り線の表示状態を返します（x:Bind 用）。
 	/// </summary>
 	/// <param name="layout">左ペインに出しているもの。</param>
-	/// <returns>余白。</returns>
-	private Thickness FilterMargin(LeftPaneLayout layout) {
-		return SectionMargin(layout.IsSortOpen || layout.IsGroupOpen);
-	}
-
-	/// <summary>
-	/// 下の段のセクションの余白を返します。間隔は、上下の段の間（スプリッターの高さ）にそろえます。
-	/// </summary>
-	/// <param name="hasSectionAbove">下の段の中で、上に別のセクションがあるかどうか。</param>
-	/// <returns>余白。</returns>
-	private static Thickness SectionMargin(bool hasSectionAbove) {
-		return new Thickness(0, hasSectionAbove ? DefaultRepositorySplitterHeight : 0, 0, 0);
+	/// <returns>区切り線の表示状態。</returns>
+	private Visibility FilterSeparatorVisibility(LeftPaneLayout layout) {
+		return layout.IsFilterOpen && (layout.IsSortOpen || layout.IsGroupOpen) ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	/// <summary>

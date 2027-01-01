@@ -31,7 +31,8 @@
 			SizeChanged="List_SizeChanged"
 			ScrollViewer.VerticalScrollMode="Auto"
 			ScrollViewer.VerticalScrollBarVisibility="Auto"
-			ItemContainerStyle="{StaticResource MediaCardStyle}" >
+			Padding="8,0,8,8"
+			ItemContainerStyle="{StaticResource GalleryCardStyle}" >
 			<GridView.ItemsPanel>
 				<ItemsPanelTemplate>
 					<ItemsWrapGrid x:Name="WrapGrid"
@@ -51,15 +52,16 @@
 							<Setter Property="Padding" Value="0" />
 							<Setter Property="Margin" Value="0" />
 							<Setter Property="MinHeight" Value="36" />
-							<Setter Property="Background" Value="{ThemeResource GroupHeaderBackgroundBrush}" />
+							<Setter Property="Background" Value="{ThemeResource ViewerGroupHeaderBackgroundBrush}" />
+							<Setter Property="Template" Value="{StaticResource GridGroupHeaderTemplate}" />
 						</Style>
 					</GroupStyle.HeaderContainerStyle>
 					<GroupStyle.HeaderTemplate>
 						<DataTemplate x:DataType="viewerpanesVm:MediaItemGroupViewModel" >
 							<Border HorizontalAlignment="Stretch"
-								Padding="12,8,12,8"
-								Background="{ThemeResource GroupHeaderBackgroundBrush}"
-								BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+								Padding="8"
+								Background="{ThemeResource ViewerGroupHeaderBackgroundBrush}"
+								BorderBrush="{ThemeResource GroupHeaderLineBrush}"
 								BorderThickness="0,0,0,1" >
 								<Grid HorizontalAlignment="Left" ColumnSpacing="8" >
 									<Grid.ColumnDefinitions>
@@ -68,10 +70,7 @@
 									</Grid.ColumnDefinitions>
 									<TextBlock Grid.Column="0"
 										Text="{x:Bind Title, Mode=OneWay}"
-										Style="{StaticResource BodyStrongTextBlockStyle}"
-										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-										TextTrimming="CharacterEllipsis"
-										MaxLines="1"
+										Style="{StaticResource ViewerGroupHeaderTextStyle}"
 										ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}" />
 									<TextBlock Grid.Column="1"
 										Text="{x:Bind ItemCount.Value, Mode=OneWay, Converter={StaticResource ParenthesizedCountConverter}}"
@@ -86,7 +85,7 @@
 			</GridView.GroupStyle>
 			<GridView.ItemTemplate>
 				<DataTemplate x:DataType="vmIf:IMediaItemViewModel" >
-					<!-- カードの背景・枠・角丸・ホバーはコンテナ（MediaCardStyle）が描くので、ここでは重ねない -->
+					<!-- ホバーの背景と選択中の枠はコンテナ（GalleryCardStyle）が描くので、ここでは重ねない -->
 					<!-- 列の幅が決まる前に中身の幅が 0 になると、多数のカードが作られてしまうため、最小の幅も指定する -->
 					<Grid Width="{Binding DataContext.CardContentWidth.Value, Mode=OneWay, ElementName=List}"
 						MinWidth="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
@@ -97,7 +96,7 @@
 						</Grid.RowDefinitions>
 
 						<!-- サムネイルエリア(常時表示) -->
-						<Grid x:Name="ThumbnailArea" Grid.Row="0" CornerRadius="8,8,0,0" >
+						<Grid x:Name="ThumbnailArea" Grid.Row="0" CornerRadius="{StaticResource OverlayCornerRadius}" >
 							<!-- サムネイルと、四隅に重ねる項目 -->
 							<controls:MediaCardThumbnail MediaItem="{x:Bind}"
 								Layout="{Binding DataContext.CardLayout.Value, Mode=OneWay, ElementName=List}"
@@ -111,12 +110,11 @@
 							<controls:ReadErrorOverlay Visibility="{x:Bind IsReadErrorOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 						</Grid>
 
-						<!-- サムネイルの下に並べる項目。上の枠線は、サムネイルとの区切り線 -->
+						<!-- サムネイルの下に並べる項目 -->
 						<controls:MediaCardInfo Grid.Row="1"
 							MediaItem="{x:Bind}"
 							Layout="{Binding DataContext.CardLayout.Value, Mode=OneWay, ElementName=List}"
 							Visibility="{Binding DataContext.ShowInfo.Value, ElementName=List, Converter={StaticResource BoolToVisibilityConverter}}"
-							BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
 							FavoriteClick="FavoriteButton_Click" />
 					</Grid>
 				</DataTemplate>
@@ -131,24 +129,30 @@
 			Grid.Column="0"
 			Opacity="0"
 			IsHitTestVisible="False" >
-			<!-- 再生位置のバー。プレイヤーはあとから追加されるため、ZIndex で手前に出す -->
-			<Grid x:Name="VideoHoverPreviewPositionBar"
-				Canvas.ZIndex="1"
-				Height="4"
+			<!-- カードのサムネイルと同じ位置・大きさ・角丸にして、プレイヤーの角を切り取る -->
+			<Grid x:Name="VideoHoverPreviewFrame"
 				HorizontalAlignment="Left"
 				VerticalAlignment="Top"
-				Background="{ThemeResource ThumbnailBadgeBackgroundBrush}" >
-				<Rectangle Fill="{ThemeResource AccentFillColorDefaultBrush}" >
-					<Rectangle.RenderTransform>
-						<ScaleTransform x:Name="VideoHoverPreviewPositionScale" ScaleX="0" />
-					</Rectangle.RenderTransform>
-				</Rectangle>
+				CornerRadius="{StaticResource OverlayCornerRadius}" >
+				<!-- 再生位置のバー。プレイヤーはあとから追加されるため、ZIndex で手前に出す -->
+				<Grid x:Name="VideoHoverPreviewPositionBar"
+					Canvas.ZIndex="1"
+					Height="4"
+					HorizontalAlignment="Left"
+					VerticalAlignment="Top"
+					Background="{ThemeResource ThumbnailBadgeBackgroundBrush}" >
+					<Rectangle Fill="{ThemeResource AccentIndicatorBrush}" >
+						<Rectangle.RenderTransform>
+							<ScaleTransform x:Name="VideoHoverPreviewPositionScale" ScaleX="0" />
+						</Rectangle.RenderTransform>
+					</Rectangle>
+				</Grid>
 			</Grid>
 		</Grid>
 		<!-- グループ一覧パネルを閉じているときは、右上のグループ見出しの行にジャンプボタンを浮かせる -->
 		<local:GroupJumpFloatingButton x:Name="GroupJumpFloatingButton"
 			Grid.Column="0"
-			Margin="0,2,24,0"
+			Margin="0,4,24,0"
 			HorizontalAlignment="Right"
 			VerticalAlignment="Top"
 			x:Load="{x:Bind ViewModel.ShowGroupJumpButton.Value, Mode=OneWay}"
@@ -158,8 +162,8 @@
 			Margin="0,0,0,32" />
 		<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="GroupJumpSplitter"
 			Grid.Column="1"
-			Width="4"
-			Padding="2,4"
+			Style="{StaticResource PaneSplitterStyle}"
+			Width="8"
 			ResizeDirection="Columns"
 			ResizeBehavior="PreviousAndNext"
 			Visibility="Collapsed" />

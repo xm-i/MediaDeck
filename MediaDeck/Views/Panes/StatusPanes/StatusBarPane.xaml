@@ -10,8 +10,12 @@
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	mc:Ignorable="d" >
 
+	<!-- 高さは、上の線の 1 と、表示モードの切り替えに必要な 28 -->
 	<Grid Padding="12,0"
-		Height="28"
+		Height="29"
+		Background="{ThemeResource WorkspaceBackgroundBrush}"
+		BorderBrush="{ThemeResource SurfaceLineBrush}"
+		BorderThickness="0,1,0,0"
 		ColumnSpacing="8" >
 		<Grid ColumnSpacing="20">
 			<Grid.ColumnDefinitions>

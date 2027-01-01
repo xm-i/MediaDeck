@@ -56,6 +56,15 @@ public sealed partial class ThumbnailImage : UserControl {
 	}
 
 	/// <summary>
+	/// 画像が枠より小さく表示されるときの、画像の角の丸みを取得または設定します。表示する前に設定してください。
+	/// 画像が枠いっぱいに表示されるときは、枠の側で角を丸めるため使いません。
+	/// </summary>
+	public CornerRadius ImageCornerRadius {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// <see cref="ThumbnailImage"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public ThumbnailImage() {
@@ -145,12 +154,26 @@ public sealed partial class ThumbnailImage : UserControl {
 		}
 		var cd = new CompositeDisposable();
 		config.FitMode
-			.Subscribe(fitMode => this.InnerImage.Stretch = ToStretch(fitMode))
+			.Subscribe(fitMode => {
+				this.InnerImage.Stretch = ToStretch(fitMode);
+				this.UpdateImageCornerRadius();
+			})
 			.AddTo(cd);
 		config.DisableEnlargement
-			.Subscribe(_ => this.UpdateMaxImageSize())
+			.Subscribe(_ => {
+				this.UpdateMaxImageSize();
+				this.UpdateImageCornerRadius();
+			})
 			.AddTo(cd);
 		this._displayConfigDisposable.Disposable = cd;
+	}
+
+	/// <summary>
+	/// 画像が枠より小さく表示されることのある設定のときだけ、画像の角を丸めます。
+	/// </summary>
+	private void UpdateImageCornerRadius() {
+		var canBeSmaller = this._thumbnailConfig is { FitMode.Value: ThumbnailFitMode.Contain } or { DisableEnlargement.Value: true };
+		this.Backdrop.CornerRadius = canBeSmaller ? this.ImageCornerRadius : default;
 	}
 
 	/// <summary>

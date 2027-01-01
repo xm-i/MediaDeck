@@ -24,7 +24,7 @@ import uuid
 import zipfile
 
 LANGUAGE = "ja-JP"
-THEMES = {"light": 1, "dark": 2}
+THEMES = {"light": 1, "dark": 2, "contrast": 2}
 WINDOW = {"X": 200, "Y": 60, "Width": 1440, "Height": 900, "Scale": 1.0, "IsMaximized": False}
 
 # ファイルの場所 →（FFmpeg の描画方法, 評価, タグ）。

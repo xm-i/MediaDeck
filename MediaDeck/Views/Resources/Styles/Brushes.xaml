@@ -9,10 +9,29 @@
 			<SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="#181818" />
 			<SolidColorBrush x:Key="ContentSurfaceBrush" Color="#1F1F1F" />
 			<SolidColorBrush x:Key="SurfaceLineBrush" Color="#2E2E2E" />
+			<!-- ビューアの面。写真や動画が主役になるよう、左右のペインより一段沈んだ無彩色にする -->
+			<SolidColorBrush x:Key="ViewerCanvasBrush" Color="#141414" />
+			<!-- 一覧の上端に固定されるグループ見出し。下線は、面の色で区別できないハイコントラストでだけ出す -->
+			<SolidColorBrush x:Key="ViewerGroupHeaderBackgroundBrush" Color="#F2141414" />
+			<SolidColorBrush x:Key="GroupHeaderLineBrush" Color="Transparent" />
+			<!-- グリッドのカード。枠はハイコントラストでだけ出す -->
+			<SolidColorBrush x:Key="GalleryCardPointerOverBrush" Color="#12FFFFFF" />
+			<SolidColorBrush x:Key="GalleryCardBorderBrush" Color="Transparent" />
+			<Thickness x:Key="GalleryCardBorderThickness">0</Thickness>
+			<!-- グリッドのカードのバッジ。写真の上に重ねるため、テーマによらず暗い半透明の地に白い文字にする。数が多くスクロール中の描画の負荷になるため、アクリルにしない -->
+			<SolidColorBrush x:Key="MediaCardBadgeBackgroundBrush" Color="#B3000000" />
+			<SolidColorBrush x:Key="MediaCardBadgeForegroundBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="MediaCardBadgeFavoriteBrush" Color="#FFFB7185" />
+			<SolidColorBrush x:Key="MediaCardBadgeBorderBrush" Color="Transparent" />
+			<Thickness x:Key="MediaCardBadgeBorderThickness">0</Thickness>
+			<!-- フォルダのサムネイルを囲む枠 -->
+			<SolidColorBrush x:Key="MediaCardFolderFrameBrush" Color="#59FFFFFF" />
+			<!-- フォーカスのあるウィンドウの枠線 -->
+			<SolidColorBrush x:Key="WindowBorderActivatedBrush" Color="#FF5C5C5C" />
 			<!-- Make NavigationView / TabView backgrounds transparent for acrylic effect -->
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-			<!-- タブ行は中身より暗くし、中身と同じ色の選択タブが浮き上がって見えるようにする -->
-			<SolidColorBrush x:Key="TabViewBackground" Color="#60000000" />
+			<!-- タブ行は左右のペインと同じ明るさにし、中身と同じ色の選択タブとの違いを出す。壁紙で明るさが変わりすぎないよう、背景の素材は少しだけ透かす -->
+			<SolidColorBrush x:Key="TabViewBackground" Color="#E61F1F1F" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent" />
 
 			<!-- Subtle surface for cards -->
@@ -70,7 +89,7 @@
 			<SolidColorBrush x:Key="ScrollEdgeArrowBrush" Color="#FFFFFFFF" />
 
 			<!-- Window border -->
-			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FF555555" />
+			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FF3A3A3A" />
 
 			<!-- Sticky group header background -->
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F21F1F1F" />
@@ -84,9 +103,28 @@
 			<SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="#F3F3F3" />
 			<SolidColorBrush x:Key="ContentSurfaceBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="SurfaceLineBrush" Color="#E2E2E2" />
+			<!-- ビューアの面。写真や動画が主役になるよう、左右のペインより一段沈んだ無彩色にする -->
+			<SolidColorBrush x:Key="ViewerCanvasBrush" Color="#F6F6F7" />
+			<!-- 一覧の上端に固定されるグループ見出し。下線は、面の色で区別できないハイコントラストでだけ出す -->
+			<SolidColorBrush x:Key="ViewerGroupHeaderBackgroundBrush" Color="#F2F6F6F7" />
+			<SolidColorBrush x:Key="GroupHeaderLineBrush" Color="Transparent" />
+			<!-- グリッドのカード。枠はハイコントラストでだけ出す -->
+			<SolidColorBrush x:Key="GalleryCardPointerOverBrush" Color="#0D000000" />
+			<SolidColorBrush x:Key="GalleryCardBorderBrush" Color="Transparent" />
+			<Thickness x:Key="GalleryCardBorderThickness">0</Thickness>
+			<!-- グリッドのカードのバッジ。写真の上に重ねるため、テーマによらず暗い半透明の地に白い文字にする。数が多くスクロール中の描画の負荷になるため、アクリルにしない -->
+			<SolidColorBrush x:Key="MediaCardBadgeBackgroundBrush" Color="#B3000000" />
+			<SolidColorBrush x:Key="MediaCardBadgeForegroundBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="MediaCardBadgeFavoriteBrush" Color="#FFFB7185" />
+			<SolidColorBrush x:Key="MediaCardBadgeBorderBrush" Color="Transparent" />
+			<Thickness x:Key="MediaCardBadgeBorderThickness">0</Thickness>
+			<!-- フォルダのサムネイルを囲む枠 -->
+			<SolidColorBrush x:Key="MediaCardFolderFrameBrush" Color="#4D000000" />
+			<!-- フォーカスのあるウィンドウの枠線 -->
+			<SolidColorBrush x:Key="WindowBorderActivatedBrush" Color="#FFA8A8A8" />
 			<!-- Make NavigationView / TabView backgrounds transparent for acrylic effect -->
 			<SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-			<!-- タブ行は中身より少し暗くし、中身と同じ色の選択タブが浮き上がって見えるようにする -->
+			<!-- タブ行は中身より暗くし、中身と同じ色の選択タブとの違いを出す -->
 			<SolidColorBrush x:Key="TabViewBackground" Color="#14000000" />
 			<SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent" />
 
@@ -145,7 +183,7 @@
 			<SolidColorBrush x:Key="ScrollEdgeArrowBrush" Color="#FFFFFFFF" />
 
 			<!-- Window border -->
-			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FFCCCCCC" />
+			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="#FFD6D6D6" />
 
 			<!-- Sticky group header background -->
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="#F2FFFFFF" />
@@ -160,6 +198,25 @@
 			<SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="ContentSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="SurfaceLineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<!-- ビューアの面。写真や動画が主役になるよう、左右のペインより一段沈んだ無彩色にする -->
+			<SolidColorBrush x:Key="ViewerCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<!-- 一覧の上端に固定されるグループ見出し。下線は、面の色で区別できないハイコントラストでだけ出す -->
+			<SolidColorBrush x:Key="ViewerGroupHeaderBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="GroupHeaderLineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<!-- グリッドのカード。枠はハイコントラストでだけ出す -->
+			<SolidColorBrush x:Key="GalleryCardPointerOverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="GalleryCardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<Thickness x:Key="GalleryCardBorderThickness">1</Thickness>
+			<!-- グリッドのカードのバッジ。写真の上に重ねるため、テーマによらず暗い半透明の地に白い文字にする。数が多くスクロール中の描画の負荷になるため、アクリルにしない -->
+			<SolidColorBrush x:Key="MediaCardBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="MediaCardBadgeForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="MediaCardBadgeFavoriteBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="MediaCardBadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<Thickness x:Key="MediaCardBadgeBorderThickness">1</Thickness>
+			<!-- フォルダのサムネイルを囲む枠 -->
+			<SolidColorBrush x:Key="MediaCardFolderFrameBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<!-- フォーカスのあるウィンドウの枠線 -->
+			<SolidColorBrush x:Key="WindowBorderActivatedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 			<!-- ハイコントラストでは影を出さず、三角だけシステム色で出す -->
 			<Color x:Key="ScrollEdgeShadowColor">#00000000</Color>
 			<SolidColorBrush x:Key="ScrollEdgeArrowBrush" Color="{ThemeResource SystemColorWindowTextColor}" />

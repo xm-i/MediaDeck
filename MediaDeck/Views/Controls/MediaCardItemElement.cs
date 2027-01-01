@@ -17,8 +17,15 @@ internal sealed class MediaCardItemElement {
 	/// </summary>
 	/// <param name="itemId">項目の ID。</param>
 	/// <param name="textStyleKey">文字のスタイルのリソースキー。</param>
-	/// <param name="iconStyleKey">アイコンのスタイルのリソースキー。評価とお気に入りは、それぞれの色のスタイルを使う。</param>
-	public MediaCardItemElement(string itemId, string textStyleKey, string iconStyleKey) {
+	/// <param name="iconStyleKey">評価とお気に入りを除く、アイコンのスタイルのリソースキー。</param>
+	/// <param name="rateIconStyleKey">評価のアイコンのスタイルのリソースキー。</param>
+	/// <param name="favoriteIconStyleKey">お気に入りのアイコンのスタイルのリソースキー。</param>
+	public MediaCardItemElement(
+		string itemId,
+		string textStyleKey,
+		string iconStyleKey,
+		string rateIconStyleKey = "MediaCardRateIconStyle",
+		string favoriteIconStyleKey = "MediaCardFavoriteIconStyle") {
 		this.ItemId = itemId;
 		this._textBlock = new TextBlock { Style = GetStyle(textStyleKey) };
 		if (!MediaCardItemFormatter.HasGlyph(itemId)) {
@@ -28,8 +35,8 @@ internal sealed class MediaCardItemElement {
 
 		this._icon = new FontIcon {
 			Style = GetStyle(itemId switch {
-				DisplayItemIds.Rate => "MediaCardRateIconStyle",
-				DisplayItemIds.Favorite => "MediaCardFavoriteIconStyle",
+				DisplayItemIds.Rate => rateIconStyleKey,
+				DisplayItemIds.Favorite => favoriteIconStyleKey,
 				_ => iconStyleKey,
 			}),
 		};

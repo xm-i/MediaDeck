@@ -56,11 +56,10 @@ public sealed partial class MediaCardInfo : MediaCardPart {
 		}
 
 		if (this._rows is [var first, ..] && this._rows is [.., var last]) {
-			this.Padding = new Thickness(8, first.Favorite is null ? 8 : 4, 4, last.Favorite is null ? 8 : 4);
-			this.BorderThickness = new Thickness(0, 1, 0, 0);
+			// カードの内側にも余白があるため、左右はサムネイルの角の丸みに合わせる分だけ、下は文字のときだけ空ける
+			this.Padding = new Thickness(4, first.Favorite is null ? 8 : 4, 0, last.Favorite is null ? 4 : 0);
 		} else {
 			this.Padding = default;
-			this.BorderThickness = default;
 		}
 	}
 

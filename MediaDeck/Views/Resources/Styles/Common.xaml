@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" >
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls" >
 
 	<!-- ===== Custom Title Bar Height ===== -->
 	<x:Double x:Key="TitleBarHeight">48</x:Double>
@@ -11,13 +12,115 @@
 	</Style>
 
 	<!-- ===== 下地の上に置く角丸の面 =====
-	     メイン画面のペイン、別ウィンドウの一覧・編集欄・カードを囲み、どこまでが 1 つのまとまりかを示す。
-	     下地は WorkspaceBackgroundBrush にする -->
+	     別ウィンドウの一覧・編集欄・カードを囲み、どこまでが 1 つのまとまりかを示す。下地は WorkspaceBackgroundBrush にする。
+	     メイン画面のペインは囲まず、面の明るさの差と PaneSplitterStyle の細い線で区切る -->
 	<Style x:Key="PaneSurfaceStyle" TargetType="Border" >
 		<Setter Property="Background" Value="{ThemeResource ContentSurfaceBrush}" />
 		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+	</Style>
+
+	<!-- ===== メイン画面の、境目を動かせるスプリッター =====
+	     ふだんは 1px の線だけを出し、乗せたときとドラッグ中にアクセントカラーの太い線にする。つかめる幅は線より広い。
+	     状態の名前は、CommunityToolkit の SizerBase が切り替えるものに合わせている -->
+	<Style x:Key="PaneSplitterStyle" TargetType="toolkit:GridSplitter" >
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Template" >
+			<Setter.Value>
+				<ControlTemplate TargetType="toolkit:GridSplitter" >
+					<Grid Background="Transparent" >
+						<Rectangle x:Name="VerticalLine"
+							Width="1"
+							HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+							VerticalAlignment="Stretch"
+							Fill="{ThemeResource SurfaceLineBrush}" />
+						<Rectangle x:Name="HorizontalLine"
+							Height="1"
+							HorizontalAlignment="Stretch"
+							VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+							Fill="{ThemeResource SurfaceLineBrush}"
+							Visibility="Collapsed" />
+						<VisualStateManager.VisualStateGroups>
+							<VisualStateGroup x:Name="CommonStates" >
+								<VisualState x:Name="Normal" />
+								<VisualState x:Name="PointerOver" >
+									<VisualState.Setters>
+										<Setter Target="VerticalLine.Width" Value="2" />
+										<Setter Target="VerticalLine.Fill" Value="{ThemeResource AccentIndicatorBrush}" />
+										<Setter Target="HorizontalLine.Height" Value="2" />
+										<Setter Target="HorizontalLine.Fill" Value="{ThemeResource AccentIndicatorBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Pressed" >
+									<VisualState.Setters>
+										<Setter Target="VerticalLine.Width" Value="2" />
+										<Setter Target="VerticalLine.Fill" Value="{ThemeResource AccentIndicatorBrush}" />
+										<Setter Target="HorizontalLine.Height" Value="2" />
+										<Setter Target="HorizontalLine.Fill" Value="{ThemeResource AccentIndicatorBrush}" />
+									</VisualState.Setters>
+								</VisualState>
+								<VisualState x:Name="Disabled" />
+							</VisualStateGroup>
+							<VisualStateGroup x:Name="OrientationStates" >
+								<VisualState x:Name="Vertical" />
+								<VisualState x:Name="Horizontal" >
+									<VisualState.Setters>
+										<Setter Target="VerticalLine.Visibility" Value="Collapsed" />
+										<Setter Target="HorizontalLine.Visibility" Value="Visible" />
+									</VisualState.Setters>
+								</VisualState>
+							</VisualStateGroup>
+						</VisualStateManager.VisualStateGroups>
+					</Grid>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
+	<!-- 左右のペインとビューアの境目。配置では線の 1px だけを使い、つかめる幅は右隣の面の余白に重ねる。
+	     隣の面より手前に出すため、置く側で Canvas.ZIndex を 1 にする -->
+	<Style x:Key="PaneEdgeSplitterStyle" TargetType="toolkit:GridSplitter" BasedOn="{StaticResource PaneSplitterStyle}" >
+		<Setter Property="Width" Value="9" />
+		<Setter Property="Margin" Value="0,0,-8,0" />
+		<Setter Property="HorizontalContentAlignment" Value="Left" />
+	</Style>
+
+	<!-- 左ペインのセクションの間の、動かせない区切り線。上下の余白は、スプリッターの線の前後にそろえる -->
+	<Style x:Key="PaneSectionSeparatorStyle" TargetType="Border" >
+		<Setter Property="Height" Value="1" />
+		<Setter Property="Margin" Value="0,4" />
+		<Setter Property="Background" Value="{ThemeResource SurfaceLineBrush}" />
+	</Style>
+
+	<!-- ===== 一覧のグループ見出しの入れ物。標準のものは下に線を引くため、線のないものに替える ===== -->
+	<ControlTemplate x:Key="GridGroupHeaderTemplate" TargetType="GridViewHeaderItem" >
+		<ContentPresenter Background="{TemplateBinding Background}"
+			Padding="{TemplateBinding Padding}"
+			Content="{TemplateBinding Content}"
+			ContentTemplate="{TemplateBinding ContentTemplate}"
+			ContentTransitions="{TemplateBinding ContentTransitions}"
+			HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+			VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+	</ControlTemplate>
+	<ControlTemplate x:Key="ListGroupHeaderTemplate" TargetType="ListViewHeaderItem" >
+		<ContentPresenter Background="{TemplateBinding Background}"
+			Padding="{TemplateBinding Padding}"
+			Content="{TemplateBinding Content}"
+			ContentTemplate="{TemplateBinding ContentTemplate}"
+			ContentTransitions="{TemplateBinding ContentTransitions}"
+			HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+			VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+	</ControlTemplate>
+
+	<!-- ===== ビューアのグループ見出し（色ではなく、大きさと太さで目立たせる） ===== -->
+	<Style x:Key="ViewerGroupHeaderTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}" >
+		<Setter Property="FontSize" Value="{StaticResource BodyLargeFontSize}" />
+		<Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		<Setter Property="MaxLines" Value="1" />
 	</Style>
 
 	<!-- ===== グループジャンプ一覧（目次型）のアイテムスタイル ===== -->

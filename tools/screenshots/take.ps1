@@ -68,6 +68,13 @@ public static class Native {
     for (var i = 0; i < first.Length; i += 4) { if (BitConverter.ToInt32(first, i) != BitConverter.ToInt32(second, i)) { count++; } }
     return count;
   }
+  // Windows のハイコントラスト（黒）をオンにする。アプリより先にオンにしておく
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct HighContrast { public int Size, Flags; [MarshalAs(UnmanagedType.LPWStr)] public string Scheme; }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SystemParametersInfoW")] static extern bool SetHighContrastInfo(uint action, int param, ref HighContrast value, uint flags);
+  public static bool EnableHighContrast() {
+    var value = new HighContrast { Size = Marshal.SizeOf<HighContrast>(), Flags = 1, Scheme = "High Contrast Black" };
+    return SetHighContrastInfo(0x43, value.Size, ref value, 3);
+  }
   // 影を除いた、見えているウィンドウの範囲
   public static Rect Bounds(IntPtr window) { DwmGetWindowAttribute(window, 9, out var rect, Marshal.SizeOf<Rect>()); return rect; }
   public static void Click(int x, int y, bool right) { SetCursorPos(x, y); mouse_event(right ? 8u : 2u, 0, 0, 0, UIntPtr.Zero); mouse_event(right ? 16u : 4u, 0, 0, 0, UIntPtr.Zero); }
@@ -344,6 +351,11 @@ $null = [Native]::SetResolution(1920, 1080)
 # 動きの途中や、点滅するカーソルの有無で画像が変わらないようにする
 $null = [Native]::SystemParametersInfoW(0x1043, 0, 0, 0)
 $null = [Native]::SetCaretBlinkTime([uint]::MaxValue)
+if ($Themes -contains 'contrast') {
+  if (-not $plan -or $Themes.Count -gt 1) { throw 'ハイコントラストは、画面を指定して、単独で撮ってください。' }
+  if (-not [Native]::EnableHighContrast()) { throw 'ハイコントラストをオンにできません。' }
+  Start-Sleep -Seconds 5
+}
 Start-Sleep -Seconds 1
 
 Invoke-Prepare media $Work (Join-Path (Split-Path $Exe) 'Assets/ffmpeg.exe')
@@ -1068,6 +1080,25 @@ foreach ($theme in $Themes) {
   }
 
   # 表示メニューから「表示する項目」の設定を開き、場所ごとに項目を変えて、画面にすぐ反映されることを確かめる。設定は、次に起動する前に書き直される
+  # 動画のカードに乗せると、サムネイルと同じ角丸の中で再生される。境目に乗せると、線が太くなる
+  Step 'main-hover' {
+    $item = Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem
+    # 部品の操作だけで進めてきたウィンドウは、マウスの動きを受け取らないことがあるため、先に別のカードを 1 回クリックする
+    Invoke-Click (Get-Element $image -Root $main -Type $types::ListItem)
+    $box = $item.Current.BoundingRectangle
+    [Native]::Hover($box.X + $box.Width / 2, $box.Y + $box.Height / 3)
+    Start-Sleep -Seconds 2
+    Save-Picture 'main-hover-video' $main -KeepCursor
+    $box = (Get-Element 'RepositoryOptionsButton' -Root $main).Current.BoundingRectangle
+    $splitter = $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ClassNameProperty, 'GridSplitter')) |
+      Where-Object { $_.Current.BoundingRectangle.X -ge $box.Right } | Sort-Object { $_.Current.BoundingRectangle.X } | Select-Object -First 1
+    if (-not $splitter) { throw '左ペインの境目が見つかりません。' }
+    $box = $splitter.Current.BoundingRectangle
+    [Native]::Hover($box.X + $box.Width / 2, $box.Y + $box.Height / 2)
+    Start-Sleep -Milliseconds 500
+    Save-Picture 'main-hover-splitter' $main -KeepCursor
+  }
+
   Step 'main-display-items' {
     $name = '[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'
     $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)

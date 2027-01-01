@@ -39,11 +39,12 @@ public static class AccentColorHelper {
 	};
 
 	/// <summary>
-	/// 直接書き換える XamlControlsResources のブラシと、ダーク / ライトそれぞれで使う色ランプの位置 (<see cref="_colorKeys"/> の添字)。
+	/// 直接書き換える XamlControlsResources と App.xaml のブラシと、ダーク / ライトそれぞれで使う色ランプの位置 (<see cref="_colorKeys"/> の添字)。
 	/// Fluent の既定の割り当て (ダークは Light2 / Light3、ライトは Dark1 / Dark2 / Dark3) に合わせる。
 	/// </summary>
 	private static readonly (string Key, int DarkIndex, int LightIndex)[] _brushMap = [
 		("AccentFillColorDefaultBrush", 2, 4),
+		("AccentIndicatorBrush", 2, 4),
 		("AccentFillColorSecondaryBrush", 2, 4),
 		("AccentFillColorTertiaryBrush", 2, 4),
 		("AccentFillColorSelectedTextBackgroundBrush", 0, 0),
@@ -74,7 +75,9 @@ public static class AccentColorHelper {
 		var resources = Application.Current.Resources;
 		var controlsResources = resources.MergedDictionaries.OfType<XamlControlsResources>().FirstOrDefault();
 		foreach (var (themeKey, isDark) in new[] { ("Default", true), ("Light", false) }) {
-			ApplyColorResources(GetOrCreateThemeDictionary(resources, themeKey), palette);
+			var appTheme = GetOrCreateThemeDictionary(resources, themeKey);
+			ApplyColorResources(appTheme, palette);
+			ApplyBrushes(appTheme, palette, isDark);
 			if (controlsResources?.ThemeDictionaries.TryGetValue(themeKey, out var value) == true && value is ResourceDictionary controlsTheme) {
 				ApplyBrushes(controlsTheme, palette, isDark);
 			}
@@ -105,9 +108,9 @@ public static class AccentColorHelper {
 		}
 	}
 
-	private static void ApplyBrushes(ResourceDictionary controlsTheme, Color[]? palette, bool isDark) {
+	private static void ApplyBrushes(ResourceDictionary theme, Color[]? palette, bool isDark) {
 		foreach (var (key, darkIndex, lightIndex) in _brushMap) {
-			if (!controlsTheme.TryGetValue(key, out var value) || value is not SolidColorBrush brush) {
+			if (!theme.TryGetValue(key, out var value) || value is not SolidColorBrush brush) {
 				continue;
 			}
 

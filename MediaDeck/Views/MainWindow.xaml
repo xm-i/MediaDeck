@@ -66,8 +66,10 @@
 									ToolTipService.ToolTip="{x:Bind DisplayName.Value, Mode=OneWay}" />
 							</Grid>
 						</TabViewItem.Header>
-						<!-- 選択タブと同じ色の面を敷き、タブと中身をつなげて見せる -->
-						<Grid Background="{ThemeResource WorkspaceBackgroundBrush}" >
+						<!-- 選択タブと同じ色の面を敷き、タブと中身をつなげて見せる。左端のアイコンの列の背景にもなる。
+						     左右のペインは色が違うため、上に少しだけこの面を見せて、どのタブも面につながるようにする -->
+						<Grid Background="{ThemeResource ViewerCanvasBrush}"
+							Padding="0,4,0,0" >
 							<tabPanes:TabContentHost ViewModel="{x:Bind Mode=OneWay}" />
 						</Grid>
 					</TabViewItem>
@@ -138,7 +140,7 @@
 		<Border x:Name="ActivatedBorder"
 				Grid.RowSpan="2"
 				BorderThickness="1"
-				BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+				BorderBrush="{ThemeResource WindowBorderActivatedBrush}"
 				IsHitTestVisible="False"
 				Visibility="Collapsed" />
 		<!-- タブのメニューで移動先として選んでいる間の枠線 -->

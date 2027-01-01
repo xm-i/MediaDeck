@@ -43,6 +43,7 @@ public sealed partial class WrapViewer {
 		this._videoHoverPreviewController = new VideoHoverPreviewController(
 			this.List,
 			this.VideoHoverPreviewOverlay,
+			this.VideoHoverPreviewFrame,
 			this.VideoHoverPreviewPositionBar,
 			this.VideoHoverPreviewPositionScale,
 			"ThumbnailArea",

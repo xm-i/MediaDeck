@@ -98,8 +98,8 @@
 
                                 <VisualState x:Name="Selected">
                                     <VisualState.Setters>
-                                        <Setter Target="TabContainer.Background" Value="{ThemeResource WorkspaceBackgroundBrush}" />
-                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                        <Setter Target="TabContainer.Background" Value="{ThemeResource ViewerCanvasBrush}" />
+                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
                                         <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                                         <Setter Target="CloseButton.Opacity" Value="1" />
                                         <Setter Target="Separator.Opacity" Value="0" />
@@ -108,8 +108,8 @@
 
                                 <VisualState x:Name="PointerOverSelected">
                                     <VisualState.Setters>
-                                        <Setter Target="TabContainer.Background" Value="{ThemeResource WorkspaceBackgroundBrush}" />
-                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                        <Setter Target="TabContainer.Background" Value="{ThemeResource ViewerCanvasBrush}" />
+                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
                                         <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                                         <Setter Target="CloseButton.Opacity" Value="1" />
                                         <Setter Target="Separator.Opacity" Value="0" />
@@ -118,8 +118,8 @@
 
                                 <VisualState x:Name="PressedSelected">
                                     <VisualState.Setters>
-                                        <Setter Target="TabContainer.Background" Value="{ThemeResource WorkspaceBackgroundBrush}" />
-                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                                        <Setter Target="TabContainer.Background" Value="{ThemeResource ViewerCanvasBrush}" />
+                                        <Setter Target="TabContainer.BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
                                         <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
                                         <Setter Target="CloseButton.Opacity" Value="1" />
                                         <Setter Target="Separator.Opacity" Value="0" />

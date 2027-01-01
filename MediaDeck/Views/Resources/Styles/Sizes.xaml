@@ -35,6 +35,7 @@
 
 	<!--
 		===== Splitter =====
+		メイン画面では、つまみのない PaneSplitterStyle / PaneEdgeSplitterStyle (Common.xaml) を使う。以下は別ウィンドウの場合。
 		境目を動かせることを、GridSplitter のつまみで示す。既定の Padding (4) では、幅 8 のときに太さ 4 のつまみが入りきらず消えるため、
 		Width="4"（最小寸法により 8 になる）なら Padding="2,4"、Height="4" なら Padding="4,2" を指定する。
 	-->

@@ -103,6 +103,7 @@
 								<Setter Property="Margin" Value="0" />
 								<Setter Property="MinHeight" Value="36" />
 								<Setter Property="Background" Value="{ThemeResource GroupHeaderBackgroundBrush}" />
+								<Setter Property="Template" Value="{StaticResource ListGroupHeaderTemplate}" />
 							</Style>
 						</GroupStyle.HeaderContainerStyle>
 						<GroupStyle.HeaderTemplate>
@@ -111,11 +112,10 @@
 									Padding="8,8,8,8"
 									Tag="{x:Bind}"
 									Background="{ThemeResource GroupHeaderBackgroundBrush}"
-									BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+									BorderBrush="{ThemeResource GroupHeaderLineBrush}"
 									BorderThickness="0,0,0,1" >
 									<TextBlock Text="{x:Bind CategoryName}"
 										Style="{StaticResource BodyStrongTextBlockStyle}"
-										Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
 										TextTrimming="CharacterEllipsis"
 										MaxLines="1"
 										ToolTipService.ToolTip="{x:Bind CategoryName}" />

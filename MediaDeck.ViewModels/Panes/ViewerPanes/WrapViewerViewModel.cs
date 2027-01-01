@@ -171,15 +171,15 @@ public class WrapViewerViewModel : ViewerPaneViewModelBase {
 
 	/// <summary>
 	/// 1 アイテムあたりの最小幅を計算する際にサムネイルサイズへ加算する余白（DIP）。
-	/// MediaCardStyle の左右 Margin（4 + 4 = 8）に余裕を加えた値。
+	/// <see cref="ItemMinimumHorizontalMargin"/> に余裕を加えた値。
 	/// </summary>
-	public const double ItemHorizontalMarginAllowance = 12;
+	public const double ItemHorizontalMarginAllowance = 20;
 
 	/// <summary>
 	/// 自動補正時に下回らないようにするカード左右の最小余白（DIP）。
-	/// MediaCardStyle の左右 Margin（4 + 4 = 8）と左右 BorderThickness（1 + 1 = 2）の合計。
+	/// GalleryCardStyle の左右 Margin（4 + 4 = 8）と左右 Padding（4 + 4 = 8）に、ハイコントラストでだけ出す左右の枠（1 + 1 = 2）を加えた合計。
 	/// </summary>
-	public const double ItemMinimumHorizontalMargin = 10;
+	public const double ItemMinimumHorizontalMargin = 18;
 
 	/// <summary>
 	/// 表示領域の幅とサムネイルサイズから、1 行に並べる列数を計算します。

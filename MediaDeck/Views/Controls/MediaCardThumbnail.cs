@@ -22,6 +22,11 @@ public sealed partial class MediaCardThumbnail : MediaCardPart {
 			typeof(MediaCardThumbnail),
 			new PropertyMetadata(false, (d, _) => ((MediaCardThumbnail)d).Rebuild()));
 
+	/// <summary>
+	/// 重ねる項目の、サムネイルの端からの距離と、項目どうしの間隔 (px)
+	/// </summary>
+	private const double BadgeSpacing = 4;
+
 	private readonly Border _frame = new();
 	private readonly ThumbnailImage _image = new();
 	private readonly List<(MediaCardItemElement Item, Border Badge)> _badges = [];
@@ -30,6 +35,8 @@ public sealed partial class MediaCardThumbnail : MediaCardPart {
 	/// <see cref="MediaCardThumbnail"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public MediaCardThumbnail() {
+		// 余白が出る合わせ方でも、画像そのものの角を丸める
+		this._image.ImageCornerRadius = (CornerRadius)Application.Current.Resources["OverlayCornerRadius"];
 		this._frame.Child = this._image;
 		this.Children.Add(this._frame);
 	}
@@ -63,14 +70,20 @@ public sealed partial class MediaCardThumbnail : MediaCardPart {
 			var panel = new StackPanel {
 				HorizontalAlignment = isLeft ? HorizontalAlignment.Left : HorizontalAlignment.Right,
 				VerticalAlignment = isTop ? VerticalAlignment.Top : VerticalAlignment.Bottom,
+				Margin = new Thickness(BadgeSpacing),
+				Spacing = BadgeSpacing,
 				IsHitTestVisible = false,
 			};
 			foreach (var placement in corner) {
-				var item = new MediaCardItemElement(placement.Item, "MediaCardBadgeTextStyle", "MediaCardBadgeIconStyle");
+				var item = new MediaCardItemElement(
+					placement.Item,
+					"MediaCardBadgeTextStyle",
+					"MediaCardBadgeIconStyle",
+					"MediaCardBadgeIconStyle",
+					"MediaCardBadgeFavoriteIconStyle");
 				var badge = new Border {
 					Style = MediaCardItemElement.GetStyle("MediaCardBadgeStyle"),
 					HorizontalAlignment = panel.HorizontalAlignment,
-					CornerRadius = GetBadgeCornerRadius(corner.Key),
 					Child = item.Element,
 				};
 				panel.Children.Add(badge);
@@ -91,19 +104,5 @@ public sealed partial class MediaCardThumbnail : MediaCardPart {
 			var hasContent = element.Update(layout.Formatter.Format(element.ItemId, item.FileModel));
 			badge.Visibility = hasContent ? Visibility.Visible : Visibility.Collapsed;
 		}
-	}
-
-	/// <summary>
-	/// 重ねる位置に合わせて、サムネイルの内側の角だけを丸めます。
-	/// </summary>
-	/// <param name="corner">重ねる位置。</param>
-	/// <returns>角の丸み。</returns>
-	private static CornerRadius GetBadgeCornerRadius(OverlayCorner corner) {
-		return corner switch {
-			OverlayCorner.TopLeft => new CornerRadius(0, 0, 4, 0),
-			OverlayCorner.TopRight => new CornerRadius(0, 0, 0, 4),
-			OverlayCorner.BottomLeft => new CornerRadius(0, 4, 0, 0),
-			_ => new CornerRadius(4, 0, 0, 0),
-		};
 	}
 }

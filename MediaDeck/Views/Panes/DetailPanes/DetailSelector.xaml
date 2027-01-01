@@ -49,17 +49,15 @@
 					</ScrollViewer>
 					<toolkit:GridSplitter x:Uid="Common_PaneSplitter" x:Name="TagsPaneSplitter"
 						Grid.Row="1"
-						Height="4"
-						Padding="4,2"
+						Style="{StaticResource PaneSplitterStyle}"
+						Height="8"
 						ResizeDirection="Rows"
 						ResizeBehavior="BasedOnAlignment"
 						HorizontalAlignment="Stretch"
 						SizeChanged="DetailContentGrid_SizeChanged"
 						Visibility="{x:Bind ViewModel.ShowsTagsPane.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 					<Border Grid.Row="2"
-						Visibility="{x:Bind ViewModel.ShowsTagsPane.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-						BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-						BorderThickness="0,1,0,0" >
+						Visibility="{x:Bind ViewModel.ShowsTagsPane.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 						<local:TagsDetail ViewModel="{x:Bind ViewModel.TagsViewModel, Mode=OneWay}" />
 					</Border>
 				</Grid>
