@@ -27,6 +27,8 @@ public sealed partial class VideoThumbnailPickerView : VideoThumbnailPickerViewU
 	/// </summary>
 	public VideoThumbnailPickerView() {
 		this.InitializeComponent();
+		// 入力欄の時刻やランダムに選んだ位置と、プレイヤーに表示するフレームを合わせる
+		this.PlayerControl.IsSeekAccurate = true;
 		this.PlayerControl.AudioState = VideoPlayerAudioStateResolver.TryResolve(VideoPlayerContextIds.ThumbnailPicker);
 		this.Unloaded += this.VideoThumbnailPickerView_Unloaded;
 		this.AddKeyboardAccelerators();

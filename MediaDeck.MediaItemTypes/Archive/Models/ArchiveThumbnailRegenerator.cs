@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -16,15 +17,24 @@ namespace MediaDeck.MediaItemTypes.Archive.Models;
 /// <param name="mediaItemTypeService">メディアアイテム種別サービス。</param>
 /// <param name="thumbnailPickerModel">サムネイルの保存に使うモデル。</param>
 /// <param name="config">アプリケーション設定。</param>
+/// <param name="random">画像をランダムに選ぶときの乱数（省略時は共有の乱数）。</param>
 [Inject(InjectServiceLifetime.Singleton, typeof(IThumbnailRegenerator))]
-public class ArchiveThumbnailRegenerator(ArchiveMediaItemOperator archiveOperator, IMediaItemTypeService mediaItemTypeService, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
+public class ArchiveThumbnailRegenerator(ArchiveMediaItemOperator archiveOperator, IMediaItemTypeService mediaItemTypeService, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config, Random? random = null)
 	: ThumbnailRegeneratorBase<ArchiveThumbnailRegenerationSettings>(MediaType.Archive, thumbnailPickerModel, config) {
 	private readonly ArchiveMediaItemOperator _archiveOperator = archiveOperator;
 	private readonly IMediaItemTypeService _mediaItemTypeService = mediaItemTypeService;
+	private readonly Random _random = random ?? Random.Shared;
 
 	/// <inheritdoc />
 	protected override Task<ThumbnailGenerationResult?> GenerateAsync(IMediaItemModel target, ArchiveThumbnailRegenerationSettings settings, ThumbnailGenerationSize size, CancellationToken cancellationToken) {
-		return this.CreateThumbnailsAsync(target, images => images[Math.Clamp(settings.EntryIndex - 1, 0, images.Count - 1)], false, size, cancellationToken);
+		return this.CreateThumbnailsAsync(
+			target,
+			images => settings.IsRandom
+				? this._random.NextOther(images, x => string.Equals(x, target.ThumbnailEntry, StringComparison.Ordinal))
+				: images[Math.Clamp(settings.EntryIndex - 1, 0, images.Count - 1)],
+			false,
+			size,
+			cancellationToken);
 	}
 
 	/// <inheritdoc />

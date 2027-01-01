@@ -21,19 +21,24 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 	/// <param name="logger">ロガー。</param>
 	/// <param name="filePickerService">ファイル選択サービス。</param>
 	/// <param name="config">アプリケーション設定モデル。</param>
+	/// <param name="random">再生位置をランダムに選ぶときの乱数（省略時は共有の乱数）。</param>
 	public VideoThumbnailPickerViewModel(
 		BaseThumbnailPickerModel thumbnailPickerModel,
 		VideoMediaItemOperator VideoMediaItemOperator,
 		ILogger<VideoThumbnailPickerViewModel> logger,
 		IFilePickerService filePickerService,
-		ConfigModel config) : base(thumbnailPickerModel, filePickerService, config) {
+		ConfigModel config,
+		Random? random = null) : base(thumbnailPickerModel, filePickerService, config) {
 		this._VideoMediaItemOperator = VideoMediaItemOperator;
 		this._logger = logger;
+		this._random = random ?? Random.Shared;
 		this._updateTimeSubject = new Subject<TimeSpan>().AddTo(this.CompositeDisposable);
 		this.Time = new BindableReactiveProperty<TimeSpan>().AddTo(this.CompositeDisposable);
 		this.VideoFilePath = new BindableReactiveProperty<string>().AddTo(this.CompositeDisposable);
 		this._updateTimeSubject.ObserveOnCurrentSynchronizationContext().Subscribe(this.ApplyTimeFromPlayer).AddTo(this.CompositeDisposable);
 		this.SeekRequested = this.Time.Where(_ => !this._isApplyingTimeFromPlayer);
+		this.RandomThumbnailCommand = this.IsBusy.Select(x => !x).ToReactiveCommand().AddTo(this.CompositeDisposable);
+		this.RandomThumbnailCommand.SubscribeAwait(async (_, _) => await this.RunBusyAsync(this.CreateFromRandomTimeAsync), AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -44,6 +49,8 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 	private readonly VideoMediaItemOperator _VideoMediaItemOperator;
 
 	private readonly ILogger<VideoThumbnailPickerViewModel> _logger;
+
+	private readonly Random _random;
 
 	private readonly Subject<TimeSpan> _updateTimeSubject;
 
@@ -70,8 +77,35 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 		get;
 	}
 
+	/// <summary>
+	/// 再生位置を動画の全体からランダムに選び、そのフレームから候補サムネイルを作るコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand RandomThumbnailCommand {
+		get;
+	}
+
 	/// <inheritdoc />
-	public override async Task RecreateThumbnailAsync() {
+	public override Task RecreateThumbnailAsync() {
+		return this.CreateCandidateAsync(() => Task.FromResult(this.Time.Value));
+	}
+
+	/// <summary>
+	/// 再生位置をランダムに選び、入力欄とプレイヤーをその位置に合わせて、候補サムネイルを作ります。
+	/// </summary>
+	private Task CreateFromRandomTimeAsync() {
+		return this.CreateCandidateAsync(async () => {
+			var duration = await this._VideoMediaItemOperator.GetDurationAsync(this.targetFileViewModel!.FilePath);
+			var time = VideoMediaItemOperator.GetRandomThumbnailTime(duration, this._random);
+			this.Time.Value = time;
+			return time;
+		});
+	}
+
+	/// <summary>
+	/// 再生位置を求めて、そのフレームから候補サムネイルを作ります。失敗した場合は候補を消して、画面に失敗を表示します。
+	/// </summary>
+	/// <param name="resolveTime">再生位置を求める処理。作っている間に再生が進んでも影響を受けないよう、作り始める前に 1 回だけ呼びます。</param>
+	private async Task CreateCandidateAsync(Func<Task<TimeSpan>> resolveTime) {
 		if (this.targetFileViewModel is null) {
 			return;
 		}
@@ -79,7 +113,7 @@ public class VideoThumbnailPickerViewModel : BaseThumbnailPickerViewModel<BaseTh
 			int? largeMaxSize = this._config.ThumbnailConfig.CreateLargeThumbnail.Value
 				? this._config.ThumbnailConfig.LargeThumbnailSize.Value
 				: null;
-			var time = this.Time.Value;
+			var time = await resolveTime();
 			var result = await this._VideoMediaItemOperator.CreateThumbnailsAsync(
 				this.targetFileViewModel.FileModel,
 				this._config.ThumbnailConfig.ThumbnailSize.Value,

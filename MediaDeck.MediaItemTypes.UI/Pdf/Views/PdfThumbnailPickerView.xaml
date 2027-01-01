@@ -56,6 +56,12 @@
 							<TextBlock x:Uid="ThumbnailPicker_Recreate" />
 						</StackPanel>
 					</Button>
+					<Button x:Uid="ThumbnailPicker_RandomButton" Command="{x:Bind ViewModel.RandomThumbnailCommand}">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<FontIcon Glyph="&#xE8B1;" FontSize="{StaticResource IconSizeSmall}" />
+							<TextBlock x:Uid="ThumbnailPicker_Random" />
+						</StackPanel>
+					</Button>
 					<Rectangle
 						Width="1"
 						Height="20"

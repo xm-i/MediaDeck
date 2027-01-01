@@ -31,6 +31,7 @@
 				SelectedIndex="{x:Bind ModeIndex, Mode=TwoWay}" >
 				<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModeSeconds" />
 				<ComboBoxItem x:Uid="VideoBulkThumbnailConfig_ModePercentage" />
+				<ComboBoxItem x:Uid="BulkThumbnailConfig_ModeRandom" />
 			</ComboBox>
 		</Grid>
 

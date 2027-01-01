@@ -111,7 +111,7 @@
 
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>アーカイブ内の何番目の画像を代表サムネイルにするかを指定します。</value>
+    <value>アーカイブ内のどの画像を代表サムネイルにするかを指定します。</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>エントリ番号</value>
@@ -120,8 +120,18 @@
     <value>アーカイブ内の画像の、1 から数えた番号</value>
   </data>
 
+  <data name="BulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>指定方法</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeNumber.Content" xml:space="preserve">
+    <value>番号で指定</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeRandom.Content" xml:space="preserve">
+    <value>ファイルごとにランダム</value>
+  </data>
+
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>フォルダ内の何番目のアイテムを代表サムネイルにするかを指定します。</value>
+    <value>フォルダ内のどのアイテムを代表サムネイルにするかを指定します。</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>アイテム番号</value>
@@ -138,7 +148,7 @@
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>サムネイルとして抽出するページ番号を指定してください。</value>
+    <value>サムネイルとして抽出するページを指定してください。</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>ページ番号</value>
@@ -179,6 +189,12 @@
   </data>
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>サムネイルを作り直して、「新しいサムネイル」に表示します。「保存」を押すまで、現在のサムネイルは変わりません。</value>
+  </data>
+  <data name="ThumbnailPicker_Random.Text" xml:space="preserve">
+    <value>ランダム</value>
+  </data>
+  <data name="ThumbnailPicker_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>再生位置やページ、画像などをランダムに選んでサムネイルを作り、「新しいサムネイル」に表示します。押すたびに変わります。「保存」を押すまで、現在のサムネイルは変わりません。</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>別の画像を参照...</value>

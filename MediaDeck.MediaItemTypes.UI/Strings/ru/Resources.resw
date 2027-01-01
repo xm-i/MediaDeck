@@ -111,7 +111,7 @@
 
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Укажите, какое по счету изображение в архиве использовать в качестве основного эскиза.</value>
+    <value>Укажите, какое изображение в архиве использовать в качестве основного эскиза.</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>Номер элемента</value>
@@ -120,8 +120,18 @@
     <value>Номер изображения в архиве, начиная с 1</value>
   </data>
 
+  <data name="BulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Способ выбора</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeNumber.Content" xml:space="preserve">
+    <value>По номеру</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeRandom.Content" xml:space="preserve">
+    <value>Случайно для каждого файла</value>
+  </data>
+
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Укажите, какой по счету элемент в папке использовать в качестве основного эскиза.</value>
+    <value>Укажите, какой элемент в папке использовать в качестве основного эскиза.</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>Номер элемента</value>
@@ -138,7 +148,7 @@
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Укажите номер страницы, которая будет использоваться в качестве эскиза.</value>
+    <value>Укажите страницу, которая будет использоваться в качестве эскиза.</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Номер страницы</value>
@@ -180,6 +190,12 @@
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Создает эскиз заново и показывает его в области «Новый эскиз». Текущий эскиз не изменится, пока вы не нажмете «Сохранить».</value>
   </data>
+  <data name="ThumbnailPicker_Random.Text" xml:space="preserve">
+    <value>Случайно</value>
+  </data>
+  <data name="ThumbnailPicker_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Случайно выбирает позицию воспроизведения, страницу или изображение, создает по ним эскиз и показывает его в области «Новый эскиз». При каждом нажатии выбор меняется. Текущий эскиз не изменится, пока вы не нажмете «Сохранить».</value>
+  </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Выбрать другое изображение...</value>
   </data>
@@ -214,7 +230,7 @@
     <value>Позиция</value>
   </data>
   <data name="ThumbnailPicker_PdfPageLabel.Text" xml:space="preserve">
-    <value>Номер страницы</value>
+    <value>Страница</value>
   </data>
   <data name="ThumbnailPicker_ArchiveEntriesHeader.Text" xml:space="preserve">
     <value>Изображения в архиве</value>

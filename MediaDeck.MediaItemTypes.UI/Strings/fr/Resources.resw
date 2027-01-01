@@ -111,7 +111,7 @@
 
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Spécifie la position de l’image de l’archive à utiliser comme miniature représentative.</value>
+    <value>Spécifie l’image de l’archive à utiliser comme miniature représentative.</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>Numéro d’entrée</value>
@@ -120,8 +120,18 @@
     <value>Numéro des images de l’archive, à partir de 1</value>
   </data>
 
+  <data name="BulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Méthode de sélection</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeNumber.Content" xml:space="preserve">
+    <value>Par numéro</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeRandom.Content" xml:space="preserve">
+    <value>Aléatoire pour chaque fichier</value>
+  </data>
+
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Spécifie la position de l’élément du dossier à utiliser comme miniature représentative.</value>
+    <value>Spécifie l’élément du dossier à utiliser comme miniature représentative.</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>Numéro d’élément</value>
@@ -138,7 +148,7 @@
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Spécifiez le numéro de la page à extraire comme miniature.</value>
+    <value>Spécifiez la page à extraire comme miniature.</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Numéro de page</value>
@@ -179,6 +189,12 @@
   </data>
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Recrée la miniature et l’affiche sous « Nouvelle miniature ». La miniature actuelle ne change pas tant que vous n’avez pas cliqué sur « Enregistrer ».</value>
+  </data>
+  <data name="ThumbnailPicker_Random.Text" xml:space="preserve">
+    <value>Aléatoire</value>
+  </data>
+  <data name="ThumbnailPicker_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Choisit au hasard une position de lecture, une page ou une image, en fait une miniature et l’affiche sous « Nouvelle miniature ». Le choix change à chaque clic. La miniature actuelle ne change pas tant que vous n’avez pas cliqué sur « Enregistrer ».</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Choisir une image...</value>

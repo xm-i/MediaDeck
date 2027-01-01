@@ -111,7 +111,7 @@
 
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>指定使用压缩文件中第几个图像条目作为代表缩略图。</value>
+    <value>指定使用压缩文件中的哪个图像条目作为代表缩略图。</value>
   </data>
   <data name="ArchiveBulkThumbnailConfig_EntryIndexLabel.Text" xml:space="preserve">
     <value>条目编号</value>
@@ -120,8 +120,18 @@
     <value>压缩文件中图像的编号（从 1 开始）</value>
   </data>
 
+  <data name="BulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>指定方式</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeNumber.Content" xml:space="preserve">
+    <value>按编号指定</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeRandom.Content" xml:space="preserve">
+    <value>每个文件随机</value>
+  </data>
+
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>指定使用文件夹中第几个项目作为代表缩略图。</value>
+    <value>指定使用文件夹中的哪个项目作为代表缩略图。</value>
   </data>
   <data name="FolderGroupBulkThumbnailConfig_ItemIndexLabel.Text" xml:space="preserve">
     <value>项目编号</value>
@@ -138,7 +148,7 @@
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>请指定要提取为缩略图的页码。</value>
+    <value>请指定要提取为缩略图的页面。</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>页码</value>
@@ -179,6 +189,12 @@
   </data>
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>重新制作缩略图并显示在“新缩略图”中。在单击“保存”之前，当前缩略图不会改变。</value>
+  </data>
+  <data name="ThumbnailPicker_Random.Text" xml:space="preserve">
+    <value>随机</value>
+  </data>
+  <data name="ThumbnailPicker_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>随机选择播放位置、页面或图像来制作缩略图，并显示在“新缩略图”中。每次单击都会重新选择。在单击“保存”之前，当前缩略图不会改变。</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>浏览其他图像...</value>

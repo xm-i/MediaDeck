@@ -120,6 +120,16 @@
     <value>Numero dell'immagine nell'archivio compresso, a partire da 1</value>
   </data>
 
+  <data name="BulkThumbnailConfig_ModeLabel.Text" xml:space="preserve">
+    <value>Metodo di selezione</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeNumber.Content" xml:space="preserve">
+    <value>Per numero</value>
+  </data>
+  <data name="BulkThumbnailConfig_ModeRandom.Content" xml:space="preserve">
+    <value>Casuale per ogni file</value>
+  </data>
+
   <data name="FolderGroupBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specifica quale elemento della cartella usare come miniatura rappresentativa.</value>
   </data>
@@ -138,7 +148,7 @@
   </data>
 
   <data name="PdfBulkThumbnailConfig_Description.Text" xml:space="preserve">
-    <value>Specificare il numero della pagina da estrarre come miniatura.</value>
+    <value>Specificare la pagina da estrarre come miniatura.</value>
   </data>
   <data name="PdfBulkThumbnailConfig_PageNumberLabel.Text" xml:space="preserve">
     <value>Numero pagina</value>
@@ -179,6 +189,12 @@
   </data>
   <data name="ThumbnailPicker_RecreateButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Ricrea la miniatura e la mostra in “Nuova miniatura”. La miniatura corrente non cambia finché non si fa clic su “Salva”.</value>
+  </data>
+  <data name="ThumbnailPicker_Random.Text" xml:space="preserve">
+    <value>Casuale</value>
+  </data>
+  <data name="ThumbnailPicker_RandomButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sceglie a caso una posizione di riproduzione, una pagina o un'immagine, ne ricava una miniatura e la mostra in “Nuova miniatura”. La scelta cambia a ogni clic. La miniatura corrente non cambia finché non si fa clic su “Salva”.</value>
   </data>
   <data name="ThumbnailPicker_Browse.Text" xml:space="preserve">
     <value>Sfoglia un'altra immagine...</value>

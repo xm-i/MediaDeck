@@ -94,9 +94,11 @@ $failures = [System.Collections.Generic.List[string]]::new()
 $automation = [System.Windows.Automation.AutomationElement]
 $types = [System.Windows.Automation.ControlType]
 $descendants = [System.Windows.Automation.TreeScope]::Descendants
-[xml]$resources = Get-Content (Join-Path $repository 'MediaDeck/Strings/ja/Resources.resw') -Raw -Encoding UTF8
 $texts = @{}
-foreach ($entry in $resources.root.data) { $texts[$entry.name] = $entry.value }
+foreach ($project in 'MediaDeck', 'MediaDeck.MediaItemTypes.UI') {
+  [xml]$resources = Get-Content (Join-Path $repository "$project/Strings/ja/Resources.resw") -Raw -Encoding UTF8
+  foreach ($entry in $resources.root.data) { $texts[$entry.name] = $entry.value }
+}
 
 function Invoke-Prepare {
   python $prepare @args
@@ -431,6 +433,20 @@ $openSubMenu = { param([string]$File, [string]$Key, [string]$DefaultProgram)
 # カスタムプロパティ管理で、プロパティを選ぶ
 $selectProperty = { param([string]$Name) Invoke-Element (Get-Owner (Get-Element $Name -Root $window -Type $types::Text) $types::ListItem) }
 
+# ファイルを 1 つ選んで、右クリックメニューから「サムネイル選択」を開く
+$openThumbnailPicker = { param([string]$File)
+  $item = Get-Element $File -Root $main -Type $types::ListItem
+  Invoke-Element $item
+  Invoke-Click $item -Right
+  Invoke-Element (Get-Element $texts['Viewer_ContextRecreateThumbnail'] -Type $types::MenuItem)
+}
+
+# 「サムネイル選択」で「ランダム」を押し、新しいサムネイルができるのを待つ。選ばれる場所は、撮影のたびに変わる
+$pickRandomThumbnail = {
+  Invoke-Element (Get-Owner (Get-Element $texts['ThumbnailPicker_Random.Text'] -Root $window -Type $types::Text) $types::Button)
+  $null = Wait-For '新しいサムネイル' { -not (Find-Element $texts['ThumbnailPicker_NoCandidateThumbnail.Text'] -Root $window) } 30
+}
+
 $openFilterManager = { Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text); Invoke-Element (Get-Element $texts['Filter_OpenSettingsMenu.Text']) }
 
 # ウィンドウを開いて撮るもの。Prepare には、開いたあとに撮る前の操作を書く
@@ -465,6 +481,31 @@ $windows = [ordered]@{
       (Wait-For '入力できる抽出位置の欄' { Find-Element 'InputBox' -Root $window | Where-Object { $_.Current.IsEnabled } }).SetFocus()
       [System.Windows.Forms.SendKeys]::SendWait('7')
     } }
+  'thumbnail-bulk-random' = @{ Open = {
+      Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
+      foreach ($file in '画像セット.zip', '説明書.pdf') {
+        (Get-Element $file -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+      }
+      Invoke-Click (Get-Element '説明書.pdf' -Root $main -Type $types::ListItem) -Right
+      Invoke-Element (Get-Element $texts['Viewer_ContextRecreateThumbnail'] -Type $types::MenuItem)
+    }; Prepare = {
+      # 動画・PDF・アーカイブの設定がすべて写るように広げる
+      $null = [Native]::MoveWindow($window, 200, 60, 1120, 940, $true)
+      (Get-Element $texts['BulkThumbnailRegeneration_UseCurrentMethod.Content'] -Root $window -Type $types::CheckBox).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+      # どの種別でも、ランダムは選択肢の最後にある
+      foreach ($combo in $automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::ComboBox))) {
+        $combo.SetFocus()
+        [System.Windows.Forms.SendKeys]::SendWait('{END}')
+      }
+      $null = Wait-For '番号と割合の欄が消えること' { -not (Find-Element 'InputBox' -Root $window) }
+    } }
+  'thumbnail-picker-video' = @{ Open = { & $openThumbnailPicker 'テスト映像.mp4' }; Prepare = {
+      & $pickRandomThumbnail
+      # プレイヤーが、選ばれた位置に動くのを待つ
+      Start-Sleep -Seconds 2
+    } }
+  'thumbnail-picker-pdf' = @{ Open = { & $openThumbnailPicker '説明書.pdf' }; Prepare = $pickRandomThumbnail }
+  'thumbnail-picker-archive' = @{ Open = { & $openThumbnailPicker '画像セット.zip' }; Prepare = $pickRandomThumbnail }
   'statistics' = @{ Open = { Invoke-Menu 'NavMenu_Statistics' } }
   'web-viewer' = @{ Open = { Invoke-Menu 'NavMenu_WebViewer' } }
   'maintenance' = @{ Open = { Invoke-Menu 'NavMenu_Maintenance' } }

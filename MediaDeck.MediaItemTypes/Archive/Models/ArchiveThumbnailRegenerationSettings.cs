@@ -6,4 +6,5 @@ namespace MediaDeck.MediaItemTypes.Archive.Models;
 /// アーカイブのサムネイルを作り直すときの設定値です。
 /// </summary>
 /// <param name="EntryIndex">アーカイブ内の画像エントリのうち、何番目 (1 始まり) を代表画像とするか。</param>
-public sealed record ArchiveThumbnailRegenerationSettings(int EntryIndex) : ThumbnailRegenerationSettings;
+/// <param name="IsRandom">番号を使わず、アーカイブごとにランダムに選んだ画像を代表画像とするかどうか。</param>
+public sealed record ArchiveThumbnailRegenerationSettings(int EntryIndex, bool IsRandom = false) : ThumbnailRegenerationSettings;

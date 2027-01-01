@@ -13,10 +13,12 @@ namespace MediaDeck.MediaItemTypes.Video.Models;
 /// <param name="videoOperator">動画の操作。</param>
 /// <param name="thumbnailPickerModel">サムネイルの保存に使うモデル。</param>
 /// <param name="config">アプリケーション設定。</param>
+/// <param name="random">再生位置をランダムに選ぶときの乱数（省略時は共有の乱数）。</param>
 [Inject(InjectServiceLifetime.Singleton, typeof(IThumbnailRegenerator))]
-public class VideoThumbnailRegenerator(VideoMediaItemOperator videoOperator, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config)
+public class VideoThumbnailRegenerator(VideoMediaItemOperator videoOperator, BaseThumbnailPickerModel thumbnailPickerModel, ConfigModel config, Random? random = null)
 	: ThumbnailRegeneratorBase<VideoThumbnailRegenerationSettings>(MediaType.Video, thumbnailPickerModel, config) {
 	private readonly VideoMediaItemOperator _videoOperator = videoOperator;
+	private readonly Random _random = random ?? Random.Shared;
 
 	/// <inheritdoc />
 	protected override async Task<ThumbnailGenerationResult?> GenerateAsync(IMediaItemModel target, VideoThumbnailRegenerationSettings settings, ThumbnailGenerationSize size, CancellationToken cancellationToken) {
@@ -67,6 +69,9 @@ public class VideoThumbnailRegenerator(VideoMediaItemOperator videoOperator, Bas
 			return TimeSpan.FromSeconds(double.IsFinite(settings.Seconds) ? Math.Max(0, settings.Seconds) : 0);
 		}
 		var duration = await this._videoOperator.GetDurationAsync(filePath, cancellationToken).ConfigureAwait(false);
+		if (settings.Mode == VideoBulkThumbnailMode.Random) {
+			return VideoMediaItemOperator.GetRandomThumbnailTime(duration, this._random);
+		}
 		var percentage = double.IsFinite(settings.Percentage) ? Math.Clamp(settings.Percentage, 0, 100) : 0;
 		return TimeSpan.FromSeconds(duration.TotalSeconds * (percentage / 100.0));
 	}

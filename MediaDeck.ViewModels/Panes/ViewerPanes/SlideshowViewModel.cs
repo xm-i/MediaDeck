@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Stores.State.Model;
 
 namespace MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -127,12 +128,10 @@ public class SlideshowViewModel : ViewModelBase {
 		if (count <= 0) {
 			return -1;
 		}
-		if (!isRandom || count == 1) {
-			return currentIndex < 0 ? 0 : (currentIndex + 1) % count;
+		if (isRandom) {
+			return random.NextOtherIndex(count, currentIndex);
 		}
-		// 今と同じファイルは選ばない
-		var next = random.Next(count - 1);
-		return currentIndex >= 0 && next >= currentIndex ? next + 1 : next;
+		return currentIndex < 0 ? 0 : (currentIndex + 1) % count;
 	}
 
 	/// <summary>

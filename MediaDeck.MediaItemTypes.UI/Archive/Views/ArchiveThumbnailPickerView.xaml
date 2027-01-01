@@ -58,6 +58,7 @@
 						<ListView
 							ItemsSource="{x:Bind ViewModel.Entries, Mode=OneWay}"
 							SelectedItem="{x:Bind ViewModel.SelectedEntry.Value, Mode=TwoWay}"
+							SelectionChanged="ItemList_SelectionChanged"
 							SelectionMode="Single">
 							<ListView.ItemTemplate>
 								<DataTemplate x:DataType="x:String">
@@ -105,33 +106,48 @@
 			IsBusy="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}"
 			IsSaved="{x:Bind ViewModel.IsSaved.Value, Mode=OneWay}">
 			<baseControls:ThumbnailPickerFooter.LeftContent>
-				<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+				<Grid ColumnSpacing="8" VerticalAlignment="Center">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="Auto" />
+						<!-- 文言の長い言語でも右のボタンが切れないように、幅が足りないときは入力欄を縮める -->
+						<ColumnDefinition Width="*" MaxWidth="220" />
+						<ColumnDefinition Width="Auto" />
+					</Grid.ColumnDefinitions>
 					<TextBlock
+						Grid.Column="0"
 						x:Uid="ThumbnailPicker_ArchiveEntryLabel"
 						VerticalAlignment="Center"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 					<TextBox
+						Grid.Column="1"
 						x:Uid="ThumbnailPicker_ArchiveEntryInput"
-						Width="220"
 						Text="{x:Bind ViewModel.FileName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-					<Button x:Uid="ThumbnailPicker_RecreateButton" Command="{x:Bind ViewModel.RecreateThumbnailCommand}">
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
-							<TextBlock x:Uid="ThumbnailPicker_Recreate" />
-						</StackPanel>
-					</Button>
-					<Rectangle
-						Width="1"
-						Height="20"
-						Margin="4,0"
-						Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-					<Button x:Uid="ThumbnailPicker_BrowseButton" Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<FontIcon Glyph="&#xE8E5;" FontSize="{StaticResource IconSizeSmall}" />
-							<TextBlock x:Uid="ThumbnailPicker_Browse" />
-						</StackPanel>
-					</Button>
-				</StackPanel>
+					<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+						<Button x:Uid="ThumbnailPicker_RecreateButton" Command="{x:Bind ViewModel.RecreateThumbnailCommand}">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<FontIcon Glyph="&#xE72C;" FontSize="{StaticResource IconSizeSmall}" />
+								<TextBlock x:Uid="ThumbnailPicker_Recreate" />
+							</StackPanel>
+						</Button>
+						<Button x:Uid="ThumbnailPicker_RandomButton" Command="{x:Bind ViewModel.RandomThumbnailCommand}">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<FontIcon Glyph="&#xE8B1;" FontSize="{StaticResource IconSizeSmall}" />
+								<TextBlock x:Uid="ThumbnailPicker_Random" />
+							</StackPanel>
+						</Button>
+						<Rectangle
+							Width="1"
+							Height="20"
+							Margin="4,0"
+							Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+						<Button x:Uid="ThumbnailPicker_BrowseButton" Command="{x:Bind ViewModel.PickThumbnailFromFileCommand}">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<FontIcon Glyph="&#xE8E5;" FontSize="{StaticResource IconSizeSmall}" />
+								<TextBlock x:Uid="ThumbnailPicker_Browse" />
+							</StackPanel>
+						</Button>
+					</StackPanel>
+				</Grid>
 			</baseControls:ThumbnailPickerFooter.LeftContent>
 		</baseControls:ThumbnailPickerFooter>
 	</Grid>
