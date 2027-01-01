@@ -42,7 +42,7 @@
 				Click="UpdateNotificationButton_Click"
 				ToolTipService.ToolTip="{x:Bind ViewModel.UpdateNotificationToolTip.Value, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.HasAvailableUpdate.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-				Style="{ThemeResource AccentButtonStyle}" >
+				Style="{StaticResource PrimaryButtonStyle}" >
 				<StackPanel Orientation="Horizontal"
 					Spacing="8"
 					VerticalAlignment="Center" >
@@ -63,7 +63,7 @@
 				Click="SyncNotificationButton_Click"
 				ToolTipService.ToolTip="{x:Bind ViewModel.SyncNotificationToolTip.Value, Mode=OneWay}"
 				Visibility="{x:Bind ViewModel.HasUnprocessedChanges.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-				Style="{ThemeResource AccentButtonStyle}" >
+				Style="{StaticResource PrimaryButtonStyle}" >
 				<StackPanel Orientation="Horizontal"
 					Spacing="8"
 					VerticalAlignment="Center" >

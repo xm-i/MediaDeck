@@ -33,11 +33,9 @@
 			<TextBox x:Uid="TagRepository_Filter"
 				Grid.Column="0"
 				Text="{x:Bind ViewModel.FilterText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-			<Button x:Name="SortButton"
+			<Button Style="{StaticResource IconButtonStyle}"
+				x:Name="SortButton"
 				Grid.Column="1"
-				Width="32"
-				Height="32"
-				Padding="0"
 				ToolTipService.ToolTip="{x:Bind ViewModel.SortOrderToolTip.Value, Mode=OneWay}"
 				AutomationProperties.Name="{x:Bind ViewModel.SortOrderToolTip.Value, Mode=OneWay}" >
 				<FontIcon Glyph="&#xE8CB;"
@@ -48,11 +46,9 @@
 						Opening="SortMenu_Opening" />
 				</Button.Flyout>
 			</Button>
-			<ToggleButton x:Uid="TagRepository_GroupToggle"
+			<ToggleButton Style="{StaticResource IconToggleButtonStyle}"
+				x:Uid="TagRepository_GroupToggle"
 				Grid.Column="2"
-				Width="32"
-				Height="32"
-				Padding="0"
 				IsChecked="{x:Bind ViewModel.IsGrouped.Value, Mode=TwoWay}" >
 				<FontIcon Glyph="&#xF168;"
 					FontSize="{StaticResource IconSizeSmall}" />

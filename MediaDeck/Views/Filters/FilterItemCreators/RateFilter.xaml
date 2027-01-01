@@ -58,7 +58,7 @@
 
 		<Button Grid.Column="5"
 			Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
-			Style="{StaticResource AccentButtonStyle}"
+			Style="{StaticResource PrimaryButtonStyle}"
 			VerticalAlignment="Center" >
 			<StackPanel Orientation="Horizontal"
 				Spacing="8" >

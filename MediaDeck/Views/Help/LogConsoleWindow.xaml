@@ -203,7 +203,7 @@
 							<TextBlock x:Uid="LogConsole_CopySelectedButton" />
 						</StackPanel>
 					</Button>
-					<Button Style="{StaticResource AccentButtonStyle}"
+					<Button Style="{StaticResource PrimaryButtonStyle}"
 						Command="{x:Bind ViewModel.CopyFilteredCommand}" >
 						<StackPanel Orientation="Horizontal" Spacing="8" >
 							<FontIcon Glyph="&#xF0E3;" FontSize="{StaticResource IconSizeSmall}" />

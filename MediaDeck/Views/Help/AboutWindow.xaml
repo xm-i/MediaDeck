@@ -64,7 +64,7 @@
 									<TextBlock x:Uid="About_CheckForUpdates" FontWeight="SemiBold"/>
 								</StackPanel>
 							</Button>
-							<Button Style="{StaticResource AccentButtonStyle}"
+							<Button Style="{StaticResource PrimaryButtonStyle}"
 								Visibility="{x:Bind ViewModel.HasAvailableUpdate.Value, Mode=OneWay}"
 								Click="OpenUpdateNotificationButton_Click">
 								<StackPanel Orientation="Horizontal" Spacing="8">

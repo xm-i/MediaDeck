@@ -87,14 +87,19 @@
 					IsTextSelectionEnabled="True" />
 			</StackPanel>
 		</Border>
-		<Button x:Uid="DetailViewer_StartSlideshow"
-			HorizontalAlignment="Right"
+		<!-- 画像に重なってもアイコンが見えるよう、下に面を敷く -->
+		<Border HorizontalAlignment="Right"
 			VerticalAlignment="Top"
 			Margin="8"
-			Click="StartSlideshowButton_Click" >
-			<FontIcon Glyph="&#xE786;"
-				FontSize="{StaticResource IconSizeSmall}" />
-		</Button>
+			CornerRadius="{StaticResource ControlCornerRadius}"
+			Background="{ThemeResource ThumbnailBadgeBackgroundBrush}" >
+			<Button Style="{StaticResource IconButtonStyle}"
+				x:Uid="DetailViewer_StartSlideshow"
+				Click="StartSlideshowButton_Click" >
+				<FontIcon Glyph="&#xE786;"
+					FontSize="{StaticResource IconSizeSmall}" />
+			</Button>
+		</Border>
 		<!-- 覆っている間も数字キーで評価を付けられるよう、付けた評価の表示より下に重ねる -->
 		<controls:PagedEndOverlay x:Name="PagedEndView"
 			NextRequested="PagedEndView_NextRequested"

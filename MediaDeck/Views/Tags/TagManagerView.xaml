@@ -113,18 +113,18 @@
 				<StackPanel Grid.Column="2"
 					Orientation="Horizontal"
 					Spacing="8" >
-					<Button Command="{x:Bind ViewModel.EditTagCategoryCommand}"
+					<Button Style="{StaticResource IconButtonStyle}"
+						Command="{x:Bind ViewModel.EditTagCategoryCommand}"
 						CommandParameter="{x:Bind ViewModel.SelectedTagCategory.Value, Mode=OneWay}"
 						IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
-						x:Uid="TagManager_EditTagCategory"
-						Padding="8" >
+						x:Uid="TagManager_EditTagCategory" >
 						<FontIcon Glyph="&#xE70F;"
 							FontSize="{StaticResource IconSizeSmall}" />
 					</Button>
-					<Button Click="DeleteTagCategoryButton_Click"
+					<Button Style="{StaticResource IconButtonStyle}"
+						Click="DeleteTagCategoryButton_Click"
 						IsEnabled="{x:Bind ViewModel.CanEditSelectedCategory.Value, Mode=OneWay}"
-						x:Uid="TagManager_DeleteTagCategory"
-						Padding="8" >
+						x:Uid="TagManager_DeleteTagCategory" >
 						<FontIcon Glyph="&#xE74D;"
 							FontSize="{StaticResource IconSizeSmall}"
 							Foreground="{ThemeResource SystemFillColorCriticalBrush}" />

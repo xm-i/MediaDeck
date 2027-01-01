@@ -128,7 +128,7 @@
 					TextWrapping="Wrap"
 					TextAlignment="Center"
 					HorizontalAlignment="Center" />
-				<Button Style="{StaticResource AccentButtonStyle}"
+				<Button Style="{StaticResource PrimaryButtonStyle}"
 					HorizontalAlignment="Center"
 					Margin="0,4,0,0"
 					Click="CreateAlbum_Click" >

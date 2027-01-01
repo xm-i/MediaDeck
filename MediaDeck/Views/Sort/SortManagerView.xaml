@@ -61,7 +61,7 @@
 						<Button Grid.Column="1"
 							HorizontalAlignment="Right"
 							Command="{x:Bind ViewModel.AddSortConditionCommand, Mode=OneWay}"
-							Style="{StaticResource AccentButtonStyle}"
+							Style="{StaticResource PrimaryButtonStyle}"
 							Padding="12,4"
 							x:Uid="SortManager_AddConditionButton" >
 							<StackPanel Orientation="Horizontal"
@@ -115,17 +115,13 @@
 										Spacing="2"
 										VerticalAlignment="Center" >
 										<Button Command="{x:Bind MoveUpCommand}"
-											Padding="4,4"
-											Background="Transparent"
-											BorderThickness="0"
+											Style="{StaticResource IconButtonStyle}"
 											x:Uid="SortManager_MoveConditionUp" >
 											<FontIcon Glyph="&#xE70E;"
 												FontSize="{StaticResource IconSizeXSmall}" />
 										</Button>
 										<Button Command="{x:Bind MoveDownCommand}"
-											Padding="4,4"
-											Background="Transparent"
-											BorderThickness="0"
+											Style="{StaticResource IconButtonStyle}"
 											x:Uid="SortManager_MoveConditionDown" >
 											<FontIcon Glyph="&#xE70D;"
 												FontSize="{StaticResource IconSizeXSmall}" />
@@ -187,7 +183,7 @@
 						TextAlignment="Center"
 						TextWrapping="Wrap" />
 					<Button Command="{x:Bind ViewModel.AddSortConditionCommand, Mode=OneWay}"
-						Style="{StaticResource AccentButtonStyle}"
+						Style="{StaticResource PrimaryButtonStyle}"
 						HorizontalAlignment="Center" >
 						<StackPanel Orientation="Horizontal"
 							Spacing="8" >
@@ -322,7 +318,7 @@
 
 								<Button Grid.Column="2"
 									Command="{x:Bind ViewModel.CurrentCondition.Value.AddSortItemCommand, Mode=OneWay}"
-									Style="{StaticResource AccentButtonStyle}" >
+									Style="{StaticResource PrimaryButtonStyle}" >
 									<StackPanel Orientation="Horizontal"
 										Spacing="8" >
 										<FontIcon Glyph="&#xE710;"
@@ -472,14 +468,14 @@
 													Orientation="Horizontal"
 													Spacing="4"
 													VerticalAlignment="Center" >
-													<Button Command="{x:Bind MoveUpCommand}"
-														Padding="8,4"
+													<Button Style="{StaticResource IconButtonStyle}"
+														Command="{x:Bind MoveUpCommand}"
 														x:Uid="SortManager_MoveUp" >
 														<FontIcon Glyph="&#xE70E;"
 															FontSize="{StaticResource IconSizeXSmall}" />
 													</Button>
-													<Button Command="{x:Bind MoveDownCommand}"
-														Padding="8,4"
+													<Button Style="{StaticResource IconButtonStyle}"
+														Command="{x:Bind MoveDownCommand}"
 														x:Uid="SortManager_MoveDown" >
 														<FontIcon Glyph="&#xE70D;"
 															FontSize="{StaticResource IconSizeXSmall}" />
@@ -487,9 +483,9 @@
 												</StackPanel>
 
 												<!-- 削除ボタン -->
-												<Button Grid.Column="5"
+												<Button Style="{StaticResource IconButtonStyle}"
+													Grid.Column="5"
 													Command="{x:Bind RemoveCommand}"
-													Padding="8,4"
 													x:Uid="SortManager_RemoveSortItemButton" >
 													<FontIcon Glyph="&#xE74D;"
 														FontSize="{StaticResource IconSizeXSmall}"

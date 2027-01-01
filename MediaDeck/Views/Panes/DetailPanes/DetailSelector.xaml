@@ -22,6 +22,7 @@
 			Glyph="&#xE946;" >
 			<!-- 詳細ペインを隠すボタン（隠したあとは一覧の右端のボタンで開く） -->
 			<Button
+				Style="{StaticResource IconButtonStyle}"
 				x:Uid="Details_HidePane"
 				Command="{x:Bind HidePaneCommand, Mode=OneWay}" >
 				<FontIcon Glyph="&#xE76C;"

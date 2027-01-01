@@ -22,6 +22,7 @@
 			x:Uid="Sort_Header"
 			Glyph="&#xE8CB;">
 			<Button
+				Style="{StaticResource IconButtonStyle}"
 				x:Uid="Sort_Settings"
 				Click="OpenSortSettingsWindowButton_Click" >
 				<FontIcon Glyph="&#xE713;"
@@ -57,7 +58,8 @@
 					</DataTemplate>
 				</ComboBox.ItemTemplate>
 			</ComboBox>
-			<ToggleButton Grid.Column="1"
+			<ToggleButton Style="{StaticResource IconToggleButtonStyle}"
+				Grid.Column="1"
 				x:Name="DirectionToggleButton"
 				AutomationProperties.Name="{x:Bind ViewModel.DirectionDisplayName.Value, Mode=OneWay}"
 				Margin="8,0,0,0"
@@ -75,7 +77,7 @@
 		<DropDownButton x:Name="CompactMenuButton"
 			AutomationProperties.Name="{x:Bind helpers:AutomationNameHelper.Join(CompactLabelText.Text, ViewModel.CurrentConditionName.Value), Mode=OneWay}"
 			Grid.Row="0" Grid.RowSpan="2"
-			MinHeight="34"
+			MinHeight="28"
 			Padding="12,4"
 			ToolTipService.ToolTip="{x:Bind ViewModel.CurrentConditionSummary.Value, Mode=OneWay}"
 			Visibility="{x:Bind ToCompactVisibility(IsCompact), Mode=OneWay}" >

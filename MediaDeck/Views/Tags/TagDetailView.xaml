@@ -124,11 +124,11 @@
 									</DataTemplate>
 								</AutoSuggestBox.ItemTemplate>
 							</AutoSuggestBox>
-							<Button Grid.Column="1"
+							<Button Style="{StaticResource IconButtonStyle}"
+								Grid.Column="1"
 								x:Uid="TagManager_ClearParentTag"
 								Command="{x:Bind ViewModel.ClearParentTagCommand, Mode=OneWay}"
-								IsEnabled="{x:Bind ViewModel.HasParentTag.Value, Mode=OneWay, FallbackValue=False}"
-								Padding="8" >
+								IsEnabled="{x:Bind ViewModel.HasParentTag.Value, Mode=OneWay, FallbackValue=False}" >
 								<FontIcon Glyph="&#xE711;"
 									FontSize="{StaticResource IconSizeXSmall}" />
 							</Button>
@@ -190,11 +190,11 @@
 											<TextBox Grid.Column="2"
 												Text="{x:Bind Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 												x:Uid="TagManager_RubyInputShort" />
-											<Button Grid.Column="4"
+											<Button Style="{StaticResource IconButtonStyle}"
+												Grid.Column="4"
 												Command="{x:Bind Parent.RemoveTagAliasCommand, Mode=OneWay}"
 												CommandParameter="{x:Bind Mode=OneWay}"
-												x:Uid="Common_Delete_ToolTip"
-												Padding="8" >
+												x:Uid="Common_Delete_ToolTip" >
 												<FontIcon Glyph="&#xF78A;"
 													FontSize="{StaticResource IconSizeXSmall}" />
 											</Button>

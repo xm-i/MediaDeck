@@ -49,9 +49,9 @@
 					</ComboBox.ItemTemplate>
 				</ComboBox>
 				<!-- ContentDialog は同時に 1 つしか開けないため、カテゴリーの作成はフライアウトで行う -->
-				<Button Grid.Column="1"
+				<Button Style="{StaticResource IconButtonStyle}"
+					Grid.Column="1"
 					x:Uid="NewTagDialog_NewCategoryButton"
-					Padding="8"
 					VerticalAlignment="Stretch" >
 					<FontIcon Glyph="&#xE710;"
 						FontSize="{StaticResource IconSizeSmall}" />
@@ -74,7 +74,7 @@
 									TextWrapping="Wrap" />
 								<Button x:Uid="NewTagDialog_NewCategoryCreateButton"
 									HorizontalAlignment="Right"
-									Style="{StaticResource AccentButtonStyle}"
+									Style="{StaticResource PrimaryButtonStyle}"
 									IsEnabled="{x:Bind ViewModel.CanCreateCategory.Value, Mode=OneWay}"
 									Click="CreateCategoryButton_Click" />
 							</StackPanel>
@@ -120,11 +120,11 @@
 							<TextBox Grid.Column="1"
 								Text="{x:Bind Ruby.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
 								x:Uid="NewTagDialog_AliasRubyInput" />
-							<Button Grid.Column="2"
+							<Button Style="{StaticResource IconButtonStyle}"
+								Grid.Column="2"
 								Command="{x:Bind Parent.RemoveTagAliasCommand}"
 								CommandParameter="{x:Bind}"
-								x:Uid="Common_Delete_ToolTip"
-								Padding="8" >
+								x:Uid="Common_Delete_ToolTip" >
 								<FontIcon Glyph="&#xF78A;"
 									FontSize="{StaticResource IconSizeXSmall}" />
 							</Button>

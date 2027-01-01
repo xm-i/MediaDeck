@@ -137,14 +137,14 @@
 											Orientation="Horizontal"
 											Spacing="4"
 											VerticalAlignment="Center" >
-											<Button Command="{x:Bind MoveUpCommand}"
-												Padding="8,4"
+											<Button Style="{StaticResource IconButtonStyle}"
+												Command="{x:Bind MoveUpCommand}"
 												x:Uid="GroupManager_MoveUp" >
 												<FontIcon Glyph="&#xE70E;"
 													FontSize="{StaticResource IconSizeXSmall}" />
 											</Button>
-											<Button Command="{x:Bind MoveDownCommand}"
-												Padding="8,4"
+											<Button Style="{StaticResource IconButtonStyle}"
+												Command="{x:Bind MoveDownCommand}"
 												x:Uid="GroupManager_MoveDown" >
 												<FontIcon Glyph="&#xE70D;"
 													FontSize="{StaticResource IconSizeXSmall}" />

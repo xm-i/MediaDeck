@@ -606,7 +606,7 @@
 						</StackPanel>
 					</Button>
 					<Button
-						Style="{ThemeResource AccentButtonStyle}"
+						Style="{StaticResource PrimaryButtonStyle}"
 						MinWidth="124"
 						Command="{x:Bind ViewModel.ExecuteCommand}" >
 						<StackPanel Orientation="Horizontal" Spacing="8" >

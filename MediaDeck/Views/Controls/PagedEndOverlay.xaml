@@ -49,7 +49,7 @@
 				</StackPanel>
 				<Button
 					x:Name="NextButton"
-					Style="{StaticResource AccentButtonStyle}"
+					Style="{StaticResource PrimaryButtonStyle}"
 					HorizontalAlignment="Stretch"
 					Padding="12,8"
 					Click="NextButton_Click">
