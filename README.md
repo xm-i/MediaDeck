@@ -159,6 +159,21 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `←` / `→` | Switch the image to rate and tag in the comparison view (`Esc` to close) |
 | `Esc` | Return to the list from a file opened inside MediaDeck (the detail viewer keys work there too) |
 | `1`–`5` / `0` | Rate the selected files / set them back to unrated in the grid, the list, the detail viewer (including full screen and slideshow) and the comparison view (the numeric keypad works too) |
+| `F1` | Open the list of keyboard shortcuts |
+| `Ctrl+,` | Open Settings |
+| `Ctrl+1`–`Ctrl+8` / `Ctrl+9` | Switch to the 1st–8th tab from the left / the last tab |
+| `Ctrl+Shift+1`–`Ctrl+Shift+5` | Switch the view (in the order of the buttons at the bottom right) |
+| `Ctrl+R` | Search again with the current conditions |
+| `Ctrl++` / `Ctrl+-` | Larger / smaller thumbnails |
+| `Shift+Delete` | Move to Recycle Bin |
+| `Ctrl+C` / `Ctrl+Shift+C` | Copy the files / copy the file paths |
+| `Ctrl+E` | Open file location |
+| `Ctrl+M` | Move to another folder |
+| `Ctrl+D` | Compare side by side |
+| `F` | Add to / remove from favorites |
+| `Space` | Play / pause the video (during a slideshow, pause / resume the slideshow) |
+| `M` | Mute / unmute the video |
+| `,` / `.` | Back / forward one frame in a video |
 
 ## Settings and command-line options
 

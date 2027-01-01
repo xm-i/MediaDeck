@@ -2823,14 +2823,8 @@ Switch display language.</value>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
     <value>重命名...</value>
   </data>
-  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
-    <value>F2</value>
-  </data>
   <data name="Viewer_ContextMoveFile" xml:space="preserve">
     <value>移动到...</value>
-  </data>
-  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>无法打开文件</value>
@@ -5585,5 +5579,149 @@ Switch display language.</value>
   </data>
   <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
     <value>排序方式：{0}</value>
+  </data>
+  <data name="ShortcutsWindow_Title" xml:space="preserve">
+    <value>键盘快捷键</value>
+  </data>
+  <data name="NavMenu_Shortcuts.Text" xml:space="preserve">
+    <value>键盘快捷键</value>
+  </data>
+  <data name="Shortcuts_Group_General" xml:space="preserve">
+    <value>常规</value>
+  </data>
+  <data name="Shortcuts_Group_Tabs" xml:space="preserve">
+    <value>选项卡</value>
+  </data>
+  <data name="Shortcuts_Group_Search" xml:space="preserve">
+    <value>搜索与显示</value>
+  </data>
+  <data name="Shortcuts_Group_Files" xml:space="preserve">
+    <value>所选文件</value>
+  </data>
+  <data name="Shortcuts_Group_Files_Note" xml:space="preserve">
+    <value>在网格、列表或详细信息查看器的缩略图栏中，焦点位于文件上时可用。</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer" xml:space="preserve">
+    <value>查看文件时</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer_Note" xml:space="preserve">
+    <value>可在详细信息查看器以及在 MediaDeck 中打开的文件中使用，全屏显示时也可用。</value>
+  </data>
+  <data name="Shortcuts_ShowList" xml:space="preserve">
+    <value>打开键盘快捷键列表</value>
+  </data>
+  <data name="Shortcuts_OpenSettings" xml:space="preserve">
+    <value>打开设置</value>
+  </data>
+  <data name="Shortcuts_SwitchTab" xml:space="preserve">
+    <value>切换到下一个 / 上一个选项卡</value>
+  </data>
+  <data name="Shortcuts_SelectTab" xml:space="preserve">
+    <value>切换到从左数第 1～8 个选项卡 / 最后一个选项卡</value>
+  </data>
+  <data name="Shortcuts_RenameTab" xml:space="preserve">
+    <value>重命名选项卡（焦点位于选项卡上时）</value>
+  </data>
+  <data name="Shortcuts_Refresh" xml:space="preserve">
+    <value>使用当前条件重新搜索</value>
+  </data>
+  <data name="Shortcuts_SwitchView" xml:space="preserve">
+    <value>切换视图（按右下角按钮的顺序）</value>
+  </data>
+  <data name="Shortcuts_ThumbnailSize" xml:space="preserve">
+    <value>放大 / 缩小缩略图</value>
+  </data>
+  <data name="Shortcuts_SelectAll" xml:space="preserve">
+    <value>选择所有已加载的文件（网格和列表）</value>
+  </data>
+  <data name="Shortcuts_CopyFileOrPath" xml:space="preserve">
+    <value>复制文件 / 复制文件路径</value>
+  </data>
+  <data name="Shortcuts_ToggleFavorite" xml:space="preserve">
+    <value>添加到收藏 / 从收藏中移除</value>
+  </data>
+  <data name="Shortcuts_Rate" xml:space="preserve">
+    <value>评分 / 恢复为未评分（也可使用数字小键盘）</value>
+  </data>
+  <data name="Shortcuts_ContextMenu" xml:space="preserve">
+    <value>打开菜单（与右键单击相同）</value>
+  </data>
+  <data name="Shortcuts_MoveFile" xml:space="preserve">
+    <value>上一个 / 下一个文件</value>
+  </data>
+  <data name="Shortcuts_PlayPause" xml:space="preserve">
+    <value>播放 / 暂停视频（幻灯片放映期间为暂停 / 继续放映）</value>
+  </data>
+  <data name="Shortcuts_Skip" xml:space="preserve">
+    <value>将视频后退 / 前进 5 秒</value>
+  </data>
+  <data name="Shortcuts_StepFrame" xml:space="preserve">
+    <value>将视频后退 / 前进一帧</value>
+  </data>
+  <data name="Shortcuts_Mute" xml:space="preserve">
+    <value>视频静音 / 取消静音</value>
+  </data>
+  <data name="Shortcuts_TurnPage" xml:space="preserve">
+    <value>PDF 或压缩文件的上一页 / 下一页</value>
+  </data>
+  <data name="Shortcuts_FullScreen" xml:space="preserve">
+    <value>进入 / 退出全屏显示</value>
+  </data>
+  <data name="Shortcuts_Slideshow" xml:space="preserve">
+    <value>从当前文件开始幻灯片放映</value>
+  </data>
+  <data name="Shortcuts_LeaveViewer" xml:space="preserve">
+    <value>退出全屏显示或幻灯片放映，或从在 MediaDeck 中打开的文件返回列表</value>
+  </data>
+  <data name="Shortcuts_CompareSwitch" xml:space="preserve">
+    <value>切换要评分和添加标签的图片</value>
+  </data>
+  <data name="Shortcuts_CompareClose" xml:space="preserve">
+    <value>关闭比较</value>
+  </data>
+  <data name="Shortcuts_MoveToFolder" xml:space="preserve">
+    <value>移动到其他文件夹</value>
+  </data>
+  <data name="FavoriteShortcut_Added" xml:space="preserve">
+    <value>已添加到收藏</value>
+  </data>
+  <data name="FavoriteShortcut_Removed" xml:space="preserve">
+    <value>已从收藏中移除</value>
+  </data>
+  <data name="KeyName_Ctrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyName_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyName_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyName_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyName_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcuts_OpenFile" xml:space="preserve">
+    <value>打开所选文件</value>
+  </data>
+  <data name="Shortcuts_FocusSearch" xml:space="preserve">
+    <value>转到搜索栏</value>
+  </data>
+  <data name="Shortcuts_NewTab" xml:space="preserve">
+    <value>新建选项卡</value>
+  </data>
+  <data name="Shortcuts_CloseTab" xml:space="preserve">
+    <value>关闭选项卡</value>
+  </data>
+  <data name="Shortcuts_ToggleLeftPane" xml:space="preserve">
+    <value>显示或隐藏左窗格</value>
+  </data>
+  <data name="Shortcuts_ToggleDetailPane" xml:space="preserve">
+    <value>显示或隐藏详细信息窗格</value>
+  </data>
+  <data name="Shortcuts_History" xml:space="preserve">
+    <value>在搜索历史记录中后退 / 前进</value>
   </data>
 </root>

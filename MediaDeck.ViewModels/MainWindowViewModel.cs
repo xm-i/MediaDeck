@@ -10,6 +10,9 @@ namespace MediaDeck.ViewModels;
 
 [Inject(InjectServiceLifetime.Scoped)]
 public class MainWindowViewModel : ViewModelBase {
+	/// <summary>最後のタブを表す番号。</summary>
+	private const int LastTabNumber = 9;
+
 	private readonly IServiceProvider _rootServiceProvider;
 	private readonly ITabScopeFactory _tabScopeFactory;
 	private readonly WindowStateModel _windowState;
@@ -135,6 +138,17 @@ public class MainWindowViewModel : ViewModelBase {
 		var createdTabContext = this.Tabs.FirstOrDefault(x => x.TabState.TabId == tabState.TabId);
 		if (createdTabContext != null) {
 			this.SelectedTab.Value = createdTabContext;
+		}
+	}
+
+	/// <summary>
+	/// 左から数えた番号のタブを選択します。9 は、タブの数にかかわらず最後のタブです。番号のタブがない場合は何もしません。
+	/// </summary>
+	/// <param name="number">タブの番号（1～9）。</param>
+	public void SelectTabByNumber(int number) {
+		var tab = number == LastTabNumber ? this.Tabs.LastOrDefault() : this.Tabs.ElementAtOrDefault(number - 1);
+		if (tab is not null) {
+			this.SelectedTab.Value = tab;
 		}
 	}
 

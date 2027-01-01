@@ -159,6 +159,21 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 | `←` / `→` | Cambia l'immagine da classificare e taggare nella vista di confronto (`Esc` per chiudere) |
 | `Esc` | Torna all'elenco da un file aperto in MediaDeck (funzionano anche i tasti del visualizzatore dettagli) |
 | `1`–`5` / `0` | Classifica i file selezionati / riportali a senza classificazione nella griglia, nell'elenco, nel visualizzatore dettagli (anche a schermo intero e nella presentazione) e nella vista di confronto (anche con il tastierino numerico) |
+| `F1` | Apri l'elenco delle scelte rapide da tastiera |
+| `Ctrl+,` | Apri le impostazioni |
+| `Ctrl+1`–`Ctrl+8` / `Ctrl+9` | Passa alla scheda da 1 a 8 a partire da sinistra / all'ultima scheda |
+| `Ctrl+Maiusc+1`–`Ctrl+Maiusc+5` | Cambia visualizzazione (nell'ordine dei pulsanti in basso a destra) |
+| `Ctrl+R` | Ripeti la ricerca con le condizioni correnti |
+| `Ctrl++` / `Ctrl+-` | Miniature più grandi / più piccole |
+| `Maiusc+Canc` | Sposta nel Cestino |
+| `Ctrl+C` / `Ctrl+Maiusc+C` | Copia i file / copia i percorsi dei file |
+| `Ctrl+E` | Apri cartella |
+| `Ctrl+M` | Sposta in un'altra cartella |
+| `Ctrl+D` | Confronta affiancate |
+| `F` | Aggiungi ai preferiti / rimuovi dai preferiti |
+| `Barra spaziatrice` | Riproduci / metti in pausa il video (durante una presentazione, metti in pausa / riprendi la presentazione) |
+| `M` | Disattiva / riattiva l'audio del video |
+| `,` / `.` | Indietro / avanti di un fotogramma in un video |
 
 ## Impostazioni e opzioni della riga di comando
 

@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Composition.Interfaces;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
+using MediaDeck.ViewModels.Help;
 using MediaDeck.Views.CustomProperties;
 using MediaDeck.Views.FolderManager;
 using MediaDeck.Views.Help;
@@ -18,6 +20,10 @@ public sealed partial class NavigationMenu {
 		this.InitializeComponent();
 		this._windowService = Ioc.Default.GetRequiredService<IWindowService>();
 		this.Loaded += this.NavigationMenu_Loaded;
+		// 実際のキー入力は MainWindowShortcuts で受け取るため、メニューにはキーの表示だけを付ける
+		var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
+		this.ConfigMenuItem.KeyboardAcceleratorTextOverride = ShortcutKeyText.Format(stringProvider, "Ctrl ,");
+		this.ShortcutsMenuItem.KeyboardAcceleratorTextOverride = ShortcutKeyText.Format(stringProvider, "F1");
 	}
 
 	private void NavigationMenu_Loaded(object sender, RoutedEventArgs e) {
@@ -42,10 +48,16 @@ public sealed partial class NavigationMenu {
 	/// <param name="sender">クリックされたメニュー項目またはボタン。</param>
 	/// <param name="e">イベント引数。</param>
 	private void NavigationItem_Click(object sender, RoutedEventArgs e) {
-		if (sender is not FrameworkElement { Tag: string tag }) {
-			return;
+		if (sender is FrameworkElement { Tag: string tag }) {
+			this.OpenWindow(tag);
 		}
+	}
 
+	/// <summary>
+	/// 名前に応じて、対応する画面を開きます。「Exit」ではアプリを終了します。
+	/// </summary>
+	/// <param name="tag">画面の名前（メニュー項目の Tag と同じ）。</param>
+	public void OpenWindow(string tag) {
 		if (tag == "Exit") {
 			(Application.Current as App)?.RequestShutdown();
 			return;
@@ -75,6 +87,9 @@ public sealed partial class NavigationMenu {
 				break;
 			case "Config":
 				this._windowService.ActivateCentered<ConfigWindow>(this);
+				break;
+			case "Shortcuts":
+				this._windowService.ActivateCentered<ShortcutsWindow>(this);
 				break;
 			case "About":
 				this._windowService.ActivateCentered<AboutWindow>(this);

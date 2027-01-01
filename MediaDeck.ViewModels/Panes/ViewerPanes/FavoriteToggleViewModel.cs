@@ -1,3 +1,4 @@
+using System.Globalization;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
@@ -51,6 +52,28 @@ public class FavoriteToggleViewModel : ViewModelBase {
 	/// <param name="files">対象のファイル。</param>
 	public void Toggle(IReadOnlyCollection<IMediaItemModel> files) {
 		this.Request(files, null);
+	}
+
+	/// <summary>
+	/// キー操作で、お気に入りに追加する・外すを切り替え、画面に出す結果を返します。保存の完了は待ちません。
+	/// 結果の表示と保存する内容が食い違わないよう、追加するか外すかは、押した時点の状態で決めます。
+	/// </summary>
+	/// <param name="files">対象のファイル。</param>
+	/// <returns>画面に出す結果。対象のファイルがない場合は <c>null</c>。</returns>
+	public RateFeedback? ToggleByShortcut(IReadOnlyCollection<IMediaItemModel> files) {
+		ArgumentNullException.ThrowIfNull(files);
+		if (files.Count == 0) {
+			return null;
+		}
+		var isFavorite = !MediaItemFavoriteSummary.Create([.. files]).IsAll;
+		this.Set(files, isFavorite);
+		var text = this._stringProvider.GetString(isFavorite ? "FavoriteShortcut_Added" : "FavoriteShortcut_Removed");
+		if (files.Count > 1) {
+			text = this._stringProvider.FormatParenthesized(
+				text,
+				this._stringProvider.GetPluralString("Common_ItemCountFormat", files.Count, files.Count.ToString("N0", CultureInfo.CurrentCulture)));
+		}
+		return new(text, null, text);
 	}
 
 	/// <summary>

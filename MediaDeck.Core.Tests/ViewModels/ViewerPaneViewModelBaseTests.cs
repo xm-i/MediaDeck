@@ -289,6 +289,24 @@ public sealed class ViewerPaneViewModelBaseTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 番号でビューを切り替えるとき、設定で隠したビューを飛ばして数え、番号のビューがなければ切り替えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectViewerByNumber_CountsVisibleViewersOnly() {
+		using var env = new TestEnvironment();
+		env.GetService<UiConfigModel>().ShowDetailViewer.Value = false;
+		var selector = env.GetService<ViewerSelectorViewModel>();
+
+		selector.SelectViewerByNumber(2).ShouldBeTrue();
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.List);
+		selector.SelectViewerByNumber(3).ShouldBeTrue();
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Map);
+		selector.SelectViewerByNumber(5).ShouldBeFalse();
+		selector.SelectViewerByNumber(0).ShouldBeFalse();
+		env.TabState.ViewerState.ActiveViewer.Value.ShouldBe(ViewerType.Map);
+	}
+
+	/// <summary>
 	/// サムネイルの位置から再生すると、元のビューアを変えずに内部ビューアで開き、詳細ビューアの表示を外してから再生要求を置くことを検証します。
 	/// 詳細ビューアを隠していても開けます。
 	/// </summary>

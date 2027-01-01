@@ -2823,14 +2823,8 @@ Switch display language.</value>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
     <value>이름 바꾸기</value>
   </data>
-  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
-    <value>F2</value>
-  </data>
   <data name="Viewer_ContextMoveFile" xml:space="preserve">
     <value>이동...</value>
-  </data>
-  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>파일을 열 수 없습니다</value>
@@ -5585,5 +5579,149 @@ Switch display language.</value>
   </data>
   <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
     <value>정렬: {0}</value>
+  </data>
+  <data name="ShortcutsWindow_Title" xml:space="preserve">
+    <value>키보드 바로 가기</value>
+  </data>
+  <data name="NavMenu_Shortcuts.Text" xml:space="preserve">
+    <value>키보드 바로 가기</value>
+  </data>
+  <data name="Shortcuts_Group_General" xml:space="preserve">
+    <value>일반</value>
+  </data>
+  <data name="Shortcuts_Group_Tabs" xml:space="preserve">
+    <value>탭</value>
+  </data>
+  <data name="Shortcuts_Group_Search" xml:space="preserve">
+    <value>검색 및 보기</value>
+  </data>
+  <data name="Shortcuts_Group_Files" xml:space="preserve">
+    <value>선택한 파일</value>
+  </data>
+  <data name="Shortcuts_Group_Files_Note" xml:space="preserve">
+    <value>그리드, 목록 또는 세부 정보 뷰어의 썸네일 줄에서 파일에 포커스가 있을 때 사용할 수 있습니다.</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer" xml:space="preserve">
+    <value>파일을 보는 동안</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer_Note" xml:space="preserve">
+    <value>세부 정보 뷰어와 MediaDeck에서 연 파일에서 사용할 수 있으며, 전체 화면에서도 사용할 수 있습니다.</value>
+  </data>
+  <data name="Shortcuts_ShowList" xml:space="preserve">
+    <value>키보드 바로 가기 목록 열기</value>
+  </data>
+  <data name="Shortcuts_OpenSettings" xml:space="preserve">
+    <value>설정 열기</value>
+  </data>
+  <data name="Shortcuts_SwitchTab" xml:space="preserve">
+    <value>다음 / 이전 탭으로 전환</value>
+  </data>
+  <data name="Shortcuts_SelectTab" xml:space="preserve">
+    <value>왼쪽에서 1~8번째 탭 / 마지막 탭으로 전환</value>
+  </data>
+  <data name="Shortcuts_RenameTab" xml:space="preserve">
+    <value>탭 이름 바꾸기(탭에 포커스가 있을 때)</value>
+  </data>
+  <data name="Shortcuts_Refresh" xml:space="preserve">
+    <value>현재 조건으로 다시 검색</value>
+  </data>
+  <data name="Shortcuts_SwitchView" xml:space="preserve">
+    <value>보기 전환(오른쪽 아래 버튼 순서)</value>
+  </data>
+  <data name="Shortcuts_ThumbnailSize" xml:space="preserve">
+    <value>썸네일 크게 / 작게</value>
+  </data>
+  <data name="Shortcuts_SelectAll" xml:space="preserve">
+    <value>불러온 파일 모두 선택(그리드 및 목록)</value>
+  </data>
+  <data name="Shortcuts_CopyFileOrPath" xml:space="preserve">
+    <value>파일 복사 / 파일 경로 복사</value>
+  </data>
+  <data name="Shortcuts_ToggleFavorite" xml:space="preserve">
+    <value>즐겨찾기에 추가 / 즐겨찾기에서 제거</value>
+  </data>
+  <data name="Shortcuts_Rate" xml:space="preserve">
+    <value>등급 지정 / 등급 없음으로 되돌리기(숫자 키패드도 사용 가능)</value>
+  </data>
+  <data name="Shortcuts_ContextMenu" xml:space="preserve">
+    <value>메뉴 열기(마우스 오른쪽 버튼 클릭과 같음)</value>
+  </data>
+  <data name="Shortcuts_MoveFile" xml:space="preserve">
+    <value>이전 / 다음 파일</value>
+  </data>
+  <data name="Shortcuts_PlayPause" xml:space="preserve">
+    <value>동영상 재생 / 일시 중지(슬라이드 쇼 중에는 슬라이드 쇼 일시 중지 / 다시 시작)</value>
+  </data>
+  <data name="Shortcuts_Skip" xml:space="preserve">
+    <value>동영상을 5초 뒤로 / 앞으로 이동</value>
+  </data>
+  <data name="Shortcuts_StepFrame" xml:space="preserve">
+    <value>동영상을 1프레임 뒤로 / 앞으로 이동</value>
+  </data>
+  <data name="Shortcuts_Mute" xml:space="preserve">
+    <value>동영상 음소거 / 음소거 해제</value>
+  </data>
+  <data name="Shortcuts_TurnPage" xml:space="preserve">
+    <value>PDF 또는 압축 파일의 이전 / 다음 페이지</value>
+  </data>
+  <data name="Shortcuts_FullScreen" xml:space="preserve">
+    <value>전체 화면 시작 / 종료</value>
+  </data>
+  <data name="Shortcuts_Slideshow" xml:space="preserve">
+    <value>현재 파일부터 슬라이드 쇼 시작</value>
+  </data>
+  <data name="Shortcuts_LeaveViewer" xml:space="preserve">
+    <value>전체 화면이나 슬라이드 쇼를 끝내거나, MediaDeck에서 연 파일에서 목록으로 돌아가기</value>
+  </data>
+  <data name="Shortcuts_CompareSwitch" xml:space="preserve">
+    <value>등급과 태그를 지정할 이미지 전환</value>
+  </data>
+  <data name="Shortcuts_CompareClose" xml:space="preserve">
+    <value>비교 닫기</value>
+  </data>
+  <data name="Shortcuts_MoveToFolder" xml:space="preserve">
+    <value>다른 폴더로 이동</value>
+  </data>
+  <data name="FavoriteShortcut_Added" xml:space="preserve">
+    <value>즐겨찾기에 추가했습니다</value>
+  </data>
+  <data name="FavoriteShortcut_Removed" xml:space="preserve">
+    <value>즐겨찾기에서 제거했습니다</value>
+  </data>
+  <data name="KeyName_Ctrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyName_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyName_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyName_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyName_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcuts_OpenFile" xml:space="preserve">
+    <value>선택한 파일 열기</value>
+  </data>
+  <data name="Shortcuts_FocusSearch" xml:space="preserve">
+    <value>검색 표시줄로 이동</value>
+  </data>
+  <data name="Shortcuts_NewTab" xml:space="preserve">
+    <value>새 탭</value>
+  </data>
+  <data name="Shortcuts_CloseTab" xml:space="preserve">
+    <value>탭 닫기</value>
+  </data>
+  <data name="Shortcuts_ToggleLeftPane" xml:space="preserve">
+    <value>왼쪽 창 표시/숨기기</value>
+  </data>
+  <data name="Shortcuts_ToggleDetailPane" xml:space="preserve">
+    <value>세부 정보 창 표시/숨기기</value>
+  </data>
+  <data name="Shortcuts_History" xml:space="preserve">
+    <value>검색 기록에서 뒤로 / 앞으로 이동</value>
   </data>
 </root>

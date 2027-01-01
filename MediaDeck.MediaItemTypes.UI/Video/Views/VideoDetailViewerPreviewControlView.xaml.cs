@@ -122,11 +122,19 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		this.UpdateTransportBarLayout(e.NewSize.Width);
 	}
 
-	/// <summary>
-	/// 再生と一時停止を切り替えます。
-	/// </summary>
+	/// <inheritdoc />
 	public void TogglePlayPause() {
 		this.PlayerControl.TogglePlayPause();
+	}
+
+	/// <inheritdoc />
+	public void ToggleMute() {
+		this.PlayerControl.ToggleMute();
+	}
+
+	/// <inheritdoc />
+	public bool StepFrame(bool forward) {
+		return this.PlayerControl.StepFrame(forward);
 	}
 
 	/// <summary>

@@ -2823,14 +2823,8 @@ Switch display language.</value>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
     <value>重新命名</value>
   </data>
-  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
-    <value>F2</value>
-  </data>
   <data name="Viewer_ContextMoveFile" xml:space="preserve">
     <value>移動至...</value>
-  </data>
-  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>無法開啟檔案</value>
@@ -5585,5 +5579,149 @@ Switch display language.</value>
   </data>
   <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
     <value>排序方式: {0}</value>
+  </data>
+  <data name="ShortcutsWindow_Title" xml:space="preserve">
+    <value>鍵盤快速鍵</value>
+  </data>
+  <data name="NavMenu_Shortcuts.Text" xml:space="preserve">
+    <value>鍵盤快速鍵</value>
+  </data>
+  <data name="Shortcuts_Group_General" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="Shortcuts_Group_Tabs" xml:space="preserve">
+    <value>索引標籤</value>
+  </data>
+  <data name="Shortcuts_Group_Search" xml:space="preserve">
+    <value>搜尋與顯示</value>
+  </data>
+  <data name="Shortcuts_Group_Files" xml:space="preserve">
+    <value>選取的檔案</value>
+  </data>
+  <data name="Shortcuts_Group_Files_Note" xml:space="preserve">
+    <value>在網格、清單或詳細資料檢視器的縮圖列中，焦點位於檔案上時可用。</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer" xml:space="preserve">
+    <value>檢視檔案時</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer_Note" xml:space="preserve">
+    <value>可在詳細資料檢視器以及在 MediaDeck 中開啟的檔案中使用，全螢幕顯示時也可用。</value>
+  </data>
+  <data name="Shortcuts_ShowList" xml:space="preserve">
+    <value>開啟鍵盤快速鍵清單</value>
+  </data>
+  <data name="Shortcuts_OpenSettings" xml:space="preserve">
+    <value>開啟設定</value>
+  </data>
+  <data name="Shortcuts_SwitchTab" xml:space="preserve">
+    <value>切換到下一個 / 上一個索引標籤</value>
+  </data>
+  <data name="Shortcuts_SelectTab" xml:space="preserve">
+    <value>切換到從左數第 1～8 個索引標籤 / 最後一個索引標籤</value>
+  </data>
+  <data name="Shortcuts_RenameTab" xml:space="preserve">
+    <value>重新命名索引標籤（焦點位於索引標籤上時）</value>
+  </data>
+  <data name="Shortcuts_Refresh" xml:space="preserve">
+    <value>以目前的條件重新搜尋</value>
+  </data>
+  <data name="Shortcuts_SwitchView" xml:space="preserve">
+    <value>切換檢視（依右下角按鈕的順序）</value>
+  </data>
+  <data name="Shortcuts_ThumbnailSize" xml:space="preserve">
+    <value>放大 / 縮小縮圖</value>
+  </data>
+  <data name="Shortcuts_SelectAll" xml:space="preserve">
+    <value>選取所有已載入的檔案（網格和清單）</value>
+  </data>
+  <data name="Shortcuts_CopyFileOrPath" xml:space="preserve">
+    <value>複製檔案 / 複製檔案路徑</value>
+  </data>
+  <data name="Shortcuts_ToggleFavorite" xml:space="preserve">
+    <value>新增至我的最愛 / 從我的最愛移除</value>
+  </data>
+  <data name="Shortcuts_Rate" xml:space="preserve">
+    <value>評等 / 恢復為未評等（也可使用數字鍵台）</value>
+  </data>
+  <data name="Shortcuts_ContextMenu" xml:space="preserve">
+    <value>開啟功能表（與按右鍵相同）</value>
+  </data>
+  <data name="Shortcuts_MoveFile" xml:space="preserve">
+    <value>上一個 / 下一個檔案</value>
+  </data>
+  <data name="Shortcuts_PlayPause" xml:space="preserve">
+    <value>播放 / 暫停影片（投影片放映期間為暫停 / 繼續放映）</value>
+  </data>
+  <data name="Shortcuts_Skip" xml:space="preserve">
+    <value>將影片倒轉 / 快轉 5 秒</value>
+  </data>
+  <data name="Shortcuts_StepFrame" xml:space="preserve">
+    <value>將影片倒退 / 前進一格</value>
+  </data>
+  <data name="Shortcuts_Mute" xml:space="preserve">
+    <value>影片靜音 / 取消靜音</value>
+  </data>
+  <data name="Shortcuts_TurnPage" xml:space="preserve">
+    <value>PDF 或封存檔的上一頁 / 下一頁</value>
+  </data>
+  <data name="Shortcuts_FullScreen" xml:space="preserve">
+    <value>進入 / 結束全螢幕顯示</value>
+  </data>
+  <data name="Shortcuts_Slideshow" xml:space="preserve">
+    <value>從目前的檔案開始投影片放映</value>
+  </data>
+  <data name="Shortcuts_LeaveViewer" xml:space="preserve">
+    <value>結束全螢幕顯示或投影片放映，或從在 MediaDeck 中開啟的檔案返回清單</value>
+  </data>
+  <data name="Shortcuts_CompareSwitch" xml:space="preserve">
+    <value>切換要評等和新增標籤的影像</value>
+  </data>
+  <data name="Shortcuts_CompareClose" xml:space="preserve">
+    <value>關閉比較</value>
+  </data>
+  <data name="Shortcuts_MoveToFolder" xml:space="preserve">
+    <value>移動至其他資料夾</value>
+  </data>
+  <data name="FavoriteShortcut_Added" xml:space="preserve">
+    <value>已新增至我的最愛</value>
+  </data>
+  <data name="FavoriteShortcut_Removed" xml:space="preserve">
+    <value>已從我的最愛移除</value>
+  </data>
+  <data name="KeyName_Ctrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyName_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyName_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyName_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyName_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcuts_OpenFile" xml:space="preserve">
+    <value>開啟選取的檔案</value>
+  </data>
+  <data name="Shortcuts_FocusSearch" xml:space="preserve">
+    <value>移至搜尋列</value>
+  </data>
+  <data name="Shortcuts_NewTab" xml:space="preserve">
+    <value>新增索引標籤</value>
+  </data>
+  <data name="Shortcuts_CloseTab" xml:space="preserve">
+    <value>關閉索引標籤</value>
+  </data>
+  <data name="Shortcuts_ToggleLeftPane" xml:space="preserve">
+    <value>顯示或隱藏左窗格</value>
+  </data>
+  <data name="Shortcuts_ToggleDetailPane" xml:space="preserve">
+    <value>顯示或隱藏詳細資料窗格</value>
+  </data>
+  <data name="Shortcuts_History" xml:space="preserve">
+    <value>在搜尋記錄中返回 / 前進</value>
   </data>
 </root>

@@ -572,6 +572,7 @@ $windows = [ordered]@{
       Set-SuggestFocus 'TagSuggestBox' $window
       $null = Enter-SuggestText '0'
     } }
+  'shortcuts' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_Shortcuts' } }
   'about' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_About' } }
   'license' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_License' } }
   'feedback' = @{ Open = { Invoke-Menu 'NavMenu_HelpSubMenu', 'NavMenu_Feedback' } }

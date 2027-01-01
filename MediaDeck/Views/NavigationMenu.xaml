@@ -151,6 +151,7 @@
 							</MenuFlyoutItem.Icon>
 						</MenuFlyoutItem>
 						<MenuFlyoutItem x:Uid="NavMenu_Config"
+							x:Name="ConfigMenuItem"
 							Click="NavigationItem_Click"
 							Tag="Config" >
 							<MenuFlyoutItem.Icon>
@@ -162,6 +163,14 @@
 							<MenuFlyoutSubItem.Icon>
 								<FontIcon Glyph="&#xE897;" />
 							</MenuFlyoutSubItem.Icon>
+							<MenuFlyoutItem x:Uid="NavMenu_Shortcuts"
+								x:Name="ShortcutsMenuItem"
+								Click="NavigationItem_Click"
+								Tag="Shortcuts" >
+								<MenuFlyoutItem.Icon>
+									<FontIcon Glyph="&#xE765;" />
+								</MenuFlyoutItem.Icon>
+							</MenuFlyoutItem>
 							<MenuFlyoutItem x:Uid="NavMenu_About"
 								Click="NavigationItem_Click"
 								Tag="About" >

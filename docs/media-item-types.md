@@ -62,7 +62,7 @@
 
 グリッドのカードは種類ごとの View を持たず、`MediaDeck/Views/Controls/` の `MediaCardThumbnail`（サムネイルの四隅）と `MediaCardInfo`（サムネイルの下）が、設定で選ばれた項目（5.3 節）を並べます。種類ごとの違いは `MediaCardItemFormatter` が文字とグリフで表します。
 
-プレビュー側の任意機能契約は `MediaDeck.MediaItemTypes.UI/Base/Views/` の `IDeferredDetailPreview`（遅延ロード昇格）、`ILinkableImagePreview`（並べて比較の拡大・移動連動）、`IPagedPreview`（ページ操作）、`ISeekablePreview`（シーク操作）です。
+プレビュー側の任意機能契約は `MediaDeck.MediaItemTypes.UI/Base/Views/` の `IDeferredDetailPreview`（遅延ロード昇格）、`ILinkableImagePreview`（並べて比較の拡大・移動連動）、`IPagedPreview`（ページ操作）、`ISeekablePreview`（シーク・コマ送り）、`IPlayablePreview`（再生・一時停止・音の有無）です。
 
 ---
 

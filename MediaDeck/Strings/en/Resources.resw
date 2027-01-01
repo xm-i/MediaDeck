@@ -2875,14 +2875,8 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
     <value>Rename...</value>
   </data>
-  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
-    <value>F2</value>
-  </data>
   <data name="Viewer_ContextMoveFile" xml:space="preserve">
     <value>Move to...</value>
-  </data>
-  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>Cannot open file</value>
@@ -5739,5 +5733,149 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
     <value>Sort: {0}</value>
+  </data>
+  <data name="ShortcutsWindow_Title" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="NavMenu_Shortcuts.Text" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="Shortcuts_Group_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Shortcuts_Group_Tabs" xml:space="preserve">
+    <value>Tabs</value>
+  </data>
+  <data name="Shortcuts_Group_Search" xml:space="preserve">
+    <value>Search and view</value>
+  </data>
+  <data name="Shortcuts_Group_Files" xml:space="preserve">
+    <value>Selected files</value>
+  </data>
+  <data name="Shortcuts_Group_Files_Note" xml:space="preserve">
+    <value>Available when a file has the focus in the grid, the list, or the thumbnail strip of the detail viewer.</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer" xml:space="preserve">
+    <value>While viewing a file</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer_Note" xml:space="preserve">
+    <value>Available in the detail viewer and for files opened inside MediaDeck, including in full screen.</value>
+  </data>
+  <data name="Shortcuts_ShowList" xml:space="preserve">
+    <value>Open the list of keyboard shortcuts</value>
+  </data>
+  <data name="Shortcuts_OpenSettings" xml:space="preserve">
+    <value>Open Settings</value>
+  </data>
+  <data name="Shortcuts_SwitchTab" xml:space="preserve">
+    <value>Switch to the next / previous tab</value>
+  </data>
+  <data name="Shortcuts_SelectTab" xml:space="preserve">
+    <value>Switch to the 1st–8th tab from the left / the last tab</value>
+  </data>
+  <data name="Shortcuts_RenameTab" xml:space="preserve">
+    <value>Rename the tab (when the tab has the focus)</value>
+  </data>
+  <data name="Shortcuts_Refresh" xml:space="preserve">
+    <value>Search again with the current conditions</value>
+  </data>
+  <data name="Shortcuts_SwitchView" xml:space="preserve">
+    <value>Switch the view (in the order of the buttons at the bottom right)</value>
+  </data>
+  <data name="Shortcuts_ThumbnailSize" xml:space="preserve">
+    <value>Larger / smaller thumbnails</value>
+  </data>
+  <data name="Shortcuts_SelectAll" xml:space="preserve">
+    <value>Select all loaded files (grid and list)</value>
+  </data>
+  <data name="Shortcuts_CopyFileOrPath" xml:space="preserve">
+    <value>Copy the files / copy the file paths</value>
+  </data>
+  <data name="Shortcuts_ToggleFavorite" xml:space="preserve">
+    <value>Add to / remove from favorites</value>
+  </data>
+  <data name="Shortcuts_Rate" xml:space="preserve">
+    <value>Rate / set back to unrated (the numeric keypad works too)</value>
+  </data>
+  <data name="Shortcuts_ContextMenu" xml:space="preserve">
+    <value>Open the menu (same as right-clicking)</value>
+  </data>
+  <data name="Shortcuts_MoveFile" xml:space="preserve">
+    <value>Previous / next file</value>
+  </data>
+  <data name="Shortcuts_PlayPause" xml:space="preserve">
+    <value>Play / pause the video (during a slideshow, pause / resume the slideshow)</value>
+  </data>
+  <data name="Shortcuts_Skip" xml:space="preserve">
+    <value>Back / forward 5 seconds in a video</value>
+  </data>
+  <data name="Shortcuts_StepFrame" xml:space="preserve">
+    <value>Back / forward one frame in a video</value>
+  </data>
+  <data name="Shortcuts_Mute" xml:space="preserve">
+    <value>Mute / unmute the video</value>
+  </data>
+  <data name="Shortcuts_TurnPage" xml:space="preserve">
+    <value>Previous / next page of a PDF or an archive</value>
+  </data>
+  <data name="Shortcuts_FullScreen" xml:space="preserve">
+    <value>Enter / exit full screen</value>
+  </data>
+  <data name="Shortcuts_Slideshow" xml:space="preserve">
+    <value>Start a slideshow from the current file</value>
+  </data>
+  <data name="Shortcuts_LeaveViewer" xml:space="preserve">
+    <value>Exit full screen or the slideshow, or return to the list from a file opened inside MediaDeck</value>
+  </data>
+  <data name="Shortcuts_CompareSwitch" xml:space="preserve">
+    <value>Switch the image to rate and tag</value>
+  </data>
+  <data name="Shortcuts_CompareClose" xml:space="preserve">
+    <value>Close the comparison</value>
+  </data>
+  <data name="Shortcuts_MoveToFolder" xml:space="preserve">
+    <value>Move to another folder</value>
+  </data>
+  <data name="FavoriteShortcut_Added" xml:space="preserve">
+    <value>Added to favorites</value>
+  </data>
+  <data name="FavoriteShortcut_Removed" xml:space="preserve">
+    <value>Removed from favorites</value>
+  </data>
+  <data name="KeyName_Ctrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyName_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyName_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyName_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyName_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcuts_OpenFile" xml:space="preserve">
+    <value>Open the selected file</value>
+  </data>
+  <data name="Shortcuts_FocusSearch" xml:space="preserve">
+    <value>Focus the search bar</value>
+  </data>
+  <data name="Shortcuts_NewTab" xml:space="preserve">
+    <value>New tab</value>
+  </data>
+  <data name="Shortcuts_CloseTab" xml:space="preserve">
+    <value>Close the tab</value>
+  </data>
+  <data name="Shortcuts_ToggleLeftPane" xml:space="preserve">
+    <value>Show or hide the left pane</value>
+  </data>
+  <data name="Shortcuts_ToggleDetailPane" xml:space="preserve">
+    <value>Show or hide the detail pane</value>
+  </data>
+  <data name="Shortcuts_History" xml:space="preserve">
+    <value>Back / forward through the search history</value>
   </data>
 </root>

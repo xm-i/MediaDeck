@@ -159,6 +159,21 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 | `←` / `→` | Alternar a imagem a classificar e marcar na exibição de comparação (`Esc` para fechar) |
 | `Esc` | Voltar à lista a partir de um arquivo aberto no MediaDeck (as teclas do visualizador de detalhes também funcionam) |
 | `1`–`5` / `0` | Classificar os arquivos selecionados / deixá-los sem classificação na grade, na lista, no visualizador de detalhes (inclusive em tela cheia e na apresentação de slides) e na exibição de comparação (o teclado numérico também funciona) |
+| `F1` | Abrir a lista de atalhos de teclado |
+| `Ctrl+,` | Abrir as configurações |
+| `Ctrl+1`–`Ctrl+8` / `Ctrl+9` | Alternar para a 1ª a 8ª guia a partir da esquerda / para a última guia |
+| `Ctrl+Shift+1`–`Ctrl+Shift+5` | Alternar a exibição (na ordem dos botões no canto inferior direito) |
+| `Ctrl+R` | Pesquisar novamente com as condições atuais |
+| `Ctrl++` / `Ctrl+-` | Miniaturas maiores / menores |
+| `Shift+Delete` | Mover para a Lixeira |
+| `Ctrl+C` / `Ctrl+Shift+C` | Copiar os arquivos / copiar os caminhos dos arquivos |
+| `Ctrl+E` | Abrir pasta |
+| `Ctrl+M` | Mover para outra pasta |
+| `Ctrl+D` | Comparar lado a lado |
+| `F` | Adicionar aos favoritos / remover dos favoritos |
+| `Space` | Reproduzir / pausar o vídeo (durante uma apresentação de slides, pausar / retomar a apresentação) |
+| `M` | Ativar / desativar o mudo do vídeo |
+| `,` / `.` | Voltar / avançar um quadro em um vídeo |
 
 ## Configurações e opções de linha de comando
 

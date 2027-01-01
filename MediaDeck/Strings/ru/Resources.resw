@@ -2985,14 +2985,8 @@ Switch display language.</value>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
     <value>Переименовать</value>
   </data>
-  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
-    <value>F2</value>
-  </data>
   <data name="Viewer_ContextMoveFile" xml:space="preserve">
     <value>Переместить...</value>
-  </data>
-  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>Не удается открыть файл</value>
@@ -6053,5 +6047,149 @@ Switch display language.</value>
   </data>
   <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
     <value>Сортировка: {0}</value>
+  </data>
+  <data name="ShortcutsWindow_Title" xml:space="preserve">
+    <value>Сочетания клавиш</value>
+  </data>
+  <data name="NavMenu_Shortcuts.Text" xml:space="preserve">
+    <value>Сочетания клавиш</value>
+  </data>
+  <data name="Shortcuts_Group_General" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="Shortcuts_Group_Tabs" xml:space="preserve">
+    <value>Вкладки</value>
+  </data>
+  <data name="Shortcuts_Group_Search" xml:space="preserve">
+    <value>Поиск и отображение</value>
+  </data>
+  <data name="Shortcuts_Group_Files" xml:space="preserve">
+    <value>Выбранные файлы</value>
+  </data>
+  <data name="Shortcuts_Group_Files_Note" xml:space="preserve">
+    <value>Доступно, когда фокус находится на файле в сетке, списке или ленте эскизов подробного просмотра.</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer" xml:space="preserve">
+    <value>При просмотре файла</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer_Note" xml:space="preserve">
+    <value>Доступно при подробном просмотре и для файлов, открытых в MediaDeck, в том числе в полноэкранном режиме.</value>
+  </data>
+  <data name="Shortcuts_ShowList" xml:space="preserve">
+    <value>Открыть список сочетаний клавиш</value>
+  </data>
+  <data name="Shortcuts_OpenSettings" xml:space="preserve">
+    <value>Открыть параметры</value>
+  </data>
+  <data name="Shortcuts_SwitchTab" xml:space="preserve">
+    <value>Перейти к следующей / предыдущей вкладке</value>
+  </data>
+  <data name="Shortcuts_SelectTab" xml:space="preserve">
+    <value>Перейти к вкладке 1–8 слева / к последней вкладке</value>
+  </data>
+  <data name="Shortcuts_RenameTab" xml:space="preserve">
+    <value>Переименовать вкладку (когда фокус находится на ней)</value>
+  </data>
+  <data name="Shortcuts_Refresh" xml:space="preserve">
+    <value>Повторить поиск с текущими условиями</value>
+  </data>
+  <data name="Shortcuts_SwitchView" xml:space="preserve">
+    <value>Переключить представление (в порядке кнопок справа внизу)</value>
+  </data>
+  <data name="Shortcuts_ThumbnailSize" xml:space="preserve">
+    <value>Увеличить / уменьшить эскизы</value>
+  </data>
+  <data name="Shortcuts_SelectAll" xml:space="preserve">
+    <value>Выбрать все загруженные файлы (сетка и список)</value>
+  </data>
+  <data name="Shortcuts_CopyFileOrPath" xml:space="preserve">
+    <value>Копировать файлы / копировать пути к файлам</value>
+  </data>
+  <data name="Shortcuts_ToggleFavorite" xml:space="preserve">
+    <value>Добавить в избранное / убрать из избранного</value>
+  </data>
+  <data name="Shortcuts_Rate" xml:space="preserve">
+    <value>Поставить оценку / убрать оценку (можно и на цифровом блоке)</value>
+  </data>
+  <data name="Shortcuts_ContextMenu" xml:space="preserve">
+    <value>Открыть меню (как при щелчке правой кнопкой мыши)</value>
+  </data>
+  <data name="Shortcuts_MoveFile" xml:space="preserve">
+    <value>Предыдущий / следующий файл</value>
+  </data>
+  <data name="Shortcuts_PlayPause" xml:space="preserve">
+    <value>Воспроизвести / приостановить видео (во время слайд-шоу — приостановить / продолжить слайд-шоу)</value>
+  </data>
+  <data name="Shortcuts_Skip" xml:space="preserve">
+    <value>Назад / вперед на 5 секунд в видео</value>
+  </data>
+  <data name="Shortcuts_StepFrame" xml:space="preserve">
+    <value>Назад / вперед на один кадр в видео</value>
+  </data>
+  <data name="Shortcuts_Mute" xml:space="preserve">
+    <value>Выключить / включить звук видео</value>
+  </data>
+  <data name="Shortcuts_TurnPage" xml:space="preserve">
+    <value>Предыдущая / следующая страница PDF или архива</value>
+  </data>
+  <data name="Shortcuts_FullScreen" xml:space="preserve">
+    <value>Войти в полноэкранный режим / выйти из него</value>
+  </data>
+  <data name="Shortcuts_Slideshow" xml:space="preserve">
+    <value>Начать слайд-шоу с текущего файла</value>
+  </data>
+  <data name="Shortcuts_LeaveViewer" xml:space="preserve">
+    <value>Выйти из полноэкранного режима или слайд-шоу либо вернуться к списку из файла, открытого в MediaDeck</value>
+  </data>
+  <data name="Shortcuts_CompareSwitch" xml:space="preserve">
+    <value>Переключить изображение для оценки и тегов</value>
+  </data>
+  <data name="Shortcuts_CompareClose" xml:space="preserve">
+    <value>Закрыть сравнение</value>
+  </data>
+  <data name="Shortcuts_MoveToFolder" xml:space="preserve">
+    <value>Переместить в другую папку</value>
+  </data>
+  <data name="FavoriteShortcut_Added" xml:space="preserve">
+    <value>Добавлено в избранное</value>
+  </data>
+  <data name="FavoriteShortcut_Removed" xml:space="preserve">
+    <value>Убрано из избранного</value>
+  </data>
+  <data name="KeyName_Ctrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyName_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyName_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyName_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyName_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcuts_OpenFile" xml:space="preserve">
+    <value>Открыть выбранный файл</value>
+  </data>
+  <data name="Shortcuts_FocusSearch" xml:space="preserve">
+    <value>Перейти к строке поиска</value>
+  </data>
+  <data name="Shortcuts_NewTab" xml:space="preserve">
+    <value>Новая вкладка</value>
+  </data>
+  <data name="Shortcuts_CloseTab" xml:space="preserve">
+    <value>Закрыть вкладку</value>
+  </data>
+  <data name="Shortcuts_ToggleLeftPane" xml:space="preserve">
+    <value>Показать или скрыть левую панель</value>
+  </data>
+  <data name="Shortcuts_ToggleDetailPane" xml:space="preserve">
+    <value>Показать или скрыть область сведений</value>
+  </data>
+  <data name="Shortcuts_History" xml:space="preserve">
+    <value>Назад / вперед по истории поиска</value>
   </data>
 </root>

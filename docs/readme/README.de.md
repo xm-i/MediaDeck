@@ -159,6 +159,21 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 | `←` / `→` | In der Vergleichsansicht das Bild wechseln, das bewertet und mit Tags versehen wird (Schließen mit `Esc`) |
 | `Esc` | Von einer in MediaDeck geöffneten Datei zur Liste zurückkehren (dort gelten auch die Tasten der Detailanzeige) |
 | `1`–`5` / `0` | Ausgewählte Dateien im Raster, in der Liste, in der Detailanzeige (auch im Vollbild und in der Diashow) und in der Vergleichsansicht bewerten / auf „Nicht bewertet“ zurücksetzen (auch mit dem Ziffernblock) |
+| `F1` | Liste der Tastenkombinationen öffnen |
+| `Strg+,` | Einstellungen öffnen |
+| `Strg+1`–`Strg+8` / `Strg+9` | Zur 1. bis 8. Registerkarte von links / zur letzten Registerkarte wechseln |
+| `Strg+Umschalt+1`–`Strg+Umschalt+5` | Ansicht wechseln (in der Reihenfolge der Schaltflächen unten rechts) |
+| `Strg+R` | Mit den aktuellen Bedingungen erneut suchen |
+| `Strg++` / `Strg+-` | Größere / kleinere Miniaturansichten |
+| `Umschalt+Entf` | In den Papierkorb verschieben |
+| `Strg+C` / `Strg+Umschalt+C` | Dateien kopieren / Dateipfade kopieren |
+| `Strg+E` | Ordner öffnen |
+| `Strg+M` | In einen anderen Ordner verschieben |
+| `Strg+D` | Nebeneinander vergleichen |
+| `F` | Zu Favoriten hinzufügen / aus Favoriten entfernen |
+| `Leertaste` | Video wiedergeben / anhalten (während einer Diashow: Diashow anhalten / fortsetzen) |
+| `M` | Video stummschalten / Stummschaltung aufheben |
+| `,` / `.` | Video ein Bild zurück / vor |
 
 ## Einstellungen und Befehlszeilenoptionen
 

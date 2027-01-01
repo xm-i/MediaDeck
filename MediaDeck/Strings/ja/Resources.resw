@@ -2823,14 +2823,8 @@ Switch display language.</value>
   <data name="Viewer_ContextRenameFile" xml:space="preserve">
     <value>名前を変更...</value>
   </data>
-  <data name="Viewer_ShortcutRenameKey" xml:space="preserve">
-    <value>F2</value>
-  </data>
   <data name="Viewer_ContextMoveFile" xml:space="preserve">
     <value>移動...</value>
-  </data>
-  <data name="Viewer_ShortcutDeleteKey" xml:space="preserve">
-    <value>Delete</value>
   </data>
   <data name="Viewer_ExecuteError_Title" xml:space="preserve">
     <value>ファイルを開けません</value>
@@ -5585,5 +5579,149 @@ Switch display language.</value>
   </data>
   <data name="AddressRepository_SortButtonToolTipFormat" xml:space="preserve">
     <value>並び順: {0}</value>
+  </data>
+  <data name="ShortcutsWindow_Title" xml:space="preserve">
+    <value>ショートカットキー一覧</value>
+  </data>
+  <data name="NavMenu_Shortcuts.Text" xml:space="preserve">
+    <value>ショートカットキー一覧</value>
+  </data>
+  <data name="Shortcuts_Group_General" xml:space="preserve">
+    <value>全般</value>
+  </data>
+  <data name="Shortcuts_Group_Tabs" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="Shortcuts_Group_Search" xml:space="preserve">
+    <value>検索と表示</value>
+  </data>
+  <data name="Shortcuts_Group_Files" xml:space="preserve">
+    <value>選択したファイル</value>
+  </data>
+  <data name="Shortcuts_Group_Files_Note" xml:space="preserve">
+    <value>グリッド・リスト・詳細のサムネイル列で、ファイルにフォーカスがあるときに使えます。</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer" xml:space="preserve">
+    <value>ファイルの表示中</value>
+  </data>
+  <data name="Shortcuts_Group_Viewer_Note" xml:space="preserve">
+    <value>詳細ビューアと、MediaDeck の中で開いたファイルで使えます。全画面表示中も使えます。</value>
+  </data>
+  <data name="Shortcuts_ShowList" xml:space="preserve">
+    <value>ショートカットキー一覧を開く</value>
+  </data>
+  <data name="Shortcuts_OpenSettings" xml:space="preserve">
+    <value>設定を開く</value>
+  </data>
+  <data name="Shortcuts_SwitchTab" xml:space="preserve">
+    <value>次のタブ / 前のタブへ切り替え</value>
+  </data>
+  <data name="Shortcuts_SelectTab" xml:space="preserve">
+    <value>左から 1～8 番目のタブ / 最後のタブへ切り替え</value>
+  </data>
+  <data name="Shortcuts_RenameTab" xml:space="preserve">
+    <value>タブの名前を変更（タブにフォーカスがあるとき）</value>
+  </data>
+  <data name="Shortcuts_Refresh" xml:space="preserve">
+    <value>今の条件で検索し直す</value>
+  </data>
+  <data name="Shortcuts_SwitchView" xml:space="preserve">
+    <value>表示を切り替え（右下の切り替えボタンの並び順）</value>
+  </data>
+  <data name="Shortcuts_ThumbnailSize" xml:space="preserve">
+    <value>サムネイルを大きく / 小さく</value>
+  </data>
+  <data name="Shortcuts_SelectAll" xml:space="preserve">
+    <value>読み込み済みのファイルをすべて選択（グリッドとリスト）</value>
+  </data>
+  <data name="Shortcuts_CopyFileOrPath" xml:space="preserve">
+    <value>ファイルをコピー / ファイルパスをコピー</value>
+  </data>
+  <data name="Shortcuts_ToggleFavorite" xml:space="preserve">
+    <value>お気に入りに追加 / お気に入りから外す</value>
+  </data>
+  <data name="Shortcuts_Rate" xml:space="preserve">
+    <value>評価を付ける / 評価なしに戻す（テンキーも可）</value>
+  </data>
+  <data name="Shortcuts_ContextMenu" xml:space="preserve">
+    <value>メニューを開く（右クリックと同じ）</value>
+  </data>
+  <data name="Shortcuts_MoveFile" xml:space="preserve">
+    <value>前のファイル / 次のファイルへ</value>
+  </data>
+  <data name="Shortcuts_PlayPause" xml:space="preserve">
+    <value>動画の再生 / 一時停止（スライドショー中は、スライドショーの一時停止 / 再開）</value>
+  </data>
+  <data name="Shortcuts_Skip" xml:space="preserve">
+    <value>動画を 5 秒戻す / 進める</value>
+  </data>
+  <data name="Shortcuts_StepFrame" xml:space="preserve">
+    <value>動画を 1 コマ戻す / 進める</value>
+  </data>
+  <data name="Shortcuts_Mute" xml:space="preserve">
+    <value>動画の音を消す / 戻す</value>
+  </data>
+  <data name="Shortcuts_TurnPage" xml:space="preserve">
+    <value>PDF やアーカイブの前のページ / 次のページへ</value>
+  </data>
+  <data name="Shortcuts_FullScreen" xml:space="preserve">
+    <value>全画面表示の切り替え</value>
+  </data>
+  <data name="Shortcuts_Slideshow" xml:space="preserve">
+    <value>今のファイルからスライドショーを始める</value>
+  </data>
+  <data name="Shortcuts_LeaveViewer" xml:space="preserve">
+    <value>全画面表示やスライドショーを終える、MediaDeck の中で開いたファイルから一覧に戻る</value>
+  </data>
+  <data name="Shortcuts_CompareSwitch" xml:space="preserve">
+    <value>評価やタグを付ける画像を切り替え</value>
+  </data>
+  <data name="Shortcuts_CompareClose" xml:space="preserve">
+    <value>比較を閉じる</value>
+  </data>
+  <data name="Shortcuts_MoveToFolder" xml:space="preserve">
+    <value>別のフォルダへ移動</value>
+  </data>
+  <data name="FavoriteShortcut_Added" xml:space="preserve">
+    <value>お気に入りに追加しました</value>
+  </data>
+  <data name="FavoriteShortcut_Removed" xml:space="preserve">
+    <value>お気に入りから外しました</value>
+  </data>
+  <data name="KeyName_Ctrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyName_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyName_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="KeyName_Space" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="KeyName_Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="Shortcuts_OpenFile" xml:space="preserve">
+    <value>選択したファイルを開く</value>
+  </data>
+  <data name="Shortcuts_FocusSearch" xml:space="preserve">
+    <value>検索バーへ移動</value>
+  </data>
+  <data name="Shortcuts_NewTab" xml:space="preserve">
+    <value>新しいタブ</value>
+  </data>
+  <data name="Shortcuts_CloseTab" xml:space="preserve">
+    <value>タブを閉じる</value>
+  </data>
+  <data name="Shortcuts_ToggleLeftPane" xml:space="preserve">
+    <value>左ペインの表示を切り替え</value>
+  </data>
+  <data name="Shortcuts_ToggleDetailPane" xml:space="preserve">
+    <value>詳細ペインの表示を切り替え</value>
+  </data>
+  <data name="Shortcuts_History" xml:space="preserve">
+    <value>検索条件の履歴を戻る / 進む</value>
   </data>
 </root>
