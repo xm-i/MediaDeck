@@ -95,6 +95,12 @@
 			<FontIcon Glyph="&#xE786;"
 				FontSize="{StaticResource IconSizeSmall}" />
 		</Button>
+		<!-- 覆っている間も数字キーで評価を付けられるよう、付けた評価の表示より下に重ねる -->
+		<controls:PagedEndOverlay x:Name="PagedEndView"
+			NextRequested="PagedEndView_NextRequested"
+			CloseRequested="PagedEndView_CloseRequested"
+			BackRequested="PagedEndView_BackRequested"
+			PointerWheelChanged="PagedEndView_PointerWheelChanged" />
 		<!-- 動画の操作バーと重ならない高さに出す -->
 		<controls:RateFeedbackOverlay x:Name="RateFeedbackView"
 			Margin="0,0,0,64" />

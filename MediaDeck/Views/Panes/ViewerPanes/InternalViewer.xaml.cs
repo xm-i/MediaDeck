@@ -81,8 +81,8 @@ public sealed partial class InternalViewer {
 			return;
 		}
 		e.Handled = true;
-		// 全画面表示を Esc で終えたとき、押しっぱなしで続けて閉じないようにする
-		if (!e.KeyStatus.WasKeyDown) {
+		// 全画面表示や、最後のページで次の操作を選ぶ表示を Esc で終えたとき、押しっぱなしで続けて閉じないようにする
+		if (!e.KeyStatus.WasKeyDown && !this.PreviewView.TryLeavePastEnd()) {
 			this.CloseByUser();
 		}
 	}
@@ -94,11 +94,14 @@ public sealed partial class InternalViewer {
 	/// <param name="sender">イベント発生元のアクセラレータ。</param>
 	/// <param name="args">イベント引数。</param>
 	private void EscapeAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) {
-		if (!this.CanCloseByEscape() || KeyboardInputHelper.IsTextInput(FocusManager.GetFocusedElement(this.XamlRoot))) {
+		// 中にフォーカスがあるときは、KeyDown に任せる。両方で扱うと、1 回の Esc で、最後のページで次の操作を選ぶ表示と内部ビューアを続けて閉じてしまう
+		if (!this.CanCloseByEscape() || this.IsFocusWithin() || KeyboardInputHelper.IsTextInput(FocusManager.GetFocusedElement(this.XamlRoot))) {
 			return;
 		}
 		args.Handled = true;
-		this.CloseByUser();
+		if (!this.PreviewView.TryLeavePastEnd()) {
+			this.CloseByUser();
+		}
 	}
 
 	/// <summary>
@@ -118,14 +121,14 @@ public sealed partial class InternalViewer {
 	}
 
 	/// <summary>
-	/// 全画面表示を終えたら、続けてキーで操作できるよう、フォーカスを戻します。
+	/// 全画面表示などを終えたら、続けてキーで操作できるよう、フォーカスを戻します。
 	/// </summary>
-	private void PreviewView_FullScreenExited(object? sender, EventArgs e) {
+	private void PreviewView_FocusReturnRequested(object? sender, EventArgs e) {
 		this.FocusSelf();
 	}
 
 	/// <summary>
-	/// 動画の再生が終わり、設定に従って閉じます。
+	/// 動画の再生が終わって設定に従うときと、PDF・アーカイブの最後のページで閉じることを選んだときに閉じます。
 	/// 利用者がサイドバーなどを操作している間は、その操作を妨げないよう、一覧へフォーカスを移さずに閉じます。
 	/// </summary>
 	private void PreviewView_CloseRequested(object? sender, EventArgs e) {

@@ -2799,6 +2799,24 @@ Switch display language.</value>
   <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Revenir à l’affichage précédent</value>
   </data>
+  <data name="PagedEndOverlay_Title.Text" xml:space="preserve">
+    <value>C’est la dernière page</value>
+  </data>
+  <data name="PagedEndOverlay_NoNext.Text" xml:space="preserve">
+    <value>La liste ne contient plus de PDF ni d’archive.</value>
+  </data>
+  <data name="PagedEndOverlay_Next.Text" xml:space="preserve">
+    <value>Ouvrir le fichier suivant</value>
+  </data>
+  <data name="PagedEndOverlay_CloseButton.Content" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="PagedEndOverlay_ExitFullScreenButton.Content" xml:space="preserve">
+    <value>Quitter le plein écran</value>
+  </data>
+  <data name="PagedEndOverlay_BackButton.Content" xml:space="preserve">
+    <value>Revenir à la dernière page</value>
+  </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>Ouvrir avec {0}</value>
   </data>

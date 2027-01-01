@@ -2745,6 +2745,24 @@ Switch display language.</value>
   <data name="InternalViewer_CloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>返回原来的视图</value>
   </data>
+  <data name="PagedEndOverlay_Title.Text" xml:space="preserve">
+    <value>已是最后一页</value>
+  </data>
+  <data name="PagedEndOverlay_NoNext.Text" xml:space="preserve">
+    <value>列表中没有下一个 PDF 或压缩文件。</value>
+  </data>
+  <data name="PagedEndOverlay_Next.Text" xml:space="preserve">
+    <value>打开下一个文件</value>
+  </data>
+  <data name="PagedEndOverlay_CloseButton.Content" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="PagedEndOverlay_ExitFullScreenButton.Content" xml:space="preserve">
+    <value>退出全屏显示</value>
+  </data>
+  <data name="PagedEndOverlay_BackButton.Content" xml:space="preserve">
+    <value>返回最后一页</value>
+  </data>
   <data name="Viewer_ContextOpenWithFormat" xml:space="preserve">
     <value>使用 {0} 打开</value>
   </data>

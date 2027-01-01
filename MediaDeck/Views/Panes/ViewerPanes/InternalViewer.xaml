@@ -46,8 +46,9 @@
 		<local:MediaPreviewView x:Name="PreviewView"
 			Grid.Row="1"
 			ShowsSelectionHint="False"
+			IsClosable="True"
 			ViewModel="{x:Bind ViewModel.Preview, Mode=OneWay}"
-			FullScreenExited="PreviewView_FullScreenExited"
+			FocusReturnRequested="PreviewView_FocusReturnRequested"
 			CloseRequested="PreviewView_CloseRequested" />
 	</Grid>
 </local:InternalViewerUserControl>

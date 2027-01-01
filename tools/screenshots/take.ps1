@@ -686,6 +686,25 @@ foreach ($theme in $Themes) {
     }
   }
 
+  # PDF・アーカイブの最後のページからさらに進もうとしたときに、次の操作を選ぶ表示。アーカイブの次には PDF があり、PDF の次には開けるファイルがない
+  Step 'main-paged-end' {
+    $item = Get-Element '画像セット.zip' -Root $main -Type $types::ListItem
+    Invoke-Click $item; Invoke-Click $item
+    $page = Get-Element '1 / 4' -Root $main
+    Invoke-Wheel $page -3
+    $null = Get-Element '4 / 4' -Root $main
+    # 続けて回すと最後のページで止まるため、間を空けて回し直す
+    Start-Sleep -Milliseconds 600
+    Invoke-Wheel $page -1
+    $null = Get-Element $texts['PagedEndOverlay_Next.Text'] -Root $main -Type $types::Button
+    Save-Picture 'main-paged-end' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    $null = Get-Element '1 / 3' -Root $main
+    [System.Windows.Forms.SendKeys]::SendWait('{PGDN 3}')
+    $null = Get-Element $texts['PagedEndOverlay_NoNext.Text'] -Root $main
+    Save-Picture 'main-paged-end-no-next' $main
+  }
+
   # カードのハートでお気に入りに加え、検索欄の横のハートで絞り込む。次のテーマでも同じ画面になるように、最後に元へ戻す
   Step 'main-favorites' {
     $getHeart = {

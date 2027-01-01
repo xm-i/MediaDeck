@@ -1,3 +1,4 @@
+using System.IO;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
@@ -25,7 +26,7 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 
 /// <summary>
 /// 1 件のファイルを大きく表示するプレビュー。詳細ビューアと内部ビューアで共通です。
-/// 種類に合ったプレビューの表示、全画面表示、スライドショー、動画の再生が終わったあとの動きと、表示中のファイルへのキー操作を受け持ちます。
+/// 種類に合ったプレビューの表示、全画面表示、スライドショー、動画の再生が終わったあとの動き、PDF・アーカイブを最後まで見たあとの選択と、表示中のファイルへのキー操作を受け持ちます。
 /// </summary>
 public sealed partial class MediaPreviewView {
 	/// <summary>
@@ -49,6 +50,7 @@ public sealed partial class MediaPreviewView {
 	private AppWindowPresenterKind _presenterKindBeforeFullScreen;
 	private SlideshowControlBar? _slideshowBar;
 	private RateFeedbackOverlay? _fullScreenRateFeedback;
+	private PagedEndOverlay? _fullScreenPagedEndOverlay;
 
 	/// <summary>
 	/// <see cref="MediaPreviewView"/> クラスの新しいインスタンスを初期化します。
@@ -61,14 +63,23 @@ public sealed partial class MediaPreviewView {
 	}
 
 	/// <summary>
-	/// 全画面表示を終えたときに発生します。続けてキーで操作できるよう、表示するビューアがフォーカスを戻すために使います。
+	/// 全画面表示を終えたときと、最後のページで次の操作を選ぶ表示を消したときに発生します。続けてキーで操作できるよう、表示するビューアがフォーカスを戻すために使います。
 	/// </summary>
-	public event EventHandler? FullScreenExited;
+	public event EventHandler? FocusReturnRequested;
 
 	/// <summary>
-	/// 動画の再生が終わり、設定に従ってビューアを閉じるときに発生します。全画面表示は、発生する前に終えています。
+	/// ビューアを閉じるときに発生します。動画の再生が終わって設定に従うときと、PDF・アーカイブの最後のページで閉じることを選んだときです。全画面表示は、発生する前に終えています。
 	/// </summary>
 	public event EventHandler? CloseRequested;
+
+	/// <summary>
+	/// <see cref="CloseRequested"/> で閉じられるビューアかどうかを取得または設定します。
+	/// 閉じられないビューアでは、PDF・アーカイブの最後のページで、閉じる代わりに全画面表示を終えることを選べるようにします。
+	/// </summary>
+	public bool IsClosable {
+		get;
+		set;
+	}
 
 	/// <summary>
 	/// 表示するファイルがないときに、一覧からの選択を促す案内を出すかどうかを取得または設定します。
@@ -93,6 +104,15 @@ public sealed partial class MediaPreviewView {
 	public RateFeedbackOverlay ActiveRateFeedbackOverlay {
 		get {
 			return this._fullScreenRateFeedback ?? this.RateFeedbackView;
+		}
+	}
+
+	/// <summary>
+	/// 表示中の、ページをめくれるプレビュー（アーカイブ・PDF）を取得します。ほかの種類を表示している場合は <c>null</c> です。
+	/// </summary>
+	private IPagedPreview? ActivePagedPreview {
+		get {
+			return (this._fullScreenPreviewPool ?? this._normalPreviewPool).ActiveView as IPagedPreview;
 		}
 	}
 
@@ -182,6 +202,11 @@ public sealed partial class MediaPreviewView {
 
 		viewModel.Slideshow.AdvanceRequested
 			.Subscribe(_ => this.AdvanceSlideshow())
+			.AddTo(cd);
+
+		viewModel.Slideshow.IsRunning
+			.Where(isRunning => isRunning)
+			.Subscribe(_ => this.TryLeavePastEnd())
 			.AddTo(cd);
 
 		this._viewModelDisposable.Disposable = cd;
@@ -315,9 +340,13 @@ public sealed partial class MediaPreviewView {
 
 	/// <summary>
 	/// 全画面表示中のホイール操作時、画像の昇格待ち中であれば即座に昇格させます。
+	/// 1 ページだけのアーカイブ・PDF はホイールを使わずにここへ渡すため、最後のページからさらに進む操作として扱います。
 	/// </summary>
 	private void FullScreenRoot_PointerWheelChanged(object sender, PointerRoutedEventArgs e) {
 		this.HandleStagingPreviewWheel(e);
+		if (!e.Handled) {
+			this.TurnPreviewPageByWheel(e);
+		}
 	}
 
 	/// <summary>
@@ -408,6 +437,7 @@ public sealed partial class MediaPreviewView {
 
 	/// <summary>
 	/// ファイルの種類に合ったプレビュー要素を作ります。再生できるプレビューでは、再生が終わったことと開けなかったことを受け取ります。
+	/// ページをめくれるプレビューでは、最後のページからさらに進もうとしたことを受け取ります。
 	/// </summary>
 	/// <param name="file">表示するファイル。</param>
 	/// <param name="host">表示先の Grid ホスト。</param>
@@ -417,6 +447,10 @@ public sealed partial class MediaPreviewView {
 		if (element is IPlayablePreview playable) {
 			playable.PlaybackEnded += this.Preview_PlaybackEnded;
 			playable.PlaybackFailed += this.Preview_PlaybackFailed;
+		}
+		if (element is IPagedPreview paged) {
+			paged.PastEnd.IsEnabled = true;
+			paged.PastEnd.IsPastEndChanged += (_, _) => this.UpdatePagedEndOverlay(paged);
 		}
 		return element;
 	}
@@ -454,8 +488,7 @@ public sealed partial class MediaPreviewView {
 		this._promoteNextSelectionImmediately = false;
 		switch (step) {
 			case VideoEndStep.Close:
-				this.ExitFullScreen();
-				this.CloseRequested?.Invoke(this, EventArgs.Empty);
+				this.RequestClose();
 				break;
 			case VideoEndStep.Play:
 				if ((this._fullScreenPreviewPool ?? this._normalPreviewPool).ActiveView is IPlayablePreview playable) {
@@ -464,6 +497,113 @@ public sealed partial class MediaPreviewView {
 				break;
 			default:
 				break;
+		}
+	}
+
+	/// <summary>
+	/// 全画面表示を終え、表示しているビューアに閉じるよう伝えます。
+	/// </summary>
+	private void RequestClose() {
+		this.ExitFullScreen();
+		this.CloseRequested?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>
+	/// 最後のページからさらに進もうとしたときに、次の操作を選ぶ表示を出します。最後のページに戻ったときや、別のファイルに移ったときは消します。
+	/// スライドショー中は、スライドショーの送りを優先して出しません。
+	/// </summary>
+	/// <param name="preview">知らせてきたプレビュー。</param>
+	private void UpdatePagedEndOverlay(IPagedPreview preview) {
+		if (!preview.PastEnd.IsPastEnd) {
+			this.HidePagedEndOverlay();
+			return;
+		}
+		if (!this.IsLoaded
+			|| this.ViewModel is not { Slideshow.IsRunning.Value: false } viewModel
+			|| !ReferenceEquals(this.ActivePagedPreview, preview)) {
+			preview.PastEnd.Leave();
+			return;
+		}
+		var overlay = this._fullScreenPagedEndOverlay ?? this.PagedEndView;
+		overlay.Show(
+			Path.GetFileName(viewModel.GetNextPagedFile()?.FilePath),
+			canClose: this.IsClosable,
+			canExitFullScreen: !this.IsClosable && this.IsFullScreen);
+		// 詳細ペインなどに入力している途中でホイールを回したときは、入力を続けられるようにする
+		if (!KeyboardInputHelper.IsTextInput(FocusManager.GetFocusedElement(this.XamlRoot))) {
+			overlay.FocusFirstChoice();
+		}
+	}
+
+	/// <summary>
+	/// 最後のページで次の操作を選ぶ表示を消します。その中にフォーカスがあれば、先にビューアへ戻します。
+	/// </summary>
+	private void HidePagedEndOverlay() {
+		var overlay = this._fullScreenPagedEndOverlay ?? this.PagedEndView;
+		if (overlay.ContainsFocus) {
+			if (this._fullScreenRoot is { } root) {
+				root.Focus(FocusState.Programmatic);
+			} else {
+				this.FocusReturnRequested?.Invoke(this, EventArgs.Empty);
+			}
+		}
+		overlay.Hide();
+	}
+
+	/// <summary>
+	/// 最後のページで次の操作を選ぶ表示を出していれば、消して最後のページに戻ります。
+	/// </summary>
+	/// <returns>表示を消した場合は <c>true</c>。</returns>
+	public bool TryLeavePastEnd() {
+		if (this.ActivePagedPreview is not { PastEnd: { IsPastEnd: true } pastEnd }) {
+			return false;
+		}
+		pastEnd.Leave();
+		return true;
+	}
+
+	/// <summary>
+	/// 最後のページで次のファイルを開くことを選んだら、一覧の並びで次の PDF・アーカイブへ移ります。
+	/// </summary>
+	private void PagedEndView_NextRequested(object? sender, EventArgs e) {
+		// 移った先は待たずに本プレビューを表示する。移らなかったときは、次の選択に持ち越さない
+		this._promoteNextSelectionImmediately = true;
+		var moved = this.ViewModel?.MoveToNextPagedFile() == true;
+		this._promoteNextSelectionImmediately = false;
+		if (!moved) {
+			this.TryLeavePastEnd();
+		}
+	}
+
+	/// <summary>
+	/// 最後のページで閉じることを選んだら、全画面表示と、閉じられるビューアを閉じます。
+	/// </summary>
+	private void PagedEndView_CloseRequested(object? sender, EventArgs e) {
+		this.RequestClose();
+	}
+
+	/// <summary>
+	/// 最後のページに戻ることを選んだら、表示を消します。
+	/// </summary>
+	private void PagedEndView_BackRequested(object? sender, EventArgs e) {
+		this.TryLeavePastEnd();
+	}
+
+	/// <summary>
+	/// 次の操作を選ぶ表示の上でも、ホイールで前のページに戻れるようにします。
+	/// </summary>
+	private void PagedEndView_PointerWheelChanged(object sender, PointerRoutedEventArgs e) {
+		this.TurnPreviewPageByWheel(e);
+	}
+
+	/// <summary>
+	/// ページをめくれるプレビュー（アーカイブ・PDF）を表示中なら、ホイールの回転をページをめくる操作として渡します。
+	/// </summary>
+	/// <param name="e">ホイールのイベント引数。</param>
+	private void TurnPreviewPageByWheel(PointerRoutedEventArgs e) {
+		if (this.ActivePagedPreview is { } paged) {
+			e.Handled = true;
+			paged.TurnByWheel(e.GetCurrentPoint(this).Properties.MouseWheelDelta);
 		}
 	}
 
@@ -501,6 +641,7 @@ public sealed partial class MediaPreviewView {
 
 	/// <summary>
 	/// プレビューのキー操作。← → で前後のファイルへ移り、PageUp / PageDown でアーカイブと PDF のページをめくり、数字キーで評価を付けます。
+	/// 最後のページで次の操作を選ぶ表示を出している間は、Esc で消します。
 	/// 表示するビューアの KeyDown から呼び出します。入力欄など、キーを自分で処理する要素にフォーカスがある場合はその処理を優先します。
 	/// </summary>
 	/// <param name="e">キー入力のイベント引数。</param>
@@ -518,7 +659,10 @@ public sealed partial class MediaPreviewView {
 				e.Handled = true;
 				break;
 			case VirtualKey.PageUp or VirtualKey.PageDown:
-				e.Handled = this.MovePreviewPage(e.Key == VirtualKey.PageDown ? 1 : -1);
+				e.Handled = this.MovePreviewPage(e.Key == VirtualKey.PageDown ? 1 : -1, e.KeyStatus.WasKeyDown);
+				break;
+			case VirtualKey.Escape:
+				e.Handled = this.TryLeavePastEnd();
 				break;
 			default:
 				break;
@@ -685,19 +829,25 @@ public sealed partial class MediaPreviewView {
 	/// ページをめくれるプレビュー（アーカイブ・PDF）を表示中なら、ページを進めます（負なら戻します）。
 	/// </summary>
 	/// <param name="delta">進めるページ数。</param>
+	/// <param name="isContinued">キーの押しっぱなしによる繰り返しかどうか。</param>
 	/// <returns>ページをめくれるプレビューが操作を受け付けた場合は true。</returns>
-	private bool MovePreviewPage(int delta) {
+	private bool MovePreviewPage(int delta, bool isContinued) {
 		if (this._stagingCoordinator.IsStaging && this._stagingCoordinator.CurrentItem?.MediaType is MediaType.Archive or MediaType.Pdf) {
 			this.PromotePreviewImmediately();
 		}
-		var activePool = this._fullScreenPreviewPool ?? this._normalPreviewPool;
-		return activePool.ActiveView is IPagedPreview paged && paged.MovePage(delta);
+		return this.ActivePagedPreview is { } paged && paged.MovePage(delta, isContinued);
 	}
 
 	/// <summary>
 	/// 全画面表示中のキー操作。← → で前後のファイルへ移り、Shift + ← → で動画を 5 秒戻す・進め、PageUp / PageDown でアーカイブと PDF のページをめくり、F5 でスライドショー、数字キーで評価を付け、F11 または Esc で全画面表示を終えます。
+	/// 最後のページで次の操作を選ぶ表示を出している間の Esc は、その表示だけを消します。
 	/// </summary>
 	private void FullScreenRoot_KeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.Key == VirtualKey.Escape && (this.TryLeavePastEnd() || e.KeyStatus.WasKeyDown)) {
+			// 表示を Esc で消したとき、押しっぱなしで続けて全画面表示まで終えないようにする
+			e.Handled = true;
+			return;
+		}
 		if (e.Key is VirtualKey.F11 or VirtualKey.Escape) {
 			this.ExitFullScreen();
 			e.Handled = true;
@@ -835,8 +985,14 @@ public sealed partial class MediaPreviewView {
 		var rateFeedback = new RateFeedbackOverlay {
 			Margin = new Thickness(0, 0, 0, FullScreenRateFeedbackBottomMargin),
 		};
+		var pagedEndOverlay = new PagedEndOverlay();
+		pagedEndOverlay.NextRequested += this.PagedEndView_NextRequested;
+		pagedEndOverlay.CloseRequested += this.PagedEndView_CloseRequested;
+		pagedEndOverlay.BackRequested += this.PagedEndView_BackRequested;
+		pagedEndOverlay.PointerWheelChanged += this.PagedEndView_PointerWheelChanged;
 		root.Children.Add(quickThumbnailBackdrop);
 		root.Children.Add(fullScreenPreviewHost);
+		root.Children.Add(pagedEndOverlay);
 		root.Children.Add(rateFeedback);
 		root.PreviewKeyDown += this.FullScreenRoot_PreviewKeyDown;
 		root.AddHandler(KeyDownEvent, new KeyEventHandler(this.FullScreenRoot_KeyDown), handledEventsToo: true);
@@ -852,6 +1008,7 @@ public sealed partial class MediaPreviewView {
 		this._fullScreenPreviewPool = new DetailPreviewViewPool<MediaType, FrameworkElement>();
 		this._fullScreenRoot = root;
 		this._fullScreenRateFeedback = rateFeedback;
+		this._fullScreenPagedEndOverlay = pagedEndOverlay;
 		this._fullScreenPopup = new Popup {
 			XamlRoot = xamlRoot,
 			Child = root,
@@ -890,6 +1047,7 @@ public sealed partial class MediaPreviewView {
 		this._fullScreenPopup = null;
 		this._fullScreenRoot = null;
 		this._fullScreenRateFeedback = null;
+		this._fullScreenPagedEndOverlay = null;
 		this._fullScreenQuickThumbnail = null;
 		this._fullScreenPreviewHost = null;
 		this._fullScreenPreviewPool = null;
@@ -903,7 +1061,7 @@ public sealed partial class MediaPreviewView {
 
 		if (this.IsLoaded) {
 			this.UpdatePreview(this.ViewModel?.SelectedFile.Value, forceImmediate: true);
-			this.FullScreenExited?.Invoke(this, EventArgs.Empty);
+			this.FocusReturnRequested?.Invoke(this, EventArgs.Empty);
 		}
 	}
 

@@ -7,7 +7,7 @@ namespace MediaDeck.ViewModels.Panes.ViewerPanes;
 
 /// <summary>
 /// 1 件のファイルを大きく表示するプレビューの ViewModel。詳細ビューアと内部ビューアで共通です。
-/// 表示するファイル、前後のファイルへの移動、スライドショー、動画の再生が終わったあとの動き、評価、閲覧履歴の記録を受け持ちます。
+/// 表示するファイル、前後のファイルへの移動、スライドショー、動画の再生が終わったあとの動き、PDF・アーカイブを最後まで見たあとの移動、評価、閲覧履歴の記録を受け持ちます。
 /// </summary>
 [Inject(InjectServiceLifetime.Transient)]
 public class MediaPreviewViewModel : ViewModelBase {
@@ -168,6 +168,28 @@ public class MediaPreviewViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 一覧の並びで、表示中のファイルの次にある PDF・アーカイブを取得します。ほかの種類と、なくなったファイル、読み込めなかったファイルは飛ばします。
+	/// </summary>
+	/// <returns>次の PDF・アーカイブ。最後まで行った場合と、一覧にないファイル（閲覧履歴から開いたものなど）を表示している場合は <c>null</c>。</returns>
+	public IMediaItemViewModel? GetNextPagedFile() {
+		var nextIndex = this.GetNextPagedFileIndex();
+		return nextIndex < 0 ? null : this.Library.Files[nextIndex];
+	}
+
+	/// <summary>
+	/// 一覧の並びで、表示中のファイルの次にある PDF・アーカイブへ移ります。
+	/// </summary>
+	/// <returns>移った場合は <c>true</c>。次がない場合は <c>false</c>。</returns>
+	public bool MoveToNextPagedFile() {
+		var nextIndex = this.GetNextPagedFileIndex();
+		if (nextIndex < 0) {
+			return false;
+		}
+		this.SelectAt(nextIndex);
+		return true;
+	}
+
+	/// <summary>
 	/// 表示中のファイルに評価を付けます。設定がオンのときは、続けて次のファイルへ進みます。
 	/// </summary>
 	/// <param name="rate">付ける評価。</param>
@@ -211,7 +233,7 @@ public class MediaPreviewViewModel : ViewModelBase {
 	/// </summary>
 	/// <returns>再生する動画がある場合は <see cref="VideoEndStep.Play"/>。</returns>
 	private VideoEndStep SelectNextVideo() {
-		var nextIndex = this.GetNextVideoIndex();
+		var nextIndex = this.GetNextIndex(type => type == MediaType.Video, wraps: true);
 		if (nextIndex < 0) {
 			return VideoEndStep.None;
 		}
@@ -221,18 +243,29 @@ public class MediaPreviewViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 表示中のファイルの次にある、再生できる動画の位置を取得します。動画以外と、なくなったファイル、読み込めなかったファイルは飛ばします。
+	/// 表示中のファイルの次にある PDF・アーカイブの位置を取得します。先頭へは戻りません。
 	/// </summary>
-	/// <returns>位置。ほかに動画がなければ表示中のファイルの位置。見つからない場合は -1。</returns>
-	private int GetNextVideoIndex() {
+	/// <returns>位置。見つからない場合は -1。</returns>
+	private int GetNextPagedFileIndex() {
+		return this.GetNextIndex(type => type is MediaType.Pdf or MediaType.Archive, wraps: false);
+	}
+
+	/// <summary>
+	/// 表示中のファイルの次にある、指定した種類のファイルの位置を取得します。ほかの種類と、なくなったファイル、読み込めなかったファイルは飛ばします。
+	/// </summary>
+	/// <param name="isTarget">探す種類かどうかを判定する処理。</param>
+	/// <param name="wraps">最後まで行ったら先頭に戻って、表示中のファイルまで探すかどうか。</param>
+	/// <returns>位置。見つからない場合と、一覧にないファイルを表示している場合は -1。</returns>
+	private int GetNextIndex(Func<MediaType, bool> isTarget, bool wraps) {
 		var currentIndex = this.GetCurrentIndex();
 		if (currentIndex < 0) {
 			return -1;
 		}
 		var files = this.Library.Files;
-		for (var offset = 1; offset <= files.Count; offset++) {
+		var searchCount = wraps ? files.Count : files.Count - 1 - currentIndex;
+		for (var offset = 1; offset <= searchCount; offset++) {
 			var index = (currentIndex + offset) % files.Count;
-			if (files[index] is { MediaType: MediaType.Video, Exists: true, HasReadError: false }) {
+			if (files[index] is { Exists: true, HasReadError: false } file && isTarget(file.MediaType)) {
 				return index;
 			}
 		}

@@ -19,7 +19,7 @@
 		<local:MediaPreviewView x:Name="PreviewView"
 			Grid.Row="0"
 			ViewModel="{x:Bind ViewModel.Preview, Mode=OneWay}"
-			FullScreenExited="PreviewView_FullScreenExited" />
+			FocusReturnRequested="PreviewView_FocusReturnRequested" />
 
 		<!-- Filmstrip (Thumbnail List) Area -->
 		<Border Grid.Row="1"
