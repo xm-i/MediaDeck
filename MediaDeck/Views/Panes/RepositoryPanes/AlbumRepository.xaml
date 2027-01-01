@@ -95,7 +95,8 @@
 									Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 								<FontIcon Glyph="&#xE71C;"
 									x:Uid="AlbumRepository_SmartAlbumIcon"
-									Visibility="{x:Bind IsSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+									Visibility="{x:Bind IsSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+									helpers:QuickToolTip.IsEnabled="True" />
 								<TextBlock Margin="0,0,12,0" />
 								<TextBlock Text="{x:Bind AlbumName}" />
 								<TextBlock Visibility="{x:Bind IsNotSmart, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"

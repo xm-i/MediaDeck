@@ -646,12 +646,6 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Riquadro sinistro</value>
   </data>
-  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
-    <value>Chiudi “{0}” (Ctrl+B nasconde tutto il riquadro sinistro)</value>
-  </data>
-  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
-    <value>Mostra “{0}” nel riquadro sinistro</value>
-  </data>
   <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
     <value>Opzioni di visualizzazione</value>
   </data>
@@ -755,7 +749,7 @@ Restart the app for the change to take effect.</value>
     <value>Sostituisce le condizioni salvate in questo album intelligente con quelle attualmente presenti nella casella di ricerca.</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Album intelligente (esegue la ricerca con le condizioni salvate ogni volta che viene aperto)</value>
+    <value>Album intelligente</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
     <value>Salva come album intelligente</value>
@@ -972,7 +966,7 @@ Restart the app for the change to take effect.</value>
     <value>Aggiungi una riga OR</value>
   </data>
   <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mostra solo i preferiti. Fare di nuovo clic per tornare alla visualizzazione precedente.</value>
+    <value>Mostra solo i preferiti</value>
   </data>
   <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Mostra solo i preferiti</value>
@@ -984,7 +978,7 @@ Restart the app for the change to take effect.</value>
     <value>Rimuovi questa riga</value>
   </data>
   <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Esegui di nuovo la ricerca con le condizioni di tutte le righe</value>
+    <value>Cerca</value>
   </data>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Cerca</value>
@@ -1002,7 +996,7 @@ Restart the app for the change to take effect.</value>
     <value>Nascondi il riquadro dei dettagli</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Salva la ricerca corrente come “album intelligente”. A ogni apertura la ricerca viene rieseguita, quindi i file corrispondenti aggiunti in seguito vengono inclusi automaticamente.</value>
+    <value>Salva la ricerca corrente come album intelligente</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Salva la ricerca corrente come album intelligente</value>
@@ -4205,32 +4199,17 @@ Switch display language.</value>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>Griglia</value>
   </data>
-  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
-    <value>Griglia: mostra le miniature affiancate.</value>
-  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>Elenco</value>
-  </data>
-  <data name="ViewerType_List_ToolTip" xml:space="preserve">
-    <value>Elenco: mostra un file per riga, con colonne come dimensioni e data di creazione.</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>Dettagli</value>
   </data>
-  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
-    <value>Dettagli: mostra il file selezionato in grande. È anche possibile riprodurre video e avviare una presentazione.</value>
-  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>Mappa</value>
   </data>
-  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
-    <value>Mappa: mostra su una mappa i file che contengono informazioni sulla posizione.</value>
-  </data>
   <data name="ViewerType_Calendar" xml:space="preserve">
     <value>Calendario</value>
-  </data>
-  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
-    <value>Calendario: mostra per ogni giorno una miniatura rappresentativa e il numero di file.</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -4321,9 +4300,6 @@ Switch display language.</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
     <value>Aggiungi ai preferiti. Il cuore accanto alla casella di ricerca mostra solo i preferiti.</value>
-  </data>
-  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
-    <value>Preferiti nella selezione: {0} di {1}. Fare clic per aggiungere anche gli altri.</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>Impossibile salvare la modifica ai preferiti. Per i dettagli, vedere il log.</value>
@@ -5461,7 +5437,7 @@ Switch display language.</value>
     <value>Crea nuova proprietà...</value>
   </data>
   <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Rimuove il valore dai file selezionati. La proprietà viene conservata.</value>
+    <value>Rimuovi valore</value>
   </data>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Rimuovi valore</value>

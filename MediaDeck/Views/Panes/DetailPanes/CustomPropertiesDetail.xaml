@@ -58,7 +58,8 @@
 										Padding="4"
 										VerticalAlignment="Center"
 										Visibility="{x:Bind ShowsSearchButton}"
-										Command="{x:Bind SearchCommand}" >
+										Command="{x:Bind SearchCommand}"
+										helpers:QuickToolTip.IsEnabled="True" >
 										<FontIcon Glyph="&#xE721;"
 											FontSize="{StaticResource IconSizeXSmall}" />
 									</Button>
@@ -66,7 +67,8 @@
 										Style="{StaticResource SubtleButtonStyle}"
 										Padding="4"
 										VerticalAlignment="Center"
-										Command="{x:Bind ClearCommand}" >
+										Command="{x:Bind ClearCommand}"
+										helpers:QuickToolTip.IsEnabled="True" >
 										<FontIcon Glyph="&#xE711;"
 											FontSize="{StaticResource IconSizeXSmall}" />
 									</Button>
@@ -119,7 +121,8 @@
 													VerticalAlignment="Center"
 													Command="{x:Bind RemoveCommand}"
 													ToolTipService.ToolTip="{x:Bind RemoveToolTip}"
-													AutomationProperties.Name="{x:Bind RemoveToolTip}" >
+													AutomationProperties.Name="{x:Bind RemoveToolTip}"
+													helpers:QuickToolTip.IsEnabled="True" >
 													<FontIcon Glyph="&#xE711;"
 														FontSize="{StaticResource IconSizeXSmall}" />
 												</Button>

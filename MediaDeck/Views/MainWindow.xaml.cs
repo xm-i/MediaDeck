@@ -312,6 +312,9 @@ public sealed partial class MainWindow : Window {
 	private void InitializeDragRegion() {
 		this._tabListView = this.MainTabView.FindDescendant("TabListView") as FrameworkElement;
 		this._addTabButton = this.MainTabView.FindDescendant("AddButton") as FrameworkElement;
+		if (this._addTabButton is { } addTabButton) {
+			QuickToolTip.SetIsEnabled(addTabButton, true);
+		}
 		// タブの増減やウィンドウのサイズ変更で位置が変わる要素は、いずれかの大きさも必ず変わる
 		FrameworkElement?[] elements = [this._tabListView, this._addTabButton, this.TabStripFooterRoot, this.NavigationMenuControl];
 		foreach (var element in elements) {

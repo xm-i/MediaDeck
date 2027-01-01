@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:MediaDeck.Views.Helpers">
 
     <!-- TabViewのタブアイテム用スタイル。
          選択タブは下のコンテンツ（MainWindow でタブの中身に敷く面）と同じ色で塗り、上だけ角を丸めてコンテンツにつなげる。
@@ -62,7 +63,8 @@
                                         Padding="0"
                                         CornerRadius="4"
                                         Opacity="0"
-                                        VerticalAlignment="Center" />
+                                        VerticalAlignment="Center"
+                                        helpers:QuickToolTip.IsEnabled="True" />
                             </Grid>
                         </Border>
 

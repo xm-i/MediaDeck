@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" >
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers" >
 
 	<!-- ===== 検索バーに並べるボタン。高さを 32 にそろえる（色はほかのボタンと同じ） ===== -->
 	<Style x:Key="CommandBarButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}" >
@@ -9,10 +10,12 @@
 		<Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
 	</Style>
 	<Style x:Key="CommandBarIconButtonStyle" TargetType="Button" BasedOn="{StaticResource CommandBarButtonStyle}" >
+		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />
 		<Setter Property="Width" Value="32" />
 		<Setter Property="Padding" Value="0" />
 	</Style>
 	<Style x:Key="CommandBarIconToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}" >
+		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />
 		<Setter Property="Width" Value="32" />
 		<Setter Property="Height" Value="32" />
 		<Setter Property="Padding" Value="0" />
@@ -27,6 +30,7 @@
 
 	<!-- 検索欄の中の左右の端に重ねるアイコンボタン -->
 	<Style x:Key="SearchBoxIconButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}" >
+		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />
 		<Setter Property="Width" Value="32" />
 		<Setter Property="Height" Value="28" />
 		<Setter Property="MinWidth" Value="0" />

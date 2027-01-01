@@ -217,19 +217,19 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 選択中のファイルのお気に入りの状態と、ボタンを押したときの動作の説明を示すことを検証します。
+	/// 選択中のファイルのお気に入りの状態を示すことを検証します。
 	/// </summary>
 	[Theory]
-	[InlineData(new[] { false }, false, false, "Favorite_Add_ToolTip")]
-	[InlineData(new[] { true }, true, false, "Favorite_Remove")]
-	[InlineData(new[] { true, true }, true, false, "Favorite_Remove")]
-	[InlineData(new[] { true, false, false }, false, true, "Favorite_AddRest_ToolTipFormat(1|3)")]
-	public void Favorite_DescribesSelection(bool[] favorites, bool isFavorite, bool isMixed, string toolTip) {
+	[InlineData(new[] { false }, false, false)]
+	[InlineData(new[] { true }, true, false)]
+	[InlineData(new[] { true, true }, true, false)]
+	[InlineData(new[] { true, false, false }, false, true)]
+	public void Favorite_ReflectsSelection(bool[] favorites, bool isFavorite, bool isMixed) {
 		using var sut = this.CreateViewModel();
 
 		sut.TargetFiles.Value = [.. favorites.Select(x => CreateFile(-1, isFavorite: x))];
 
-		(sut.IsFavorite.Value, sut.IsFavoriteMixed.Value, sut.FavoriteToolTip.Value).ShouldBe((isFavorite, isMixed, toolTip));
+		(sut.IsFavorite.Value, sut.IsFavoriteMixed.Value).ShouldBe((isFavorite, isMixed));
 	}
 
 	/// <summary>

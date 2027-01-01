@@ -15,8 +15,6 @@ public class LeftPaneItemViewModel : ViewModelBase {
 	/// <param name="startsSection">上の項目との間に区切り線を引くかどうか。</param>
 	/// <param name="isOpen">ペインを左ペインに開いているかどうか。</param>
 	/// <param name="activeCount">アイコンに重ねて出す、今効いているものの数。0 のときは出しません。</param>
-	/// <param name="openToolTip">閉じているときのツールチップ。</param>
-	/// <param name="closeToolTip">開いているときのツールチップ。</param>
 	/// <param name="toggle">押したときに、開閉を切り替える処理。</param>
 	public LeftPaneItemViewModel(
 		string name,
@@ -24,24 +22,18 @@ public class LeftPaneItemViewModel : ViewModelBase {
 		bool startsSection,
 		Observable<bool> isOpen,
 		Observable<int> activeCount,
-		string openToolTip,
-		string closeToolTip,
 		Action toggle) {
 		this.Name = name;
 		this.IconGlyph = iconGlyph;
 		this.StartsSection = startsSection;
 		this.IsOpen = isOpen.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
 		this.ActiveCount = activeCount.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
-		this.ToolTip = this.IsOpen
-			.Select(x => x ? closeToolTip : openToolTip)
-			.ToBindableReactiveProperty(openToolTip)
-			.AddTo(this.CompositeDisposable);
 		this.ToggleCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.ToggleCommand.Subscribe(_ => toggle()).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
-	/// ペインの表示名を取得します。
+	/// ペインの表示名を取得します。アイコンのツールチップにも使います。
 	/// </summary>
 	public string Name {
 		get;
@@ -72,13 +64,6 @@ public class LeftPaneItemViewModel : ViewModelBase {
 	/// アイコンに重ねて出す、今効いているものの数を取得します。ペインを閉じていても、フィルターが効いていることに気付けるようにするためのものです。
 	/// </summary>
 	public BindableReactiveProperty<int> ActiveCount {
-		get;
-	}
-
-	/// <summary>
-	/// ツールチップの文言を取得します。押すとどうなるかを伝えます。
-	/// </summary>
-	public BindableReactiveProperty<string> ToolTip {
 		get;
 	}
 

@@ -628,12 +628,6 @@ Restart the app for the change to take effect.</value>
   <data name="LeftPane_ActivityBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>左窗格</value>
   </data>
-  <data name="LeftPane_CloseToolTipFormat" xml:space="preserve">
-    <value>關閉「{0}」（按 Ctrl+B 可隱藏整個左窗格）</value>
-  </data>
-  <data name="LeftPane_OpenConditionToolTipFormat" xml:space="preserve">
-    <value>在左窗格中顯示「{0}」</value>
-  </data>
   <data name="Repository_Options.ToolTipService.ToolTip" xml:space="preserve">
     <value>顯示選項</value>
   </data>
@@ -737,7 +731,7 @@ Restart the app for the change to take effect.</value>
     <value>將此智慧相簿中儲存的條件，取代為搜尋方塊中目前的條件。</value>
   </data>
   <data name="AlbumRepository_SmartAlbumIcon.ToolTipService.ToolTip" xml:space="preserve">
-    <value>智慧相簿（每次開啟時都會以儲存的搜尋條件搜尋）</value>
+    <value>智慧相簿</value>
   </data>
   <data name="AlbumRepository_SmartAlbumDialogTitle" xml:space="preserve">
     <value>儲存為智慧相簿</value>
@@ -948,7 +942,7 @@ Restart the app for the change to take effect.</value>
     <value>新增 OR 條件列</value>
   </data>
   <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>只顯示我的最愛。再按一下即可恢復。</value>
+    <value>只顯示我的最愛</value>
   </data>
   <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>只顯示我的最愛</value>
@@ -960,7 +954,7 @@ Restart the app for the change to take effect.</value>
     <value>移除此列</value>
   </data>
   <data name="Search_Run.ToolTipService.ToolTip" xml:space="preserve">
-    <value>以所有列的條件重新搜尋</value>
+    <value>搜尋</value>
   </data>
   <data name="Search_Run.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>搜尋</value>
@@ -978,7 +972,7 @@ Restart the app for the change to take effect.</value>
     <value>隱藏詳細資料窗格</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.ToolTipService.ToolTip" xml:space="preserve">
-    <value>將目前的搜尋條件儲存為「智慧相簿」。每次開啟時都會以該條件重新搜尋，因此之後新增且符合條件的檔案也會自動納入。</value>
+    <value>將目前的搜尋條件儲存為智慧相簿</value>
   </data>
   <data name="Search_SaveAsSmartAlbum.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>將目前的搜尋條件儲存為智慧相簿</value>
@@ -4094,32 +4088,17 @@ Switch display language.</value>
   <data name="ViewerType_Wrap" xml:space="preserve">
     <value>網格</value>
   </data>
-  <data name="ViewerType_Wrap_ToolTip" xml:space="preserve">
-    <value>網格: 並排顯示縮圖。</value>
-  </data>
   <data name="ViewerType_List" xml:space="preserve">
     <value>清單</value>
-  </data>
-  <data name="ViewerType_List_ToolTip" xml:space="preserve">
-    <value>清單: 每列顯示一個檔案，並附有大小、建立日期等欄位。</value>
   </data>
   <data name="ViewerType_Detail" xml:space="preserve">
     <value>詳細資料</value>
   </data>
-  <data name="ViewerType_Detail_ToolTip" xml:space="preserve">
-    <value>詳細資料: 放大顯示所選檔案。也可以播放影片和放映投影片。</value>
-  </data>
   <data name="ViewerType_Map" xml:space="preserve">
     <value>地圖</value>
   </data>
-  <data name="ViewerType_Map_ToolTip" xml:space="preserve">
-    <value>地圖: 在地圖上顯示含有位置資訊的檔案。</value>
-  </data>
   <data name="ViewerType_Calendar" xml:space="preserve">
     <value>行事曆</value>
-  </data>
-  <data name="ViewerType_Calendar_ToolTip" xml:space="preserve">
-    <value>行事曆: 依日期顯示代表性的縮圖和檔案數量。</value>
   </data>
   <data name="NavMenu_MoreButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Menu</value>
@@ -4210,9 +4189,6 @@ Switch display language.</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
     <value>新增至我的最愛。按一下搜尋方塊旁的愛心，即可只顯示我的最愛。</value>
-  </data>
-  <data name="Favorite_AddRest_ToolTipFormat" xml:space="preserve">
-    <value>所選的 {1} 個項目中，有 {0} 個在我的最愛。按一下即可將其餘項目也新增至我的最愛。</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>無法儲存我的最愛。詳細資訊請查看記錄。</value>
@@ -5323,7 +5299,7 @@ Switch display language.</value>
     <value>建立新屬性...</value>
   </data>
   <data name="Details_CustomProperty_Clear.ToolTipService.ToolTip" xml:space="preserve">
-    <value>從選取的檔案移除值。屬性本身會保留。</value>
+    <value>移除值</value>
   </data>
   <data name="Details_CustomProperty_Clear.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>移除值</value>

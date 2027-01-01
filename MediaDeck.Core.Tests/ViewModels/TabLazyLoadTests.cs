@@ -754,8 +754,6 @@ public sealed class TabLazyLoadTests : IDisposable {
 			"Sort_Header.Text", "Group_Header.Text", "Filter_Header.Text"
 		]);
 		GetOpenIndexes(leftPane).ShouldBe([1]);
-		leftPane.Items[1].ToolTip.Value.ShouldStartWith("LeftPane_CloseToolTipFormat");
-		leftPane.Items[2].ToolTip.Value.ShouldBe("Repository_Tab_Tag");
 		defaultTabState.ActiveRepository.Value.ShouldBe(RepositoryType.Folder);
 
 		leftPane.Items[2].ToggleCommand.Execute(Unit.Default);
@@ -811,14 +809,12 @@ public sealed class TabLazyLoadTests : IDisposable {
 		using var vm = env.CreateMainWindowViewModel(windowState);
 		var leftPane = vm.SelectedTab.Value.ShouldNotBeNull().Content.Value.ShouldNotBeNull().LeftPaneViewModel;
 		leftPane.Items.Select(x => x.StartsSection).ShouldBe([false, false, false, false, false, true, false, false]);
-		leftPane.Items[7].ToolTip.Value.ShouldStartWith("LeftPane_OpenConditionToolTipFormat");
 
 		leftPane.Items[5].ToggleCommand.Execute(Unit.Default);
 		leftPane.Items[7].ToggleCommand.Execute(Unit.Default);
 
 		GetOpenIndexes(leftPane).ShouldBe([0, 5, 7]);
 		leftPane.Layout.Value.ShouldBe(new LeftPaneLayout(true, true, false, true));
-		leftPane.Items[7].ToolTip.Value.ShouldStartWith("LeftPane_CloseToolTipFormat");
 		(tabState.IsSortPaneOpen.Value, tabState.IsGroupPaneOpen.Value, tabState.IsFilterPaneOpen.Value).ShouldBe((true, false, true));
 
 		// リポジトリの切り替えは、下の段に影響しない

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" >
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:helpers="using:MediaDeck.Views.Helpers" >
 	<!--
 		===== ボタンと入力欄の共通の見た目 =====
 		WinUI の標準コントロールが参照するリソースを上書きし、枠線のないボタンと、四辺が同じ細さの枠の入力欄にする。
@@ -129,6 +130,7 @@
 
 	<!-- アイコンだけのボタン -->
 	<Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}" >
+		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="MinWidth" Value="28" />
 		<Setter Property="MinHeight" Value="28" />
@@ -136,6 +138,7 @@
 		<Setter Property="VerticalContentAlignment" Value="Center" />
 	</Style>
 	<Style x:Key="IconToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}" >
+		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="MinWidth" Value="28" />
 		<Setter Property="MinHeight" Value="28" />

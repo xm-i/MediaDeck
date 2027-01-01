@@ -167,13 +167,6 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// お気に入りのボタンを押したときの動作の説明
-	/// </summary>
-	public BindableReactiveProperty<string> FavoriteToolTip {
-		get;
-	}
-
-	/// <summary>
 	/// 説明文の入力欄の内容。入力のたびに書き換わり、<see cref="CommitDescriptionEdit"/> で保存します
 	/// </summary>
 	public BindableReactiveProperty<string> Description {
@@ -301,10 +294,6 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 		this.IsFavorite = model.FavoriteSummary.Select(x => x.IsAll).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.IsFavoriteMixed = model.FavoriteSummary.Select(x => x.IsMixed).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
-		this.FavoriteToolTip = model.FavoriteSummary
-			.Select(this.CreateFavoriteToolTip)
-			.ToBindableReactiveProperty(string.Empty)
-			.AddTo(this.CompositeDisposable);
 		this.IsMultipleSelection = this.TargetFiles
 			.Select(x => x is { Length: > 1 })
 			.ToBindableReactiveProperty(false)
@@ -413,20 +402,6 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	private static bool HasLeadingHeading(DetailPaneSectionViewModel[] sections) {
 		return sections is [{ Kind: DetailPaneSectionKind.Heading }, ..]
 			or [{ Kind: DetailPaneSectionKind.Preview }, { Kind: DetailPaneSectionKind.Heading }, ..];
-	}
-
-	/// <summary>
-	/// お気に入りのボタンを押したときの動作の説明を作ります。お気に入りのファイルが混ざっている場合は、その件数も示します。
-	/// </summary>
-	/// <param name="summary">お気に入りの集計結果</param>
-	/// <returns>説明</returns>
-	private string CreateFavoriteToolTip(MediaItemFavoriteSummary summary) {
-		return summary.IsMixed
-			? this._stringProvider.GetString(
-				"Favorite_AddRest_ToolTipFormat",
-				summary.FavoriteCount.ToString("N0", CultureInfo.CurrentCulture),
-				summary.TotalCount.ToString("N0", CultureInfo.CurrentCulture))
-			: this._stringProvider.GetString(summary.IsAll ? "Favorite_Remove" : "Favorite_Add_ToolTip");
 	}
 
 	/// <summary>
