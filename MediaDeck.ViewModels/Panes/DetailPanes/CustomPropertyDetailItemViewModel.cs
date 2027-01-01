@@ -262,6 +262,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 
 	/// <summary>
 	/// 選択中のファイルから、このカスタムプロパティの値をすべて外すコマンドを取得します。
+	/// いつも入力欄を表示するプロパティで、外す値がないときは実行できません。
 	/// </summary>
 	public ReactiveCommand ClearCommand {
 		get;
@@ -294,6 +295,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			this.ShowInput(keepsInput);
 			this.Chips.Value = this.IsArray ? [.. detail.Values.Select(this.CreateChip)] : [];
 			this.Breakdown.Value = this.CreateBreakdown();
+			this.ClearCommand.ChangeCanExecute(detail.HasValue || !detail.AlwaysShowsInput);
 			if (!keepsInput) {
 				this.Message.Value = this.CreateRangeWarning();
 			}
@@ -402,9 +404,15 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 選択中のファイルから値をすべて外し、入力欄を隠します。
+	/// 選択中のファイルから値をすべて外し、入力欄を隠します。いつも入力欄を表示するプロパティでは、空の入力欄を残します。
 	/// </summary>
 	private void Clear() {
+		if (this.ShowsTextInput) {
+			// 保存していない入力は、値を読み直しても残る。値と一緒に消すため、先に空にする
+			this._shownText = string.Empty;
+			this.Text.Value = string.Empty;
+			this.Message.Value = string.Empty;
+		}
 		this._setKeepsVisible(this.Id, false);
 		this._editor.ClearAsync(this._mediaItemIds, this.Id).ReportFailure();
 	}

@@ -5217,6 +5217,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>～</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>いつも入力欄を表示する</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>チェックを入れた種類のファイルでは、値がなくても詳細ペインに入力欄を表示します。複数のファイルを選んだときは、すべてがチェックを入れた種類の場合だけ表示します。</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>選択肢</value>
   </data>

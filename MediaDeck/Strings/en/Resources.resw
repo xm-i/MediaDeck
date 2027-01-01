@@ -5353,6 +5353,12 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>Always show the input box</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>For files of the checked types, the detail pane shows the input box even when there is no value. When several files are selected, it is shown only if all of them are of checked types.</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>Choices</value>
   </data>

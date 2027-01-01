@@ -1,4 +1,5 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.NotificationDispatcher;
@@ -17,6 +18,7 @@ public class CustomPropertiesDetailModel : ModelBase {
 	private readonly ReactiveProperty<CustomPropertiesDetail> _detail;
 	private readonly Subject<Unit> _loadRequested;
 	private long[] _mediaItemIds = [];
+	private MediaType[] _mediaTypes = [];
 
 	/// <summary>
 	/// <see cref="CustomPropertiesDetailModel"/> クラスの新しいインスタンスを初期化します。
@@ -59,6 +61,7 @@ public class CustomPropertiesDetailModel : ModelBase {
 	/// <param name="files">選択中のファイル</param>
 	public void Refresh(IReadOnlyList<IMediaItemModel> files) {
 		this._mediaItemIds = [.. files.Select(x => x.Id)];
+		this._mediaTypes = [.. files.Select(x => x.MediaType).Distinct()];
 		this._loadRequested.OnNext(Unit.Default);
 	}
 
@@ -69,6 +72,7 @@ public class CustomPropertiesDetailModel : ModelBase {
 	/// <returns>読み込みの完了を表すタスク</returns>
 	private async Task LoadAsync(CancellationToken cancellationToken) {
 		var mediaItemIds = this._mediaItemIds;
+		var mediaTypes = this._mediaTypes;
 		if (mediaItemIds.Length == 0 || this._manager.Definitions.CurrentValue.Count == 0) {
 			this._detail.Value = new(mediaItemIds, []);
 			return;
@@ -89,6 +93,6 @@ public class CustomPropertiesDetailModel : ModelBase {
 			return;
 		}
 		CustomPropertyValueSet[] valueSets = [.. mediaItemIds.Select(x => values.GetValueOrDefault(x, CustomPropertyValueSet.Empty))];
-		this._detail.Value = new(mediaItemIds, [.. this._manager.Definitions.CurrentValue.Select(x => CustomPropertyDetail.Create(x, valueSets))]);
+		this._detail.Value = new(mediaItemIds, [.. this._manager.Definitions.CurrentValue.Select(x => CustomPropertyDetail.Create(x, valueSets, mediaTypes))]);
 	}
 }

@@ -66,6 +66,14 @@ public class CustomProperty {
 	}
 
 	/// <summary>
+	/// 値がなくても入力欄を表示するメディアの種類
+	/// </summary>
+	public CustomPropertyInputMediaTypes InputMediaTypes {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 選択肢
 	/// </summary>
 	public virtual ICollection<CustomPropertyChoice> Choices {

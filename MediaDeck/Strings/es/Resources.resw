@@ -5355,6 +5355,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>Mostrar siempre el campo de entrada</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>En los archivos de los tipos marcados, el panel de detalles muestra el campo de entrada aunque no tengan valor. Si se seleccionan varios archivos, solo aparece cuando todos son de los tipos marcados.</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>Opciones</value>
   </data>

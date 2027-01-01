@@ -716,6 +716,21 @@ foreach ($theme in $Themes) {
     Set-FileFocus
   }
 
+  # いつも入力欄を表示する設定のカスタムプロパティ。値のない動画を選ぶと、空の入力欄が出る
+  Step 'main-custom-properties-always' {
+    Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
+    # 入力欄が見えるところまでスクロールしてから、フォーカスを一覧に戻す
+    $author = Wait-For '作者の入力欄' {
+      $automation::FromHandle($main).FindFirst($descendants, [System.Windows.Automation.AndCondition]::new(
+        [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, '作者'),
+        [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Edit)))
+    }
+    $author.SetFocus()
+    Start-Sleep -Milliseconds 500
+    (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem).SetFocus()
+    Save-Picture 'main-custom-properties-always' $main
+  }
+
   # 詳細の「カスタムプロパティ」。値のないプロパティを足して入力し、保存できない入力では理由を出す。次のテーマでも同じ画面になるように、最後に元へ戻す
   Step 'main-custom-properties' {
     Invoke-Element (Get-Element '三角形.png' -Root $main -Type $types::ListItem)

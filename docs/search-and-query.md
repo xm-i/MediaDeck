@@ -102,13 +102,14 @@
 
 | テーブル | 主な列 | 内容 |
 | --- | --- | --- |
-| `CustomProperties` | `CustomPropertyId`, `PropertyName`（重複不可）, `ValueType`, `IsArray`, `MinValue`, `MaxValue`, `SortOrder` | プロパティの設定。`ValueType` は `Text` / `Number` / `Date` / `Boolean` / `Choice`。範囲は数値だけで使う |
+| `CustomProperties` | `CustomPropertyId`, `PropertyName`（重複不可）, `ValueType`, `IsArray`, `MinValue`, `MaxValue`, `SortOrder`, `InputMediaTypes` | プロパティの設定。`ValueType` は `Text` / `Number` / `Date` / `Boolean` / `Choice`。範囲は数値だけで使う。`InputMediaTypes` は、値がなくても入力欄を表示するメディアの種類（`CustomPropertyInputMediaTypes` のビットの和。`0` は選択なし） |
 | `CustomPropertyChoices` | `CustomPropertyChoiceId`, `CustomPropertyId`, `ChoiceName`, `SortOrder` | 選択肢。ファイルの値は ID で持つため、名前を変えても付け直さなくてよい |
 | `MediaItemCustomProperties` | 主キー（`MediaItemId`, `CustomPropertyId`, `Seq`）, `Value`, `NumberValue`, `CustomPropertyChoiceId` | ファイルごとの値。複数の値を入れるプロパティは `Seq`（入れた順）で行を分ける |
 
 - **値を入れる列**: 文字と日付（`yyyy-MM-dd`）は `Value`、数値と、はい・いいえ（`1` / `0`）は `NumberValue`、選択肢は `CustomPropertyChoiceId` に入れます。数値を文字の列に入れないのは、`10` が `9` より前に並んだり、比較のたびに変換が必要になったりするためです。
 - **`CustomPropertiesManager`**（Singleton）: 設定をメモリに持ち、追加・変更・削除をデータベースへ保存してから `Definitions` に流します。検索の候補・並べ替え・表示する項目の画面は、この通知で更新します。値の種類は値の入ったファイルがある間、`IsArray` のオフは 2 つ以上の値が入ったファイルがある間、変えられません。プロパティを削除すると、値のほかに、並べ替えの条件と表示する項目の設定からも取り除きます。
 - **`CustomPropertyValueEditor`**（Singleton）: 値の読み書きをまとめ、変わったファイルの新しい値を `FileNotifications.CustomPropertiesUpdated` で知らせます。範囲の確認は入力欄で行い、範囲を狭める前に入れた値は残します。
+- **詳細ペインの入力欄**: 値の入っているプロパティを並べ、ほかは「プロパティを追加」から足します。`InputMediaTypes` で種類を選んだプロパティは、選択中のファイルがすべて選んだ種類なら、値がなくても並べます（`CustomPropertyDefinition.AlwaysShowsInput`）。ファイルを選ぶたびにフォーカスを取ると一覧のキー操作が途切れるため、フォーカスを移すのは「プロパティを追加」で足した欄だけです。
 - **検索（`CustomPropertySearch`）**: 相関サブクエリの `EXISTS` に変換します。複数の値のうち 1 つでも一致すれば一致です。比較方法は、文字が「含む」「等しい」、数値と日付が大小の比較、はい・いいえと選択肢が「等しい」で、どの種類でも「値がある」「値がない」を選べます。索引は（`CustomPropertyId`, `MediaItemId`）と（`CustomPropertyChoiceId`, `MediaItemId`）です。
 - **並べ替え（`CustomPropertySortItem`）**: 複数の値は最初の値、選択肢は設定した並び順で並べます。値のないファイルは、昇順でも降順でも最後になります。
 - **一覧での読み込み**: カードやツールチップに出す設定（`DisplayItemCatalog.UsesCustomProperties`）のときだけ、タグと同じく 500 件ごとに 1 回の別クエリで読みます。出す設定に変えたときは、`MediaContentLibrary` が読み込み済みのファイルの分を読み足します。詳細ペインは選択のたびに `CustomPropertiesDetailModel` が読みます。

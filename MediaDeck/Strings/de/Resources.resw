@@ -5355,6 +5355,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
+    <value>Eingabefeld immer anzeigen</value>
+  </data>
+  <data name="CustomPropertyManager_InputMediaTypesHint.Text" xml:space="preserve">
+    <value>Für Dateien der angekreuzten Typen zeigt der Detailbereich das Eingabefeld auch ohne Wert an. Sind mehrere Dateien ausgewählt, erscheint es nur, wenn alle zu den angekreuzten Typen gehören.</value>
+  </data>
   <data name="CustomPropertyManager_ChoicesLabel.Text" xml:space="preserve">
     <value>Auswahlmöglichkeiten</value>
   </data>
