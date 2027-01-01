@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace MediaDeck.Views.Helpers;
 
@@ -14,9 +15,10 @@ namespace MediaDeck.Views.Helpers;
 /// WinUI の標準のツールチップは開くまでに待ち時間があり、その長さは変えられないため、カーソルが乗ったときに自分で開く。
 /// 表示する文字は、標準と同じ <c>ToolTipService.ToolTip</c> で指定する。
 /// <c>IconButtonStyle</c> などアイコンだけのボタンのスタイルで有効にしているため、スタイルを使わない部品にだけ直接付ける。
-/// 標準のツールチップは、マウスで乗せている間だけ見えないようにして残す。外すと、ファイルのカードのように
-/// 外側の部品にもツールチップがあるとき、待ち時間のあとに外側のものが重なって出る。
-/// タッチの長押しとキーボードのフォーカスでは、標準のツールチップが出る。
+/// 自分で開くと、ファイルのカードのように外側の部品にもツールチップがあるとき、待ち時間のあとに外側のものが重なって出るため、
+/// カーソルが乗っている間は外側のツールチップを見えないようにする。
+/// 開くのは <c>ToolTipService</c> で部品に付けたツールチップに限る。部品に付けていないツールチップを開くと、アプリが落ちる。
+/// タッチの長押しとキーボードのフォーカスで出るツールチップは、標準の動作のままにする。
 /// </remarks>
 public static class QuickToolTip {
 	/// <summary>
@@ -28,16 +30,6 @@ public static class QuickToolTip {
 			typeof(bool),
 			typeof(QuickToolTip),
 			new PropertyMetadata(false, OnIsEnabledChanged));
-
-	/// <summary>
-	/// 文字から作った標準のツールチップを、部品ごとに保持する添付プロパティ。文字が変わったときに使い回す。
-	/// </summary>
-	private static readonly DependencyProperty StandardToolTipProperty =
-		DependencyProperty.RegisterAttached(
-			"StandardToolTip",
-			typeof(ToolTip),
-			typeof(QuickToolTip),
-			new PropertyMetadata(null));
 
 	/// <summary>
 	/// 開いてから自動で閉じるまでの時間。標準のツールチップに合わせる。
@@ -65,6 +57,11 @@ public static class QuickToolTip {
 	private static FrameworkElement? _openedElement;
 
 	/// <summary>
+	/// カーソルが乗っている間だけ見えないようにしている、外側の部品のツールチップと、元に戻すときの表示の状態。
+	/// </summary>
+	private static readonly Dictionary<ToolTip, Visibility> _hiddenToolTips = [];
+
+	/// <summary>
 	/// ツールチップをすぐに出すかどうかを取得します。
 	/// </summary>
 	/// <param name="element">対象の部品。</param>
@@ -83,7 +80,20 @@ public static class QuickToolTip {
 	}
 
 	/// <summary>
-	/// 有効になったときに、カーソルの出入りとツールチップの文字の監視を始めます。
+	/// ツールチップの表示の状態を変えます。内側の部品にカーソルが乗っていて見えないようにしている間は、カーソルが外れたときに反映します。
+	/// </summary>
+	/// <param name="toolTip">対象のツールチップ。</param>
+	/// <param name="visibility">表示の状態。</param>
+	public static void SetVisibility(ToolTip toolTip, Visibility visibility) {
+		if (_hiddenToolTips.ContainsKey(toolTip)) {
+			_hiddenToolTips[toolTip] = visibility;
+			return;
+		}
+		toolTip.Visibility = visibility;
+	}
+
+	/// <summary>
+	/// 有効になったときに、カーソルの出入りの監視を始めます。
 	/// </summary>
 	/// <param name="d">対象の部品。</param>
 	/// <param name="e">イベント引数。</param>
@@ -96,31 +106,6 @@ public static class QuickToolTip {
 		element.PointerCanceled += OnPointerExited;
 		element.AddHandler(UIElement.PointerPressedEvent, _pointerPressedHandler, true);
 		element.Unloaded += OnUnloaded;
-		element.RegisterPropertyChangedCallback(ToolTipService.ToolTipProperty, (sender, _) => WrapText((FrameworkElement)sender));
-		WrapText(element);
-	}
-
-	/// <summary>
-	/// ツールチップが文字で指定されているときに、見えないようにできるツールチップの部品に置き換えます。
-	/// カーソルが乗ってから置き換えると、標準の待ち時間の計測から外れるため、文字が決まったときに行います。
-	/// </summary>
-	/// <param name="element">対象の部品。</param>
-	private static void WrapText(FrameworkElement element) {
-		if (ToolTipService.GetToolTip(element) is not string { Length: > 0 } text) {
-			return;
-		}
-		var toolTip = (ToolTip?)element.GetValue(StandardToolTipProperty);
-		// 読み上げ用の名前を指定していない部品は、これまでどおりツールチップの文字で読み上げる
-		var name = AutomationProperties.GetName(element);
-		if (string.IsNullOrEmpty(name) || Equals(name, toolTip?.Content)) {
-			AutomationProperties.SetName(element, text);
-		}
-		if (toolTip is null) {
-			toolTip = new ToolTip();
-			element.SetValue(StandardToolTipProperty, toolTip);
-		}
-		toolTip.Content = text;
-		ToolTipService.SetToolTip(element, toolTip);
 	}
 
 	/// <summary>
@@ -129,21 +114,15 @@ public static class QuickToolTip {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private static void OnPointerEntered(object sender, PointerRoutedEventArgs e) {
-		if (sender is not FrameworkElement element || ToolTipService.GetToolTip(element) is not ToolTip { Content: string text } standard) {
+		if (sender is not FrameworkElement element || e.Pointer.PointerDeviceType == PointerDeviceType.Touch) {
 			return;
 		}
 		Close();
-		if (e.Pointer.PointerDeviceType == PointerDeviceType.Touch) {
-			standard.Visibility = Visibility.Visible;
+		RestoreOuterToolTips();
+		if (GetOrCreateToolTip(element) is not { } toolTip) {
 			return;
 		}
-		standard.Visibility = Visibility.Collapsed;
-		var toolTip = new ToolTip {
-			Content = text,
-			PlacementTarget = element,
-			Placement = element.ReadLocalValue(ToolTipService.PlacementProperty) is PlacementMode placement ? placement : PlacementMode.Top,
-			XamlRoot = element.XamlRoot,
-		};
+		HideOuterToolTips(element);
 		toolTip.IsOpen = true;
 		_openedToolTip = toolTip;
 		_openedElement = element;
@@ -151,18 +130,61 @@ public static class QuickToolTip {
 	}
 
 	/// <summary>
-	/// カーソルが外れたときに、ツールチップを閉じ、標準のツールチップを見えるように戻します。
+	/// カーソルが外れたときに、ツールチップを閉じ、外側のツールチップを見えるように戻します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private static void OnPointerExited(object sender, PointerRoutedEventArgs e) {
-		if (sender is not FrameworkElement element) {
-			return;
+		Close();
+		RestoreOuterToolTips();
+	}
+
+	/// <summary>
+	/// 部品のツールチップを取得します。文字だけが指定されているときは、自分で開けるようにツールチップの部品に置き換えます。
+	/// </summary>
+	/// <param name="element">対象の部品。</param>
+	/// <returns>ツールチップ。表示するものがなければ <c>null</c>。</returns>
+	private static ToolTip? GetOrCreateToolTip(FrameworkElement element) {
+		switch (ToolTipService.GetToolTip(element)) {
+			case ToolTip toolTip:
+				return toolTip;
+			case string { Length: > 0 } text:
+				var created = new ToolTip { Content = text };
+				if (element.ReadLocalValue(ToolTipService.PlacementProperty) != DependencyProperty.UnsetValue) {
+					created.Placement = ToolTipService.GetPlacement(element);
+				}
+				// 読み上げ用の名前を指定していない部品は、置き換えたあとも同じ文字で読み上げる
+				if (string.IsNullOrEmpty(AutomationProperties.GetName(element))) {
+					AutomationProperties.SetName(element, text);
+				}
+				// 文字がバインドで変わると文字列に戻るため、次にカーソルが乗ったときに作り直される
+				ToolTipService.SetToolTip(element, created);
+				return created;
+			default:
+				return null;
 		}
-		if (ReferenceEquals(_openedElement, element)) {
-			Close();
+	}
+
+	/// <summary>
+	/// 外側の部品のツールチップを、重なって出ないように見えなくします。
+	/// </summary>
+	/// <param name="element">カーソルが乗っている部品。</param>
+	private static void HideOuterToolTips(FrameworkElement element) {
+		for (var parent = VisualTreeHelper.GetParent(element); parent is not null; parent = VisualTreeHelper.GetParent(parent)) {
+			if (ToolTipService.GetToolTip(parent) is ToolTip toolTip && _hiddenToolTips.TryAdd(toolTip, toolTip.Visibility)) {
+				toolTip.Visibility = Visibility.Collapsed;
+			}
 		}
-		(ToolTipService.GetToolTip(element) as ToolTip)?.Visibility = Visibility.Visible;
+	}
+
+	/// <summary>
+	/// 見えないようにした外側のツールチップを、元に戻します。
+	/// </summary>
+	private static void RestoreOuterToolTips() {
+		foreach (var (toolTip, visibility) in _hiddenToolTips) {
+			toolTip.Visibility = visibility;
+		}
+		_hiddenToolTips.Clear();
 	}
 
 	/// <summary>
@@ -173,6 +195,7 @@ public static class QuickToolTip {
 	private static void OnUnloaded(object sender, RoutedEventArgs e) {
 		if (ReferenceEquals(_openedElement, sender)) {
 			Close();
+			RestoreOuterToolTips();
 		}
 	}
 
