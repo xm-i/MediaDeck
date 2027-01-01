@@ -110,7 +110,7 @@ public sealed partial class TagMergeDialog : ContentDialog {
 		}
 	}
 
-	private Task SelectTargetAsync(ITagModel? target) {
+	private Task<bool> SelectTargetAsync(ITagModel? target) {
 		return UiActionHelper.RunSafelyAsync(() => this.ViewModel.SelectTargetAsync(target), "統合後のイメージの表示");
 	}
 }

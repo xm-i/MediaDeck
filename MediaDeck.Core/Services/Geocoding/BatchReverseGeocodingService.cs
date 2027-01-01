@@ -265,7 +265,7 @@ public sealed class BatchReverseGeocodingService : ServiceBase, IBatchReverseGeo
 	/// 1 チャンク分の解決結果を 1 トランザクションでデータベースへ反映します。
 	/// </summary>
 	private Task<(int Processed, int Resolved, int NoMatch)> ApplyChunkAsync(
-		IReadOnlyList<(double Latitude, double Longitude, ReverseGeocodingResult Result)> resolvedChunk,
+		List<(double Latitude, double Longitude, ReverseGeocodingResult Result)> resolvedChunk,
 		bool onlyUnacquired,
 		CancellationToken cancellationToken) {
 		return this._databaseWriteCoordinator.ExecuteAsync(async ct => {
