@@ -58,6 +58,16 @@ public sealed partial class ThumbnailComparisonView : UserControl {
 			new PropertyMetadata(null));
 
 	/// <summary>
+	/// 一覧で見える範囲の縦横比の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty VisibleAspectRatioProperty =
+		DependencyProperty.Register(
+			nameof(VisibleAspectRatio),
+			typeof(double),
+			typeof(ThumbnailComparisonView),
+			new PropertyMetadata(double.NaN));
+
+	/// <summary>
 	/// 現在のサムネイル画像バイト配列を取得または設定します。
 	/// </summary>
 	public byte[]? OriginalThumbnail {
@@ -114,6 +124,18 @@ public sealed partial class ThumbnailComparisonView : UserControl {
 		}
 		set {
 			this.SetValue(CandidateBadgeTextProperty, value);
+		}
+	}
+
+	/// <summary>
+	/// サムネイルのうち、一覧で見える範囲の縦横比（幅 ÷ 高さ）を取得または設定します。範囲の枠を出さない場合は <see cref="double.NaN"/> です。
+	/// </summary>
+	public double VisibleAspectRatio {
+		get {
+			return (double)this.GetValue(VisibleAspectRatioProperty);
+		}
+		set {
+			this.SetValue(VisibleAspectRatioProperty, value);
 		}
 	}
 

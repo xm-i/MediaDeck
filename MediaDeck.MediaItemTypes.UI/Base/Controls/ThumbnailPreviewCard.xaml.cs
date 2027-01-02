@@ -3,6 +3,7 @@ using MediaDeck.Composition.Utils;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Foundation;
 
 namespace MediaDeck.MediaItemTypes.UI.Base.Controls;
 
@@ -81,6 +82,16 @@ public sealed partial class ThumbnailPreviewCard : UserControl {
 			typeof(string),
 			typeof(ThumbnailPreviewCard),
 			new PropertyMetadata(null, OnVisualPropertyChanged));
+
+	/// <summary>
+	/// 一覧で見える範囲の縦横比の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty VisibleAspectRatioProperty =
+		DependencyProperty.Register(
+			nameof(VisibleAspectRatio),
+			typeof(double),
+			typeof(ThumbnailPreviewCard),
+			new PropertyMetadata(double.NaN));
 
 	/// <summary>
 	/// ヘッダーコンテンツを取得または設定します。
@@ -167,6 +178,18 @@ public sealed partial class ThumbnailPreviewCard : UserControl {
 	}
 
 	/// <summary>
+	/// 画像のうち、一覧で見える範囲の縦横比（幅 ÷ 高さ）を取得または設定します。範囲の枠を出さない場合は <see cref="double.NaN"/> です。
+	/// </summary>
+	public double VisibleAspectRatio {
+		get {
+			return (double)this.GetValue(VisibleAspectRatioProperty);
+		}
+		set {
+			this.SetValue(VisibleAspectRatioProperty, value);
+		}
+	}
+
+	/// <summary>
 	/// <see cref="ThumbnailPreviewCard"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public ThumbnailPreviewCard() {
@@ -184,6 +207,20 @@ public sealed partial class ThumbnailPreviewCard : UserControl {
 		if (d is ThumbnailPreviewCard card) {
 			card.UpdateVisualState();
 		}
+	}
+
+	/// <summary>
+	/// 画像か表示領域の大きさが変わったときに、一覧で見える範囲の枠を、表示している画像に合わせます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void Preview_SizeChanged(object sender, SizeChangedEventArgs e) {
+		if (this.PreviewArea.ActualWidth <= 0 || this.PreviewArea.ActualHeight <= 0) {
+			return;
+		}
+		var width = this.PreviewBackdrop.ActualWidth / this.PreviewArea.ActualWidth;
+		var height = this.PreviewBackdrop.ActualHeight / this.PreviewArea.ActualHeight;
+		this.VisibleAreaOverlay.ImageBounds = new Rect((1 - width) / 2, (1 - height) / 2, width, height);
 	}
 
 	private void ApplyImageBytes(byte[]? bytes) {

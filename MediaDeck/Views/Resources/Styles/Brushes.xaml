@@ -26,6 +26,10 @@
 			<Thickness x:Key="MediaCardBadgeBorderThickness">0</Thickness>
 			<!-- サムネイルの輪郭。暗い写真や白い画像が、面の色に溶け込まないようにする -->
 			<SolidColorBrush x:Key="ThumbnailOutlineBrush" Color="#18FFFFFF" />
+			<!-- サムネイルのうち、一覧で実際に見える範囲の枠と、切り取られる部分。画像の上に重ねるため、ライトとダークで同じ色にする -->
+			<SolidColorBrush x:Key="ThumbnailVisibleAreaFrameBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ThumbnailVisibleAreaOutlineBrush" Color="#99000000" />
+			<SolidColorBrush x:Key="ThumbnailCroppedPartBrush" Color="#80000000" />
 			<!-- カレンダーのマス。ファイルのない日が目立たないよう、ビューアの面になじませる -->
 			<SolidColorBrush x:Key="CalendarCellBackgroundBrush" Color="#06FFFFFF" />
 			<SolidColorBrush x:Key="CalendarCellBorderBrush" Color="#12FFFFFF" />
@@ -148,6 +152,10 @@
 			<Thickness x:Key="MediaCardBadgeBorderThickness">0</Thickness>
 			<!-- サムネイルの輪郭。暗い写真や白い画像が、面の色に溶け込まないようにする -->
 			<SolidColorBrush x:Key="ThumbnailOutlineBrush" Color="#14000000" />
+			<!-- サムネイルのうち、一覧で実際に見える範囲の枠と、切り取られる部分。画像の上に重ねるため、ライトとダークで同じ色にする -->
+			<SolidColorBrush x:Key="ThumbnailVisibleAreaFrameBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="ThumbnailVisibleAreaOutlineBrush" Color="#99000000" />
+			<SolidColorBrush x:Key="ThumbnailCroppedPartBrush" Color="#80000000" />
 			<!-- カレンダーのマス。ファイルのない日が目立たないよう、ビューアの面になじませる -->
 			<SolidColorBrush x:Key="CalendarCellBackgroundBrush" Color="#04000000" />
 			<SolidColorBrush x:Key="CalendarCellBorderBrush" Color="#12000000" />
@@ -271,6 +279,10 @@
 			<Thickness x:Key="MediaCardBadgeBorderThickness">1</Thickness>
 			<!-- サムネイルの輪郭。暗い写真や白い画像が、面の色に溶け込まないようにする -->
 			<SolidColorBrush x:Key="ThumbnailOutlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<!-- サムネイルのうち、一覧で実際に見える範囲の枠と、切り取られる部分。画像の上に重ねるため、ライトとダークで同じ色にする -->
+			<SolidColorBrush x:Key="ThumbnailVisibleAreaFrameBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="ThumbnailVisibleAreaOutlineBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="ThumbnailCroppedPartBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0.7" />
 			<!-- カレンダーのマス。ファイルのない日が目立たないよう、ビューアの面になじませる -->
 			<SolidColorBrush x:Key="CalendarCellBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="CalendarCellBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />

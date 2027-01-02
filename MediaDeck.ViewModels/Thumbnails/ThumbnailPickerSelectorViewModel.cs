@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.ViewModels.Thumbnails;
 
@@ -65,6 +66,7 @@ public class ThumbnailPickerSelectorViewModel : ViewModelBase {
 					(createdVm as IDisposable)?.Dispose();
 					return;
 				}
+				createdVm.DisplayArea = this.DisplayArea;
 				this.ThumbnailPickerViewModel.Value = createdVm;
 				createdVm = null;
 			} finally {
@@ -86,6 +88,17 @@ public class ThumbnailPickerSelectorViewModel : ViewModelBase {
 	/// </summary>
 	public BindableReactiveProperty<IMediaItemViewModel> FileViewModel {
 		get;
+	}
+
+	/// <summary>
+	/// 対象ファイルを選んだ一覧で、サムネイルを表示している枠の大きさを取得または設定します。不明な場合は null です。
+	/// </summary>
+	public ThumbnailDisplayArea? DisplayArea {
+		get;
+		set {
+			field = value;
+			this.ThumbnailPickerViewModel.Value?.DisplayArea = value;
+		}
 	}
 
 	/// <summary>

@@ -68,6 +68,12 @@
 
 							<vControls:VideoPlayerControl x:Name="PlayerControl" Grid.Row="0" />
 
+							<!-- 一覧で実際に見える範囲 -->
+							<baseControls:ThumbnailVisibleAreaOverlay
+								Grid.Row="0"
+								ImageBounds="{x:Bind PlayerControl.VideoBounds, Mode=OneWay}"
+								VisibleAspectRatio="{x:Bind ViewModel.VisibleAspectRatio.Value, Mode=OneWay}" />
+
 							<!-- 背景がいつも黒なので、ライトテーマでもボタンと文字を白くする -->
 							<Grid Grid.Row="1" Background="#1000" Padding="8" RequestedTheme="Dark" RowSpacing="4">
 								<Grid.RowDefinitions>
@@ -133,6 +139,7 @@
 				Orientation="Vertical"
 				OriginalThumbnail="{x:Bind ViewModel.OriginalThumbnail.Value, Mode=OneWay}"
 				CandidateThumbnail="{x:Bind ViewModel.CandidateThumbnail.Value, Mode=OneWay}"
+				VisibleAspectRatio="{x:Bind ViewModel.VisibleAspectRatio.Value, Mode=OneWay}"
 				CandidateBadgeText="{x:Bind ViewModel.Time.Value, Mode=OneWay, Converter={StaticResource TimeSpanToStringConverter}}"
 				IsBusy="{x:Bind ViewModel.IsBusy.Value, Mode=OneWay}" />
 		</Grid>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+	x:Class="MediaDeck.MediaItemTypes.UI.Base.Controls.ThumbnailVisibleAreaOverlay"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d"
+	IsHitTestVisible="False"
+	IsTabStop="False">
+	<Canvas>
+		<Grid x:Name="ImageArea" Visibility="Collapsed">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition x:Name="VisibleColumn" Width="0" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+			<Grid.RowDefinitions>
+				<RowDefinition Height="*" />
+				<RowDefinition x:Name="VisibleRow" Height="0" />
+				<RowDefinition Height="*" />
+			</Grid.RowDefinitions>
+
+			<!-- 一覧では切り取られて見えない部分 -->
+			<Rectangle Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Fill="{ThemeResource ThumbnailCroppedPartBrush}" />
+			<Rectangle Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Fill="{ThemeResource ThumbnailCroppedPartBrush}" />
+			<Rectangle Grid.Row="1" Grid.Column="0" Fill="{ThemeResource ThumbnailCroppedPartBrush}" />
+			<Rectangle Grid.Row="1" Grid.Column="2" Fill="{ThemeResource ThumbnailCroppedPartBrush}" />
+
+			<!-- 一覧で見える範囲の枠。明るい画像でも暗い画像でも見えるように、濃い線と明るい線を重ねる -->
+			<Border
+				Grid.Row="1"
+				Grid.Column="1"
+				BorderBrush="{ThemeResource ThumbnailVisibleAreaOutlineBrush}"
+				BorderThickness="1">
+				<Border
+					BorderBrush="{ThemeResource ThumbnailVisibleAreaFrameBrush}"
+					BorderThickness="2" />
+			</Border>
+		</Grid>
+	</Canvas>
+</UserControl>

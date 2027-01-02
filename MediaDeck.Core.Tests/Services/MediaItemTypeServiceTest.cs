@@ -718,6 +718,11 @@ public class MediaItemTypeServiceTest {
 			this.CreatedBy = createdBy;
 		}
 
+		public ThumbnailDisplayArea? DisplayArea {
+			get;
+			set;
+		}
+
 		public BindableReactiveProperty<byte[]?> OriginalThumbnail {
 			get;
 		} = new((byte[]?)null);
