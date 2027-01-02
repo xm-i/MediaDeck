@@ -88,7 +88,8 @@
 ### 3.2 `MediaDeck.MediaItemTypes.UI/Base/`
 
 - `UserControlBase<T>`: `ViewModel` 依存関係プロパティと `DataContext` の双方向同期。
-- 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替。枠への合わせ方は `ThumbnailConfigModel.FitMode` に従い、`DisableEnlargement` がオンなら画像と動画を元の大きさより拡大しない。カレンダーのマスは、ViewModel を持たないため別の `CalendarThumbnailImage` が表示し、同じ 2 つの設定に従う）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`。
+- 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替。枠への合わせ方は `ThumbnailConfigModel.FitMode` に従い、`DisableEnlargement` がオンなら画像と動画を元の大きさより拡大しない。カレンダーのマスは、ViewModel を持たないため別の `CalendarThumbnailImage` が表示し、同じ 2 つの設定に従う）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`、`ThumbnailVisibleAreaOverlay`。
+- **一覧で見える範囲の枠（`ThumbnailVisibleAreaOverlay`）**: `FitMode` が `Cover` のとき、「サムネイル選択」の現在・新しいサムネイルと動画プレビューに、一覧で実際に見える範囲の枠を重ね、切り取られる部分を暗くする。範囲の形は、ウィンドウを開いたときに、選んだファイルを一覧で表示していた枠の大きさ（`ThumbnailDisplayArea`）から `ThumbnailDisplaySelector.GetVisibleAspectRatio` で決める。グリッドの枠はウィンドウの幅で横長になり、リストと詳細の枠は正方形になるため、開いた場所によって形が変わる。
 - **透明な画像の背景（`TransparencyBackground`）**: 透明な部分のある画像の下に、灰色の市松模様を敷く添付プロパティ。画像を囲む `Border` に `ThumbnailPath`（パスまたは URI）か `IsTransparent` を付けて使う。余白に模様が出ないよう、`Border` の大きさは画像に合わせる。色は、黒い線も白い線も見えるように、ライトとダークで同じにする。サムネイルを表示する場所を増やしたら、同じように付けること。
 
 ---

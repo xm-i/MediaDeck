@@ -24,7 +24,8 @@
 			Grid.Row="0"
 			Grid.Column="0"
 			EmptyIconGlyph="&#xE91B;"
-			ImageBytes="{x:Bind OriginalThumbnail, Mode=OneWay}">
+			ImageBytes="{x:Bind OriginalThumbnail, Mode=OneWay}"
+			VisibleAspectRatio="{x:Bind VisibleAspectRatio, Mode=OneWay}">
 			<local:ThumbnailPreviewCard.HeaderContent>
 				<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 					<FontIcon Glyph="&#xE8B9;" FontSize="{StaticResource IconSizeXSmall}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -62,6 +63,7 @@
 			HighlightWhenHasImage="True"
 			IsBusy="{x:Bind IsBusy, Mode=OneWay}"
 			ImageBytes="{x:Bind CandidateThumbnail, Mode=OneWay}"
+			VisibleAspectRatio="{x:Bind VisibleAspectRatio, Mode=OneWay}"
 			OverlayBadgeText="{x:Bind CandidateBadgeText, Mode=OneWay}">
 			<local:ThumbnailPreviewCard.HeaderContent>
 				<StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

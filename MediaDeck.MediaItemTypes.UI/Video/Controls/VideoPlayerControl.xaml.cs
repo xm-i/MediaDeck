@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using FlyleafLib.MediaFramework.MediaRenderer;
 using FlyleafLib.MediaPlayer;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.State.Model;
@@ -15,6 +16,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Foundation;
 
 namespace MediaDeck.MediaItemTypes.UI.Video.Controls;
 
@@ -83,6 +85,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private bool _isDisposed;
 	private bool _hasPlayedCurrentMedia;
 	private string? _currentFilePath;
+	private Rect _videoBounds;
 
 	/// <summary>
 	/// プロパティ変更通知イベント。
@@ -325,6 +328,16 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	public bool IsOpened {
 		get {
 			return this._openCoordinator.State == VideoPlayerLoadState.Opened && this.Player is { IsDisposed: false };
+		}
+	}
+
+	/// <summary>
+	/// 映像を表示している範囲を、このコントロールの幅と高さを 1 とした割合で取得します。拡大や移動にも追従し、拡大中は 0 から 1 の範囲をはみ出します。
+	/// 動画を開いていない場合は、幅も高さも 0 です。
+	/// </summary>
+	public Rect VideoBounds {
+		get {
+			return this.IsOpened ? this._videoBounds : default;
 		}
 	}
 
@@ -1212,6 +1225,10 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 		player.PropertyChanged += this.Player_PropertyChanged;
 		player.OpenCompleted -= this.Player_OpenCompleted;
 		player.OpenCompleted += this.Player_OpenCompleted;
+		if (player.Renderer is { } renderer) {
+			renderer.ViewportChanged -= this.Renderer_ViewportChanged;
+			renderer.ViewportChanged += this.Renderer_ViewportChanged;
+		}
 		if (player.Audio != null) {
 			player.Audio.PropertyChanged -= this.PlayerAudio_PropertyChanged;
 			player.Audio.PropertyChanged += this.PlayerAudio_PropertyChanged;
@@ -1225,7 +1242,30 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private void UnsubscribePlayerEvents(Player player) {
 		player.PropertyChanged -= this.Player_PropertyChanged;
 		player.OpenCompleted -= this.Player_OpenCompleted;
+		player.Renderer?.ViewportChanged -= this.Renderer_ViewportChanged;
 		player.Audio?.PropertyChanged -= this.PlayerAudio_PropertyChanged;
+	}
+
+	/// <summary>
+	/// 映像を表示する範囲の変更通知を受け取り、<see cref="VideoBounds"/> に反映します。
+	/// 描画用のスレッドから呼ばれるため、範囲はここで読み取り、反映だけを UI スレッドで行います。
+	/// </summary>
+	/// <param name="sender">イベント発生元（<see cref="Renderer"/>）。</param>
+	/// <param name="e">イベント引数。</param>
+	private void Renderer_ViewportChanged(object? sender, EventArgs e) {
+		if (sender is not Renderer { ControlWidth: > 0 and var width, ControlHeight: > 0 and var height } renderer) {
+			return;
+		}
+		var viewport = renderer.Viewport;
+		var bounds = new Rect(
+			(double)viewport.X / width,
+			(double)viewport.Y / height,
+			(double)viewport.Width / width,
+			(double)viewport.Height / height);
+		this.InvokeOnUiThread(() => {
+			this._videoBounds = bounds;
+			this.RaisePropertyChanged(nameof(this.VideoBounds));
+		});
 	}
 
 	/// <summary>
@@ -1493,6 +1533,7 @@ public sealed partial class VideoPlayerControl : UserControl, INotifyPropertyCha
 	private void NotifyPlaybackPropertiesChanged() {
 		this.RaisePropertyChanged(nameof(this.CanInteractWithPlayback));
 		this.RaisePropertyChanged(nameof(this.IsOpened));
+		this.RaisePropertyChanged(nameof(this.VideoBounds));
 		this.RaisePropertyChanged(nameof(this.IsPlaying));
 		this.RaisePropertyChanged(nameof(this.DisplayDurationTicks));
 		this.RaisePropertyChanged(nameof(this.DisplayCurTimeTicks));

@@ -1,4 +1,5 @@
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.MediaItemTypes.Base.Models;
 
@@ -77,6 +78,39 @@ public static class ThumbnailDisplaySelector {
 	/// <returns>1 ピクセルあたりの大きさ（DIP）。拡大率が 0 以下または非有限値の場合は 1。</returns>
 	public static double GetOriginalScale(double rasterizationScale) {
 		return double.IsFinite(rasterizationScale) && rasterizationScale > 0 ? 1 / rasterizationScale : 1;
+	}
+
+	/// <summary>
+	/// 枠いっぱいに表示するときに、サムネイルのうち実際に見える範囲の縦横比（幅 ÷ 高さ）を求めます。
+	/// 見える範囲は枠と同じ形ですが、拡大しない設定では、元の大きさより大きい枠を元の大きさまで縮めた形になります。
+	/// </summary>
+	/// <param name="area">一覧でサムネイルを表示する枠の大きさ。</param>
+	/// <param name="mediaType">メディアの種類。</param>
+	/// <param name="sourceWidth">元メディアの幅（不明時は null または 0 以下）。</param>
+	/// <param name="sourceHeight">元メディアの高さ（不明時は null または 0 以下）。</param>
+	/// <param name="disableEnlargement">枠より小さい画像と動画を拡大しない設定かどうか。</param>
+	/// <returns>見える範囲の縦横比。枠の大きさが不明な場合は <see cref="double.NaN"/>。</returns>
+	public static double GetVisibleAspectRatio(ThumbnailDisplayArea area, MediaType mediaType, double? sourceWidth, double? sourceHeight, bool disableEnlargement) {
+		var (width, height) = (area.Width, area.Height);
+		if (disableEnlargement) {
+			var (maxWidth, maxHeight) = GetOriginalDisplaySize(mediaType, sourceWidth, sourceHeight, area.RasterizationScale);
+			(width, height) = (Math.Min(width, maxWidth), Math.Min(height, maxHeight));
+		}
+		return width > 0 && height > 0 ? width / height : double.NaN;
+	}
+
+	/// <summary>
+	/// 画像の中央に置く、見える範囲の大きさを求めます。画像からはみ出さない最大の大きさにします。
+	/// </summary>
+	/// <param name="imageWidth">画像の幅。</param>
+	/// <param name="imageHeight">画像の高さ。</param>
+	/// <param name="visibleAspectRatio">見える範囲の縦横比（幅 ÷ 高さ）。不明な場合は <see cref="double.NaN"/>。</param>
+	/// <returns>見える範囲の大きさ。画像の大きさか縦横比が不明な場合は、幅も高さも 0。</returns>
+	public static (double Width, double Height) GetVisibleSize(double imageWidth, double imageHeight, double visibleAspectRatio) {
+		if (imageWidth is not > 0 || imageHeight is not > 0 || visibleAspectRatio is not > 0) {
+			return (0, 0);
+		}
+		return (Math.Min(imageWidth, imageHeight * visibleAspectRatio), Math.Min(imageHeight, imageWidth / visibleAspectRatio));
 	}
 
 	private static (int Width, int Height) ResolveLargeDecodeSize(int displayPhysicalPixels, int? sourceWidth, int? sourceHeight, int? largeThumbnailSize) {

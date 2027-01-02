@@ -25,6 +25,11 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		this.IsBusy = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.IsSaved = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.HasError = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
+		this.VisibleAspectRatio = new BindableReactiveProperty<double>(double.NaN).AddTo(this.CompositeDisposable);
+		config.ThumbnailConfig.FitMode.AsUnitObservable()
+			.Merge(config.ThumbnailConfig.DisableEnlargement.AsUnitObservable())
+			.Subscribe(_ => this.UpdateVisibleAspectRatio())
+			.AddTo(this.CompositeDisposable);
 		this.RecreateThumbnailCommand = this.IsBusy.Select(x => !x).ToReactiveCommand().AddTo(this.CompositeDisposable);
 		this.SaveCommand = this.CandidateThumbnail
 			.CombineLatest(this.IsBusy, (candidate, isBusy) => candidate is { Length: > 0 } && !isBusy)
@@ -63,6 +68,23 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 		get;
 		private set;
 	} = MediaType.Unknown;
+
+	/// <inheritdoc />
+	public ThumbnailDisplayArea? DisplayArea {
+		get;
+		set {
+			field = value;
+			this.UpdateVisibleAspectRatio();
+		}
+	}
+
+	/// <summary>
+	/// サムネイルのうち、一覧で実際に見える範囲の縦横比（幅 ÷ 高さ）を取得します。
+	/// 枠いっぱいに表示する設定でない場合と、枠の大きさが不明な場合は、範囲を示さないため <see cref="double.NaN"/> です。
+	/// </summary>
+	public BindableReactiveProperty<double> VisibleAspectRatio {
+		get;
+	}
 
 	/// <summary>
 	/// 表示用の現在のサムネイル画像バイト配列（大きいサムネイル優先）を取得します。
@@ -253,9 +275,27 @@ public abstract class BaseThumbnailPickerViewModel<TThumbnailPickerModel> : View
 	public virtual async Task LoadAsync(IMediaItemViewModel fileViewModel) {
 		this.targetFileViewModel = fileViewModel;
 		this.MediaType = fileViewModel.MediaType;
+		this.UpdateVisibleAspectRatio();
 		this.SetCandidateThumbnails(null);
 		this.IsSaved.Value = false;
 		this.HasError.Value = false;
 		this.OriginalThumbnail.Value = await this.thumbnailPickerModel.LoadThumbnailAsync(fileViewModel.FileModel);
+	}
+
+	/// <summary>
+	/// 設定と枠の大きさ、対象のファイルに合わせて、<see cref="VisibleAspectRatio"/> を更新します。
+	/// </summary>
+	private void UpdateVisibleAspectRatio() {
+		var config = this._config.ThumbnailConfig;
+		if (config.FitMode.Value != ThumbnailFitMode.Cover || this.DisplayArea is not { } area || this.targetFileViewModel?.FileModel is not { } file) {
+			this.VisibleAspectRatio.Value = double.NaN;
+			return;
+		}
+		this.VisibleAspectRatio.Value = ThumbnailDisplaySelector.GetVisibleAspectRatio(
+			area,
+			file.MediaType,
+			file.Resolution?.Width,
+			file.Resolution?.Height,
+			config.DisableEnlargement.Value);
 	}
 }

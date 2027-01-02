@@ -3,6 +3,7 @@ using ImageMagick;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
@@ -362,6 +363,43 @@ public sealed class ImageThumbnailPickerViewModelTests : IDisposable {
 
 		vm.HasError.Value.ShouldBeFalse();
 		vm.CandidateThumbnail.Value.ShouldNotBeNull();
+	}
+
+	/// <summary>
+	/// 枠いっぱいに表示する設定のときだけ、一覧の枠と対象のファイルから見える範囲の縦横比を求め、設定と枠の変更にも追従することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task BaseThumbnailPickerViewModel_VisibleAspectRatio_FollowsDisplayAreaAndConfig() {
+		var config = this._config.ThumbnailConfig;
+		config.FitMode.Value = ThumbnailFitMode.Cover;
+		config.DisableEnlargement.Value = true;
+		var fileModel = new Mock<IMediaItemModel>();
+		fileModel.SetupGet(x => x.MediaType).Returns(MediaType.Image);
+		fileModel.SetupGet(x => x.Resolution).Returns(new ComparableSize(120, 50));
+		var itemViewModel = new Mock<IMediaItemViewModel>();
+		itemViewModel.SetupGet(x => x.FileModel).Returns(fileModel.Object);
+
+		using var vm = new ImageThumbnailPickerViewModel(this._pickerModel, this._imageOperator, this._config);
+		await vm.LoadAsync(itemViewModel.Object);
+		vm.VisibleAspectRatio.Value.ShouldBe(double.NaN);
+
+		vm.DisplayArea = new ThumbnailDisplayArea(240, 200, 1);
+		vm.VisibleAspectRatio.Value.ShouldBe(2.4, 1e-9);
+
+		config.DisableEnlargement.Value = false;
+		vm.VisibleAspectRatio.Value.ShouldBe(1.2, 1e-9);
+
+		config.FitMode.Value = ThumbnailFitMode.Contain;
+		vm.VisibleAspectRatio.Value.ShouldBe(double.NaN);
+
+		config.FitMode.Value = ThumbnailFitMode.Fill;
+		vm.VisibleAspectRatio.Value.ShouldBe(double.NaN);
+
+		config.FitMode.Value = ThumbnailFitMode.Cover;
+		vm.VisibleAspectRatio.Value.ShouldBe(1.2, 1e-9);
+
+		vm.DisplayArea = null;
+		vm.VisibleAspectRatio.Value.ShouldBe(double.NaN);
 	}
 
 	private static async Task PickAndWaitUntilNotBusyAsync(UnknownThumbnailPickerViewModel vm) {

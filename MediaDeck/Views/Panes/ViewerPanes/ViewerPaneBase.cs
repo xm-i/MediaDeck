@@ -2,12 +2,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Stores.Config;
+using MediaDeck.MediaItemTypes.UI.Base.Controls;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Help;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -945,10 +948,26 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 				bulkWindow.ViewModel.Initialize(targetFiles);
 			});
 		} else {
+			var displayArea = this.GetThumbnailDisplayArea(targetFile);
 			this._windowService.ActivateCentered<ThumbnailPickerWindow>(this, window => {
+				window.ViewModel.DisplayArea = displayArea;
 				window.ViewModel.FileViewModel.Value = targetFile;
 			});
 		}
+	}
+
+	/// <summary>
+	/// 一覧で、アイテムのサムネイルを表示している枠の大きさを取得します。
+	/// </summary>
+	/// <param name="item">対象のメディアアイテム。</param>
+	/// <returns>枠の大きさ。一覧に表示されていない場合は <c>null</c>。</returns>
+	private ThumbnailDisplayArea? GetThumbnailDisplayArea(IMediaItemViewModel item) {
+		if (this.FindDescendant("List") is not ListViewBase list
+			|| list.ContainerFromItem(item) is not { } container
+			|| container.FindDescendant<ThumbnailImage>() is not { ActualWidth: > 0, ActualHeight: > 0 } image) {
+			return null;
+		}
+		return new ThumbnailDisplayArea(image.ActualWidth, image.ActualHeight, image.XamlRoot?.RasterizationScale ?? 1.0);
 	}
 
 	/// <summary>

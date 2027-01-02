@@ -1,10 +1,19 @@
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Objects;
 
 namespace MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 
 public interface IThumbnailPickerViewModel {
 	public MediaType MediaType {
 		get;
+	}
+
+	/// <summary>
+	/// 一覧でサムネイルを表示する枠の大きさを取得または設定します。不明な場合は null です。
+	/// </summary>
+	public ThumbnailDisplayArea? DisplayArea {
+		get;
+		set;
 	}
 
 	public BindableReactiveProperty<byte[]?> OriginalThumbnail {
