@@ -6348,4 +6348,88 @@ Switch display language.</value>
   <data name="Shortcuts_SearchByValue" xml:space="preserve">
     <value>Искать только по значению, выбранному на левой панели и т. д. / добавить его к условиям поиска (можно и щелчком / Ctrl+щелчком)</value>
   </data>
+  <data name="MapViewer_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="MapViewer_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Увеличить</value>
+  </data>
+  <data name="MapViewer_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
+  <data name="MapViewer_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Уменьшить</value>
+  </data>
+  <data name="MapViewer_FitToItems.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Показать все</value>
+  </data>
+  <data name="MapViewer_FitToItems.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Показать все</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsTitle.Text" xml:space="preserve">
+    <value>Нет файлов с данными о местоположении</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsDescription.Text" xml:space="preserve">
+    <value>Выберите файлы и щелкните правой кнопкой мыши или перетащите их на карту, чтобы задать местоположение</value>
+  </data>
+  <data name="MapViewer_PinMenuOpen" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="MapViewer_PinMenuZoomIn" xml:space="preserve">
+    <value>Приблизить к этому месту</value>
+  </data>
+  <data name="MapViewer_PinMenuShowItems" xml:space="preserve">
+    <value>Показать файлы в группе</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_One" xml:space="preserve">
+    <value>{0} файл</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_Few" xml:space="preserve">
+    <value>{0} файла</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_Many" xml:space="preserve">
+    <value>{0} файлов</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_Other" xml:space="preserve">
+    <value>{0} файлов</value>
+  </data>
+  <data name="UiConfigPage_MapSectionHeader.Text" xml:space="preserve">
+    <value>Карта</value>
+  </data>
+  <data name="UiConfigPage_MapSectionDescription.Text" xml:space="preserve">
+    <value>Настройка стиля отображения карты.</value>
+  </data>
+  <data name="UiConfigPage_MapStyleLabel.Text" xml:space="preserve">
+    <value>Стиль карты</value>
+  </data>
+  <data name="UiConfigPage_MapStyleDescription.Text" xml:space="preserve">
+    <value>Выберите тайлы карты и цветовую схему. Изменения сразу применяются ко всем открытым вкладкам (тайлы GSI обеспечивают подробное покрытие Японии).</value>
+  </data>
+  <data name="Config_Ui_MapStyle_Auto" xml:space="preserve">
+    <value>OpenStreetMap (Как тема приложения)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmStandard" xml:space="preserve">
+    <value>OpenStreetMap (Стандартная)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmDark" xml:space="preserve">
+    <value>OpenStreetMap (Темная)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmMuted" xml:space="preserve">
+    <value>OpenStreetMap (Приглушенная)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OpenTopoMap" xml:space="preserve">
+    <value>OpenTopoMap (Топографическая)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiStandard" xml:space="preserve">
+    <value>Тайлы GSI (Япония - стандартная)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPale" xml:space="preserve">
+    <value>Тайлы GSI (Япония - светлая)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPhoto" xml:space="preserve">
+    <value>Тайлы GSI (Япония - аэрофотоснимок)</value>
+  </data>
+  <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
+    <value>Источник: GSI Tiles (Geospatial Information Authority of Japan)</value>
+  </data>
 </root>

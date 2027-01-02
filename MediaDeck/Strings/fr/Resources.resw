@@ -6036,4 +6036,82 @@ Switch display language.</value>
   <data name="Shortcuts_SearchByValue" xml:space="preserve">
     <value>Rechercher uniquement la valeur sélectionnée dans le volet gauche, etc. / l’ajouter aux conditions de recherche (clic / Ctrl+clic fonctionnent aussi)</value>
   </data>
+  <data name="MapViewer_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zoom avant</value>
+  </data>
+  <data name="MapViewer_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom avant</value>
+  </data>
+  <data name="MapViewer_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zoom arrière</value>
+  </data>
+  <data name="MapViewer_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom arrière</value>
+  </data>
+  <data name="MapViewer_FitToItems.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="MapViewer_FitToItems.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsTitle.Text" xml:space="preserve">
+    <value>Aucun fichier avec des données de localisation</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsDescription.Text" xml:space="preserve">
+    <value>Sélectionnez des fichiers et faites un clic droit, ou déposez-les sur la carte pour définir un emplacement</value>
+  </data>
+  <data name="MapViewer_PinMenuOpen" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="MapViewer_PinMenuZoomIn" xml:space="preserve">
+    <value>Zoomer sur cet emplacement</value>
+  </data>
+  <data name="MapViewer_PinMenuShowItems" xml:space="preserve">
+    <value>Afficher les fichiers inclus</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_One" xml:space="preserve">
+    <value>{0} fichier</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_Other" xml:space="preserve">
+    <value>{0} fichiers</value>
+  </data>
+  <data name="UiConfigPage_MapSectionHeader.Text" xml:space="preserve">
+    <value>Carte</value>
+  </data>
+  <data name="UiConfigPage_MapSectionDescription.Text" xml:space="preserve">
+    <value>Configurez le style d’affichage de la vue Carte.</value>
+  </data>
+  <data name="UiConfigPage_MapStyleLabel.Text" xml:space="preserve">
+    <value>Style de carte</value>
+  </data>
+  <data name="UiConfigPage_MapStyleDescription.Text" xml:space="preserve">
+    <value>Sélectionnez les tuiles de carte et la palette de couleurs. Les modifications s’appliquent immédiatement à tous les onglets ouverts (les tuiles GSI offrent une couverture détaillée du Japon).</value>
+  </data>
+  <data name="Config_Ui_MapStyle_Auto" xml:space="preserve">
+    <value>OpenStreetMap (Suivre le thème de l’application)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmStandard" xml:space="preserve">
+    <value>OpenStreetMap (Standard)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmDark" xml:space="preserve">
+    <value>OpenStreetMap (Sombre)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmMuted" xml:space="preserve">
+    <value>OpenStreetMap (Atténué)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OpenTopoMap" xml:space="preserve">
+    <value>OpenTopoMap (Topographique)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiStandard" xml:space="preserve">
+    <value>Tuiles GSI (Japon - Standard)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPale" xml:space="preserve">
+    <value>Tuiles GSI (Japon - Pâle)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPhoto" xml:space="preserve">
+    <value>Tuiles GSI (Japon - Photo aérienne)</value>
+  </data>
+  <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
+    <value>Source : GSI Tiles (Geospatial Information Authority of Japan)</value>
+  </data>
 </root>

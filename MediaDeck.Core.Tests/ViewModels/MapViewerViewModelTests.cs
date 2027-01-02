@@ -1,10 +1,13 @@
 using System.Drawing;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Primitives;
+using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Tests.ViewModels.Panes.ViewerPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Shouldly;
 
@@ -125,5 +128,158 @@ public class MapViewerViewModelTests {
 		library.SelectedFiles.Value.ShouldBe(pinned);
 		env.ViewerSelector.SelectedViewerPane.Value = env.ViewerSelector.DetailViewerViewModel;
 		env.ViewerSelector.DetailViewerViewModel.SelectedFile.Value.ShouldNotBeNull().FileModel.Id.ShouldBe(pinnedIds[0]);
+	}
+
+	/// <summary>
+	/// 2 回目のピン更新で、代表アイテムと位置が同じピンは破棄されず同じインスタンスが再利用されることを検証します。
+	/// </summary>
+	[Fact]
+	public void UpdateItemsForMapView_ReusesExistingPinInstanceWhenCoreMatches() {
+		using var env = new ViewerTestEnvironment(ViewerType.Map);
+		env.SeedLocations((1, 35.0, 135.0), (2, 35.001, 135.001));
+		var map = env.ViewerSelector.MapViewerViewModel;
+		map.SearchConditionManagerViewModel.Reload();
+		env.WaitUntil(() => !map.MediaContentLibraryViewModel.IsSearching.Value && map.MediaContentLibraryViewModel.Files.Count == 2);
+
+		map.BoundsNorthWest.Value = CreateLocation(40, 130);
+		map.BoundsSouthEast.Value = CreateLocation(30, 140);
+
+		// 1 回目は離れているため 2 本のピンになる
+		map.UpdateItemsForMapView(loc => loc.Latitude < 35.0005 ? new Point(100, 100) : new Point(300, 300), 64, 72);
+		map.MapPins.Count().ShouldBe(2);
+		var firstPin = map.MapPins.Single(x => x.Core.FileModel.Id == 1);
+		firstPin.IsCluster.Value.ShouldBeFalse();
+
+		// 2 回目は重なって 1 本のクラスターになるが、代表 ID=1 のピンインスタンスは再利用される
+		map.UpdateItemsForMapView(_ => new Point(100, 100), 64, 72);
+		map.MapPins.ShouldHaveSingleItem().ShouldBeSameAs(firstPin);
+		firstPin.Count.Value.ShouldBe(2);
+		firstPin.IsCluster.Value.ShouldBeTrue();
+		firstPin.DisposeState.ShouldBe(MediaDeck.Common.Base.DisposeState.NotDisposed);
+	}
+
+	/// <summary>
+	/// 通常境界の外側でも拡張境界の内側にあるアイテムはピンとして生成されることを検証します。
+	/// </summary>
+	[Fact]
+	public void UpdateItemsForMapView_IncludesItemsInsideExtendedBounds() {
+		using var env = new ViewerTestEnvironment(ViewerType.Map);
+		env.SeedLocations((1, 35.0, 135.0), (2, 36.2, 135.0));
+		var map = env.ViewerSelector.MapViewerViewModel;
+		map.SearchConditionManagerViewModel.Reload();
+		env.WaitUntil(() => !map.MediaContentLibraryViewModel.IsSearching.Value && map.MediaContentLibraryViewModel.Files.Count == 2);
+
+		map.BoundsNorthWest.Value = CreateLocation(36.0, 130.0);
+		map.BoundsSouthEast.Value = CreateLocation(34.0, 140.0);
+
+		// 通常境界だけでは ID=2 は含まれない
+		map.UpdateItemsForMapView(loc => new Point(100, (int)((36.0 - loc.Latitude) * 100)), 64, 72);
+		map.MapPins.Select(x => x.Core.FileModel.Id).ShouldBe([1L]);
+
+		// 拡張境界を渡すと ID=2 も生成される
+		map.UpdateItemsForMapView(
+			loc => new Point(100, (int)((36.0 - loc.Latitude) * 100)),
+			64,
+			72,
+			CreateLocation(37.0, 129.0),
+			CreateLocation(33.0, 141.0));
+		map.MapPins.Select(x => x.Core.FileModel.Id).Order().ShouldBe([1L, 2L]);
+	}
+
+	/// <summary>
+	/// クラスターの範囲取得が、同一座標と広がりのある座標を正しく判定することを検証します。
+	/// </summary>
+	[Fact]
+	public void GetLocationBounds_DetectsSpreadCorrectly() {
+		using var env = new ViewerTestEnvironment(ViewerType.Map);
+		env.SeedLocations((1, 35.0, 135.0), (2, 35.0, 135.0), (3, 35.5, 135.2));
+		var map = env.ViewerSelector.MapViewerViewModel;
+		var library = map.MediaContentLibraryViewModel;
+		map.SearchConditionManagerViewModel.Reload();
+		env.WaitUntil(() => !library.IsSearching.Value && library.Files.Count == 3);
+
+		var items = library.Files.ToDictionary(x => x.FileModel.Id);
+		using var samePin = new MapPinViewModel(items[1], [items[1], items[2]], new MediaDeck.Core.Models.Maps.Rectangle(new Point(0, 0), new Size(64, 72)));
+		samePin.GetLocationBounds().HasSpread.ShouldBeFalse();
+
+		using var spreadPin = new MapPinViewModel(items[1], [items[1], items[3]], new MediaDeck.Core.Models.Maps.Rectangle(new Point(0, 0), new Size(64, 72)));
+		var bounds = spreadPin.GetLocationBounds();
+		bounds.HasSpread.ShouldBeTrue();
+		bounds.MinLat.ShouldBe(35.0, 1e-9);
+		bounds.MaxLat.ShouldBe(35.5, 1e-9);
+		bounds.MinLon.ShouldBe(135.0, 1e-9);
+		bounds.MaxLon.ShouldBe(135.2, 1e-9);
+	}
+
+	/// <summary>
+	/// 検索結果があるのに位置情報付きファイルが 0 件の場合に案内表示フラグが立つことを検証します。
+	/// </summary>
+	[Fact]
+	public void ShowNoLocatedItemsNotice_ReflectsLocatedItemCount() {
+		using var env = new ViewerTestEnvironment(ViewerType.Map);
+		env.Seed((1, new DateTime(2026, 1, 1)));
+		var map = env.ViewerSelector.MapViewerViewModel;
+		map.SearchConditionManagerViewModel.Reload();
+		env.WaitUntil(() => !map.MediaContentLibraryViewModel.IsSearching.Value && map.MediaContentLibraryViewModel.Files.Count == 1);
+
+		map.LocatedItemCount.Value.ShouldBe(0);
+		map.HasLocatedItems.Value.ShouldBeFalse();
+		map.ShowNoLocatedItemsNotice.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 同一座標に大量のアイテムが集まっても重複なく 1 つのクラスターにまとまることを検証します。
+	/// </summary>
+	[Fact]
+	public void UpdateItemsForMapView_ClustersManyItemsAtSameLocation() {
+		const int totalItems = 500;
+		using var env = new ViewerTestEnvironment(ViewerType.Map);
+		env.SeedLocations(Enumerable.Range(1, totalItems).Select(i => ((long)i, 35.68, 139.76)).ToArray());
+		var map = env.ViewerSelector.MapViewerViewModel;
+		map.SearchConditionManagerViewModel.Reload();
+		env.WaitUntil(() => !map.MediaContentLibraryViewModel.IsSearching.Value && map.MediaContentLibraryViewModel.Files.Count == totalItems);
+
+		map.BoundsNorthWest.Value = CreateLocation(40, 130);
+		map.BoundsSouthEast.Value = CreateLocation(30, 145);
+		map.UpdateItemsForMapView(_ => new Point(200, 200), 64, 72);
+
+		var pin = map.MapPins.ShouldHaveSingleItem();
+		pin.Count.Value.ShouldBe(totalItems);
+		pin.Items.Count.ShouldBe(totalItems);
+		pin.IsCluster.Value.ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// 複数の <see cref="MapViewerViewModel"/> が同じ <see cref="UiConfigModel.MapStyle"/> の変更に即時追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void MapStyle_ReflectsAndTracksUiConfigAcrossInstances() {
+		using var env = new ViewerTestEnvironment(ViewerType.Map);
+		using var secondScope = env.RootProvider.CreateScope();
+		var secondSelector = secondScope.ServiceProvider.GetRequiredService<ViewerSelectorViewModel>();
+		var uiConfig = env.RootProvider.GetRequiredService<UiConfigModel>();
+
+		var map1 = env.ViewerSelector.MapViewerViewModel;
+		var map2 = secondSelector.MapViewerViewModel;
+		map1.MapStyle.CurrentValue.ShouldBe(MapStyle.OsmStandard);
+		map2.MapStyle.CurrentValue.ShouldBe(MapStyle.OsmStandard);
+
+		uiConfig.MapStyle.Value = MapStyle.GsiPale;
+		map1.MapStyle.CurrentValue.ShouldBe(MapStyle.GsiPale);
+		map2.MapStyle.CurrentValue.ShouldBe(MapStyle.GsiPale);
+
+		uiConfig.MapStyle.Value = MapStyle.OpenTopoMap;
+		map1.MapStyle.CurrentValue.ShouldBe(MapStyle.OpenTopoMap);
+		map2.MapStyle.CurrentValue.ShouldBe(MapStyle.OpenTopoMap);
+	}
+
+	/// <summary>
+	/// テスト用の位置情報モックを生成します。
+	/// </summary>
+	private static ILocation CreateLocation(double latitude, double longitude) {
+		var mock = new Mock<ILocation>();
+		mock.SetupGet(x => x.Latitude).Returns(latitude);
+		mock.SetupGet(x => x.Longitude).Returns(longitude);
+		return mock.Object;
 	}
 }

@@ -69,6 +69,20 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// 地図タイルの種類の選択肢
+	/// </summary>
+	public IReadOnlyList<DisplayObject<MapStyle>> MapStyleOptions {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中の地図タイルの種類
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<MapStyle>?> SelectedMapStyle {
+		get;
+	}
+
+	/// <summary>
 	/// 内蔵プレイヤーで、前回やめた位置の続きから動画を再生するかどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> ResumeVideoPlayback {
@@ -146,6 +160,16 @@ public class UiConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		this.ViewerVisibilities = Enum.GetValues<ViewerType>()
 			.Select(x => new ViewerVisibilityViewModel(x, uiConfig, stringProvider).AddTo(this.CompositeDisposable))
 			.ToArray();
+		this.MapStyleOptions = Enum.GetValues<MapStyle>()
+			.Select(x => new DisplayObject<MapStyle>(stringProvider.GetString($"Config_Ui_MapStyle_{x}"), x))
+			.ToArray();
+		this.SelectedMapStyle = new BindableReactiveProperty<DisplayObject<MapStyle>?>(
+				this.MapStyleOptions.FirstOrDefault(x => x.Value == uiConfig.MapStyle.Value) ?? this.MapStyleOptions[0])
+			.AddTo(this.CompositeDisposable);
+		// 画面側の選択が外れて null が届いても、設定は変えない
+		this.SelectedMapStyle
+			.Subscribe(option => uiConfig.MapStyle.Value = option?.Value ?? uiConfig.MapStyle.Value)
+			.AddTo(this.CompositeDisposable);
 		this.ResumeVideoPlayback = new BindableReactiveProperty<bool>(uiConfig.ResumeVideoPlayback.Value)
 			.AddTo(this.CompositeDisposable);
 		this.ResumeVideoPlayback

@@ -5880,4 +5880,79 @@ Switch display language.</value>
   <data name="Shortcuts_SearchByValue" xml:space="preserve">
     <value>왼쪽 창 등에서 선택한 값으로만 검색 / 검색 조건에 추가(클릭 / Ctrl+클릭도 가능)</value>
   </data>
+  <data name="MapViewer_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>확대</value>
+  </data>
+  <data name="MapViewer_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>확대</value>
+  </data>
+  <data name="MapViewer_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>축소</value>
+  </data>
+  <data name="MapViewer_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>축소</value>
+  </data>
+  <data name="MapViewer_FitToItems.ToolTipService.ToolTip" xml:space="preserve">
+    <value>모두 표시</value>
+  </data>
+  <data name="MapViewer_FitToItems.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>모두 표시</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsTitle.Text" xml:space="preserve">
+    <value>위치 정보가 있는 파일이 없습니다</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsDescription.Text" xml:space="preserve">
+    <value>파일을 선택해 마우스 오른쪽 버튼을 클릭하거나 지도에 놓아 위치를 설정할 수 있습니다</value>
+  </data>
+  <data name="MapViewer_PinMenuOpen" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="MapViewer_PinMenuZoomIn" xml:space="preserve">
+    <value>이 위치 확대</value>
+  </data>
+  <data name="MapViewer_PinMenuShowItems" xml:space="preserve">
+    <value>포함된 파일 표시</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_Other" xml:space="preserve">
+    <value>파일 {0}개</value>
+  </data>
+  <data name="UiConfigPage_MapSectionHeader.Text" xml:space="preserve">
+    <value>지도</value>
+  </data>
+  <data name="UiConfigPage_MapSectionDescription.Text" xml:space="preserve">
+    <value>지도 보기의 표시 스타일을 설정합니다.</value>
+  </data>
+  <data name="UiConfigPage_MapStyleLabel.Text" xml:space="preserve">
+    <value>지도 종류</value>
+  </data>
+  <data name="UiConfigPage_MapStyleDescription.Text" xml:space="preserve">
+    <value>표시할 지도 타일과 색상을 선택합니다. 변경 사항은 열려 있는 모든 탭에 즉시 적용됩니다(지리원 타일은 일본 내 상세 표시를 지원합니다).</value>
+  </data>
+  <data name="Config_Ui_MapStyle_Auto" xml:space="preserve">
+    <value>OpenStreetMap (앱 테마에 맞춤)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmStandard" xml:space="preserve">
+    <value>OpenStreetMap (표준)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmDark" xml:space="preserve">
+    <value>OpenStreetMap (어두움)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmMuted" xml:space="preserve">
+    <value>OpenStreetMap (연한 색)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OpenTopoMap" xml:space="preserve">
+    <value>OpenTopoMap (지형도)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiStandard" xml:space="preserve">
+    <value>지리원 타일 (일본 - 표준 지도)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPale" xml:space="preserve">
+    <value>지리원 타일 (일본 - 연한 지도)</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPhoto" xml:space="preserve">
+    <value>지리원 타일 (일본 - 항공사진)</value>
+  </data>
+  <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
+    <value>출처: 지리원 타일 (일본 국토지리원)</value>
+  </data>
 </root>

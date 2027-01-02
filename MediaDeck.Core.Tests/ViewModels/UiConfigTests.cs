@@ -158,6 +158,69 @@ public sealed class UiConfigTests {
 	}
 
 	/// <summary>
+	/// 「地図の種類」が既定で「OpenStreetMap（標準）」で、全 8 種類の選択肢が設定ページに並び、選択変更が反映され、選択が外れても変わらないことを検証します。
+	/// </summary>
+	[Fact]
+	public void MapStyle_DefaultsToStandardAndFollowsConfigPage() {
+		var uiConfig = new UiConfigModel();
+		uiConfig.MapStyle.Value.ShouldBe(MapStyle.OsmStandard);
+
+		using var vm = CreateUiConfigPage(uiConfig);
+		vm.MapStyleOptions.Count.ShouldBe(8);
+		vm.MapStyleOptions.Select(x => x.Value).ShouldBe(Enum.GetValues<MapStyle>());
+		vm.MapStyleOptions.Select(x => x.DisplayString).ShouldBe(vm.MapStyleOptions.Select(x => $"Config_Ui_MapStyle_{x.Value}"));
+		vm.SelectedMapStyle.Value.ShouldBeSameAs(vm.MapStyleOptions[0]);
+		vm.MapStyleOptions[0].Value.ShouldBe(MapStyle.OsmStandard);
+
+		vm.SelectedMapStyle.Value = vm.MapStyleOptions.Single(x => x.Value == MapStyle.GsiPhoto);
+		uiConfig.MapStyle.Value.ShouldBe(MapStyle.GsiPhoto);
+		vm.SelectedMapStyle.Value = null;
+		uiConfig.MapStyle.Value.ShouldBe(MapStyle.GsiPhoto);
+
+		using var reopened = CreateUiConfigPage(uiConfig);
+		reopened.SelectedMapStyle.Value!.Value.ShouldBe(MapStyle.GsiPhoto);
+	}
+
+	/// <summary>
+	/// 「地図の種類」を、設定ファイルに決まった番号で保存して読み込めることを検証します。
+	/// </summary>
+	/// <param name="style">地図の種類。</param>
+	/// <param name="number">保存する番号。</param>
+	[Theory]
+	[InlineData(MapStyle.OsmStandard, 0)]
+	[InlineData(MapStyle.OsmDark, 1)]
+	[InlineData(MapStyle.OsmMuted, 2)]
+	[InlineData(MapStyle.Auto, 3)]
+	[InlineData(MapStyle.OpenTopoMap, 4)]
+	[InlineData(MapStyle.GsiStandard, 5)]
+	[InlineData(MapStyle.GsiPale, 6)]
+	[InlineData(MapStyle.GsiPhoto, 7)]
+	public void MapStyle_IsSavedAsNumberAndRestored(MapStyle style, int number) {
+		var uiConfig = new UiConfigModel();
+		uiConfig.MapStyle.Value = style;
+
+		var json = JsonSerializer.Serialize(UiConfigModelForJson.CreateJson(uiConfig), ConfigJsonSerializerContext.Default.UiConfigModelForJson);
+
+		JsonElement.Parse(json).GetProperty("MapStyle").GetInt32().ShouldBe(number);
+		ReadUiConfig(json).MapStyle.Value.ShouldBe(style);
+	}
+
+	/// <summary>
+	/// 「地図の種類」がない前の版の設定ファイルと、定義にない番号の設定ファイルを読んでも、ほかの設定を保ち、設定ページには「OpenStreetMap（標準）」を表示することを検証します。
+	/// </summary>
+	/// <param name="json">設定ファイルの内容。</param>
+	[Theory]
+	[InlineData("""{ "ShowTabCloseButton": false }""")]
+	[InlineData("""{ "ShowTabCloseButton": false, "MapStyle": 99 }""")]
+	public void MapStyle_MissingOrUnknownNumber_ShowsStandard(string json) {
+		var uiConfig = ReadUiConfig(json);
+
+		uiConfig.ShowTabCloseButton.Value.ShouldBeFalse();
+		using var vm = CreateUiConfigPage(uiConfig);
+		vm.SelectedMapStyle.Value!.Value.ShouldBe(MapStyle.OsmStandard);
+	}
+
+	/// <summary>
 	/// 動画のホバープレビューが既定でオンで、設定ページの変更が <see cref="UiConfigModel"/> に反映されることを検証します。
 	/// </summary>
 	[Fact]

@@ -95,10 +95,15 @@
 			<!-- サムネイルのバッジ (拡張子・再生時間など)。数が多くスクロール中の描画の負荷になるため、アクリルにしない -->
 			<SolidColorBrush x:Key="ThumbnailBadgeBackgroundBrush" Color="#EE2B2B2B" />
 
-			<!-- Map pin badge -->
-			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="#EE2B2B2B" />
-			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#FF555555" />
+			<!-- 地図ビューア -->
+			<SolidColorBrush x:Key="MapBackgroundBrush" Color="#1B1E23" />
+			<SolidColorBrush x:Key="MapPinFrameBackgroundBrush" Color="#2B2D30" />
+			<SolidColorBrush x:Key="MapPinFrameBorderBrush" Color="#52FFFFFF" />
+			<SolidColorBrush x:Key="MapPinIndeterminateBrush" Color="#FFF59E0B" />
+			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="#F026282B" />
+			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#40FFFFFF" />
 			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="#FFFFFFFF" />
+			<SolidColorBrush x:Key="MapOverlaySurfaceBrush" Color="#CC1F1F1F" />
 
 			<!-- スクロールできる方向の端に出す影 (ScrollEdgeShadow) -->
 			<Color x:Key="ScrollEdgeShadowColor">#A0000000</Color>
@@ -221,10 +226,15 @@
 			<!-- サムネイルのバッジ (拡張子・再生時間など)。数が多くスクロール中の描画の負荷になるため、アクリルにしない -->
 			<SolidColorBrush x:Key="ThumbnailBadgeBackgroundBrush" Color="#EEFFFFFF" />
 
-			<!-- Map pin badge -->
-			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="#EEFFFFFF" />
-			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#FFCCCCCC" />
-			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="#FF000000" />
+			<!-- 地図ビューア -->
+			<SolidColorBrush x:Key="MapBackgroundBrush" Color="#DCEBF0" />
+			<SolidColorBrush x:Key="MapPinFrameBackgroundBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="MapPinFrameBorderBrush" Color="#2E000000" />
+			<SolidColorBrush x:Key="MapPinIndeterminateBrush" Color="#FFD97706" />
+			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="#F5FFFFFF" />
+			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="#26000000" />
+			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="#FF1A1A1A" />
+			<SolidColorBrush x:Key="MapOverlaySurfaceBrush" Color="#D9FFFFFF" />
 
 			<!-- スクロールできる方向の端に出す影 (ScrollEdgeShadow) -->
 			<Color x:Key="ScrollEdgeShadowColor">#55000000</Color>
@@ -334,9 +344,14 @@
 			<SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="NonExistentFileOverlayBrush" Color="{ThemeResource SystemColorWindowColor}" Opacity="0.7" />
 			<SolidColorBrush x:Key="ThumbnailBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="MapBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="MapPinFrameBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+			<SolidColorBrush x:Key="MapPinFrameBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="MapPinIndeterminateBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 			<SolidColorBrush x:Key="MapPinBadgeForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+			<SolidColorBrush x:Key="MapOverlaySurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="WindowBorderDeactivatedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
 			<SolidColorBrush x:Key="GroupHeaderBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 			<SolidColorBrush x:Key="FavoriteBrush" Color="{ThemeResource SystemColorWindowTextColor}" />

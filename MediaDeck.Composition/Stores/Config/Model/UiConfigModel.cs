@@ -67,6 +67,13 @@ public class UiConfigModel {
 	} = new(true);
 
 	/// <summary>
+	/// 地図ビューで表示する地図タイルの種類（定義にない番号は、OpenStreetMap 標準と同じに扱う）
+	/// </summary>
+	public ReactiveProperty<MapStyle> MapStyle {
+		get;
+	} = new(Enum.MapStyle.OsmStandard);
+
+	/// <summary>
 	/// カレンダーを切り替えボタンに出すかどうか
 	/// </summary>
 	public ReactiveProperty<bool> ShowCalendarViewer {
