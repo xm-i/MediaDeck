@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 
@@ -17,7 +18,7 @@ public readonly record struct TextPreview(string Text, bool IsTruncated) {
 	/// <summary>
 	/// 改行とみなす文字。
 	/// </summary>
-	private const string LineBreaks = "\r\n\f\u0085\u2028\u2029";
+	private static readonly SearchValues<char> LineBreaks = SearchValues.Create("\r\n\f\u0085\u2028\u2029");
 
 	/// <summary>
 	/// 文字数か行数の上限を超える文字列を省略して、表示用の文字列を作ります。末尾の空白と改行は表示しません。
