@@ -146,7 +146,7 @@ public class MapViewerViewModelTests {
 
 		// 1 回目は離れているため 2 本のピンになる
 		map.UpdateItemsForMapView(loc => loc.Latitude < 35.0005 ? new Point(100, 100) : new Point(300, 300), 64, 72);
-		map.MapPins.Count().ShouldBe(2);
+		map.MapPins.Select(x => x.Core.FileModel.Id).ShouldBe([1, 2], ignoreOrder: true);
 		var firstPin = map.MapPins.Single(x => x.Core.FileModel.Id == 1);
 		firstPin.IsCluster.Value.ShouldBeFalse();
 

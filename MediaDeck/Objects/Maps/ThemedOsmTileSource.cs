@@ -47,7 +47,7 @@ public sealed class ThemedOsmTileSource : UriTileSource {
 			var (pixels, width, height) = await Task.Run(() => DecodeAndTransformAsync(buffer, transform));
 			var bitmap = new WriteableBitmap(width, height);
 			using (var stream = bitmap.PixelBuffer.AsStream()) {
-				stream.Write(pixels, 0, pixels.Length);
+				await stream.WriteAsync(pixels);
 			}
 			bitmap.Invalidate();
 			return bitmap;
