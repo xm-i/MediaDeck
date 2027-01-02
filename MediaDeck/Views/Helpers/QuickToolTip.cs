@@ -18,7 +18,9 @@ namespace MediaDeck.Views.Helpers;
 /// <c>IconButtonStyle</c> などアイコンだけのボタンのスタイルで有効にしているため、スタイルを使わない部品にだけ直接付ける。
 /// 自分で開くと、ファイルのカードのように外側の部品にもツールチップがあるとき、待ち時間のあとに外側のものが重なって出るため、
 /// カーソルが乗っている間は外側のツールチップを見えないようにする。
-/// 開くのは <c>ToolTipService</c> で部品に付けたツールチップに限る。部品に付けていないツールチップを開くと、アプリが落ちる。
+/// 開くのは <c>ToolTipService</c> で部品に付けたツールチップに限る。部品に付けていないツールチップを開こうとすると、WinUI が例外を返す。
+/// 表示切り替えのアイコンのように <c>FontIcon</c> に付けたツールチップは、部品ごとに最初の 1 回だけ、同じ例外で開けない。
+/// 作り直せば開けるため、開けなかったときは、その場で作り直して開き直す。
 /// タッチの長押しとキーボードのフォーカスで出るツールチップは、標準の動作のままにする。
 /// </remarks>
 public static class QuickToolTip {
@@ -124,38 +126,59 @@ public static class QuickToolTip {
 			return;
 		}
 		HideOuterToolTips(element);
-		if (!TryOpen(element, toolTip)) {
+		if (Open(element, toolTip) is not { } openedToolTip) {
 			return;
 		}
-		_openedToolTip = toolTip;
+		_openedToolTip = openedToolTip;
 		_openedElement = element;
 		StartCloseTimer();
 	}
 
 	/// <summary>
-	/// ツールチップを開きます。部品に付けたツールチップでも、まれに WinUI が例外を返すことがあるため、アプリは落とさずに記録だけを残します。
+	/// 部品のツールチップを開きます。開けなかったときは、作り直して 1 回だけ開き直します。それでも開けないときは、アプリは落とさずに記録だけを残します。
 	/// </summary>
 	/// <param name="element">対象の部品。</param>
 	/// <param name="toolTip">部品に付けたツールチップ。</param>
-	/// <returns>開けた場合は <c>true</c>。</returns>
-	private static bool TryOpen(FrameworkElement element, ToolTip toolTip) {
-		try {
-			toolTip.IsOpen = true;
-			return true;
-		} catch (Exception ex) {
-			Log.Warning(
-				ex,
-				"アイコンの名称のツールチップを開けませんでした。Element={Element}, Name={Name}, ToolTip={ToolTip}, IsLoaded={IsLoaded}, HasXamlRoot={HasXamlRoot}",
-				element.GetType().Name,
-				element.Name,
-				toolTip.Content,
-				element.IsLoaded,
-				element.XamlRoot is not null);
-			// 開けなかったツールチップは使い回さず、文字に戻して、次にカーソルが乗ったときに作り直す
-			if (toolTip.Content is string text) {
+	/// <returns>開いたツールチップ。開けなかった場合は <c>null</c>。</returns>
+	private static ToolTip? Open(FrameworkElement element, ToolTip toolTip) {
+		var error = TryOpen(toolTip);
+		if (error is null) {
+			return toolTip;
+		}
+		if (toolTip.Content is string text) {
+			// 開けなかったツールチップは使い回さず、文字に戻して作り直す
+			ToolTipService.SetToolTip(element, text);
+			if (GetOrCreateToolTip(element) is { } recreated) {
+				error = TryOpen(recreated);
+				if (error is null) {
+					return recreated;
+				}
+				// 次にカーソルが乗ったときに、もう一度作り直す
 				ToolTipService.SetToolTip(element, text);
 			}
-			return false;
+		}
+		Log.Warning(
+			error,
+			"アイコンの名称のツールチップを開けませんでした。Element={Element}, Name={Name}, ToolTip={ToolTip}, IsLoaded={IsLoaded}, HasXamlRoot={HasXamlRoot}",
+			element.GetType().Name,
+			element.Name,
+			toolTip.Content,
+			element.IsLoaded,
+			element.XamlRoot is not null);
+		return null;
+	}
+
+	/// <summary>
+	/// ツールチップを開くことを試みます。
+	/// </summary>
+	/// <param name="toolTip">部品に付けたツールチップ。</param>
+	/// <returns>開けなかったときに WinUI が返した例外。開けた場合は <c>null</c>。</returns>
+	private static Exception? TryOpen(ToolTip toolTip) {
+		try {
+			toolTip.IsOpen = true;
+			return null;
+		} catch (Exception ex) {
+			return ex;
 		}
 	}
 
