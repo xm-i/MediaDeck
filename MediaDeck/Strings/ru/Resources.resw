@@ -1414,6 +1414,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_NoPrograms.Text" xml:space="preserve">
     <value>Внешние программы не добавлены</value>
   </data>
+  <data name="Execution_WindowsDefaultApp" xml:space="preserve">
+    <value>Приложение Windows по умолчанию</value>
+  </data>
   <data name="Execution_AssociatedAppPath" xml:space="preserve">
     <value>Открывается приложением, связанным в Windows</value>
   </data>
@@ -1436,6 +1439,18 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
     <value>Отмена</value>
   </data>
+  <data name="ExecutionProgramDialog_Target.Header" xml:space="preserve">
+    <value>Приложение для открытия</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFile" xml:space="preserve">
+    <value>Указать исполняемый файл</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFileDescription" xml:space="preserve">
+    <value>Открывается выбранным приложением. Можно также задать аргументы запуска.</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetWindowsDefaultAppDescription" xml:space="preserve">
+    <value>Открывается тем же приложением, что и при двойном щелчке в проводнике.</value>
+  </data>
   <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
     <value>Исполняемый файл</value>
   </data>
@@ -1448,14 +1463,11 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Выбрать исполняемый файл</value>
   </data>
-  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
-    <value>Если сохранить поле пустым, файлы открываются приложением, связанным в Windows.</value>
-  </data>
   <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
     <value>Отображаемое имя</value>
   </data>
   <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Имя, которое отображается на этой странице и в контекстном меню. Если поле пустое, отображается имя исполняемого файла.</value>
+    <value>Имя, которое отображается на этой странице и в контекстном меню. Если поле пустое, отображается имя исполняемого файла или «Приложение Windows по умолчанию».</value>
   </data>
   <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
     <value>Дополнительно (аргументы запуска)</value>
@@ -3000,11 +3012,8 @@ Switch display language.</value>
   <data name="Viewer_ContextOpen" xml:space="preserve">
     <value>Открыть с помощью</value>
   </data>
-  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
-    <value>Внешняя программа</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
-    <value>Открыть во внешней программе</value>
+  <data name="Viewer_ContextOpenWithWindowsDefaultApp" xml:space="preserve">
+    <value>Открыть в приложении Windows по умолчанию</value>
   </data>
   <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
     <value>Открыть в MediaDeck</value>

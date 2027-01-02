@@ -1324,6 +1324,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_NoPrograms.Text" xml:space="preserve">
     <value>尚未添加外部程序</value>
   </data>
+  <data name="Execution_WindowsDefaultApp" xml:space="preserve">
+    <value>Windows 默认应用</value>
+  </data>
   <data name="Execution_AssociatedAppPath" xml:space="preserve">
     <value>使用 Windows 中关联的应用打开</value>
   </data>
@@ -1346,6 +1349,18 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
     <value>取消</value>
   </data>
+  <data name="ExecutionProgramDialog_Target.Header" xml:space="preserve">
+    <value>用于打开的应用</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFile" xml:space="preserve">
+    <value>指定可执行文件</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFileDescription" xml:space="preserve">
+    <value>使用所选的应用打开。还可以设置启动参数。</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetWindowsDefaultAppDescription" xml:space="preserve">
+    <value>使用与在资源管理器中双击时相同的应用打开。</value>
+  </data>
   <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
     <value>可执行文件</value>
   </data>
@@ -1358,14 +1373,11 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>选择可执行文件</value>
   </data>
-  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
-    <value>如果留空保存，将使用 Windows 中关联的应用打开。</value>
-  </data>
   <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
     <value>显示名称</value>
   </data>
   <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
-    <value>在此页面和右键菜单中显示的名称。留空时显示可执行文件的名称。</value>
+    <value>在此页面和右键菜单中显示的名称。留空时显示可执行文件的名称或“Windows 默认应用”。</value>
   </data>
   <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
     <value>高级设置（启动参数）</value>
@@ -2838,11 +2850,8 @@ Switch display language.</value>
   <data name="Viewer_ContextOpen" xml:space="preserve">
     <value>打开方式</value>
   </data>
-  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
-    <value>外部程序</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
-    <value>使用外部程序打开</value>
+  <data name="Viewer_ContextOpenWithWindowsDefaultApp" xml:space="preserve">
+    <value>使用 Windows 默认应用打开</value>
   </data>
   <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
     <value>在 MediaDeck 中打开</value>

@@ -587,7 +587,8 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 		if (choice.IsInMediaDeck) {
 			text = this._stringProvider.GetString(isInSubMenu ? "AppName" : "Viewer_ContextOpenInMediaDeck");
 		} else if (string.IsNullOrWhiteSpace(name)) {
-			text = this._stringProvider.GetString(isInSubMenu ? "Viewer_ContextExternalProgram" : "Viewer_ContextOpenWithExternal");
+			// 名前が決まらないのは、表示名を付けていない「Windows の既定のアプリ」の設定（パスが空）だけ
+			text = this._stringProvider.GetString(isInSubMenu ? "Execution_WindowsDefaultApp" : "Viewer_ContextOpenWithWindowsDefaultApp");
 		} else {
 			text = isInSubMenu ? name : this._stringProvider.GetString("Viewer_ContextOpenWithFormat", name);
 		}

@@ -109,7 +109,7 @@ public sealed class ExecutionConfigPageViewModelTests : IDisposable {
 		using var page = this.CreatePage();
 
 		GetVideo(page).Programs.Select(x => (x.DisplayName.Value, x.PathText.Value))
-			.ShouldBe([("tool.exe", "tool.exe"), ("Viewer_ContextExternalProgram", "Execution_AssociatedAppPath")]);
+			.ShouldBe([("tool.exe", "tool.exe"), ("Execution_WindowsDefaultApp", "Execution_AssociatedAppPath")]);
 	}
 
 	/// <summary>
@@ -144,6 +144,30 @@ public sealed class ExecutionConfigPageViewModelTests : IDisposable {
 		video.SelectedOpenMethod.Value!.DisplayName.Value.ShouldBe(_mediaDeckName);
 		this._config.GetDefaultProgram(MediaType.Video)!.ExecutionType.Value.ShouldBe(ExecutionType.Internal);
 		page.MediaTypes.Where(x => x != video).ShouldAllBe(x => !x.HasPrograms.Value);
+	}
+
+	/// <summary>
+	/// 「Windows の既定のアプリ」を選んで追加すると、パスのない外部プログラムとして登録され、既定の開き方にも選べることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AddProgramAsync_WindowsDefaultApp_AddsProgramWithoutPath() {
+		using var page = this.CreatePage();
+		var video = GetVideo(page);
+
+		await video.AddProgramAsync(x => {
+			var dialog = x.ShouldBeOfType<DefaultExecutionProgramConfigViewModel>();
+			dialog.SelectedTarget.Value = dialog.Targets.Single(target => target.UsesWindowsDefaultApp);
+			return Task.FromResult(dialog.CanSave.Value);
+		});
+
+		var row = video.Programs.ShouldHaveSingleItem();
+		(row.DisplayName.Value, row.PathText.Value, row.SupportsStartPosition.Value).ShouldBe(("Execution_WindowsDefaultApp", "Execution_AssociatedAppPath", false));
+		var program = row.Model.ShouldBeOfType<DefaultExecutionProgramObjectModel>();
+		(program.ExecutionType.Value, program.HasPath, program.IsDefault.Value).ShouldBe((ExecutionType.External, false, false));
+
+		video.SelectedOpenMethod.Value = row;
+
+		this._config.GetDefaultProgram(MediaType.Video).ShouldBeSameAs(program);
 	}
 
 	/// <summary>

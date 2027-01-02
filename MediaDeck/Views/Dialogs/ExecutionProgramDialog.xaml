@@ -48,22 +48,36 @@
 			<Border Width="616" Height="0" />
 
 			<StackPanel Spacing="16" >
+				<!-- 開くアプリの決め方 -->
+				<RadioButtons x:Uid="ExecutionProgramDialog_Target"
+					ItemsSource="{x:Bind ViewModel.Targets}"
+					SelectedItem="{x:Bind ViewModel.SelectedTarget.Value, Mode=TwoWay}" >
+					<RadioButtons.ItemTemplate>
+						<DataTemplate x:DataType="models:ExecutionTargetOption" >
+							<RadioButton AutomationProperties.Name="{x:Bind DisplayName}"
+								AutomationProperties.HelpText="{x:Bind Description}" >
+								<StackPanel>
+									<TextBlock Text="{x:Bind DisplayName}" TextWrapping="Wrap" />
+									<TextBlock Text="{x:Bind Description}" Style="{StaticResource CaptionStyle}" />
+								</StackPanel>
+							</RadioButton>
+						</DataTemplate>
+					</RadioButtons.ItemTemplate>
+				</RadioButtons>
+
 				<!-- 実行ファイル -->
-				<StackPanel Spacing="4" >
-					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" >
-						<TextBox Grid.Column="0"
-							x:Uid="ExecutionProgramDialog_Path"
-							IsSpellCheckEnabled="False"
-							Text="{x:Bind ViewModel.Path.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-						<Button Grid.Column="1"
-							x:Uid="ExecutionProgramDialog_BrowseButton"
-							VerticalAlignment="Bottom"
-							Command="{x:Bind ViewModel.BrowseFileCommand}" />
-					</Grid>
-					<TextBlock x:Uid="ExecutionProgramDialog_EmptyPathNote"
-						Style="{StaticResource CaptionStyle}"
-						Visibility="{x:Bind ViewModel.ShowsEmptyPathNote.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-				</StackPanel>
+				<Grid ColumnDefinitions="*,Auto"
+					ColumnSpacing="8"
+					Visibility="{x:Bind ViewModel.UsesWindowsDefaultApp.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
+					<TextBox Grid.Column="0"
+						x:Uid="ExecutionProgramDialog_Path"
+						IsSpellCheckEnabled="False"
+						Text="{x:Bind ViewModel.Path.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+					<Button Grid.Column="1"
+						x:Uid="ExecutionProgramDialog_BrowseButton"
+						VerticalAlignment="Bottom"
+						Command="{x:Bind ViewModel.BrowseFileCommand}" />
+				</Grid>
 
 				<!-- 表示名 -->
 				<TextBox x:Uid="ExecutionProgramDialog_Name"
@@ -71,7 +85,8 @@
 					Text="{x:Bind ViewModel.Name.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
 				<!-- 詳細設定（起動引数） -->
-				<StackPanel Spacing="4" >
+				<StackPanel Spacing="4"
+					Visibility="{x:Bind ViewModel.UsesWindowsDefaultApp.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 					<Expander AutomationProperties.Name="{x:Bind DetailsHeaderTextBlock.Text}"
 						HorizontalAlignment="Stretch"
 						HorizontalContentAlignment="Stretch"
