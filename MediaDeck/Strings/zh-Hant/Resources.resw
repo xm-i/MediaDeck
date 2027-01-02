@@ -2297,6 +2297,21 @@ Switch display language.</value>
   <data name="SortItemKey_TakenTime" xml:space="preserve">
     <value>拍攝日期</value>
   </data>
+  <data name="SortItemKey_FileName" xml:space="preserve">
+    <value>檔案名稱</value>
+  </data>
+  <data name="SortItemKey_Favorite" xml:space="preserve">
+    <value>我的最愛</value>
+  </data>
+  <data name="SortItemKey_MediaType" xml:space="preserve">
+    <value>媒體類型</value>
+  </data>
+  <data name="SortItemKey_Extension" xml:space="preserve">
+    <value>副檔名</value>
+  </data>
+  <data name="SortItemKey_Folder" xml:space="preserve">
+    <value>資料夾</value>
+  </data>
 
   <data name="FileChangeFilter_All" xml:space="preserve">
     <value>全部</value>

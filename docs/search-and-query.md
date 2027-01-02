@@ -162,7 +162,7 @@ flowchart LR
   4. スナップショット上限 `x.MediaItemId <= _snapshotMaxMediaItemId`（検索のあとに登録されたファイルを、追加読み込みに含めない）
 - **並び替え順（`FilesLoader.BuildQuery`）**:
   1. グルーピング有効時: `GroupSelector.ApplyGroupOrder` が第 1 ソート、`SortSelector.AppendSortConditions` が `ThenBy`
-  2. グルーピング無効時: `SortSelector.SetSortConditions`（全体方向と項目方向の XOR で昇降決定）。条件を選んでいないときは、登録した順（`MediaItemId`）に全体方向で並べ、画面には「登録日時」と表示します。選択中の条件を削除したときも、この状態に戻します。`RandomSortItem` はシード値に基づく SQL 変換可能な二乗剰余ハッシュ式で、追加読み込みの間も順序が変わりません。
+  2. グルーピング無効時: `SortSelector.SetSortConditions`（全体方向と項目方向の XOR で昇降決定）。条件を選んでいないときは、登録した順（`MediaItemId`）に全体方向で並べ、画面には「登録日時」と表示します。選択中の条件を削除したときも、この状態に戻します。ファイル名は、フォルダを除いた名前の文字の順に並べます（数字の大小では並べません。行ごとの C# の処理が要り、遅くなるため）。撮影日時・再生時間・最終閲覧日時・位置情報・拡張子の値のないファイルは、昇順でも降順でも最後になります（`SortItem` の `hasNoValue`）。`RandomSortItem` はシード値に基づく SQL 変換可能な二乗剰余ハッシュ式で、追加読み込みの間も順序が変わりません。
   3. 末尾タイブレーカー: 同値行の順序不定による重複・取りこぼしを防ぐため、必ず `.ThenBy(x => x.MediaItemId)` を付与します。
 - **軽量投影と遅延読み込み（`MediaItemListQuery`）**: 一覧では重い `Metadata` JSON・`AdditionalInfo`・ハッシュ列を読まず、`Pdf`/`Archive` の `PageCount` のみ相関サブクエリで取得します。タグは `TagBatchSize = 500` 件単位の別クエリ（`ReadTagsAsync`）で紐付けます。全メタデータは詳細表示時に `MediaItemMetadataReader.ReadAsync` で 1 件ずつ読み込みます。
 - **段階的読み込み・詳細ペイン検索設定（`SearchConfigModel`）**:
@@ -188,7 +188,7 @@ flowchart LR
 - **`string.Contains` を避けて `EF.Functions.Like` を使う**: EF Core SQLite は `string.Contains` を `instr()` に変換しますが、`instr()` は `NOCASE` 列でも大文字小文字を区別するため、部分一致では `SqliteLikePattern.Contains`（エスケープ文字 `\`）＋ `EF.Functions.Like` を使用します。
 - **IN 句のチャンク分割**: SQLite パラメータ上限対策として `DatabaseQueryLimits.IdChunkSize = 500` で分割します。
 - **行ごとの C# UDF 原則禁止と 3 つの例外**: 行ごとにアプリ関数を呼ぶとインデックスが効かず低速化するため、通常の検索・フィルター・ソート・グルーピング（日付/サイズ/解像度/長さの `CASE WHEN`）は純 SQL で組みます。例外として `MediaDeckDbContext.SqliteCustomFunctionsInterceptor` が接続ごとに 1 回登録する 3 個の決定論的スカラー関数のみが存在します。
-  1. `GET_FILE_EXTENSION`（`GroupKey.Extension` 用）
+  1. `GET_FILE_EXTENSION`（`GroupKey.Extension` と `SortItemKey.Extension` 用）
   2. `PARSE_METADATA_NUMBER`（`meta.<key>` 数値比較時のみ）
   3. `PARSE_METADATA_DATE_TICKS`（`meta.<key>` 日時比較時のみ）
 
@@ -210,7 +210,7 @@ flowchart LR
 
 - **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 9 種の `IFilterItemObject`（`exists`, `filePath`, `location`, `mediaType`, `rate`, `resolution`, `duration`, `tagFilter`, `folderGroupFilter`）。`TagFilterItemObject` はタグを ID（`TagId`）で持ち、実行時に子孫タグを再展開します。名前（`TagName`）は表示用で、起動時とタグの作成・変更時に `TagsManager` が今のタグの名前に合わせます。タグを統合したときは、統合先のタグの ID と名前に変えます。
   - **名前だけの設定からの移行（移行期間中）**: v2.0.0 以前はタグを名前だけで保存していたため、`TagId` の無いフィルターには、`TagsManager` が名前からタグを探して ID を付けます。同じ名前のタグが無いものは `TagId` が無いまま残り、`FilterItemFactory` が名前で絞り込みます。名前で読む処理は、移行期間のあとに削除します（[#608](https://github.com/xm-i/MediaDeck/issues/608)）。
-- **ソート（`SortConditions`: `ObservableList<SortObject>`）**: 既定 6 件（`FilePath`, `ModifiedTime`, `Rate`, `UsageCount`, `FileSize`, `Random`）。作り付けの 14 種の `SortItemKey`（`FilePath`, `CreationTime`, `ModifiedTime`, `LastAccessTime`, `RegisteredTime`, `FileSize`, `Location`, `Rate`, `Resolution`, `UsageCount`, `Duration`, `Random`, `TakenTime`, `LastViewedTime`）。カスタムプロパティで並べる項目は `CustomProperty` と `CustomPropertyId` の組で持ちます。
+- **ソート（`SortConditions`: `ObservableList<SortObject>`）**: 既定 6 件（`FilePath`, `ModifiedTime`, `Rate`, `UsageCount`, `FileSize`, `Random`）。作り付けの 19 種の `SortItemKey`（`FilePath`, `FileName`, `Folder`, `Extension`, `MediaType`, `CreationTime`, `ModifiedTime`, `LastAccessTime`, `RegisteredTime`, `TakenTime`, `LastViewedTime`, `FileSize`, `Resolution`, `Duration`, `Rate`, `Favorite`, `UsageCount`, `Location`, `Random`）。保存済みの設定の値を変えないよう、列挙値は末尾に追加し、画面に並べる順は `SortDisplayHelper.KeyDisplayOrder` で決めます。カスタムプロパティで並べる項目は `CustomProperty` と `CustomPropertyId` の組で持ちます。
 - **グルーピング（`GroupKeyOrder`: `ObservableList<GroupKey>`）**: 全 12 種（`None`, `CreationTime`, `ModifiedTime`, `RegisteredTime`, `Folder`, `MediaType`, `Rate`, `FileSize`, `Resolution`, `Extension`, `Duration`, `TakenTime`）。`GroupKeyHelper` が SQL の `ApplyGroupOrder` とメモリ上グループ見出し構築のバケット規則を共有します（日付は `CurrentCulture.DateTimeFormat.FirstDayOfWeek` 準拠で今週/先週を分類、ファイルサイズは 100KB～50GB+ の 14 段階、解像度は ～8K+ の 7 段階、再生時間は 1m～24h+ の 13 段階）。
 
 ---

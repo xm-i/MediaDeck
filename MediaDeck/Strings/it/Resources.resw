@@ -2342,6 +2342,21 @@ Switch display language.</value>
   <data name="SortItemKey_TakenTime" xml:space="preserve">
     <value>Data acquisizione</value>
   </data>
+  <data name="SortItemKey_FileName" xml:space="preserve">
+    <value>Nome file</value>
+  </data>
+  <data name="SortItemKey_Favorite" xml:space="preserve">
+    <value>Preferito</value>
+  </data>
+  <data name="SortItemKey_MediaType" xml:space="preserve">
+    <value>Tipo di media</value>
+  </data>
+  <data name="SortItemKey_Extension" xml:space="preserve">
+    <value>Estensione</value>
+  </data>
+  <data name="SortItemKey_Folder" xml:space="preserve">
+    <value>Cartella</value>
+  </data>
 
   <data name="FileChangeFilter_All" xml:space="preserve">
     <value>Tutti</value>

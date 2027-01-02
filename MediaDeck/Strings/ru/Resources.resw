@@ -2432,6 +2432,21 @@ Switch display language.</value>
   <data name="SortItemKey_TakenTime" xml:space="preserve">
     <value>Дата съемки</value>
   </data>
+  <data name="SortItemKey_FileName" xml:space="preserve">
+    <value>Имя файла</value>
+  </data>
+  <data name="SortItemKey_Favorite" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="SortItemKey_MediaType" xml:space="preserve">
+    <value>Тип медиа</value>
+  </data>
+  <data name="SortItemKey_Extension" xml:space="preserve">
+    <value>Расширение</value>
+  </data>
+  <data name="SortItemKey_Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
 
   <data name="FileChangeFilter_All" xml:space="preserve">
     <value>Все</value>

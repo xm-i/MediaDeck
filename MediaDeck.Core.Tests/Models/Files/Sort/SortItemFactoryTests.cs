@@ -29,6 +29,11 @@ public class SortItemFactoryTests {
 	[InlineData(SortItemKey.TakenTime)]
 	[InlineData(SortItemKey.LastViewedTime)]
 	[InlineData(SortItemKey.Random)]
+	[InlineData(SortItemKey.FileName)]
+	[InlineData(SortItemKey.Favorite)]
+	[InlineData(SortItemKey.MediaType)]
+	[InlineData(SortItemKey.Extension)]
+	[InlineData(SortItemKey.Folder)]
 	public void Create_ValidKey_ReturnsSortItemWithCorrectKey(SortItemKey key) {
 		// Arrange
 		var obj = new SortItemObject { SortItemKey = key, Direction = ListSortDirection.Ascending };

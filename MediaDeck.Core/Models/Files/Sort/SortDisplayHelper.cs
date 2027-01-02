@@ -12,6 +12,33 @@ namespace MediaDeck.Core.Models.Files.Sort;
 /// </summary>
 public static class SortDisplayHelper {
 	/// <summary>
+	/// 作り付けのソートキーを、画面に並べる順で取得します。保存用の列挙値は末尾に追加していくため、表示の順序はここで決めます。
+	/// </summary>
+	public static IReadOnlyList<SortItemKey> KeyDisplayOrder {
+		get;
+	} = [
+		SortItemKey.FilePath,
+		SortItemKey.FileName,
+		SortItemKey.Folder,
+		SortItemKey.Extension,
+		SortItemKey.MediaType,
+		SortItemKey.CreationTime,
+		SortItemKey.ModifiedTime,
+		SortItemKey.LastAccessTime,
+		SortItemKey.RegisteredTime,
+		SortItemKey.TakenTime,
+		SortItemKey.LastViewedTime,
+		SortItemKey.FileSize,
+		SortItemKey.Resolution,
+		SortItemKey.Duration,
+		SortItemKey.Rate,
+		SortItemKey.Favorite,
+		SortItemKey.UsageCount,
+		SortItemKey.Location,
+		SortItemKey.Random,
+	];
+
+	/// <summary>
 	/// 指定されたソートキーに対応する多言語表示名を取得します。
 	/// </summary>
 	/// <param name="key">ソートキー。</param>
@@ -42,6 +69,11 @@ public static class SortDisplayHelper {
 			SortItemKey.TakenTime => "\uE722",
 			SortItemKey.LastViewedTime => "\uE890",
 			SortItemKey.Random => "\uE8B1",
+			SortItemKey.FileName => "\uE8AC",
+			SortItemKey.Favorite => "\uEB51",
+			SortItemKey.MediaType => "\uE8B9",
+			SortItemKey.Extension => "\uE8A5",
+			SortItemKey.Folder => "\uE8B7",
 			_ => "\uE8CB"
 		};
 	}
