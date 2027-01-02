@@ -338,6 +338,15 @@ function Open-ConfigPage([string]$Key) {
   $window
 }
 
+# 詳細ペインの「メタデータ」を開く。見出しと同じ名前の文字もあるため、開閉できるものを探す
+function Expand-Metadata {
+  $header = Wait-For 'メタデータの見出し' {
+    $automation::FromHandle($script:main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Details_Metadata.Header'])) |
+      Where-Object { $_.GetSupportedPatterns() -contains [System.Windows.Automation.ExpandCollapsePattern]::Pattern } | Select-Object -First 1
+  }
+  $header.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+}
+
 # メインウィンドウのメニューを、文言のキーの順にたどる
 function Invoke-Menu([string[]]$Keys) {
   Invoke-Element (Get-Element 'Menu' -Root $script:main -Type $types::Button)
@@ -913,11 +922,7 @@ foreach ($theme in $Themes) {
   # 詳細の下の方にある、プロパティとメタデータ・説明のカード。1 件だけ選んだときと、複数選んで内訳が出るとき
   Step 'main-detail-cards' {
     Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
-    $metadata = Wait-For 'メタデータの見出し' {
-      $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Details_Metadata.Header'])) |
-        Where-Object { $_.GetSupportedPatterns() -contains [System.Windows.Automation.ExpandCollapsePattern]::Pattern } | Select-Object -First 1
-    }
-    $metadata.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Expand-Metadata
     # 右ペインの、タグの一覧より上で回す
     $box = [Native]::Bounds($main)
     $x = $box.Right - 140
@@ -933,6 +938,46 @@ foreach ($theme in $Themes) {
     Start-Sleep -Seconds 1
     [Native]::Wheel($x, $y, -6)
     Save-Picture 'main-detail-cards-multiple' $main
+    Set-FileFocus
+  }
+
+  # メタデータの長い値。一覧では先頭だけを出し、「全文を表示」でダイアログに出す。巨大な値はダイアログでも途中までにするが、コピーは全文になる
+  Step 'main-metadata-value' {
+    Invoke-Element (Get-Element '小さい画像.png' -Root $main -Type $types::ListItem)
+    Expand-Metadata
+    $showFullText = [System.Windows.Automation.AndCondition]::new(
+      [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Details_Metadata_ShowFullText.Content']),
+      [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Hyperlink))
+    # 上から、parameters・notes・workflow
+    $links = @(Wait-For '「全文を表示」のある 3 項目' {
+      $found = @($automation::FromHandle($main).FindAll($descendants, $showFullText))
+      if ($found.Count -eq 3) { $found }
+    })
+    # 右ペインの、タグの一覧より上で回す。一覧の終わりの、長い値が続くところまで下げる
+    $box = [Native]::Bounds($main)
+    [Native]::Wheel($box.Right - 140, $box.Top + 300, -30)
+    Save-Picture 'main-metadata-value-list' $main
+    # 折り返しを切り替えて、本文の幅が変わることを見る
+    Invoke-Element $links[0]
+    $wrap = Get-Element $texts['MetadataValueDialog_WordWrapLabel.Text'] -Root $main -Type $types::Button
+    Save-Picture 'main-metadata-value-text' $main
+    $wrap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    Save-Picture 'main-metadata-value-text-nowrap' $main
+    Invoke-Element (Get-Element $texts['MetadataValueDialog.CloseButtonText'] -Root $main -Type $types::Button)
+    $null = Wait-For 'ダイアログが閉じること' { -not (Find-Element $texts['MetadataValueDialog.PrimaryButtonText'] -Root $main) }
+    # 巨大な値。表示を省略していても全文をコピーし、コピーしてもダイアログは開いたままにする
+    Invoke-Element $links[2]
+    $copy = Get-Element $texts['MetadataValueDialog.PrimaryButtonText'] -Root $main -Type $types::Button
+    Set-Clipboard '-'
+    Invoke-Element $copy
+    $copied = Wait-For 'コピーした値' { Get-Clipboard -Raw | Where-Object { $_ -ne '-' } }
+    if ($copied.Length -le 100000) { throw "全文がコピーされていません: $($copied.Length) 文字" }
+    Save-Picture 'main-metadata-value-huge' $main
+    $wrap = Get-Element $texts['MetadataValueDialog_WordWrapLabel.Text'] -Root $main -Type $types::Button
+    $wrap.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    Save-Picture 'main-metadata-value-huge-nowrap' $main
+    Invoke-Element (Get-Element $texts['MetadataValueDialog.CloseButtonText'] -Root $main -Type $types::Button)
+    $null = Wait-For 'ダイアログが閉じること' { -not (Find-Element $texts['MetadataValueDialog.PrimaryButtonText'] -Root $main) }
     Set-FileFocus
   }
 

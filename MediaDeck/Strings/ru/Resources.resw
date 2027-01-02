@@ -7026,4 +7026,31 @@ Switch display language.</value>
   <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
     <value>Источник: GSI Tiles (Geospatial Information Authority of Japan)</value>
   </data>
+  <data name="Details_CopyValue.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Копировать значение</value>
+  </data>
+  <data name="Details_CopyValue.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Копировать значение</value>
+  </data>
+  <data name="Details_Metadata_ShowFullText.Content" xml:space="preserve">
+    <value>Показать весь текст</value>
+  </data>
+  <data name="MetadataValueDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Копировать весь текст</value>
+  </data>
+  <data name="MetadataValueDialog.CloseButtonText" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="MetadataValueDialog_WordWrapLabel.Text" xml:space="preserve">
+    <value>Перенос строк</value>
+  </data>
+  <data name="MetadataValueDialog_ValueTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Полный текст метаданных</value>
+  </data>
+  <data name="MetadataValueDialog_TruncatedFormat" xml:space="preserve">
+    <value>Текст длинный, поэтому показаны только первые {0} символов (остальное опущено). Кнопка «Копировать весь текст» копирует и опущенную часть.</value>
+  </data>
+  <data name="MetadataValueDialog_LineBreakFormat" xml:space="preserve">
+    <value>Длинные строки при отображении разбиваются через каждые {0} символов.</value>
+  </data>
 </root>

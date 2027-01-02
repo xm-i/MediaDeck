@@ -16,6 +16,7 @@ using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Primitives;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -619,12 +620,83 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		}
 	}
 
+	/// <summary>
+	/// 長いメタデータを一覧では省略し、コピーと全文のダイアログには全文を渡すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task LongMetadata_IsPreviewedButCopiedInFull() {
+		var clipboard = new Mock<IClipboardService>();
+		using var sut = this.CreateViewModel(clipboard: clipboard.Object);
+		var file = CreateFile(-1);
+		var longValue = string.Concat(Enumerable.Repeat("0123456789", 30));
+		const string manyLines = "1\n2\n3\n4\n5\n6";
+		await TestMediaItems.SeedAsync(
+			this._dbFactory,
+			TestMediaItems.Create(file.Id, "a.png", configure: x => x.Metadata = new MediaMetadata {
+				Entries = [
+					new() { Key = "short", Value = new string('a', 100) },
+					new() { Key = "long", Value = longValue },
+					new() { Key = "lines", Value = manyLines },
+					new() { Key = "empty", Value = string.Empty },
+				],
+			}));
+
+		sut.TargetFiles.Value = [file];
+		SpinWait.SpinUntil(() => sut.MetadataItems.Value.Count == 4, TestTimeouts.Wait).ShouldBeTrue();
+
+		var items = sut.MetadataItems.Value;
+		items.Select(x => (x.PreviewText, x.IsTruncated, x.CanCopy)).ShouldBe([
+			(new string('a', 100), false, true),
+			(longValue[..99] + "…", true, true),
+			("1\n2\n3\n4\n5…", true, true),
+			(string.Empty, false, false),
+		]);
+
+		foreach (var item in items) {
+			sut.CopyMetadata(item);
+		}
+		clipboard.Invocations.Select(x => x.Arguments[0]).ShouldBe([new string('a', 100), longValue, manyLines]);
+
+		using var dialog = sut.CreateMetadataValueDialogViewModel(items[1]);
+		(dialog.Key, dialog.DisplayText.Value).ShouldBe(("long", longValue));
+	}
+
+	/// <summary>
+	/// 組み込みプロパティは表示しているとおりの値を、内訳の行は値だけをコピーすることを検証します。
+	/// </summary>
+	[Fact]
+	public void CopyProperty_CopiesDisplayedValue() {
+		var clipboard = new Mock<IClipboardService>();
+		using var sut = this.CreateViewModel(clipboard: clipboard.Object);
+		var first = CreateFile(-1);
+		Mock.Get(first).SetupGet(x => x.LensModel).Returns("RF 50mm");
+		var second = CreateFile(-1);
+		Mock.Get(second).SetupGet(x => x.LensModel).Returns("RF 35mm");
+
+		sut.TargetFiles.Value = [first];
+		sut.CopyProperty(FindLens());
+		clipboard.Verify(x => x.SetText("RF 50mm"), Times.Once);
+
+		// 値が分かれている項目には、コピーする 1 つの値がない
+		sut.TargetFiles.Value = [first, second];
+		sut.CopyProperty(FindLens());
+		clipboard.Verify(x => x.SetText(It.IsAny<string>()), Times.Once);
+
+		sut.CopyBreakdownItem(FindLens().Breakdown[1]);
+		clipboard.Verify(x => x.SetText("RF 35mm"), Times.Once);
+
+		FileProperty FindLens() {
+			return sut.Sections.Value.SelectMany(x => x.Properties.Value).Single(x => x.Id == DisplayItemIds.Lens);
+		}
+	}
+
 	private PropertiesDetailViewModel CreateViewModel(
 		MediaItemRateEditor? rateEditor = null,
 		DisplayItemsConfigModel? displayItemsConfig = null,
 		ISearchConditionNotificationDispatcher? dispatcher = null,
 		SearchConfigModel? searchConfig = null,
-		FileReanalyzer? fileReanalyzer = null) {
+		FileReanalyzer? fileReanalyzer = null,
+		IClipboardService? clipboard = null) {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
@@ -643,7 +715,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 			NullLogger<FavoriteToggleViewModel>.Instance);
 		var viewModel = new PropertiesDetailViewModel(
 			model,
-			Mock.Of<IClipboardService>(),
+			clipboard ?? Mock.Of<IClipboardService>(),
 			fileReanalyzer!,
 			dispatcher ?? Mock.Of<ISearchConditionNotificationDispatcher>(),
 			searchConfig ?? new SearchConfigModel(),

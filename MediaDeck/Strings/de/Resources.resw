@@ -6660,4 +6660,31 @@ Switch display language.</value>
   <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
     <value>Quelle: GSI Tiles (Geospatial Information Authority of Japan)</value>
   </data>
+  <data name="Details_CopyValue.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Wert kopieren</value>
+  </data>
+  <data name="Details_CopyValue.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Wert kopieren</value>
+  </data>
+  <data name="Details_Metadata_ShowFullText.Content" xml:space="preserve">
+    <value>Vollständigen Text anzeigen</value>
+  </data>
+  <data name="MetadataValueDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Vollständigen Text kopieren</value>
+  </data>
+  <data name="MetadataValueDialog.CloseButtonText" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="MetadataValueDialog_WordWrapLabel.Text" xml:space="preserve">
+    <value>Zeilenumbruch</value>
+  </data>
+  <data name="MetadataValueDialog_ValueTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Vollständiger Text der Metadaten</value>
+  </data>
+  <data name="MetadataValueDialog_TruncatedFormat" xml:space="preserve">
+    <value>Der Text ist lang, daher werden nur die ersten {0} Zeichen angezeigt (der Rest ist ausgelassen). „Vollständigen Text kopieren“ kopiert auch den ausgelassenen Teil.</value>
+  </data>
+  <data name="MetadataValueDialog_LineBreakFormat" xml:space="preserve">
+    <value>Lange Zeilen werden zur Anzeige alle {0} Zeichen umbrochen.</value>
+  </data>
 </root>

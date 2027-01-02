@@ -1,10 +1,14 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
+using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.Views.Controls;
+using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -205,7 +209,7 @@ public sealed partial class PropertiesDetail {
 				ColumnSpacing = 8,
 				RowSpacing = 8,
 			},
-			// 既定では並び全体で 1 か所にしか止まらず、ほかの項目の検索ボタンへキーボードで移れない
+			// 既定では並び全体で 1 か所にしか止まらず、ほかの項目のボタンへキーボードで移れない
 			TabFocusNavigation = KeyboardNavigationMode.Local,
 		};
 	}
@@ -262,6 +266,52 @@ public sealed partial class PropertiesDetail {
 		if (sender is FrameworkElement { Tag: MetadataDetailItem item } button && this.ViewModel is { } vm) {
 			ValueSearchHelper.Apply(button, null, vm.SearchConditionManagerViewModel, addTo => vm.SearchByMetadata(item, addTo));
 		}
+	}
+
+	/// <summary>
+	/// 組み込みプロパティ・内訳行・メタデータ項目のコピーボタンが押されたときに、その値をコピーします。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン（<see cref="FrameworkElement.Tag"/> に項目を入れておく）。</param>
+	/// <param name="e">イベント引数。</param>
+	private void CopyValueButton_Click(object sender, RoutedEventArgs e) {
+		switch ((sender as FrameworkElement)?.Tag) {
+			case FileProperty property:
+				this.ViewModel?.CopyProperty(property);
+				break;
+			case FilePropertyBreakdownItem item:
+				this.ViewModel?.CopyBreakdownItem(item);
+				break;
+			case MetadataDetailItem item:
+				this.ViewModel?.CopyMetadata(item);
+				break;
+		}
+	}
+
+	/// <summary>
+	/// メタデータ項目の「全文を表示」が押されたときに、全文のダイアログを開きます。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private async void ShowMetadataValueButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: MetadataDetailItem item }) {
+			await UiActionHelper.RunSafelyAsync(() => this.ShowMetadataValueAsync(item), "メタデータの全文の表示");
+		}
+	}
+
+	/// <summary>
+	/// メタデータ項目の全文のダイアログを開き、閉じるまで待ちます。
+	/// </summary>
+	/// <param name="item">対象のメタデータ項目。</param>
+	/// <returns>ダイアログが閉じるまでのタスク。</returns>
+	private async Task ShowMetadataValueAsync(MetadataDetailItem item) {
+		if (this.ViewModel is not { } vm || this.XamlRoot is not { } xamlRoot) {
+			return;
+		}
+		using var dialogViewModel = vm.CreateMetadataValueDialogViewModel(item);
+		var dialog = new MetadataValueDialog(dialogViewModel, Ioc.Default.GetRequiredService<IConfigStore>()) {
+			XamlRoot = xamlRoot,
+		};
+		await ContentDialogGuard.ShowAsync(dialog);
 	}
 
 	/// <summary>

@@ -132,7 +132,7 @@
 ### 4.1 `Image`
 
 - 既定拡張子（`ScanConfigModel`）: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.tiff`, `.tif`, `.heif`, `.heic`, `.webp`, `.psd` ＋ RAW 9 種（`.arw`, `.cr2`, `.cr3`, `.dng`, `.nef`, `.orf`, `.pef`, `.raf`, `.rw2`）。`RawImageFile.RawExtensions` 自体は 26 種を認識するため、設定で拡張子を追加すれば RAW として扱えます。
-- `ImageMetadataFactory` で形式別（JPEG, TIFF/RAW, CR3, RAF, HEIF/AVIF, PNG, BMP, GIF, ICO, PCX, PSD, Netpbm, RIFF, WebP）に抽出し、サイズ不明時のみ `ImageFileReader.ReadSize`（ImageMagick）で補完します。EXIF の向きを反映した表示サイズと位置情報は、JPEG・TIFF・HEIF/AVIF・PNG・WebP で共通の `ExifImageBase` が読みます。`ImageFiles` テーブルは定義済みですが現行 `ImageMediaItemOperator` は行を生成しません。
+- `ImageMetadataFactory` で形式別（JPEG, TIFF/RAW, CR3, RAF, HEIF/AVIF, PNG, BMP, GIF, ICO, PCX, PSD, Netpbm, RIFF, WebP）に抽出し、サイズ不明時のみ `ImageFileReader.ReadSize`（ImageMagick）で補完します。EXIF の向きを反映した表示サイズと位置情報は、JPEG・TIFF・HEIF/AVIF・PNG・WebP で共通の `ExifImageBase` が読みます。PNG のテキストチャンク（`tEXt` / `zTXt` / `iTXt`）は、`PNG-tEXt/parameters` のようにチャンクの種類とキーごとの項目に分けて登録します（以前の版で登録したファイルでは、メタデータを更新するまで `PNG-tEXt/Textual Data` にまとまったままです）。`tEXt` と `zTXt` の値は、UTF-8 として正しければ UTF-8、そうでなければ規格どおり Latin-1 として読みます。`ImageFiles` テーブルは定義済みですが現行 `ImageMediaItemOperator` は行を生成しません。
 - サムネイル生成・サイズ取得・メタデータ取得の**すべて**が失敗した場合のみ登録失敗とします。
 - ピッカーは元ファイルからの再生成のみ（別画像指定は非対応）。詳細ビューアは 3 段階読み込みと `ILinkableImagePreview`（`ImageComparisonView` での 2～4 枚並べて比較）に対応します。
 

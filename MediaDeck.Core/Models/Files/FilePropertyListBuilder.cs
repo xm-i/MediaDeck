@@ -351,15 +351,16 @@ public class FilePropertyListBuilder {
 
 		// 残りが 1 種類だけなら、まとめても行数が変わらないためそのまま表示する
 		var shownCount = kinds.Length <= MaxBreakdownKinds + 1 ? kinds.Length : MaxBreakdownKinds;
-		var rows = kinds.Take(shownCount).Select(x => this.CreateBreakdownItem(x.Value, x.Items.Length, createSearchFactory(x.Items))).ToList();
+		var rows = kinds.Take(shownCount).Select(x => this.CreateBreakdownItem(x.Value, x.Items.Length, isValue: true, createSearchFactory(x.Items))).ToList();
 		if (shownCount < kinds.Length) {
 			rows.Add(this.CreateBreakdownItem(
 				this._stringProvider.GetString("Details_Summary_OtherKindsFormat", FormatNumber(kinds.Length - shownCount)),
-				kinds.Skip(shownCount).Sum(x => x.Items.Length)));
+				kinds.Skip(shownCount).Sum(x => x.Items.Length),
+				isValue: false));
 		}
 		var missingCount = groups.Where(x => x.Value.Length == 0).Sum(x => x.Items.Length);
 		if (missingCount > 0) {
-			rows.Add(this.CreateBreakdownItem(this._stringProvider.GetString("Details_Summary_NotRecorded"), missingCount));
+			rows.Add(this.CreateBreakdownItem(this._stringProvider.GetString("Details_Summary_NotRecorded"), missingCount, isValue: false));
 		}
 		return new FileProperty(itemId, title, null) { Breakdown = rows };
 	}
@@ -369,13 +370,16 @@ public class FilePropertyListBuilder {
 	/// </summary>
 	/// <param name="label">値または見出し</param>
 	/// <param name="count">件数</param>
+	/// <param name="isValue">値の行かどうか</param>
 	/// <param name="createSearchConditions">この行の値で検索条件を作る関数</param>
 	/// <returns>内訳の 1 行</returns>
 	private FilePropertyBreakdownItem CreateBreakdownItem(
 		string label,
 		int count,
+		bool isValue,
 		Func<IReadOnlyList<ISearchCondition>>? createSearchConditions = null) {
 		return new FilePropertyBreakdownItem(label, this._stringProvider.GetPluralString("Common_ItemCountFormat", count, FormatNumber(count))) {
+			IsValue = isValue,
 			CreateSearchConditions = createSearchConditions,
 		};
 	}

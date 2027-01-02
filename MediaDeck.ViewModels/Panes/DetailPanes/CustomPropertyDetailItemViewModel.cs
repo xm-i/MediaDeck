@@ -756,15 +756,17 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			.Select(x => this.CreateBreakdownItem(
 				CustomPropertyValueText.Format(this._detail.Definition, x.Value, this._stringProvider),
 				x.Count,
+				isValue: true,
 				() => this._createSearchCondition(x.Value) is { } condition ? [condition] : []))
 			.ToList();
 		if (shownValues.Count < values.Count) {
 			rows.Add(this.CreateBreakdownItem(
 				this._stringProvider.GetString("Details_Summary_OtherKindsFormat", (values.Count - shownValues.Count).ToString("N0", CultureInfo.CurrentCulture)),
-				values.Sum(x => x.Count) - shownValues.Sum(x => x.Count)));
+				values.Sum(x => x.Count) - shownValues.Sum(x => x.Count),
+				isValue: false));
 		}
 		if (this._detail.EmptyFileCount > 0) {
-			rows.Add(this.CreateBreakdownItem(this._stringProvider.GetString("Details_CustomProperty_NoValue"), this._detail.EmptyFileCount));
+			rows.Add(this.CreateBreakdownItem(this._stringProvider.GetString("Details_CustomProperty_NoValue"), this._detail.EmptyFileCount, isValue: false));
 		}
 		return rows;
 	}
@@ -774,13 +776,16 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="label">値または見出し</param>
 	/// <param name="count">件数</param>
+	/// <param name="isValue">値の行かどうか</param>
 	/// <param name="createSearchConditions">この行の値で検索条件を作る関数</param>
 	/// <returns>1 行分の表示</returns>
 	private FilePropertyBreakdownItem CreateBreakdownItem(
 		string label,
 		int count,
+		bool isValue,
 		Func<IReadOnlyList<ISearchCondition>>? createSearchConditions = null) {
 		return new(label, this._stringProvider.GetPluralString("Common_ItemCountFormat", count, count.ToString("N0", CultureInfo.CurrentCulture))) {
+			IsValue = isValue,
 			CreateSearchConditions = createSearchConditions,
 		};
 	}

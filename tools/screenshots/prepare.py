@@ -25,6 +25,7 @@ import sys
 import time
 import uuid
 import zipfile
+import zlib
 
 LANGUAGE = "ja-JP"
 THEMES = {"light": 1, "dark": 2, "contrast": 2}
@@ -44,6 +45,15 @@ IMAGES = {
     "図形/小さい画像.png": ("testsrc2=s=96x96", 0, []),
     # 背景が透明な画像。左から、黒い線の円・塗りが半透明の円・白い線の円
     "図形/ロゴ（背景が透明）.png": ("color=c=black:s=1200x600,format=rgba,geq=r='if(gt(X,800),255,if(gt(X,400),255*lt(hypot(X-600,Y-300),150),0))':g='if(gt(X,800),255,0)':b='if(gt(X,800),255,0)':a='if(lt(abs(hypot(mod(X,400)-200,Y-300)-160),10),255,if(between(X,400,799),128*lt(hypot(X-600,Y-300),150),0))'", 0, ["図形"]),
+}
+# PNG のテキストチャンク（キー → 値）。画像生成ソフトの書き込みをまねて、詳細ペインで省略される長い値・改行の多い値と、ダイアログでも途中までしか表示されない巨大な値を入れる
+PNG_TEXTS = {
+    "図形/小さい画像.png": {
+        "Software": "見本の画像生成ソフト",
+        "parameters": "夕焼けの海辺に立つ灯台、水彩画のような淡い色、細部まで描き込まれた背景、遠くに見える帆船、" * 6 + "\nNegative prompt: 文字, 枠線, ぼやけた輪郭\nSteps: 28, Sampler: Euler a, CFG scale: 7, Seed: 1234567890, Size: 96x96",
+        "notes": "\n".join(f"{line} 行目のメモ" for line in range(1, 21)),
+        "workflow": json.dumps({"nodes": [{"id": node, "type": "KSampler", "pos": [node * 10, node * 20], "widgets_values": [node * 1234567, "randomize", 28, 7.0, "euler", "normal", 1.0]} for node in range(1500)]}),
+    },
 }
 VIDEOS = {
     "動画/テスト映像.mp4": ("testsrc2=s=640x360:r=30:d=12", 4, ["動きのあるもの"]),
@@ -168,6 +178,16 @@ def write_pdf(path: pathlib.Path) -> None:
     path.write_bytes(body.encode("ascii"))
 
 
+def add_png_texts(path: pathlib.Path, texts: dict[str, str]) -> None:
+    """PNG の先頭のチャンク（IHDR）のすぐ後ろに、UTF-8 のテキストチャンクを足す。"""
+    image, header_end = path.read_bytes(), 8 + 25
+    chunks = b""
+    for key, value in texts.items():
+        body = b"tEXt" + key.encode("ascii") + b"\0" + value.encode("utf-8")
+        chunks += (len(body) - 4).to_bytes(4) + body + zlib.crc32(body).to_bytes(4)
+    path.write_bytes(image[:header_end] + chunks + image[header_end:])
+
+
 def create_media(work: pathlib.Path, ffmpeg: str) -> None:
     media = work / "見本"
 
@@ -177,6 +197,8 @@ def create_media(work: pathlib.Path, ffmpeg: str) -> None:
 
     for name, (source, _, _) in IMAGES.items():
         run(source, media / name, "-frames:v", "1", "-update", "1", "-q:v", "3")
+    for name, texts in PNG_TEXTS.items():
+        add_png_texts(media / name, texts)
     for name, (source, _, _) in VIDEOS.items():
         run(source, media / name, "-f", "lavfi", "-i", "sine=frequency=440", "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac")
     for name, original in DUPLICATES.items():

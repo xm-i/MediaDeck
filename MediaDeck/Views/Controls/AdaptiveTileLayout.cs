@@ -9,7 +9,7 @@ namespace MediaDeck.Views.Controls;
 /// </summary>
 /// <remarks>
 /// 1 列の幅を大きく超える項目と、<see cref="IsFullRowProperty"/> を付けた項目は、その項目だけ行全体を使う。
-/// 日時のように少しだけ超える項目は、2 行に折り返して 1 列に収める。
+/// 日時のように少しだけ超える項目は、2 行に折り返して 1 列に収める。ただし、<see cref="IsNoWrapProperty"/> を付けた部分が折り返すときは、行全体を使う。
 /// 行の高さは、その行でいちばん高い項目に合わせる。
 /// すべての項目を測るため、項目数の少ない一覧だけに使うこと。
 /// </remarks>
@@ -50,6 +50,34 @@ public sealed partial class AdaptiveTileLayout : NonVirtualizingLayout {
 	/// <param name="value">行全体を使うかどうか。</param>
 	public static void SetIsFullRow(DependencyObject element, bool value) {
 		element.SetValue(IsFullRowProperty, value);
+	}
+
+	/// <summary>
+	/// 1 列の幅で折り返させない部分かどうかの添付プロパティ。項目（<see cref="Panel"/>）の直下の部品に付ける。
+	/// </summary>
+	public static readonly DependencyProperty IsNoWrapProperty =
+		DependencyProperty.RegisterAttached(
+			"IsNoWrap",
+			typeof(bool),
+			typeof(AdaptiveTileLayout),
+			new PropertyMetadata(false));
+
+	/// <summary>
+	/// 1 列の幅で折り返させない部分かどうかを取得します。
+	/// </summary>
+	/// <param name="element">項目の直下の部品。</param>
+	/// <returns>折り返させない場合は <see langword="true"/>。</returns>
+	public static bool GetIsNoWrap(DependencyObject element) {
+		return (bool)element.GetValue(IsNoWrapProperty);
+	}
+
+	/// <summary>
+	/// 1 列の幅で折り返させない部分かどうかを設定します。
+	/// </summary>
+	/// <param name="element">項目の直下の部品。</param>
+	/// <param name="value">折り返させないかどうか。</param>
+	public static void SetIsNoWrap(DependencyObject element, bool value) {
+		element.SetValue(IsNoWrapProperty, value);
 	}
 
 	/// <summary>
@@ -150,6 +178,7 @@ public sealed partial class AdaptiveTileLayout : NonVirtualizingLayout {
 	/// <returns>1 列に収まる場合は <see langword="true"/>。</returns>
 	private static bool FitsInColumn(UIElement child, double columnWidth) {
 		child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-		return child.DesiredSize.Width <= (columnWidth * MaxWrapRatio) + WidthTolerance;
+		return child.DesiredSize.Width <= (columnWidth * MaxWrapRatio) + WidthTolerance
+			&& (child is not Panel panel || panel.Children.All(x => !GetIsNoWrap(x) || x.DesiredSize.Width <= columnWidth + WidthTolerance));
 	}
 }
