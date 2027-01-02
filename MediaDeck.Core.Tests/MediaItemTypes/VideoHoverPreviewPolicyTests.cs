@@ -11,20 +11,23 @@ namespace MediaDeck.Core.Tests.MediaItemTypes;
 /// </summary>
 public sealed class VideoHoverPreviewPolicyTests {
 	/// <summary>
-	/// 実在し、読み取りエラーのない動画だけがプレビューの対象になることを検証します。
+	/// 実在し、中身が PC にあり、読み取りエラーのない動画だけがプレビューの対象になることを検証します。
 	/// </summary>
 	[Theory]
-	[InlineData(MediaType.Video, true, FileHealthStatus.Normal, "a.mp4", true)]
-	[InlineData(MediaType.Image, true, FileHealthStatus.Normal, "a.jpg", false)]
-	[InlineData(MediaType.Video, false, FileHealthStatus.Normal, "a.mp4", false)]
-	[InlineData(MediaType.Video, true, FileHealthStatus.ReadError, "a.mp4", false)]
-	[InlineData(MediaType.Video, true, FileHealthStatus.Normal, "", false)]
-	public void CanPreview_AcceptsOnlyReadableVideos(MediaType mediaType, bool exists, FileHealthStatus healthStatus, string filePath, bool expected) {
+	[InlineData(MediaType.Video, true, FileHealthStatus.Normal, "a.mp4", false, true)]
+	[InlineData(MediaType.Image, true, FileHealthStatus.Normal, "a.jpg", false, false)]
+	[InlineData(MediaType.Video, false, FileHealthStatus.Normal, "a.mp4", false, false)]
+	[InlineData(MediaType.Video, true, FileHealthStatus.ReadError, "a.mp4", false, false)]
+	[InlineData(MediaType.Video, true, FileHealthStatus.Normal, "", false, false)]
+	// カーソルを合わせただけでダウンロードを始めない
+	[InlineData(MediaType.Video, true, FileHealthStatus.Normal, "a.mp4", true, false)]
+	public void CanPreview_AcceptsOnlyReadableVideos(MediaType mediaType, bool exists, FileHealthStatus healthStatus, string filePath, bool isCloudOnly, bool expected) {
 		var file = new Mock<IMediaItemModel>();
 		file.Setup(x => x.MediaType).Returns(mediaType);
 		file.Setup(x => x.Exists).Returns(exists);
 		file.Setup(x => x.HealthStatus).Returns(healthStatus);
 		file.Setup(x => x.FilePath).Returns(filePath);
+		file.Setup(x => x.IsCloudOnly).Returns(isCloudOnly);
 
 		VideoHoverPreviewPolicy.CanPreview(file.Object).ShouldBe(expected);
 	}

@@ -143,8 +143,27 @@ public sealed partial class DetailPanePreview {
 
 		this._currentSingleItem = item;
 		this.SubscribeSingleItemChanges(item);
-		var action = this._stagingCoordinator.Select(item, forceImmediate: false);
-		this.ApplyStagingAction(action);
+		this.SelectSingleItem(item, forceImmediate: false);
+	}
+
+	/// <summary>
+	/// 単一選択のファイルを選び、プレビューを始めます。
+	/// クラウドのみのファイルは、選ぶだけでダウンロードが始まらないように、作成済みのサムネイルだけを表示します。
+	/// </summary>
+	/// <param name="item">表示対象のファイル。</param>
+	/// <param name="forceImmediate">待たずに本プレビューを表示するかどうか。</param>
+	private void SelectSingleItem(IMediaItemViewModel item, bool forceImmediate) {
+		if (!item.IsCloudOnlyMarkVisible.Value || item.ShowReadErrorOverlay) {
+			this.CloudOnlyPreviewOverlay.Visibility = Visibility.Collapsed;
+			this.ApplyStagingAction(this._stagingCoordinator.Select(item, forceImmediate));
+			return;
+		}
+
+		this.ApplyStagingAction(this._stagingCoordinator.Reset());
+		// 直前のファイルの本プレビューが残っていると、遅れて届く処理でサムネイルが消えるため、世代を進める
+		this._promotionRenderVersion++;
+		DetailPreviewHostHelper.SetQuickThumbnail(this.QuickThumbnailImage, item);
+		this.CloudOnlyPreviewOverlay.Visibility = item.IsCloudOnlyPlaceholderVisible.Value ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	/// <summary>
@@ -170,7 +189,7 @@ public sealed partial class DetailPanePreview {
 			}
 			lastSnapshot = nextSnapshot;
 			this.ApplyStagingAction(this._stagingCoordinator.Reset());
-			this.ApplyStagingAction(this._stagingCoordinator.Select(item, forceImmediate: true));
+			this.SelectSingleItem(item, forceImmediate: true);
 		}
 
 		model.Changed?.Subscribe(OnChanged).AddTo(cd);

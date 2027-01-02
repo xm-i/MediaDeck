@@ -243,6 +243,20 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// クラウドのみのファイルが含まれるかどうか
+	/// </summary>
+	public BindableReactiveProperty<bool> HasCloudOnlyFiles {
+		get;
+	}
+
+	/// <summary>
+	/// クラウドのみのファイルについての表示用メッセージ
+	/// </summary>
+	public BindableReactiveProperty<string> CloudOnlyMessage {
+		get;
+	}
+
+	/// <summary>
 	/// 再読み込み処理を実行中かどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> IsReanalyzing {
@@ -281,6 +295,13 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	/// 読み込みエラー状態のファイルを再解析するコマンド
 	/// </summary>
 	public ReactiveCommand ReanalyzeCommand {
+		get;
+	}
+
+	/// <summary>
+	/// クラウドのみのファイルをダウンロードして読み込むコマンド
+	/// </summary>
+	public ReactiveCommand DownloadCommand {
 		get;
 	}
 
@@ -455,6 +476,11 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			})
 			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
+		this.HasCloudOnlyFiles = model.CloudOnlySummary.Select(x => x.Count > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
+		this.CloudOnlyMessage = model.CloudOnlySummary
+			.Select(this.CreateCloudOnlyMessage)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
 		this.IsReanalyzing = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.CanOpenInExplorer = this.RepresentativeFilePath
 			.Select(path => !string.IsNullOrWhiteSpace(path))
@@ -467,6 +493,14 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 		this.ReanalyzeCommand.SubscribeAwait(async (_, ct) => {
 			await this.ReanalyzeErrorFilesAsync(ct);
+		}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
+
+		this.DownloadCommand = this.HasCloudOnlyFiles
+			.CombineLatest(this.IsReanalyzing, (hasCloudOnlyFiles, running) => hasCloudOnlyFiles && !running)
+			.ToReactiveCommand(false)
+			.AddTo(this.CompositeDisposable);
+		this.DownloadCommand.SubscribeAwait(async (_, ct) => {
+			await this.ReanalyzeAsync([.. this.TargetFileModels.Where(CloudOnlySummary.IsTarget)], ct);
 		}, AwaitOperation.Sequential).AddTo(this.CompositeDisposable);
 
 		this.OpenInExplorerCommand = this.CanOpenInExplorer
@@ -729,13 +763,40 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// クラウドのみのファイルについての表示用メッセージを作ります。
+	/// </summary>
+	/// <param name="summary">クラウドのみのファイルの集計結果</param>
+	/// <returns>表示用メッセージ。クラウドのみのファイルがない場合は空文字列</returns>
+	private string CreateCloudOnlyMessage(CloudOnlySummary summary) {
+		if (summary.Count == 0) {
+			return string.Empty;
+		}
+		if (summary.TotalCount > 1) {
+			return this._stringProvider.GetPluralString("Details_CloudOnly_MultipleFormat", summary.Count, summary.Count.ToString("N0", CultureInfo.CurrentCulture));
+		}
+		if (!string.IsNullOrWhiteSpace(summary.ErrorMessage)) {
+			return this._stringProvider.GetString("Details_CloudOnly_DownloadFailedFormat", summary.ErrorMessage);
+		}
+		return this._stringProvider.GetString(summary.IsUnread ? "Details_CloudOnly_Unread" : "Details_CloudOnly_Read");
+	}
+
+	/// <summary>
 	/// 選択対象のうち読み込みエラー状態のファイルを再解析します。結果は通知ストリーム経由でインプレース反映されます。
 	/// </summary>
 	private async Task ReanalyzeErrorFilesAsync(CancellationToken ct) {
 		var errorTargets = this.TargetFileModels
 			.Where(x => x.HealthStatus == FileHealthStatus.ReadError)
 			.ToArray();
-		var targets = errorTargets.Length > 0 ? errorTargets : this.TargetFileModels;
+		await this.ReanalyzeAsync(errorTargets.Length > 0 ? errorTargets : this.TargetFileModels, ct);
+	}
+
+	/// <summary>
+	/// 指定したファイルを再解析します。クラウドのみのファイルは、ダウンロードしてから解析します。
+	/// </summary>
+	/// <param name="targets">対象のファイル</param>
+	/// <param name="ct">キャンセルトークン</param>
+	/// <returns>再解析の完了を表すタスク</returns>
+	private async Task ReanalyzeAsync(IMediaItemModel[] targets, CancellationToken ct) {
 		if (targets.Length == 0) {
 			return;
 		}

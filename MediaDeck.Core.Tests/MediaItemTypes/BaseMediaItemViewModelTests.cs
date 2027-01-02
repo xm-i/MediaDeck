@@ -64,6 +64,83 @@ public sealed class BaseMediaItemViewModelTests {
 	}
 
 	/// <summary>
+	/// クラウドのみの画像では、表示するだけでダウンロードが始まらないよう元のファイルを使わず、サムネイルを表示することを検証します。
+	/// </summary>
+	[Fact]
+	public void Initialize_ForCloudOnlyImage_DoesNotUseOriginalFile() {
+		var model = new TestFileModel {
+			Id = 5,
+			MediaType = MediaType.Image,
+			FilePath = @"C:\images\cloud.jpg",
+			ThumbnailFilePath = @"C:\thumbs\300\ab\cdef.jpg",
+			Exists = true,
+			IsCloudOnly = true
+		};
+
+		using var vm = new TestMediaItemViewModel(MediaType.Image);
+		vm.Initialize(model);
+
+		vm.LargeThumbnailFilePath.Value.ShouldBeNull();
+		vm.BestThumbnailFilePath.Value.ShouldBe("file:///C:/thumbs/300/ab/cdef.jpg");
+	}
+
+	/// <summary>
+	/// クラウドのみの印は、見つかっているファイルにだけ付き、サムネイルもエラーもないときは大きく表示することを検証します。
+	/// </summary>
+	/// <param name="exists">ファイルが見つかっているかどうか。</param>
+	/// <param name="isCloudOnly">中身がクラウドにしかないかどうか。</param>
+	/// <param name="hasThumbnail">サムネイルがあるかどうか。</param>
+	/// <param name="healthStatus">読み取り状態。</param>
+	/// <param name="isMarkVisible">印を付けるかどうか。</param>
+	/// <param name="isPlaceholderVisible">大きく表示するかどうか。</param>
+	[Theory]
+	[InlineData(true, true, false, FileHealthStatus.NotRead, true, true)]
+	[InlineData(true, true, true, FileHealthStatus.Normal, true, false)]
+	[InlineData(true, true, false, FileHealthStatus.ReadError, true, false)]
+	[InlineData(true, false, false, FileHealthStatus.NotRead, false, false)]
+	[InlineData(false, true, false, FileHealthStatus.NotRead, false, false)]
+	public void CloudOnlyMark_FollowsModel(bool exists, bool isCloudOnly, bool hasThumbnail, FileHealthStatus healthStatus, bool isMarkVisible, bool isPlaceholderVisible) {
+		using var sp = CreateScopedProvider();
+		var model = new TestMediaItemModel(new Mock<IMediaItemOperator>().Object, MediaType.Image, new Mock<IMediaItemTypeProvider>().Object, sp);
+		model.Initialize(6, @"C:\images\cloud.jpg");
+		using var vm = new TestMediaItemViewModel(MediaType.Image);
+		vm.Initialize(model);
+		vm.IsCloudOnlyMarkVisible.Value.ShouldBeFalse();
+
+		// 表示したあとに変わった場合も、合わせて変わる
+		model.Exists = exists;
+		model.IsCloudOnly = isCloudOnly;
+		model.HealthStatus = healthStatus;
+		model.ThumbnailFilePath = hasThumbnail ? @"C:\thumbs\300\ab\cdef.jpg" : null;
+		model.NotifyChanged();
+
+		(vm.IsCloudOnlyMarkVisible.Value, vm.IsCloudOnlyPlaceholderVisible.Value).ShouldBe((isMarkVisible, isPlaceholderVisible));
+	}
+
+	/// <summary>
+	/// サムネイルがない場合、まだ読み込んでいないファイルとクラウドのみのファイルには、作成の失敗を示す画像を使わないことを検証します。
+	/// </summary>
+	/// <param name="isCloudOnly">中身がクラウドにしかないかどうか。</param>
+	/// <param name="healthStatus">読み取り状態。</param>
+	/// <param name="isNotReadImage">まだ読み込んでいないことを示す画像を使うかどうか。</param>
+	[Theory]
+	[InlineData(true, FileHealthStatus.NotRead, true)]
+	[InlineData(false, FileHealthStatus.NotRead, true)]
+	[InlineData(true, FileHealthStatus.Normal, true)]
+	[InlineData(true, FileHealthStatus.ReadError, false)]
+	[InlineData(false, FileHealthStatus.Normal, false)]
+	public void ThumbnailFilePath_WithoutThumbnail_UsesSubstituteForState(bool isCloudOnly, FileHealthStatus healthStatus, bool isNotReadImage) {
+		var model = new TestFileModel { Id = 7, MediaType = MediaType.Video, FilePath = @"C:\videos\cloud.mp4", Exists = true, IsCloudOnly = isCloudOnly, HealthStatus = healthStatus };
+		using var vm = new TestMediaItemViewModel(MediaType.Video);
+		vm.Initialize(model);
+		var expected = isNotReadImage ? "thumbnail_not_read.png" : "thumbnail_creation_failed.png";
+
+		vm.ThumbnailFilePath.Value.ShouldEndWith(expected);
+		vm.RefreshThumbnail();
+		vm.ThumbnailFilePath.Value.ShouldContain(expected);
+	}
+
+	/// <summary>
 	/// 画像以外のアイテムで <c>RefreshThumbnail</c> を呼ぶと、小・大・最良すべての URI が新しいタイムスタンプ付きで更新され、
 	/// 大きいサムネイル解除時には <c>BestThumbnailFilePath</c> が小サムネイルへ戻ることを検証します。
 	/// </summary>

@@ -93,6 +93,13 @@ public class PropertiesDetailModel : ModelBase {
 	} = new(string.Empty);
 
 	/// <summary>
+	/// クラウドのみのファイルの集計結果
+	/// </summary>
+	public ReactiveProperty<CloudOnlySummary> CloudOnlySummary {
+		get;
+	} = new();
+
+	/// <summary>
 	/// <see cref="PropertiesDetailModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="metadataReader">メタデータを読み込むクラス</param>
@@ -115,6 +122,7 @@ public class PropertiesDetailModel : ModelBase {
 		this.HasReadError.AddTo(this.CompositeDisposable);
 		this.ReadErrorCount.AddTo(this.CompositeDisposable);
 		this.ErrorMessage.AddTo(this.CompositeDisposable);
+		this.CloudOnlySummary.AddTo(this.CompositeDisposable);
 		this._metadataTarget.AddTo(this.CompositeDisposable);
 
 		// 読み込みの途中で選択が変わったら、前の読み込みを取り消して新しい選択だけを表示する
@@ -160,6 +168,7 @@ public class PropertiesDetailModel : ModelBase {
 		var errorCount = files.Count(x => x.HealthStatus == FileHealthStatus.ReadError);
 		this.ReadErrorCount.Value = errorCount;
 		this.HasReadError.Value = errorCount > 0;
+		this.CloudOnlySummary.Value = Files.CloudOnlySummary.Create(files);
 
 		if (files.Length == 1) {
 			this.RepresentativeFilePath.Value = files[0].FilePath;

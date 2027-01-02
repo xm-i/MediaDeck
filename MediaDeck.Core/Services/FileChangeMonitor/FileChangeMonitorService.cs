@@ -71,7 +71,12 @@ public class FileChangeMonitorService : ModelBase {
 			onResumed: this.Tracker.ReevaluatePendingChanges)
 			.AddTo(this.CompositeDisposable);
 
-		// エラー状態ファイルの更新検知による自動再解析
+		// ダウンロードされたことや、空き容量を増やすために中身が消されたことの反映
+		this.Tracker.CloudOnlyChanged
+			.SubscribeAwait(async (changes, ct) => await this.ApplyCloudOnlyChangesAsync(changes, ct).ConfigureAwait(false), AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+
+		// エラー状態ファイルの更新や、未読み込みのファイルのダウンロードの検知による自動再解析
 		this.Tracker.ReanalyzeRequested
 			.Subscribe(targets => {
 				this._fileRegistrar.EnqueueReanalyzeRange(targets, BackgroundLaneSettings.AppliedChangeRegistrationItemPriority);
@@ -126,6 +131,32 @@ public class FileChangeMonitorService : ModelBase {
 				this._stringProvider.GetString("FileChangeMonitor_BufferOverflow_Title"),
 				10000);
 			this._appNotificationDispatcher.Notify.OnNext(notif);
+		}
+	}
+
+	/// <summary>
+	/// 中身がクラウドにしかないかどうかの変化を、データベースと表示中の一覧に反映します。
+	/// ファイルの場所や中身は変わっていないため、利用者に確かめずに反映します。
+	/// </summary>
+	/// <param name="changes">変わったファイルの一覧</param>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task ApplyCloudOnlyChangesAsync(IReadOnlyList<CloudOnlyChange> changes, CancellationToken ct) {
+		try {
+			await this._databaseWriteCoordinator.ExecuteAsync(async writeCt => {
+				await using var db = await this._dbFactory.CreateDbContextAsync(writeCt).ConfigureAwait(false);
+				foreach (var group in changes.GroupBy(x => x.IsCloudOnly, x => x.MediaItemId)) {
+					foreach (var ids in group.Chunk(DatabaseQueryLimits.IdChunkSize)) {
+						await db.MediaItems
+							.Where(x => ids.Contains(x.MediaItemId))
+							.ExecuteUpdateAsync(x => x.SetProperty(m => m.IsCloudOnly, group.Key), writeCt)
+							.ConfigureAwait(false);
+					}
+				}
+			}, ct).ConfigureAwait(false);
+			FileNotifications.CloudOnlyStatesChanged.OnNext(changes.DistinctBy(x => x.MediaItemId).ToDictionary(x => x.MediaItemId, x => x.IsCloudOnly));
+		} catch (Exception ex) when (ex is not OperationCanceledException) {
+			// 反映できなくても、次の起動後のファイル状態の確認で合わせられる
+			this._logger.LogError(ex, "Failed to apply cloud-only state changes");
 		}
 	}
 

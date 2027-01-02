@@ -123,6 +123,12 @@ public abstract class BaseMediaItemModel : ModelBase, IMediaItemModel {
 	}
 
 	/// <inheritdoc />
+	public bool IsCloudOnly {
+		get;
+		set;
+	}
+
+	/// <inheritdoc />
 	public FileHealthStatus HealthStatus {
 		get;
 		set;

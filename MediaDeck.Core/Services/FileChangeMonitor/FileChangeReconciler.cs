@@ -38,13 +38,15 @@ internal sealed record ReconcileInput(
 /// <param name="UpgradedUntouchedItems">クロスバッチで Moved へ昇格した既存アイテムの置換ペア</param>
 /// <param name="RetryPaths">I/O ロック等により再試行が必要なパス一覧</param>
 /// <param name="RetryRenames">再試行時に引き継ぐリネーム操作一覧</param>
-/// <param name="ReanalyzeTargets">ファイル更新を検知したエラー状態アイテムの再解析対象一覧</param>
+/// <param name="ReanalyzeTargets">ファイル更新を検知したエラー状態アイテムと、ダウンロードされた未読み込みアイテムの再解析対象一覧</param>
+/// <param name="CloudOnlyChanges">中身がクラウドにしかないかどうかが、DB の記録から変わったファイルの一覧</param>
 internal sealed record ReconcileResult(
 	List<FileChangeItem> ReconciledItems,
 	List<(FileChangeItem OldItem, FileChangeItem NewItem)> UpgradedUntouchedItems,
 	List<string> RetryPaths,
 	List<RenameOperation> RetryRenames,
-	List<(long MediaItemId, string FilePath)> ReanalyzeTargets);
+	List<(long MediaItemId, string FilePath)> ReanalyzeTargets,
+	List<CloudOnlyChange> CloudOnlyChanges);
 
 /// <summary>
 /// データベース上の登録状態とファイルシステムの実態を比較し、確定したファイル変更差分を算出するクラスです。
@@ -55,6 +57,7 @@ internal sealed class FileChangeReconciler {
 	private readonly ILogger _logger;
 	private readonly Func<string, bool> _tryConsumeRetrySlot;
 	private readonly Action<string> _resetRetryCount;
+	private readonly CloudOnlyFilePolicy _cloudOnlyFiles;
 
 	/// <summary>
 	/// ドライブや共有フォルダのルートに届くかどうかを確かめる処理を取得または設定します（テストで差し替えるため）。
@@ -72,17 +75,20 @@ internal sealed class FileChangeReconciler {
 	/// <param name="logger">ロガー</param>
 	/// <param name="tryConsumeRetrySlot">リトライ回数消費コールバック</param>
 	/// <param name="resetRetryCount">リトライ回数リセットコールバック</param>
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス</param>
 	public FileChangeReconciler(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		ConfigModel config,
 		ILogger logger,
 		Func<string, bool> tryConsumeRetrySlot,
-		Action<string> resetRetryCount) {
+		Action<string> resetRetryCount,
+		CloudOnlyFilePolicy cloudOnlyFiles) {
 		this._dbFactory = dbFactory;
 		this._config = config;
 		this._logger = logger;
 		this._tryConsumeRetrySlot = tryConsumeRetrySlot;
 		this._resetRetryCount = resetRetryCount;
+		this._cloudOnlyFiles = cloudOnlyFiles;
 	}
 
 	/// <summary>
@@ -121,15 +127,17 @@ internal sealed class FileChangeReconciler {
 			configSnapshot,
 			reanalyzeTargets,
 			reanalyzeIds,
+			classification.CloudOnlyChanges,
 			cancellationToken).ConfigureAwait(false);
 
 		if (input.ChangedCandidatePaths is { Count: > 0 }) {
-			await this.CollectChangedReadErrorReanalyzeTargetsAsync(
+			await this.CollectChangedFileStatesAsync(
 				db,
 				input.ChangedCandidatePaths,
 				classification.EvaluatedDbPaths,
 				reanalyzeTargets,
 				reanalyzeIds,
+				classification.CloudOnlyChanges,
 				cancellationToken).ConfigureAwait(false);
 		}
 
@@ -138,7 +146,7 @@ internal sealed class FileChangeReconciler {
 			diskFolderGroups,
 			classification.MissingDbItems,
 			input.UntouchedExistingItems,
-			configSnapshot.ScanScope,
+			configSnapshot,
 			classification.ReconciledItems,
 			classification.RetryPaths,
 			cancellationToken);
@@ -155,7 +163,8 @@ internal sealed class FileChangeReconciler {
 			addedEvaluation.UpgradedUntouchedItems,
 			classification.RetryPaths,
 			classification.RetryRenames,
-			reanalyzeTargets);
+			reanalyzeTargets,
+			classification.CloudOnlyChanges);
 	}
 
 	/// <summary>
@@ -526,6 +535,7 @@ internal sealed class FileChangeReconciler {
 		var retryPaths = new List<string>();
 		var retryRenames = new List<RenameOperation>();
 		var reanalyzeTargets = new List<(long MediaItemId, string FilePath)>();
+		var cloudOnlyChanges = new List<CloudOnlyChange>();
 		var claimedTargetPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 		// パス変更（Renamed/Moved）を先に確定して遷移先を消費し、その後に元パスの残存有無を判定する
@@ -541,16 +551,17 @@ internal sealed class FileChangeReconciler {
 			retryPaths,
 			retryRenames);
 
-		ClassifyPathUnchangedItems(
+		this.ClassifyPathUnchangedItems(
 			pathUnchangedItems,
 			configSnapshot,
 			claimedTargetPaths,
 			diskFiles,
 			diskFolderGroups,
 			missingDbItems,
-			reanalyzeTargets);
+			reanalyzeTargets,
+			cloudOnlyChanges);
 
-		return new DbClassificationResult(reconciledItems, missingDbItems, retryPaths, retryRenames, evaluatedDbPaths, reanalyzeTargets);
+		return new DbClassificationResult(reconciledItems, missingDbItems, retryPaths, retryRenames, evaluatedDbPaths, reanalyzeTargets, cloudOnlyChanges);
 	}
 
 	/// <summary>
@@ -573,7 +584,7 @@ internal sealed class FileChangeReconciler {
 			if (candidates.Count == 1) {
 				winner = candidates[0];
 			} else {
-				winner = SelectWinningPathChangedItem(candidates, group.Key, existingByOldPath);
+				winner = this.SelectWinningPathChangedItem(candidates, group.Key, existingByOldPath);
 				foreach (var candidate in candidates) {
 					if (candidate.DbItem.MediaItemId != winner.DbItem.MediaItemId) {
 						missingDbItems.Add(candidate.DbItem);
@@ -602,7 +613,7 @@ internal sealed class FileChangeReconciler {
 	/// <param name="targetPath">競合している遷移先パス</param>
 	/// <param name="existingByOldPath">既存の移動・リネーム未処理アイテム辞書</param>
 	/// <returns>採用する勝者候補</returns>
-	private static (MediaItem DbItem, string DbNormPath, string ResolvedPath) SelectWinningPathChangedItem(
+	private (MediaItem DbItem, string DbNormPath, string ResolvedPath) SelectWinningPathChangedItem(
 		List<(MediaItem DbItem, string DbNormPath, string ResolvedPath)> candidates,
 		string targetPath,
 		Dictionary<string, FileChangeItem> existingByOldPath) {
@@ -613,7 +624,8 @@ internal sealed class FileChangeReconciler {
 				var fi = new FileInfo(targetPath);
 				if (fi.Exists) {
 					targetSize = fi.Length;
-					targetHash = FileHashUtility.ComputeFileHash(targetPath);
+					// クラウドにしかないファイルは、ハッシュの計算でダウンロードが始まるため、ハッシュ以外の基準で決める
+					targetHash = this._cloudOnlyFiles.IsCloudOnly(targetPath) ? null : FileHashUtility.ComputeFileHash(targetPath);
 				}
 			} catch {
 				// 読み取り失敗時はサイズ・ハッシュ以外の基準で優先順位を決定する
@@ -704,14 +716,15 @@ internal sealed class FileChangeReconciler {
 	/// <summary>
 	/// 元のパスから変化していない DB レコードの残存有無を判定します。
 	/// </summary>
-	private static void ClassifyPathUnchangedItems(
+	private void ClassifyPathUnchangedItems(
 		List<(MediaItem DbItem, string DbNormPath)> pathUnchangedItems,
 		ConfigSnapshot configSnapshot,
 		HashSet<string> claimedTargetPaths,
 		HashSet<string> diskFiles,
 		HashSet<string> diskFolderGroups,
 		List<MediaItem> missingDbItems,
-		List<(long MediaItemId, string FilePath)> reanalyzeTargets) {
+		List<(long MediaItemId, string FilePath)> reanalyzeTargets,
+		List<CloudOnlyChange> cloudOnlyChanges) {
 		foreach (var (dbItem, dbNormPath) in pathUnchangedItems) {
 			var isDirectory = dbItem.MediaType == MediaType.FolderGroup;
 			var existsAtOriginal = !claimedTargetPaths.Contains(dbNormPath) && (isDirectory
@@ -728,7 +741,7 @@ internal sealed class FileChangeReconciler {
 				diskFolderGroups.Remove(dbNormPath);
 			} else {
 				diskFiles.Remove(dbNormPath);
-				if (dbItem.HealthStatus == FileHealthStatus.ReadError && HasFileMetadataChanged(dbItem)) {
+				if (this.EvaluateFileState(dbItem, cloudOnlyChanges)) {
 					reanalyzeTargets.Add((dbItem.MediaItemId, dbItem.FilePath));
 				}
 			}
@@ -744,6 +757,9 @@ internal sealed class FileChangeReconciler {
 	/// <param name="evaluatedDbPaths">既に評価済みの DB パス集合</param>
 	/// <param name="missingDbItems">消失した DB レコード一覧（同一パス上書き分を除去）</param>
 	/// <param name="configSnapshot">対象拡張子およびグループ化ルート設定のスナップショット</param>
+	/// <param name="reanalyzeTargets">再解析が必要なファイルの追加先</param>
+	/// <param name="reanalyzeIds">再解析の対象に追加済みの ID 集合</param>
+	/// <param name="cloudOnlyChanges">クラウドにしかないかどうかが変わったファイルの追加先</param>
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>新規または移動先候補となる実在ファイルパス一覧</returns>
 	private async Task<List<string>> ExcludeRegisteredAndOverwrittenFilesAsync(
@@ -755,6 +771,7 @@ internal sealed class FileChangeReconciler {
 		ConfigSnapshot configSnapshot,
 		List<(long MediaItemId, string FilePath)> reanalyzeTargets,
 		HashSet<long> reanalyzeIds,
+		List<CloudOnlyChange> cloudOnlyChanges,
 		CancellationToken cancellationToken) {
 		var targetDiskFiles = diskFiles.Where(p => IsTargetFile(p, configSnapshot)).ToList();
 		var uncheckedDiskPaths = targetDiskFiles
@@ -777,7 +794,7 @@ internal sealed class FileChangeReconciler {
 
 			if (samePathMissingIndex >= 0) {
 				var missing = missingDbItems[samePathMissingIndex];
-				if (missing.HealthStatus == FileHealthStatus.ReadError && HasFileMetadataChanged(missing) && reanalyzeIds.Add(missing.MediaItemId)) {
+				if (this.EvaluateFileState(missing, cloudOnlyChanges) && reanalyzeIds.Add(missing.MediaItemId)) {
 					reanalyzeTargets.Add((missing.MediaItemId, missing.FilePath));
 				}
 				missingDbItems.RemoveAt(samePathMissingIndex);
@@ -790,14 +807,15 @@ internal sealed class FileChangeReconciler {
 	}
 
 	/// <summary>
-	/// 内容変更通知（OnChanged）を受けたパスのうち、エラー状態（ReadError）かつサイズまたは更新日時が変化したファイルを再解析対象として収集します。
+	/// 変更通知（OnChanged）を受けたパスのうち、再解析が必要になったファイルと、クラウドにしかないかどうかが変わったファイルを収集します。
 	/// </summary>
-	private async Task CollectChangedReadErrorReanalyzeTargetsAsync(
+	private async Task CollectChangedFileStatesAsync(
 		MediaDeckDbContext db,
 		HashSet<string> changedCandidatePaths,
 		HashSet<string> evaluatedDbPaths,
 		List<(long MediaItemId, string FilePath)> reanalyzeTargets,
 		HashSet<long> reanalyzeIds,
+		List<CloudOnlyChange> cloudOnlyChanges,
 		CancellationToken cancellationToken) {
 		var uncheckedPaths = changedCandidatePaths
 			.Where(p => !evaluatedDbPaths.Contains(p))
@@ -808,18 +826,54 @@ internal sealed class FileChangeReconciler {
 
 		foreach (var chunk in uncheckedPaths.Chunk(500)) {
 			var chunkList = chunk.ToList();
-			var errorItems = await db.MediaItems
+			// 正常なファイルの分も読むため、メタデータなどの大きな列は読まない
+			var changedItems = await db.MediaItems
 				.AsNoTracking()
-				.Where(m => chunkList.Contains(m.FilePath) && m.HealthStatus == FileHealthStatus.ReadError && m.MediaType != MediaType.FolderGroup)
+				.Where(m => chunkList.Contains(m.FilePath) && m.MediaType != MediaType.FolderGroup)
+				.Select(m => new MediaItem {
+					MediaItemId = m.MediaItemId,
+					MediaType = m.MediaType,
+					FilePath = m.FilePath,
+					DirectoryPath = m.DirectoryPath,
+					Description = string.Empty,
+					IsUnderFolderGroup = m.IsUnderFolderGroup,
+					FileSize = m.FileSize,
+					ModifiedTime = m.ModifiedTime,
+					HealthStatus = m.HealthStatus,
+					IsCloudOnly = m.IsCloudOnly
+				})
 				.ToListAsync(cancellationToken)
 				.ConfigureAwait(false);
 
-			foreach (var dbItem in errorItems) {
-				if (HasFileMetadataChanged(dbItem) && reanalyzeIds.Add(dbItem.MediaItemId)) {
+			foreach (var dbItem in changedItems) {
+				if (this.EvaluateFileState(dbItem, cloudOnlyChanges) && reanalyzeIds.Add(dbItem.MediaItemId)) {
 					reanalyzeTargets.Add((dbItem.MediaItemId, dbItem.FilePath));
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// 登録済みのファイルの今の状態を調べ、クラウドにしかないかどうかが変わっていれば記録し、再解析が必要かどうかを判定します。
+	/// 再解析するのは、エラー状態でサイズまたは更新日時が変わったファイルと、未読み込みでダウンロードされたファイルです。
+	/// </summary>
+	/// <param name="dbItem">登録済みのファイル</param>
+	/// <param name="cloudOnlyChanges">クラウドにしかないかどうかが変わったファイルの追加先</param>
+	/// <returns>再解析が必要な場合は <c>true</c></returns>
+	private bool EvaluateFileState(MediaItem dbItem, List<CloudOnlyChange> cloudOnlyChanges) {
+		if (!File.Exists(dbItem.FilePath)) {
+			return false;
+		}
+		var isCloudOnly = this._cloudOnlyFiles.IsCloudOnly(dbItem.FilePath);
+		if (isCloudOnly != dbItem.IsCloudOnly) {
+			cloudOnlyChanges.Add(new(dbItem.MediaItemId, dbItem.FilePath, isCloudOnly));
+		}
+		return dbItem.HealthStatus switch {
+			// クラウドにしかないまま更新されたものは、ダウンロードしてよい設定でなければ読まない
+			FileHealthStatus.ReadError => HasFileMetadataChanged(dbItem) && (!isCloudOnly || this._cloudOnlyFiles.CanDownloadInBackground),
+			FileHealthStatus.NotRead => !isCloudOnly,
+			_ => false
+		};
 	}
 
 	/// <summary>
@@ -837,13 +891,15 @@ internal sealed class FileChangeReconciler {
 	/// 未登録ファイルのハッシュを計算し、消失レコードとの <see cref="FileChangeType.Moved"/> ペアリングおよび <see cref="FileChangeType.Added"/> 生成を行います。
 	/// 登録フォルダーの設定で対象から外したサブフォルダーのファイルは <see cref="FileChangeType.Added"/> にしません。
 	/// 登録済みのファイルがそこへ移された場合は、見失わないように <see cref="FileChangeType.Moved"/> として扱います。
+	/// クラウドにしかないファイルは、ハッシュの計算でダウンロードが始まるため、名前・サイズ・更新日時でペアリングします。
+	/// スキャンの対象にしない設定の場合は、対象から外したサブフォルダーのファイルと同じく扱います。
 	/// </summary>
 	private AddedEvaluationResult EvaluateAddedAndCrossBatchMoves(
 		List<string> remainingDiskFiles,
 		HashSet<string> diskFolderGroups,
 		List<MediaItem> missingDbItems,
 		List<FileChangeItem> untouchedExistingItems,
-		FolderScanScope scanScope,
+		ConfigSnapshot configSnapshot,
 		List<FileChangeItem> reconciledItems,
 		List<string> retryPaths,
 		CancellationToken cancellationToken) {
@@ -854,13 +910,22 @@ internal sealed class FileChangeReconciler {
 		foreach (var newFilePath in remainingDiskFiles) {
 			cancellationToken.ThrowIfCancellationRequested();
 
-			var isExcluded = scanScope.IsExcludedFile(newFilePath);
+			var isCloudOnly = this._cloudOnlyFiles.IsCloudOnly(newFilePath);
+			var isExcluded = configSnapshot.ScanScope.IsExcludedFile(newFilePath)
+				|| (isCloudOnly && configSnapshot.CloudOnlyFileScanMode == CloudOnlyFileScanMode.Exclude);
 			if (isExcluded && !HasMissingItemOfSameSize(newFilePath, missingDbItems, untouchedExistingItems)) {
 				// 移動先の候補にもならないため、時間のかかるハッシュの計算を省く
 				continue;
 			}
 
-			if (!this.TryReadFileSizeAndHash(newFilePath, out var fileSize, out var newHash, out var retryNeeded)) {
+			long fileSize;
+			var newHash = string.Empty;
+			if (isCloudOnly) {
+				fileSize = GetFileSize(newFilePath);
+				if (fileSize < 0) {
+					continue;
+				}
+			} else if (!this.TryReadFileSizeAndHash(newFilePath, out fileSize, out newHash, out var retryNeeded)) {
 				if (retryNeeded) {
 					retryPaths.Add(newFilePath);
 					continue;
@@ -873,6 +938,7 @@ internal sealed class FileChangeReconciler {
 						OldPath = string.Empty,
 						NewPath = newFilePath,
 						FileSize = fileSize,
+						ModifiedTime = GetModifiedTime(newFilePath),
 						NewHash = string.Empty,
 						IsPending = false
 					});
@@ -880,7 +946,8 @@ internal sealed class FileChangeReconciler {
 				continue;
 			}
 
-			var matchedMissing = FindBestHashMatch(missingDbItems, newHash, fileSize, newFilePath);
+			var newFile = new FileMatchKey(newFilePath, fileSize, newHash, GetModifiedTime(newFilePath), isCloudOnly);
+			var matchedMissing = FindBestMissingMatch(missingDbItems, newFile);
 			if (matchedMissing != null) {
 				missingDbItems.Remove(matchedMissing);
 				reconciledItems.Add(new FileChangeItem {
@@ -896,7 +963,7 @@ internal sealed class FileChangeReconciler {
 				continue;
 			}
 
-			var matchedUntouchedDeleted = FindBestUntouchedDeletedMatch(untouchedExistingItems, matchedUntouchedItems, newHash, fileSize, newFilePath);
+			var matchedUntouchedDeleted = FindBestUntouchedDeletedMatch(untouchedExistingItems, matchedUntouchedItems, newFile);
 			if (matchedUntouchedDeleted != null) {
 				matchedUntouchedItems.Add(matchedUntouchedDeleted);
 				upgradedUntouchedItems.Add((matchedUntouchedDeleted, new FileChangeItem {
@@ -922,6 +989,8 @@ internal sealed class FileChangeReconciler {
 				OldPath = string.Empty,
 				NewPath = newFilePath,
 				FileSize = fileSize,
+				ModifiedTime = newFile.ModifiedTime,
+				IsMatchedWithoutHash = isCloudOnly,
 				NewHash = newHash,
 				IsPending = false
 			});
@@ -955,13 +1024,38 @@ internal sealed class FileChangeReconciler {
 		if (missingDbItems.Count == 0 && !deletedItems.Any()) {
 			return false;
 		}
-		long fileSize;
-		try {
-			fileSize = new FileInfo(filePath).Length;
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+		var fileSize = GetFileSize(filePath);
+		if (fileSize < 0) {
 			return false;
 		}
 		return missingDbItems.Exists(x => x.FileSize == fileSize) || deletedItems.Any(x => x.FileSize == fileSize);
+	}
+
+	/// <summary>
+	/// ファイルサイズを取得します。中身は読みません。
+	/// </summary>
+	/// <param name="filePath">対象ファイルパス</param>
+	/// <returns>ファイルサイズ。取得できない場合は -1</returns>
+	private static long GetFileSize(string filePath) {
+		try {
+			return new FileInfo(filePath).Length;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			return -1;
+		}
+	}
+
+	/// <summary>
+	/// ファイルの更新日時を取得します。
+	/// </summary>
+	/// <param name="filePath">対象ファイルパス</param>
+	/// <returns>更新日時。取得できない場合は <c>null</c></returns>
+	private static DateTime? GetModifiedTime(string filePath) {
+		try {
+			var fileInfo = new FileInfo(filePath);
+			return fileInfo.Exists ? fileInfo.LastWriteTime : null;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			return null;
+		}
 	}
 
 	/// <summary>
@@ -1049,8 +1143,8 @@ internal sealed class FileChangeReconciler {
 		List<(FileChangeItem OldItem, FileChangeItem NewItem)> upgradedUntouchedItems,
 		List<FileChangeItem> reconciledItems) {
 		foreach (var missing in missingDbItems) {
-			var matchedUntouchedAdded = missing.MediaType != MediaType.FolderGroup && !string.IsNullOrEmpty(missing.PreHash)
-				? FindBestUntouchedAddedMatch(untouchedExistingItems, matchedUntouchedItems, missing.PreHash, missing.FileSize, missing.FilePath)
+			var matchedUntouchedAdded = missing.MediaType != MediaType.FolderGroup
+				? FindBestUntouchedAddedMatch(untouchedExistingItems, matchedUntouchedItems, FileMatchKey.FromMediaItem(missing))
 				: null;
 
 			if (matchedUntouchedAdded != null) {
@@ -1074,6 +1168,8 @@ internal sealed class FileChangeReconciler {
 				OldPath = missing.FilePath,
 				NewPath = string.Empty,
 				FileSize = missing.FileSize,
+				ModifiedTime = missing.ModifiedTime,
+				IsMatchedWithoutHash = missing.HealthStatus == FileHealthStatus.NotRead,
 				OldHash = missing.PreHash ?? string.Empty,
 				IsPending = false
 			});
@@ -1130,7 +1226,7 @@ internal sealed class FileChangeReconciler {
 			}
 		}
 
-		return new ConfigSnapshot(targetExtensions, groupingRoots, new FolderScanScope(this._config.FolderManagerConfig.Folders));
+		return new ConfigSnapshot(targetExtensions, groupingRoots, new FolderScanScope(this._config.FolderManagerConfig.Folders), this._cloudOnlyFiles.ScanMode);
 	}
 
 	/// <summary>
@@ -1177,70 +1273,44 @@ internal sealed class FileChangeReconciler {
 	}
 
 	/// <summary>
-	/// ハッシュ値とファイルサイズから、移動の前後で同じファイルとみなせるかを判定します。
+	/// 移動先のファイルと同じとみなせる消失 DB レコードを検索します。複数ある場合はファイル名が同じものを優先します。
 	/// </summary>
-	/// <remarks>
-	/// PreHash は先頭 1MB だけのハッシュで、後ろの内容だけが違うファイルでも一致するため、サイズの一致も条件にします。
-	/// 0 バイトのファイルは中身で見分けられないため、同じファイルとはみなしません。
-	/// </remarks>
-	/// <param name="hash">一方のハッシュ値</param>
-	/// <param name="fileSize">一方のファイルサイズ</param>
-	/// <param name="otherHash">もう一方のハッシュ値</param>
-	/// <param name="otherFileSize">もう一方のファイルサイズ</param>
-	/// <returns>同じファイルとみなせる場合は true</returns>
-	private static bool IsSameFileContent(string? hash, long fileSize, string? otherHash, long otherFileSize) {
-		return fileSize > 0
-			&& fileSize == otherFileSize
-			&& !string.IsNullOrEmpty(hash)
-			&& string.Equals(hash, otherHash, StringComparison.OrdinalIgnoreCase);
-	}
-
-	/// <summary>
-	/// ハッシュ値とファイルサイズが一致する消失 DB レコードを検索します。複数ある場合はファイル名が同じものを優先します。
-	/// </summary>
-	private static MediaItem? FindBestHashMatch(List<MediaItem> candidates, string hash, long fileSize, string targetPath) {
-		var fileName = Path.GetFileName(targetPath);
+	private static MediaItem? FindBestMissingMatch(List<MediaItem> candidates, FileMatchKey newFile) {
 		return candidates
-			.Where(m => m.MediaType != MediaType.FolderGroup && IsSameFileContent(hash, fileSize, m.PreHash, m.FileSize))
-			.OrderByDescending(m => string.Equals(Path.GetFileName(m.FilePath), fileName, StringComparison.OrdinalIgnoreCase))
+			.Where(m => m.MediaType != MediaType.FolderGroup && newFile.IsSameFile(FileMatchKey.FromMediaItem(m)))
+			.OrderByDescending(m => newFile.HasSameFileName(m.FilePath))
 			.FirstOrDefault();
 	}
 
 	/// <summary>
-	/// 既存の未処理削除アイテムから、ハッシュ値とファイルサイズが一致する移動元候補を検索します。複数ある場合はファイル名が同じものを優先します。
+	/// 既存の未処理削除アイテムから、移動先のファイルと同じとみなせる移動元候補を検索します。複数ある場合はファイル名が同じものを優先します。
 	/// </summary>
 	private static FileChangeItem? FindBestUntouchedDeletedMatch(
 		List<FileChangeItem> untouchedItems,
 		HashSet<FileChangeItem> alreadyMatched,
-		string hash,
-		long fileSize,
-		string targetPath) {
-		var fileName = Path.GetFileName(targetPath);
+		FileMatchKey newFile) {
 		return untouchedItems
 			.Where(x => !alreadyMatched.Contains(x)
 				&& x.ChangeType == FileChangeType.Deleted
 				&& x.MediaItemId.HasValue
-				&& IsSameFileContent(hash, fileSize, x.OldHash, x.FileSize))
-			.OrderByDescending(x => string.Equals(Path.GetFileName(x.OldPath), fileName, StringComparison.OrdinalIgnoreCase))
+				&& newFile.IsSameFile(new(x.OldPath, x.FileSize, x.OldHash, x.ModifiedTime, x.IsMatchedWithoutHash)))
+			.OrderByDescending(x => newFile.HasSameFileName(x.OldPath))
 			.FirstOrDefault();
 	}
 
 	/// <summary>
-	/// 既存の未処理追加アイテムから、ハッシュ値とファイルサイズが一致する移動先候補を検索します。複数ある場合はファイル名が同じものを優先します。
+	/// 既存の未処理追加アイテムから、消失したファイルと同じとみなせる移動先候補を検索します。複数ある場合はファイル名が同じものを優先します。
 	/// </summary>
 	private static FileChangeItem? FindBestUntouchedAddedMatch(
 		List<FileChangeItem> untouchedItems,
 		HashSet<FileChangeItem> alreadyMatched,
-		string hash,
-		long fileSize,
-		string oldPath) {
-		var fileName = Path.GetFileName(oldPath);
+		FileMatchKey missingFile) {
 		return untouchedItems
 			.Where(x => !alreadyMatched.Contains(x)
 				&& x.ChangeType == FileChangeType.Added
 				&& !x.MediaItemId.HasValue
-				&& IsSameFileContent(hash, fileSize, x.NewHash, x.FileSize))
-			.OrderByDescending(x => string.Equals(Path.GetFileName(x.NewPath), fileName, StringComparison.OrdinalIgnoreCase))
+				&& missingFile.IsSameFile(new(x.NewPath, x.FileSize, x.NewHash, x.ModifiedTime, x.IsMatchedWithoutHash)))
+			.OrderByDescending(x => missingFile.HasSameFileName(x.NewPath))
 			.FirstOrDefault();
 	}
 
@@ -1267,10 +1337,12 @@ internal sealed class FileChangeReconciler {
 	/// <param name="TargetExtensions">監視対象となる拡張子集合</param>
 	/// <param name="GroupingRoots">正規化済みのグループ化ルートディレクトリ集合</param>
 	/// <param name="ScanScope">登録フォルダーの設定で対象から外したサブフォルダーの判定</param>
+	/// <param name="CloudOnlyFileScanMode">クラウドにしかないファイルの扱い</param>
 	private sealed record ConfigSnapshot(
 		HashSet<string> TargetExtensions,
 		HashSet<string> GroupingRoots,
-		FolderScanScope ScanScope);
+		FolderScanScope ScanScope,
+		CloudOnlyFileScanMode CloudOnlyFileScanMode);
 
 	/// <summary>
 	/// リネーム履歴の時系列リプレイ中に各 DB レコードの現在パスと上書き消失状態を追跡するクラスです。
@@ -1320,13 +1392,16 @@ internal sealed class FileChangeReconciler {
 	/// <param name="RetryPaths">I/O ロック等で再試行が必要なパス一覧</param>
 	/// <param name="RetryRenames">再試行時に引き継ぐリネーム操作一覧</param>
 	/// <param name="EvaluatedDbPaths">既に評価済みの DB 正規化パス集合</param>
+	/// <param name="ReanalyzeTargets">再解析が必要なファイルの一覧</param>
+	/// <param name="CloudOnlyChanges">中身がクラウドにしかないかどうかが変わったファイルの一覧</param>
 	private sealed record DbClassificationResult(
 		List<FileChangeItem> ReconciledItems,
 		List<MediaItem> MissingDbItems,
 		List<string> RetryPaths,
 		List<RenameOperation> RetryRenames,
 		HashSet<string> EvaluatedDbPaths,
-		List<(long MediaItemId, string FilePath)> ReanalyzeTargets);
+		List<(long MediaItemId, string FilePath)> ReanalyzeTargets,
+		List<CloudOnlyChange> CloudOnlyChanges);
 
 	/// <summary>
 	/// 未登録ファイルとクロスバッチ移動の評価結果を保持します。

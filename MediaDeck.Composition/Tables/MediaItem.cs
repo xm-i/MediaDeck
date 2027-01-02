@@ -285,6 +285,14 @@ public class MediaItem {
 	}
 
 	/// <summary>
+	/// 中身がクラウドにしかなく、PC にダウンロードされていないか否か
+	/// </summary>
+	public bool IsCloudOnly {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// ファイルの読み取り状態
 	/// </summary>
 	public FileHealthStatus HealthStatus {
@@ -293,7 +301,7 @@ public class MediaItem {
 	} = FileHealthStatus.Normal;
 
 	/// <summary>
-	/// 読み取り失敗時のエラーメッセージ（正常時は null）
+	/// 読み取りやダウンロードに失敗したときのエラーメッセージ（失敗していない場合は null）
 	/// </summary>
 	public string? ErrorMessage {
 		get;

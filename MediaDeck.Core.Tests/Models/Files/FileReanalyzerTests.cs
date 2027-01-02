@@ -86,6 +86,24 @@ public sealed class FileReanalyzerTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 読み込み済みのファイルをクラウドからダウンロードできなかった場合は、読み取り状態が正常でも、失敗として通知することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReanalyzeAsync_DownloadFailed_NotifiesError() {
+		var op = new Mock<IMediaItemOperator>();
+		op.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		op.Setup(x => x.ReanalyzeMediaItemAsync(1, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(TestMediaItems.Create(1, "a.jpg", configure: x => x.ErrorMessage = "offline"));
+		using var registrar = this.CreateRegistrar(op.Object);
+		var sut = new FileReanalyzer(registrar, this._dispatcher, new StubStringProvider());
+
+		var result = await sut.ReanalyzeAsync([new TestFileModel { Id = 1, FilePath = "a.jpg", MediaType = MediaType.Image }]);
+
+		result.FailedCount.ShouldBe(1);
+		this._notifications.ShouldHaveSingleItem().Severity.ShouldBe(NotificationSeverity.Error);
+	}
+
+	/// <summary>
 	/// 成功と失敗が混在した場合、警告通知を発行して件数を返すことを検証します。
 	/// </summary>
 	[Fact]

@@ -102,6 +102,9 @@ public class FilterItemDisplayHelperTests {
 				{ new TagPresenceFilterItemObject { HasTags = false }, "FilterItem_TagPresence_False" },
 				{ new OrientationFilterItemObject { Orientation = MediaOrientation.Portrait }, "FilterItem_Orientation_Portrait" },
 				{ new HealthStatusFilterItemObject { Status = FileHealthStatus.ReadError }, "FilterItem_HealthStatus_ReadError" },
+				{ new HealthStatusFilterItemObject { Status = FileHealthStatus.NotRead }, "FilterItem_HealthStatus_NotRead" },
+				{ new CloudOnlyFilterItemObject { IsCloudOnly = true }, "FilterItem_CloudOnly_True" },
+				{ new CloudOnlyFilterItemObject { IsCloudOnly = false }, "FilterItem_CloudOnly_False" },
 			};
 		}
 	}

@@ -439,7 +439,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>登録されたメディアアイテム。既に登録されていた場合は <c>null</c></returns>
 	protected async Task<MediaItem?> RegisterFromAnalysisAsync(string filePath, MediaItemAnalysisResult analysis, CancellationToken cancellationToken = default) {
-		var (directoryPath, fileSize, creationTime, modifiedTime, lastAccessTime, isExists) = this.GetFileSystemBasicInfo(filePath);
+		var (directoryPath, fileSize, creationTime, modifiedTime, lastAccessTime, isExists, isCloudOnly) = this.GetFileSystemBasicInfo(filePath);
 		var geocodeResult = analysis.Latitude is { } geoLat && analysis.Longitude is { } geoLon
 			? await PositionGeocodingHelper.ResolveIfNeededAsync(this._dbFactory, this._reverseGeocodingService, geoLat, geoLon, cancellationToken)
 			: null;
@@ -457,6 +457,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			LastAccessTime = lastAccessTime,
 			RegisteredTime = DateTime.Now,
 			IsExists = isExists,
+			IsCloudOnly = isCloudOnly,
 			IsUnderFolderGroup = false,
 			ThumbnailSize = analysis.ThumbnailSize,
 			LargeThumbnailSize = analysis.LargeThumbnailSize,
@@ -490,13 +491,30 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	}
 
 	/// <inheritdoc />
-	public virtual async Task<MediaItem?> RegisterFallbackErrorItemAsync(string filePath, Exception error, CancellationToken cancellationToken = default) {
+	public virtual Task<MediaItem?> RegisterFallbackErrorItemAsync(string filePath, Exception error, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(error);
+		return this.RegisterWithoutAnalysisAsync(filePath, FileHealthStatus.ReadError, error, cancellationToken);
+	}
+
+	/// <inheritdoc />
+	public virtual Task<MediaItem?> RegisterUnreadItemAsync(string filePath, CancellationToken cancellationToken = default) {
+		return this.RegisterWithoutAnalysisAsync(filePath, FileHealthStatus.NotRead, null, cancellationToken);
+	}
+
+	/// <summary>
+	/// 中身を解析せずに、名前・サイズ・日時だけで登録します。
+	/// </summary>
+	/// <param name="filePath">対象パス</param>
+	/// <param name="healthStatus">登録する読み取り状態</param>
+	/// <param name="error">読み取りに失敗した場合の例外。失敗していない場合は <c>null</c></param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>登録されたメディアアイテム。既に登録されていた場合や、ファイルがない場合は <c>null</c></returns>
+	private async Task<MediaItem?> RegisterWithoutAnalysisAsync(string filePath, FileHealthStatus healthStatus, Exception? error, CancellationToken cancellationToken) {
 		if (await this.IsRegisteredAsync(filePath, cancellationToken)) {
 			return null;
 		}
 
-		var (directoryPath, fileSize, creationTime, modifiedTime, lastAccessTime, isExists) = this.GetFileSystemBasicInfo(filePath);
+		var (directoryPath, fileSize, creationTime, modifiedTime, lastAccessTime, isExists, isCloudOnly) = this.GetFileSystemBasicInfo(filePath);
 		if (!isExists) {
 			// 登録待ちの間に消えたか、ドライブが切断されている。読み込みエラーとして残すと、実体のない登録が増えてしまう
 			this.Logger.LogWarning(error, "File disappeared before registration: {FilePath}", filePath);
@@ -516,11 +534,12 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			LastAccessTime = lastAccessTime,
 			RegisteredTime = DateTime.Now,
 			IsExists = isExists,
+			IsCloudOnly = isCloudOnly,
 			IsUnderFolderGroup = false,
 			ThumbnailSize = 0,
 			LargeThumbnailSize = null,
-			HealthStatus = FileHealthStatus.ReadError,
-			ErrorMessage = FileLockUtility.FormatErrorMessage(error)
+			HealthStatus = healthStatus,
+			ErrorMessage = error is null ? null : FileLockUtility.FormatErrorMessage(error)
 		};
 
 		return await this.InsertMediaItemAsync(mf, this.FilePathService, enqueueHashUpdate: false);
@@ -666,8 +685,32 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	}
 
 	/// <inheritdoc />
-	public virtual async Task<MediaItem?> MarkReadErrorAsync(long mediaItemId, string filePath, Exception error, CancellationToken cancellationToken = default) {
+	public virtual Task<MediaItem?> MarkReadErrorAsync(long mediaItemId, string filePath, Exception error, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(error);
+		return this.UpdateHealthStatusAsync(mediaItemId, filePath, _ => FileHealthStatus.ReadError, error, cancellationToken);
+	}
+
+	/// <inheritdoc />
+	public virtual Task<MediaItem?> MarkDownloadFailedAsync(long mediaItemId, Exception error, CancellationToken cancellationToken = default) {
+		ArgumentNullException.ThrowIfNull(error);
+		return this.UpdateHealthStatusAsync(
+			mediaItemId,
+			null,
+			current => current == FileHealthStatus.Normal ? FileHealthStatus.Normal : FileHealthStatus.NotRead,
+			error,
+			cancellationToken);
+	}
+
+	/// <summary>
+	/// ファイルシステム上の基本情報と、読み取り状態を更新します。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="filePath">基本情報を読むパス。登録されているパスから読む場合は <c>null</c></param>
+	/// <param name="selectStatus">今の読み取り状態から、新しい読み取り状態を選ぶ処理</param>
+	/// <param name="error">発生した例外</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新されたメディアアイテム。対象が存在しない場合は <c>null</c></returns>
+	private async Task<MediaItem?> UpdateHealthStatusAsync(long mediaItemId, string? filePath, Func<FileHealthStatus, FileHealthStatus> selectStatus, Exception error, CancellationToken cancellationToken) {
 		return await this._databaseWriteCoordinator.ExecuteAsync(async ct => {
 			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
 			using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -681,8 +724,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				return null;
 			}
 
-			this.ApplyFileSystemBasicInfo(mediaItem, filePath);
-			mediaItem.HealthStatus = FileHealthStatus.ReadError;
+			this.ApplyFileSystemBasicInfo(mediaItem, filePath ?? mediaItem.FilePath);
+			mediaItem.HealthStatus = selectStatus(mediaItem.HealthStatus);
 			mediaItem.ErrorMessage = FileLockUtility.FormatErrorMessage(error);
 
 			await db.SaveChangesAsync(ct);
@@ -698,7 +741,7 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 	/// <param name="mediaItem">反映先のアイテム</param>
 	/// <param name="filePath">対象パス</param>
 	private void ApplyFileSystemBasicInfo(MediaItem mediaItem, string filePath) {
-		var (_, fileSize, creationTime, modifiedTime, lastAccessTime, isExists) = this.GetFileSystemBasicInfo(filePath);
+		var (_, fileSize, creationTime, modifiedTime, lastAccessTime, isExists, isCloudOnly) = this.GetFileSystemBasicInfo(filePath);
 		if (mediaItem.FileSize != fileSize || mediaItem.ModifiedTime != modifiedTime) {
 			mediaItem.PreHashUpdatedTime = null;
 			mediaItem.FullHash = null;
@@ -709,14 +752,15 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 		mediaItem.ModifiedTime = modifiedTime;
 		mediaItem.LastAccessTime = lastAccessTime;
 		mediaItem.IsExists = isExists;
+		mediaItem.IsCloudOnly = isCloudOnly;
 	}
 
 	/// <summary>
-	/// ファイルシステムから基本情報（ディレクトリパス・サイズ・日時・存在有無）を取得します。
+	/// ファイルシステムから基本情報（ディレクトリパス・サイズ・日時・存在有無・クラウドのみか否か）を取得します。
 	/// </summary>
 	/// <param name="filePath">対象パス</param>
 	/// <returns>取得した基本情報</returns>
-	private (string DirectoryPath, long FileSize, DateTime CreationTime, DateTime ModifiedTime, DateTime LastAccessTime, bool IsExists) GetFileSystemBasicInfo(string filePath) {
+	private (string DirectoryPath, long FileSize, DateTime CreationTime, DateTime ModifiedTime, DateTime LastAccessTime, bool IsExists, bool IsCloudOnly) GetFileSystemBasicInfo(string filePath) {
 		if (this.TargetMediaType == MediaType.FolderGroup) {
 			var directoryInfo = new DirectoryInfo(filePath);
 			var directoryPath = directoryInfo.Parent?.FullName ?? filePath;
@@ -726,7 +770,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 				directoryInfo.Exists ? directoryInfo.CreationTime : DateTime.MinValue,
 				directoryInfo.Exists ? directoryInfo.LastWriteTime : DateTime.MinValue,
 				directoryInfo.Exists ? directoryInfo.LastAccessTime : DateTime.MinValue,
-				directoryInfo.Exists
+				directoryInfo.Exists,
+				false
 			);
 		}
 
@@ -738,7 +783,8 @@ public abstract class BaseMediaItemOperator : IMediaItemOperator {
 			fileInfo.Exists ? fileInfo.CreationTime : DateTime.MinValue,
 			fileInfo.Exists ? fileInfo.LastWriteTime : DateTime.MinValue,
 			fileInfo.Exists ? fileInfo.LastAccessTime : DateTime.MinValue,
-			fileInfo.Exists
+			fileInfo.Exists,
+			fileInfo.Exists && CloudOnlyFileUtility.IsCloudOnly(fileInfo.Attributes)
 		);
 	}
 

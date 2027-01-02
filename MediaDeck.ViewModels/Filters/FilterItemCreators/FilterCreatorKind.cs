@@ -87,5 +87,10 @@ public enum FilterCreatorKind {
 	/// <summary>
 	/// カスタムプロパティフィルター
 	/// </summary>
-	CustomProperty
+	CustomProperty,
+
+	/// <summary>
+	/// クラウドのみのファイルのフィルター
+	/// </summary>
+	CloudOnly
 }

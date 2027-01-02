@@ -51,13 +51,26 @@ public interface IMediaItemTypeProvider {
 	}
 }
 
+/// <summary>
+/// ファイルシステム上のファイル（またはフォルダー）の状態です。
+/// </summary>
 public readonly struct MediaItemPathStatus {
-	public MediaItemPathStatus(bool exists, long fileSize, DateTime creationTime, DateTime modifiedTime, DateTime lastAccessTime) {
+	/// <summary>
+	/// <see cref="MediaItemPathStatus"/> 構造体の新しいインスタンスを初期化します。
+	/// </summary>
+	/// <param name="exists">存在するか否か</param>
+	/// <param name="fileSize">ファイルサイズ</param>
+	/// <param name="creationTime">作成日時</param>
+	/// <param name="modifiedTime">更新日時</param>
+	/// <param name="lastAccessTime">最終アクセス日時</param>
+	/// <param name="isCloudOnly">中身がクラウドにしかないか否か</param>
+	public MediaItemPathStatus(bool exists, long fileSize, DateTime creationTime, DateTime modifiedTime, DateTime lastAccessTime, bool isCloudOnly = false) {
 		this.Exists = exists;
 		this.FileSize = fileSize;
 		this.CreationTime = creationTime;
 		this.ModifiedTime = modifiedTime;
 		this.LastAccessTime = lastAccessTime;
+		this.IsCloudOnly = isCloudOnly;
 	}
 
 	public bool Exists {
@@ -77,6 +90,13 @@ public readonly struct MediaItemPathStatus {
 	}
 
 	public DateTime LastAccessTime {
+		get;
+	}
+
+	/// <summary>
+	/// 中身がクラウドにしかなく、PC にダウンロードされていないか否か
+	/// </summary>
+	public bool IsCloudOnly {
 		get;
 	}
 }

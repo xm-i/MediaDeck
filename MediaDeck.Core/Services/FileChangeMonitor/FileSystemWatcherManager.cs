@@ -162,7 +162,8 @@ public sealed class FileSystemWatcherManager : IDisposable {
 			// 生成直後に例外が起きても catch で破棄できるよう、生成したインスタンスを外側の変数にも保持する
 			var created = new FileSystemWatcher(path) {
 				IncludeSubdirectories = true,
-				NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
+				// クラウドにしかないファイルがダウンロードされたときや、空き容量を増やすために中身が消されたときは、属性だけが変わる
+				NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.Attributes,
 				InternalBufferSize = 65536 // OS最大値 (64KB) を設定してイベント溢れを防ぐ
 			};
 			watcher = created;

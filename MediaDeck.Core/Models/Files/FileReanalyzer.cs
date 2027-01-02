@@ -70,8 +70,9 @@ public class FileReanalyzer(
 					continue;
 				}
 				hasUpdated = true;
-				// ファイルが無い場合は、状態を変えずに IsExists だけが false になる
-				if (updated is { IsExists: true, HealthStatus: FileHealthStatus.Normal }) {
+				// ファイルが無い場合は、状態を変えずに IsExists だけが false になる。
+				// 読み込み済みのファイルをクラウドからダウンロードできなかった場合は、読み込み済みのままエラーの内容だけが入る
+				if (updated is { IsExists: true, HealthStatus: FileHealthStatus.Normal, ErrorMessage: null }) {
 					succeededCount++;
 				} else {
 					failedCount++;

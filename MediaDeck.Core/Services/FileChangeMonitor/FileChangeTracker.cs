@@ -43,6 +43,7 @@ public class FileChangeTracker : ServiceBase {
 	private readonly List<(long Generation, FileChangeItem Item)> _removedDuringReconcile = [];
 	private readonly HashSet<string> _dbUpdatedPathsDuringReconcile = new(StringComparer.OrdinalIgnoreCase);
 	private readonly Subject<IReadOnlyList<(long MediaItemId, string FilePath)>> _reanalyzeRequested = new();
+	private readonly Subject<IReadOnlyList<CloudOnlyChange>> _cloudOnlyChanged = new();
 	private CancellationTokenSource? _debounceCts;
 	private long _reconcileGeneration;
 	private long _dbMutationGeneration;
@@ -58,11 +59,20 @@ public class FileChangeTracker : ServiceBase {
 	} = new();
 
 	/// <summary>
-	/// エラー状態ファイルの更新検知により再解析が必要になった対象一覧の通知ストリーム
+	/// エラー状態のファイルの更新や、未読み込みのファイルのダウンロードを検知して、再解析が必要になった対象一覧の通知ストリーム
 	/// </summary>
 	public Observable<IReadOnlyList<(long MediaItemId, string FilePath)>> ReanalyzeRequested {
 		get {
 			return this._reanalyzeRequested;
+		}
+	}
+
+	/// <summary>
+	/// 中身がクラウドにしかないかどうかが変わった、登録済みのファイルの一覧の通知ストリーム
+	/// </summary>
+	public Observable<IReadOnlyList<CloudOnlyChange>> CloudOnlyChanged {
+		get {
+			return this._cloudOnlyChanged;
 		}
 	}
 
@@ -89,16 +99,19 @@ public class FileChangeTracker : ServiceBase {
 	/// <param name="dbFactory">DBコンテキストファクトリー</param>
 	/// <param name="logger">ロガー</param>
 	/// <param name="config">設定モデル</param>
-	public FileChangeTracker(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<FileChangeTracker> logger, ConfigModel config) {
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略時は設定から作る）</param>
+	public FileChangeTracker(IDbContextFactory<MediaDeckDbContext> dbFactory, ILogger<FileChangeTracker> logger, ConfigModel config, CloudOnlyFilePolicy? cloudOnlyFiles = null) {
 		this._logger = logger;
 		this._config = config;
 		this._reanalyzeRequested.AddTo(this.CompositeDisposable);
+		this._cloudOnlyChanged.AddTo(this.CompositeDisposable);
 		this._reconciler = new FileChangeReconciler(
 			dbFactory,
 			config,
 			logger,
 			this.TryConsumeRetrySlot,
-			this.ResetRetryCount);
+			this.ResetRetryCount,
+			cloudOnlyFiles ?? new CloudOnlyFilePolicy(config));
 	}
 
 	/// <summary>
@@ -459,6 +472,8 @@ public class FileChangeTracker : ServiceBase {
 			OldPath = newDbPath,
 			NewPath = existing.NewPath,
 			FileSize = existing.FileSize,
+			ModifiedTime = existing.ModifiedTime,
+			IsMatchedWithoutHash = existing.IsMatchedWithoutHash,
 			OldHash = existing.OldHash,
 			NewHash = existing.NewHash,
 			IsPending = false
@@ -735,6 +750,10 @@ public class FileChangeTracker : ServiceBase {
 			if (committed) {
 				if (result.RetryPaths.Count > 0 || result.RetryRenames.Count > 0) {
 					this.ScheduleRetryItems(result.RetryPaths, result.RetryRenames);
+				}
+				// 再解析の結果が上書きされないよう、先に知らせる
+				if (result.CloudOnlyChanges.Count > 0) {
+					this._cloudOnlyChanged.OnNext(result.CloudOnlyChanges);
 				}
 				if (result.ReanalyzeTargets.Count > 0) {
 					this._reanalyzeRequested.OnNext(result.ReanalyzeTargets);
@@ -1059,6 +1078,8 @@ public class FileChangeTracker : ServiceBase {
 			&& string.Equals(a.OldPath, b.OldPath, StringComparison.Ordinal)
 			&& string.Equals(a.NewPath, b.NewPath, StringComparison.Ordinal)
 			&& a.FileSize == b.FileSize
+			&& a.ModifiedTime == b.ModifiedTime
+			&& a.IsMatchedWithoutHash == b.IsMatchedWithoutHash
 			&& string.Equals(a.OldHash, b.OldHash, StringComparison.Ordinal)
 			&& string.Equals(a.NewHash, b.NewHash, StringComparison.Ordinal);
 	}

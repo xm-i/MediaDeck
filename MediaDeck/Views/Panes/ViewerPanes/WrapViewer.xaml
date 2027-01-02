@@ -106,6 +106,9 @@
 							<!-- 存在しないファイルのオーバーレイ -->
 							<controls:MissingFileOverlay Visibility="{x:Bind IsMissingOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
+							<!-- クラウドのみで、サムネイルがまだないファイルのオーバーレイ -->
+							<controls:CloudOnlyOverlay Visibility="{x:Bind IsCloudOnlyPlaceholderVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
 							<!-- 読み込みエラーファイルのオーバーレイ -->
 							<controls:ReadErrorOverlay Visibility="{x:Bind IsReadErrorOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 						</Grid>

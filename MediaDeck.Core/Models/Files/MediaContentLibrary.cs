@@ -110,6 +110,13 @@ public class MediaContentLibrary : ModelBase {
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
 
+		// クラウドにしかないかどうかの変化も同じく、読み込み済みモデルをインプレース更新する。
+		FileNotifications.CloudOnlyStatesChanged
+			.SubscribeAwait(async (states, ct) => {
+				await this.ApplyCloudOnlyStatesAsync(states, ct).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+
 		// 閲覧履歴の消去も同じく、読み込み済みモデルをインプレース更新する。
 		FileNotifications.ViewHistoryCleared
 			.SubscribeAwait(async (_, ct) => {
@@ -489,6 +496,32 @@ public class MediaContentLibrary : ModelBase {
 				file.NotifyChanged();
 			}
 			this._batchUpdated.OnNext(Unit.Default);
+		}).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 中身がクラウドにしかないかどうかの変化を、現在の検索結果に読み込み済みのモデルへ反映します。
+	/// </summary>
+	/// <param name="states">変わったファイルの ID と、クラウドにしかないかどうか。</param>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task ApplyCloudOnlyStatesAsync(IReadOnlyDictionary<long, bool> states, CancellationToken token) {
+		// 検索の読み込み中は、変わる前の状態で読み込んだファイルがまだ一覧に加わっていないことがある
+		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			var isUpdated = false;
+			foreach (var (id, isCloudOnly) in states) {
+				if (this._loadedFilesById.TryGetValue(id, out var file) && file.IsCloudOnly != isCloudOnly) {
+					file.IsCloudOnly = isCloudOnly;
+					file.NotifyChanged();
+					isUpdated = true;
+				}
+			}
+			if (isUpdated) {
+				this._batchUpdated.OnNext(Unit.Default);
+			}
 		}).ConfigureAwait(false);
 	}
 

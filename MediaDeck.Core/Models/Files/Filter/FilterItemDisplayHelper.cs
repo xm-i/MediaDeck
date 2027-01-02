@@ -153,6 +153,9 @@ public static class FilterItemDisplayHelper {
 			case HealthStatusFilterItemObject healthStatus:
 				return stringProvider.GetString($"FilterItem_HealthStatus_{healthStatus.Status}");
 
+			case CloudOnlyFilterItemObject cloudOnly:
+				return stringProvider.GetString(cloudOnly.IsCloudOnly ? "FilterItem_CloudOnly_True" : "FilterItem_CloudOnly_False");
+
 			default:
 				// IFilterItemObject.DisplayName はログ用の英語の説明のため、画面には出さない
 				return stringProvider.GetString("FilterItem_Unknown");
@@ -298,6 +301,7 @@ public static class FilterItemDisplayHelper {
 			CameraFilterItemObject => stringProvider.GetString("FilterCreator_Camera_ShortTitle"),
 			DescriptionFilterItemObject => stringProvider.GetString("FilterCreator_Description_ShortTitle"),
 			CustomPropertyFilterItemObject => stringProvider.GetString("FilterCreator_CustomProperty_ShortTitle"),
+			CloudOnlyFilterItemObject => stringProvider.GetString("FilterCreator_CloudOnly_ShortTitle"),
 			_ => stringProvider.GetString("Filter_Header.Text")
 		};
 	}
@@ -326,6 +330,7 @@ public static class FilterItemDisplayHelper {
 			CameraFilterItemObject => "\uE722",
 			DescriptionFilterItemObject => "\uE8E4",
 			CustomPropertyFilterItemObject => "\uE9E9",
+			CloudOnlyFilterItemObject => "\uE753",
 			_ => "\uE71C"
 		};
 	}

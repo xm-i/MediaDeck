@@ -30,6 +30,13 @@ public static class FileNotifications {
 	} = new();
 
 	/// <summary>
+	/// 中身がクラウドにしかないかどうかの変化がデータベースへ反映された際の通知ストリーム。変わったファイルの ID と、クラウドにしかないかどうかを渡す
+	/// </summary>
+	public static Subject<IReadOnlyDictionary<long, bool>> CloudOnlyStatesChanged {
+		get;
+	} = new();
+
+	/// <summary>
 	/// 一括再解析のまとまりが終わった際の通知ストリーム
 	/// </summary>
 	public static Subject<Unit> ReanalysisBatchCompleted {

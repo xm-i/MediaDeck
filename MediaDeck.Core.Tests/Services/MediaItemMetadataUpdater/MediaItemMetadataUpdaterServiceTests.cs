@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Services;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.Core.Services.MediaItemMetadataUpdater;
 using MediaDeck.Core.Services.MetadataKeys;
@@ -67,13 +68,15 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 	/// <param name="coordinator">書き込み直列化サービス（省略時は実装を使用）</param>
 	/// <param name="metadataKeyProvider">メタデータキー一覧プロバイダー（省略可）</param>
 	/// <param name="propertyValueSuggestionProvider">プロパティ値サジェストプロバイダー（省略可）</param>
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略可）</param>
 	/// <returns>テスト対象のサービス</returns>
 	private MediaItemMetadataUpdaterService CreateService(
 		SqliteTestDbFactory dbFactory,
 		Mock<IMediaItemOperator> operatorMock,
 		IDatabaseWriteCoordinator? coordinator = null,
 		IMetadataKeyProvider? metadataKeyProvider = null,
-		IPropertyValueSuggestionProvider? propertyValueSuggestionProvider = null) {
+		IPropertyValueSuggestionProvider? propertyValueSuggestionProvider = null,
+		CloudOnlyFilePolicy? cloudOnlyFiles = null) {
 		var typeServiceMock = new Mock<IMediaItemTypeService>();
 		typeServiceMock.Setup(x => x.CreateMediaItemOperators()).Returns([operatorMock.Object]);
 		typeServiceMock.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>())).Returns((IQueryable<MediaItem> q) => q);
@@ -88,7 +91,8 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 			typeServiceMock.Object,
 			coordinator,
 			metadataKeyProvider,
-			propertyValueSuggestionProvider: propertyValueSuggestionProvider);
+			propertyValueSuggestionProvider: propertyValueSuggestionProvider,
+			cloudOnlyFiles: cloudOnlyFiles);
 		this._disposables.Add(service);
 		return service;
 	}
@@ -150,6 +154,53 @@ public sealed class MediaItemMetadataUpdaterServiceTests : IDisposable {
 		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Never);
 		service.Worker.CompletedCount.Value.ShouldBe(1);
 		service.Worker.TargetCount.Value.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 全件の更新では、クラウドにしかないファイルを、ダウンロードしてよい設定の場合だけ更新することを検証します。
+	/// 記録が古くても、ファイルの今の状態で判断します。
+	/// </summary>
+	/// <param name="scanMode">クラウドにしかないファイルの扱い</param>
+	/// <param name="expectedIds">更新するアイテムの ID</param>
+	[Theory]
+	[InlineData(CloudOnlyFileScanMode.RegisterWithoutDownload, new[] { 1L })]
+	[InlineData(CloudOnlyFileScanMode.Download, new[] { 1L, 2L, 3L })]
+	public async Task EnqueueAllAsync_UpdatesCloudOnlyFilesOnlyWhenDownloadIsAllowed(CloudOnlyFileScanMode scanMode, long[] expectedIds) {
+		var dbFactory = await this.CreateDbWithItemsAsync(3);
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			await db.MediaItems.Where(x => x.MediaItemId == 2).ExecuteUpdateAsync(x => x.SetProperty(m => m.IsCloudOnly, true));
+		}
+		var operatorMock = CreateOperatorMock();
+		var cloudOnlyFiles = new TestCloudOnlyFiles("test2", "test3");
+		var service = this.CreateService(dbFactory, operatorMock, cloudOnlyFiles: cloudOnlyFiles.CreatePolicy(TestConfigModelFactory.Create(), scanMode));
+
+		await service.EnqueueAllAsync();
+		await WaitUntilIdleAsync(service);
+
+		operatorMock.Invocations.Where(x => x.Method.Name == nameof(IMediaItemOperator.UpdateMetadata)).Select(x => ((MediaItem)x.Arguments[0]!).MediaItemId).Order().ShouldBe(expectedIds);
+		cloudOnlyFiles.Downloaded.Length.ShouldBe(expectedIds.Length - 1);
+	}
+
+	/// <summary>
+	/// 選んだファイルの更新では、設定によらずダウンロードし、未読み込みのファイルはまとめて読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Enqueue_DownloadsCloudOnlyFilesAndReadsUnreadFiles() {
+		var dbFactory = await this.CreateDbWithItemsAsync(2);
+		await using (var db = await dbFactory.CreateDbContextAsync()) {
+			await db.MediaItems.Where(x => x.MediaItemId == 2).ExecuteUpdateAsync(x => x.SetProperty(m => m.HealthStatus, FileHealthStatus.NotRead));
+		}
+		var operatorMock = CreateOperatorMock();
+		var cloudOnlyFiles = new TestCloudOnlyFiles("test1", "test2");
+		var service = this.CreateService(dbFactory, operatorMock, cloudOnlyFiles: cloudOnlyFiles.CreatePolicy(TestConfigModelFactory.Create(), CloudOnlyFileScanMode.Exclude));
+
+		service.Enqueue([1, 2]);
+		await WaitUntilIdleAsync(service);
+
+		cloudOnlyFiles.Downloaded.ShouldBe(["test1", "test2"], ignoreOrder: true);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 1), It.IsAny<CancellationToken>()), Times.Once);
+		operatorMock.Verify(x => x.UpdateMetadata(It.Is<MediaItem>(m => m.MediaItemId == 2), It.IsAny<CancellationToken>()), Times.Never);
+		operatorMock.Verify(x => x.ReanalyzeMediaItemAsync(2, It.IsAny<CancellationToken>()), Times.Once);
 	}
 
 	/// <summary>

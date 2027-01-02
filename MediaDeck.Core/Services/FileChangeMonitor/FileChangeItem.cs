@@ -71,6 +71,22 @@ public class FileChangeItem {
 	}
 
 	/// <summary>
+	/// ファイルの更新日時（ハッシュのないファイルのマッチングに使用）
+	/// </summary>
+	public DateTime? ModifiedTime {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 中身を読んでいないためにハッシュ値がなく、名前・サイズ・更新日時で照合するファイルかどうか
+	/// </summary>
+	public bool IsMatchedWithoutHash {
+		get;
+		set;
+	}
+
+	/// <summary>
 	/// 変更前のハッシュ値
 	/// </summary>
 	public string OldHash {

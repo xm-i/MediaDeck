@@ -424,6 +424,11 @@ public class MediaItemTypeServiceTest {
 			set;
 		}
 
+		public bool IsCloudOnly {
+			get;
+			set;
+		}
+
 		public ILocation? Location {
 			get;
 			set;
@@ -595,6 +600,8 @@ public class MediaItemTypeServiceTest {
 			this.BestThumbnailFilePath = new BindableReactiveProperty<string>(fileModel.LargeThumbnailFilePath ?? fileModel.ThumbnailFilePath ?? string.Empty).AddTo(this.CompositeDisposable);
 			this.IsMissingOverlayVisible = new BindableReactiveProperty<bool>(!fileModel.Exists).AddTo(this.CompositeDisposable);
 			this.IsReadErrorOverlayVisible = new BindableReactiveProperty<bool>(fileModel.Exists && fileModel.HealthStatus == FileHealthStatus.ReadError).AddTo(this.CompositeDisposable);
+			this.IsCloudOnlyMarkVisible = new BindableReactiveProperty<bool>(fileModel.IsCloudOnly).AddTo(this.CompositeDisposable);
+			this.IsCloudOnlyPlaceholderVisible = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 			this.Resolution = new BindableReactiveProperty<MediaDeck.Composition.Objects.ComparableSize?>(fileModel.Resolution).AddTo(this.CompositeDisposable);
 			this.FileSize = new BindableReactiveProperty<long>(fileModel.FileSize).AddTo(this.CompositeDisposable);
 			this.CreationTime = new BindableReactiveProperty<DateTime>(fileModel.CreationTime).AddTo(this.CompositeDisposable);
@@ -657,6 +664,14 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public BindableReactiveProperty<bool> IsReadErrorOverlayVisible {
+			get;
+		}
+
+		public BindableReactiveProperty<bool> IsCloudOnlyMarkVisible {
+			get;
+		}
+
+		public BindableReactiveProperty<bool> IsCloudOnlyPlaceholderVisible {
 			get;
 		}
 
@@ -805,6 +820,14 @@ public class MediaItemTypeServiceTest {
 		}
 
 		public Task<MediaItem?> RegisterFallbackErrorItemAsync(string filePath, Exception error, CancellationToken cancellationToken = default) {
+			return Task.FromResult<MediaItem?>(null);
+		}
+
+		public Task<MediaItem?> RegisterUnreadItemAsync(string filePath, CancellationToken cancellationToken = default) {
+			return Task.FromResult<MediaItem?>(null);
+		}
+
+		public Task<MediaItem?> MarkDownloadFailedAsync(long mediaItemId, Exception error, CancellationToken cancellationToken = default) {
 			return Task.FromResult<MediaItem?>(null);
 		}
 

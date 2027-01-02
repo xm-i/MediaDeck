@@ -20,6 +20,33 @@
 			</Grid.ColumnDefinitions>
 			<StackPanel Grid.Column="0" Spacing="4" >
 
+			<!-- クラウドのみのファイル -->
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE753;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="CloudOnlyFileScanModeHeaderText"
+						x:Uid="ScanConfigPage_CloudOnlyFilesHeader"
+						TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<StackPanel Spacing="4" >
+						<TextBlock x:Uid="ScanConfigPage_CloudOnlyFilesDescription"
+							Style="{StaticResource ConfigSectionDescriptionStyle}" />
+						<!-- 選んでいる扱い方で何が起きるか -->
+						<TextBlock Text="{x:Bind ViewModel.CloudOnlyFileScanModeDescription.Value, Mode=OneWay}"
+							Style="{StaticResource ConfigSectionDescriptionStyle}" />
+					</StackPanel>
+				</toolkit:SettingsCard.Description>
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind CloudOnlyFileScanModeHeaderText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
+					MinWidth="240"
+					ItemsSource="{x:Bind ViewModel.CloudOnlyFileScanModeOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedCloudOnlyFileScanMode.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayString" />
+			</toolkit:SettingsCard>
+
 			<!-- 拡張子を追加 -->
 			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}"
 				ContentAlignment="Vertical" >

@@ -102,6 +102,30 @@ public sealed class ThumbnailRegenerationServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// クラウドにしかないファイルは、ダウンロードしてよい設定の場合だけ作り直し、それ以外はスキップすることを検証します。
+	/// </summary>
+	/// <param name="scanMode">クラウドにしかないファイルの扱い。</param>
+	/// <param name="canDownload">ダウンロードして作り直すかどうか。</param>
+	[Theory]
+	[InlineData(CloudOnlyFileScanMode.RegisterWithoutDownload, false)]
+	[InlineData(CloudOnlyFileScanMode.Download, true)]
+	public async Task Enqueue_RegeneratesCloudOnlyFilesOnlyWhenDownloadIsAllowed(CloudOnlyFileScanMode scanMode, bool canDownload) {
+		var cloudOnlyFiles = new TestCloudOnlyFiles("cloud.jpg");
+		using var host = new ThumbnailRegenerationTestHost(cloudOnlyFiles.CreatePolicy(TestConfigModelFactory.Create(), scanMode));
+		using var batch = new ThumbnailRegenerationBatch([
+			.. ((string[])["cloud.jpg", "local.jpg"]).Select(x => new ThumbnailRegenerationItem(new ThumbnailRegenerationTarget(host.AddMediaItem(x, MediaType.Image), MediaType.Image, x), null))
+		], false);
+		var progress = batch.Progress.ToArrayAsync();
+
+		host.Service.Enqueue(batch);
+		await progress.WaitAsync(ThumbnailRegenerationTestHost.WaitLimit);
+
+		host.Calls.Select(x => x.FilePath).ShouldBe(canDownload ? ["cloud.jpg", "local.jpg"] : ["local.jpg"]);
+		cloudOnlyFiles.Downloaded.ShouldBe(canDownload ? ["cloud.jpg"] : []);
+		(batch.SucceededCount, batch.SkippedCount, batch.FailedCount).ShouldBe(canDownload ? (2, 0, 0) : (1, 1, 0));
+	}
+
+	/// <summary>
 	/// 1 件が失敗しても残りを続け、失敗を含む結果として知らせることを検証します。
 	/// </summary>
 	[Fact]

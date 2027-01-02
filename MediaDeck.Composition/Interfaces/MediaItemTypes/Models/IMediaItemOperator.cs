@@ -26,6 +26,14 @@ public interface IMediaItemOperator {
 	public Task<MediaItem?> RegisterFallbackErrorItemAsync(string filePath, Exception error, CancellationToken cancellationToken = default);
 
 	/// <summary>
+	/// クラウドにしかないファイルを、中身を読まずに、名前・サイズ・日時だけで「未読み込み」として DB に登録します。
+	/// </summary>
+	/// <param name="filePath">対象ファイルパス</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>登録されたメディアアイテム。既に登録済みなどで登録しなかった場合は <c>null</c>。</returns>
+	public Task<MediaItem?> RegisterUnreadItemAsync(string filePath, CancellationToken cancellationToken = default);
+
+	/// <summary>
 	/// 指定されたメディアアイテムのファイルを再解析し、状態・メタデータ等を更新します。
 	/// サムネイルおよびサムネイルに関する情報は変更しません。
 	/// </summary>
@@ -43,6 +51,16 @@ public interface IMediaItemOperator {
 	/// <param name="cancellationToken">キャンセルトークン</param>
 	/// <returns>更新されたメディアアイテム。対象が存在しない場合は <c>null</c>。</returns>
 	public Task<MediaItem?> MarkReadErrorAsync(long mediaItemId, string filePath, Exception error, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// クラウドにしかないファイルをダウンロードできなかったことを記録します。
+	/// ファイルが壊れているわけではないため、読み込みエラーにはせず、読み込み済みのアイテムは読み込み済みのまま、ほかは「未読み込み」にします。
+	/// </summary>
+	/// <param name="mediaItemId">メディアアイテムID</param>
+	/// <param name="error">発生した例外</param>
+	/// <param name="cancellationToken">キャンセルトークン</param>
+	/// <returns>更新されたメディアアイテム。対象が存在しない場合は <c>null</c>。</returns>
+	public Task<MediaItem?> MarkDownloadFailedAsync(long mediaItemId, Exception error, CancellationToken cancellationToken = default);
 
 	public Task<MediaItem?> IncrementUsageCountAsync(long MediaItemId);
 

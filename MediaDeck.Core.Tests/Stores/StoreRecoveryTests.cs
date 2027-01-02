@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.ExceptionServices;
+using System.Text.Json.Nodes;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
@@ -363,6 +364,47 @@ public sealed class StoreRecoveryTests : IDisposable {
 		extensions.Count.ShouldBe(originalCount + 1);
 		extensions.Where(x => x.Extension.Value.Equals(".wmv", StringComparison.OrdinalIgnoreCase)).ShouldHaveSingleItem().Extension.Value.ShouldBe(".wmv");
 		extensions.Count(x => x.Extension.Value == ".ts").ShouldBe(2);
+	}
+
+	/// <summary>
+	/// クラウドのみのファイルの扱いが、決めた番号で保存・復元されることを検証します。
+	/// </summary>
+	/// <param name="mode">保存する設定。</param>
+	/// <param name="expectedValue">保存される番号。</param>
+	[Theory]
+	[InlineData(CloudOnlyFileScanMode.RegisterWithoutDownload, 0)]
+	[InlineData(CloudOnlyFileScanMode.Exclude, 1)]
+	[InlineData(CloudOnlyFileScanMode.Download, 2)]
+	public void Config_CloudOnlyFileScanMode_RoundTripsAsNumber(CloudOnlyFileScanMode mode, int expectedValue) {
+		using (var store = this.CreateConfigStore()) {
+			store.Config.ScanConfig.CloudOnlyFileScanMode.Value = mode;
+			store.Save();
+			// 設定モデルは使い回されるため、保存したファイルから読んだことが分かるように変えておく
+			store.Config.ScanConfig.CloudOnlyFileScanMode.Value = (CloudOnlyFileScanMode)(-1);
+		}
+		var root = JsonNode.Parse(File.ReadAllText(this._configPath)).ShouldNotBeNull();
+		var scan = root["ScanConfig"].ShouldNotBeNull().AsObject();
+		scan["CloudOnlyFileScanMode"].ShouldNotBeNull().GetValue<int>().ShouldBe(expectedValue);
+
+		using var reloaded = this.CreateConfigStore();
+
+		reloaded.Config.ScanConfig.CloudOnlyFileScanMode.Value.ShouldBe(mode);
+	}
+
+	/// <summary>
+	/// クラウドのみのファイルの扱いがない前の版の設定は、ほかの設定を保ったまま、ダウンロードせずに登録する設定として読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public void Config_WithoutCloudOnlyFileScanMode_RegistersWithoutDownload() {
+		this.SaveConfigWithFilter("前の版");
+		var root = JsonNode.Parse(File.ReadAllText(this._configPath)).ShouldNotBeNull();
+		root["ScanConfig"].ShouldNotBeNull().AsObject().Remove("CloudOnlyFileScanMode").ShouldBeTrue();
+		File.WriteAllText(this._configPath, root.ToJsonString());
+
+		using var previous = this.CreateConfigStore();
+
+		previous.Config.ScanConfig.CloudOnlyFileScanMode.Value.ShouldBe(CloudOnlyFileScanMode.RegisterWithoutDownload);
+		previous.Config.SearchDefinitions.FilteringConditions.ShouldContain(x => x.DisplayName.Value == "前の版");
 	}
 
 	/// <summary>

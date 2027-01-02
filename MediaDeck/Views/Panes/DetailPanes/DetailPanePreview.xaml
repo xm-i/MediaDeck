@@ -40,6 +40,26 @@
 				<Grid x:Name="PreviewHost"
 					HorizontalAlignment="Stretch"
 					VerticalAlignment="Stretch" />
+				<!-- クラウドのみで、サムネイルがまだないファイル -->
+				<Border x:Name="CloudOnlyPreviewOverlay"
+					Visibility="Collapsed"
+					Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+					Padding="16" >
+					<StackPanel HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						Spacing="8" >
+						<FontIcon Glyph="&#xE753;"
+							FontSize="{StaticResource IconSizeLarge}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							HorizontalAlignment="Center" />
+						<TextBlock x:Uid="CloudOnly_Label"
+							Style="{ThemeResource BodyTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							HorizontalAlignment="Center"
+							TextAlignment="Center"
+							TextWrapping="Wrap" />
+					</StackPanel>
+				</Border>
 				<Border x:Name="ReadErrorPreviewOverlay"
 					Visibility="Collapsed"
 					Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"

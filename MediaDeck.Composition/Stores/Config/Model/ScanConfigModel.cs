@@ -109,4 +109,11 @@ public class ScanConfigModel {
 	public ObservableList<ExtensionObjectModel> TargetExtensions {
 		get;
 	}
+
+	/// <summary>
+	/// クラウドにしかないファイルをスキャンでどう扱うか
+	/// </summary>
+	public ReactiveProperty<CloudOnlyFileScanMode> CloudOnlyFileScanMode {
+		get;
+	} = new(Enum.CloudOnlyFileScanMode.RegisterWithoutDownload);
 }

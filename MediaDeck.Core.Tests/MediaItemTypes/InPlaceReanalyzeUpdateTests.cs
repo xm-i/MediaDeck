@@ -213,6 +213,27 @@ public sealed class InPlaceReanalyzeUpdateTests : IDisposable {
 	}
 
 	/// <summary>
+	/// まだ読み込んでいないファイルは解像度を不明とし、読み込んだあとに解像度が入ることを確認する。
+	/// </summary>
+	[Fact]
+	public void UpdateMediaItemModelFromRecord_UnreadImage_HasNoResolutionUntilRead() {
+		var tagsManagerMock = new Mock<ITagsManager>();
+		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableCollections.ObservableList<ITagModel>());
+		var factory = new ImageMediaItemFactory(null!, this._config, new Mock<ILocationFactory>().Object, tagsManagerMock.Object, this._serviceProvider);
+		var model = this._serviceProvider.GetRequiredService<ImageMediaItemModel>();
+		var record = new MediaItem { MediaItemId = 21, MediaType = MediaType.Image, IsUnderFolderGroup = false, DirectoryPath = "/images", FilePath = "/images/cloud.jpg", Description = "", IsExists = true, IsCloudOnly = true, HealthStatus = FileHealthStatus.NotRead };
+		model.Initialize(record.MediaItemId, record.FilePath);
+
+		factory.UpdateMediaItemModelFromRecord(model, record);
+		model.Resolution.ShouldBeNull();
+
+		record.HealthStatus = FileHealthStatus.Normal;
+		(record.Width, record.Height) = (1600, 1000);
+		factory.UpdateMediaItemModelFromRecord(model, record);
+		model.Resolution.ShouldBe(new ComparableSize(1600, 1000));
+	}
+
+	/// <summary>
 	/// <see cref="ImageMediaItemViewModel"/> がモデルの変更通知を受けてオーバーレイ状態・メタデータ・サムネイル URI を更新し、
 	/// 評価のみの変更ではサムネイルを再更新しないことを確認する。
 	/// </summary>

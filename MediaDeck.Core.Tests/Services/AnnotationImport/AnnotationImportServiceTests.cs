@@ -336,6 +336,32 @@ public sealed class AnnotationImportServiceTests : IAsyncLifetime {
 	}
 
 	/// <summary>
+	/// ライブラリ全体を調べるときは、クラウドにしかないファイルを、ダウンロードしてよい設定の場合だけ読み、
+	/// ファイルを選んだときは、設定によらず読むことを検証します。
+	/// </summary>
+	/// <param name="scanMode">クラウドにしかないファイルの扱い</param>
+	/// <param name="isSelected">ファイルを選んで調べるかどうか</param>
+	/// <param name="expectedIds">読むファイルの ID</param>
+	[Theory]
+	[InlineData(CloudOnlyFileScanMode.RegisterWithoutDownload, false, new[] { 1L })]
+	[InlineData(CloudOnlyFileScanMode.RegisterWithoutDownload, true, new[] { 1L, 2L })]
+	[InlineData(CloudOnlyFileScanMode.Download, false, new[] { 1L, 2L })]
+	public async Task Scan_ReadsCloudOnlyFilesOnlyWhenAllowed(CloudOnlyFileScanMode scanMode, bool isSelected, long[] expectedIds) {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, configure: x => x.Rate = -1),
+			TestMediaItems.Create(2, configure: x => x.Rate = -1));
+		this._reader.Set(1, 5);
+		this._reader.Set(2, 5);
+		var policy = new TestCloudOnlyFiles(TestMediaItems.Create(2).FilePath).CreatePolicy(TestConfigModelFactory.Create(), scanMode);
+		var sut = new AnnotationImportService(this._dbFactory, this._writeCoordinator, this._tagsManager, this._reader, NullLogger<AnnotationImportService>.Instance, policy);
+
+		var scan = await sut.ScanAsync(isSelected ? [1, 2] : null);
+
+		sut.CreatePreview(scan).Select(x => x.File.MediaItemId).ShouldBe(expectedIds, ignoreOrder: true);
+		this._reader.ReadCount.ShouldBe(expectedIds.Length);
+	}
+
+	/// <summary>
 	/// 調べた結果のうち、選んだ評価とタグを取り込みます。
 	/// </summary>
 	/// <param name="scan">調べた結果</param>
