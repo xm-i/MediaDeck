@@ -12,10 +12,11 @@
 	mc:Ignorable="d" >
 
 	<local:PropertiesDetailUserControl.Resources>
-		<!-- プロパティ 1 項目: 項目名を値の上に置く。内訳のある項目は、行全体を使う -->
+		<!-- プロパティ 1 項目: 項目名を値の上に置く。内訳のある項目と、項目名が 1 列に収まらない項目は、行全体を使う -->
 		<DataTemplate x:Key="PropertyTemplate" x:DataType="primitives:FileProperty" >
 			<StackPanel controls:AdaptiveTileLayout.IsFullRow="{x:Bind HasBreakdown}" >
-				<Grid ColumnSpacing="4"
+				<Grid controls:AdaptiveTileLayout.IsNoWrap="True"
+					ColumnSpacing="4"
 					HorizontalAlignment="Left" >
 					<Grid.ColumnDefinitions>
 						<ColumnDefinition Width="*" />
@@ -27,14 +28,25 @@
 						Style="{ThemeResource CaptionTextBlockStyle}"
 						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 						IsTextSelectionEnabled="True" />
-					<Button Grid.Column="1"
-						x:Uid="Details_Property_Search"
-						Style="{StaticResource InlineIconButtonStyle}"
-						Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
-						Tag="{x:Bind}"
-						Click="SearchPropertyButton_Click" >
-						<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
-					</Button>
+					<!-- 検索できない項目でも間隔が空かないように、ボタンはまとめて並べる -->
+					<StackPanel Grid.Column="1"
+						Orientation="Horizontal"
+						Spacing="4" >
+						<Button x:Uid="Details_Property_Search"
+							Style="{StaticResource InlineIconButtonStyle}"
+							Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
+							Tag="{x:Bind}"
+							Click="SearchPropertyButton_Click" >
+							<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
+						</Button>
+						<Button x:Uid="Details_CopyValue"
+							Style="{StaticResource InlineIconButtonStyle}"
+							Visibility="{x:Bind Text, Converter={StaticResource NullToCollapseConverter}}"
+							Tag="{x:Bind}"
+							Click="CopyValueButton_Click" >
+							<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
+						</Button>
+					</StackPanel>
 				</Grid>
 				<TextBlock Text="{x:Bind Text}"
 					Visibility="{x:Bind Text, Converter={StaticResource NullToCollapseConverter}}"
@@ -67,14 +79,25 @@
 										Text="{x:Bind Label}"
 										IsTextSelectionEnabled="True"
 										TextWrapping="Wrap" />
-									<Button Grid.Column="1"
-										x:Uid="Details_Property_Search"
-										Style="{StaticResource InlineIconButtonStyle}"
-										Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
-										Tag="{x:Bind}"
-										Click="SearchBreakdownButton_Click" >
-										<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
-									</Button>
+									<!-- 検索できない項目でも間隔が空かないように、ボタンはまとめて並べる -->
+									<StackPanel Grid.Column="1"
+										Orientation="Horizontal"
+										Spacing="4" >
+										<Button x:Uid="Details_Property_Search"
+											Style="{StaticResource InlineIconButtonStyle}"
+											Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
+											Tag="{x:Bind}"
+											Click="SearchBreakdownButton_Click" >
+											<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
+										</Button>
+										<Button x:Uid="Details_CopyValue"
+											Style="{StaticResource InlineIconButtonStyle}"
+											Visibility="{x:Bind IsValue, Converter={StaticResource BoolToVisibilityConverter}}"
+											Tag="{x:Bind}"
+											Click="CopyValueButton_Click" >
+											<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
+										</Button>
+									</StackPanel>
 								</Grid>
 								<TextBlock Grid.Column="1"
 									Text="{x:Bind CountText}"
@@ -281,7 +304,7 @@
 						<Thickness x:Key="ExpanderContentDownBorderThickness">0</Thickness>
 						<SolidColorBrush x:Key="ExpanderContentBackground" Color="Transparent" />
 					</Expander.Resources>
-					<!-- 既定では並び全体で 1 か所にしか止まらないため、Tab ですべての項目の検索ボタンへ移れるようにする -->
+					<!-- 既定では並び全体で 1 か所にしか止まらないため、Tab ですべての項目のボタンへ移れるようにする -->
 					<ItemsRepeater ItemsSource="{x:Bind ViewModel.MetadataItems.Value, Mode=OneWay}"
 						TabFocusNavigation="Local" >
 						<ItemsRepeater.Layout>
@@ -294,7 +317,8 @@
 							<DataTemplate x:DataType="detailpanesVm:MetadataDetailItem">
 								<StackPanel>
 									<!-- キーは表示言語の名前で出し、検索に使う元のキーはツールチップに出す -->
-									<Grid ColumnSpacing="4"
+									<Grid controls:AdaptiveTileLayout.IsNoWrap="True"
+										ColumnSpacing="4"
 										HorizontalAlignment="Left" >
 										<Grid.ColumnDefinitions>
 											<ColumnDefinition Width="*" />
@@ -306,18 +330,36 @@
 											Style="{ThemeResource CaptionTextBlockStyle}"
 											Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 											IsTextSelectionEnabled="True" />
-										<Button Grid.Column="1"
-											x:Uid="Details_Property_Search"
-											Style="{StaticResource InlineIconButtonStyle}"
-											Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
-											Tag="{x:Bind}"
-											Click="SearchMetadataButton_Click" >
-											<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
-										</Button>
+										<!-- 検索できない項目でも間隔が空かないように、ボタンはまとめて並べる -->
+										<StackPanel Grid.Column="1"
+											Orientation="Horizontal"
+											Spacing="4" >
+											<Button x:Uid="Details_Property_Search"
+												Style="{StaticResource InlineIconButtonStyle}"
+												Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
+												Tag="{x:Bind}"
+												Click="SearchMetadataButton_Click" >
+												<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
+											</Button>
+											<Button x:Uid="Details_CopyValue"
+												Style="{StaticResource InlineIconButtonStyle}"
+												Visibility="{x:Bind CanCopy, Converter={StaticResource BoolToVisibilityConverter}}"
+												Tag="{x:Bind}"
+												Click="CopyValueButton_Click" >
+												<FontIcon Glyph="&#xE8C8;" FontSize="{StaticResource IconSizeXSmall}" />
+											</Button>
+										</StackPanel>
 									</Grid>
-									<TextBlock Text="{x:Bind Value}"
+									<!-- 長い値は先頭だけを出し、全文はダイアログで表示する -->
+									<TextBlock Text="{x:Bind PreviewText}"
 										IsTextSelectionEnabled="True"
 										TextWrapping="Wrap" />
+									<HyperlinkButton x:Uid="Details_Metadata_ShowFullText"
+										Visibility="{x:Bind IsTruncated, Converter={StaticResource BoolToVisibilityConverter}}"
+										Padding="0"
+										FontSize="{StaticResource CaptionFontSize}"
+										Tag="{x:Bind}"
+										Click="ShowMetadataValueButton_Click" />
 								</StackPanel>
 							</DataTemplate>
 						</ItemsRepeater.ItemTemplate>

@@ -293,14 +293,16 @@ public sealed class FilePropertyListBuilderTests : IDisposable {
 
 		// 内訳行は値行のみ検索可、「ほか N 種類」行は検索不可
 		var lensBreakdown = Find(properties, "Lens").Breakdown;
-		lensBreakdown.Take(3).ShouldAllBe(x => x.CanSearch);
+		lensBreakdown.Take(3).ShouldAllBe(x => x.CanSearch && x.IsValue);
 		lensBreakdown[^1].CanSearch.ShouldBeFalse();
+		lensBreakdown[^1].IsValue.ShouldBeFalse();
 
 		// 記録なし行も検索不可
 		var partialMissing = this.Build(CreateFile(lens: "A"), CreateFile());
 		var partialBreakdown = Find(partialMissing, "Lens").Breakdown;
 		partialBreakdown[0].CanSearch.ShouldBeTrue();
 		partialBreakdown[1].CanSearch.ShouldBeFalse();
+		partialBreakdown.Select(x => x.IsValue).ShouldBe([true, false]);
 	}
 
 	/// <summary>

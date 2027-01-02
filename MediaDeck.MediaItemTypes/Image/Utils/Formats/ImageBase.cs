@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
 
+using MediaDeck.Composition.Tables.Metadata;
+
 using MetadataExtractor;
 
 namespace MediaDeck.MediaItemTypes.Image.Utils.Formats;
@@ -194,23 +196,37 @@ public abstract class ImageBase : IImage {
 
 		return default;
 	}
-	public abstract Composition.Tables.Metadata.MediaMetadata CreateMetadata();
-	public Composition.Tables.Metadata.MediaMetadata CreateMetadata(IReadOnlyList<MetadataExtractor.Directory> reader) {
-		var metadata = new Composition.Tables.Metadata.MediaMetadata();
+
+	/// <inheritdoc/>
+	public abstract MediaMetadata CreateMetadata();
+
+	/// <summary>
+	/// 読み取ったタグから、登録するメタデータを作ります。
+	/// </summary>
+	/// <param name="reader">読み取ったメタデータ</param>
+	/// <returns>登録するメタデータ</returns>
+	public MediaMetadata CreateMetadata(IReadOnlyList<MetadataExtractor.Directory> reader) {
+		var metadata = new MediaMetadata();
 
 		foreach (var directory in reader) {
 			foreach (var tag in directory.Tags) {
-				var value = tag.Description;
-				if (value != null) {
-					metadata.Entries.Add(new() {
-						Key = $"{directory.Name}/{tag.Name}",
-						Value = value
-					});
-				}
+				metadata.Entries.AddRange(this.CreateEntries(directory, tag));
 			}
 		}
 
 		return metadata;
+	}
+
+	/// <summary>
+	/// 1 つのタグから、登録する項目を作ります。
+	/// </summary>
+	/// <param name="directory">タグのあるディレクトリ</param>
+	/// <param name="tag">タグ</param>
+	/// <returns>登録する項目。値がない場合は空</returns>
+	protected virtual IEnumerable<MediaMetadataEntry> CreateEntries(MetadataExtractor.Directory directory, Tag tag) {
+		return tag.Description is { } value
+			? [new() { Key = $"{directory.Name}/{tag.Name}", Value = value }]
+			: [];
 	}
 
 	/// <summary>

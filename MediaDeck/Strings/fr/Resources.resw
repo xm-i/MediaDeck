@@ -6660,4 +6660,31 @@ Switch display language.</value>
   <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
     <value>Source : GSI Tiles (Geospatial Information Authority of Japan)</value>
   </data>
+  <data name="Details_CopyValue.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copier la valeur</value>
+  </data>
+  <data name="Details_CopyValue.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copier la valeur</value>
+  </data>
+  <data name="Details_Metadata_ShowFullText.Content" xml:space="preserve">
+    <value>Afficher le texte complet</value>
+  </data>
+  <data name="MetadataValueDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Copier le texte complet</value>
+  </data>
+  <data name="MetadataValueDialog.CloseButtonText" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="MetadataValueDialog_WordWrapLabel.Text" xml:space="preserve">
+    <value>Retour à la ligne</value>
+  </data>
+  <data name="MetadataValueDialog_ValueTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Texte complet des métadonnées</value>
+  </data>
+  <data name="MetadataValueDialog_TruncatedFormat" xml:space="preserve">
+    <value>Le texte est long : seuls les {0} premiers caractères sont affichés (la suite est omise). « Copier le texte complet » copie aussi la partie omise.</value>
+  </data>
+  <data name="MetadataValueDialog_LineBreakFormat" xml:space="preserve">
+    <value>Les longues lignes sont coupées tous les {0} caractères à l’affichage.</value>
+  </data>
 </root>

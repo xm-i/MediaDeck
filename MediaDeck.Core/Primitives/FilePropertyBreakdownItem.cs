@@ -23,6 +23,14 @@ public class FilePropertyBreakdownItem(string label, string countText) {
 	} = countText;
 
 	/// <summary>
+	/// 値の行かどうか（「ほか N 種類」「記録なし」「値なし」などの見出しの行では <see langword="false"/>）。
+	/// </summary>
+	public bool IsValue {
+		get;
+		init;
+	}
+
+	/// <summary>
 	/// この行の値で検索するための条件を生成する関数。検索できない行（「ほか N 種類」「記録なし」「値なし」など）では <see langword="null"/>。
 	/// </summary>
 	public Func<IReadOnlyList<ISearchCondition>>? CreateSearchConditions {

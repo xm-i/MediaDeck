@@ -15,6 +15,7 @@ using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
+using MediaDeck.ViewModels.Dialogs;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
@@ -25,6 +26,7 @@ namespace MediaDeck.ViewModels.Panes.DetailPanes;
 [Inject(InjectServiceLifetime.Scoped)]
 public class PropertiesDetailViewModel : ViewModelBase {
 	private readonly PropertiesDetailModel _model;
+	private readonly IClipboardService _clipboardService;
 	private readonly FileReanalyzer _fileReanalyzer;
 	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
 	private readonly SearchConfigModel _searchConfig;
@@ -208,7 +210,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// メタデータの各項目（検索可否フラグ付き）
+	/// メタデータの各項目（一覧に表示する省略した値と、検索可否フラグ付き）
 	/// </summary>
 	public BindableReactiveProperty<IReadOnlyList<MetadataDetailItem>> MetadataItems {
 		get;
@@ -365,6 +367,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		CustomPropertiesDetailViewModel customProperties,
 		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) {
 		this._model = model.AddTo(this.CompositeDisposable);
+		this._clipboardService = clipboardService;
 		this.CustomProperties = customProperties.AddTo(this.CompositeDisposable);
 		this._fileReanalyzer = fileReanalyzer;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
@@ -543,12 +546,9 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			this.ApplySearchConditions(DetailSearchConditionFactory.CreateDescriptionConditions(this.Description.Value), addTo);
 		}).AddTo(this.CompositeDisposable);
 
-		this.CopyFilePathCommand.Subscribe(_ => {
-			var path = this.RepresentativeFilePath.Value;
-			if (!string.IsNullOrEmpty(path)) {
-				clipboardService.SetText(path);
-			}
-		}).AddTo(this.CompositeDisposable);
+		this.CopyFilePathCommand
+			.Subscribe(_ => this.CopyText(this.RepresentativeFilePath.Value))
+			.AddTo(this.CompositeDisposable);
 
 		this.TargetFiles
 			.Where(x => x != null)
@@ -716,6 +716,53 @@ public class PropertiesDetailViewModel : ViewModelBase {
 				item.Value,
 				this._searchConfig.DetailDateSearchPrecision.Value),
 			addTo);
+	}
+
+	/// <summary>
+	/// 指定した組み込みプロパティの値を、表示しているとおりにクリップボードへコピーします。
+	/// </summary>
+	/// <param name="property">対象のプロパティ。</param>
+	public void CopyProperty(FileProperty property) {
+		ArgumentNullException.ThrowIfNull(property);
+		this.CopyText(property.Text);
+	}
+
+	/// <summary>
+	/// 指定した内訳行の値をクリップボードへコピーします。
+	/// </summary>
+	/// <param name="item">対象の内訳行。</param>
+	public void CopyBreakdownItem(FilePropertyBreakdownItem item) {
+		ArgumentNullException.ThrowIfNull(item);
+		this.CopyText(item.Label);
+	}
+
+	/// <summary>
+	/// 指定したメタデータ項目の値をクリップボードへコピーします。一覧で省略しているときも、全文をコピーします。
+	/// </summary>
+	/// <param name="item">対象のメタデータ項目。</param>
+	public void CopyMetadata(MetadataDetailItem item) {
+		ArgumentNullException.ThrowIfNull(item);
+		this.CopyText(item.Value);
+	}
+
+	/// <summary>
+	/// 指定したメタデータ項目の全文を表示するダイアログの ViewModel を作ります。
+	/// </summary>
+	/// <param name="item">対象のメタデータ項目。</param>
+	/// <returns>ダイアログの ViewModel。破棄は呼び出し元で行います。</returns>
+	public MetadataValueDialogViewModel CreateMetadataValueDialogViewModel(MetadataDetailItem item) {
+		ArgumentNullException.ThrowIfNull(item);
+		return new MetadataValueDialogViewModel(item.Key, item.Value, this._clipboardService, this._stringProvider);
+	}
+
+	/// <summary>
+	/// 文字列をクリップボードへコピーします。空の場合は何もしません。
+	/// </summary>
+	/// <param name="text">コピーする文字列。</param>
+	private void CopyText(string? text) {
+		if (!string.IsNullOrEmpty(text)) {
+			this._clipboardService.SetText(text);
+		}
 	}
 
 	/// <summary>
