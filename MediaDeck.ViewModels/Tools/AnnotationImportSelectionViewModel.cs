@@ -183,7 +183,7 @@ public class AnnotationImportSelectionViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="files">選んでいるファイル</param>
 	/// <returns>見出しと行</returns>
-	private IReadOnlyList<IAnnotationImportOptionItem> CreateOptions(IReadOnlyList<AnnotationImportFileViewModel> files) {
+	private List<IAnnotationImportOptionItem> CreateOptions(IReadOnlyList<AnnotationImportFileViewModel> files) {
 		var items = new List<IAnnotationImportOptionItem>();
 		var showsFileCount = files.Count > 1;
 		var ratedFiles = files.Where(x => x.File.Rate is not null).ToArray();
