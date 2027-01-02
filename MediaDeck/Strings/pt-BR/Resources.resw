@@ -277,6 +277,12 @@
   <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Adicione as pastas que deseja usar no MediaDeck e verifique-as para adicionar os arquivos.</value>
   </data>
+  <data name="NavMenu_AnnotationImport.Text" xml:space="preserve">
+    <value>Importar classificações e palavras-chave</value>
+  </data>
+  <data name="NavMenu_AnnotationImport.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Importe classificações e palavras-chave adicionadas no Lightroom, digiKam etc. como classificações e marcas do MediaDeck.</value>
+  </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>Detector de arquivos duplicados</value>
   </data>
@@ -342,6 +348,120 @@
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
     <value>Cuide da biblioteca, por exemplo, fazendo e restaurando backups do banco de dados ou limpando o histórico de visualização.</value>
+  </data>
+  <data name="AnnotationImport_WindowTitle" xml:space="preserve">
+    <value>Importar classificações e palavras-chave</value>
+  </data>
+  <data name="AnnotationImport_Description.Text" xml:space="preserve">
+    <value>Importa classificações e palavras-chave adicionadas em programas como Lightroom e digiKam como classificações e marcas do MediaDeck. Elas são lidas das imagens e dos arquivos .xmp na mesma pasta. Os arquivos originais não são alterados.</value>
+  </data>
+  <data name="AnnotationImport_TargetAll" xml:space="preserve">
+    <value>Destino: todos os arquivos da biblioteca</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_One" xml:space="preserve">
+    <value>Destino: {0} arquivo selecionado</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Other" xml:space="preserve">
+    <value>Destino: {0} arquivos selecionados</value>
+  </data>
+  <data name="AnnotationImport_ScanButton.Content" xml:space="preserve">
+    <value>Verificar</value>
+  </data>
+  <data name="AnnotationImport_CancelButton.Content" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="AnnotationImport_ScanProgress" xml:space="preserve">
+    <value>Verificando... {0} / {1}</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_One" xml:space="preserve">
+    <value>{0} arquivo verificado.</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Other" xml:space="preserve">
+    <value>{0} arquivos verificados.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_One" xml:space="preserve">
+    <value>Não foi possível ler {0} arquivo.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Other" xml:space="preserve">
+    <value>Não foi possível ler {0} arquivos.</value>
+  </data>
+  <data name="AnnotationImport_Nothing" xml:space="preserve">
+    <value>Não há novas classificações ou palavras-chave para importar.</value>
+  </data>
+  <data name="AnnotationImport_Selection" xml:space="preserve">
+    <value>Arquivos a classificar: {0}. Arquivos a marcar: {1}. Novas marcas: {2}.</value>
+  </data>
+  <data name="AnnotationImport_NotImported" xml:space="preserve">
+    <value>Não importar</value>
+  </data>
+  <data name="AnnotationImport_FileListHeader.Text" xml:space="preserve">
+    <value>Arquivos</value>
+  </data>
+  <data name="AnnotationImport_FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Arquivos a importar</value>
+  </data>
+  <data name="AnnotationImport_SelectAllButton.Content" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Corresponde a várias marcas</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Corresponde a várias marcas</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_One" xml:space="preserve">
+    <value>{0} arquivo selecionado</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Other" xml:space="preserve">
+    <value>{0} arquivos selecionados</value>
+  </data>
+  <data name="AnnotationImport_NoSelectedFiles.Text" xml:space="preserve">
+    <value>Selecione um arquivo na lista para escolher a classificação e as marcas.</value>
+  </data>
+  <data name="AnnotationImport_SelectNothingButton.Content" xml:space="preserve">
+    <value>Desmarcar tudo</value>
+  </data>
+  <data name="AnnotationImport_SelectDefaultButton.Content" xml:space="preserve">
+    <value>Restaurar a seleção inicial</value>
+  </data>
+  <data name="AnnotationImport_OptionList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Classificação e marcas a adicionar</value>
+  </data>
+  <data name="AnnotationImport_RateSection" xml:space="preserve">
+    <value>Classificação</value>
+  </data>
+  <data name="AnnotationImport_RateSectionDescription" xml:space="preserve">
+    <value>Adicionada apenas aos arquivos sem classificação.</value>
+  </data>
+  <data name="AnnotationImport_MultipleSection" xml:space="preserve">
+    <value>Marcas que correspondem a "{0}"</value>
+  </data>
+  <data name="AnnotationImport_MultipleSectionDescription" xml:space="preserve">
+    <value>Há mais de uma. Escolha as marcas a adicionar.</value>
+  </data>
+  <data name="AnnotationImport_TagSection" xml:space="preserve">
+    <value>Marcas</value>
+  </data>
+  <data name="AnnotationImport_TagSectionDescription" xml:space="preserve">
+    <value>As marcas indicadas como "Nova" são criadas ao importar. As marcas pai que faltam também são criadas.</value>
+  </data>
+  <data name="AnnotationImport_NewTagLabel.Text" xml:space="preserve">
+    <value>Nova</value>
+  </data>
+  <data name="AnnotationImport_KeywordDetail" xml:space="preserve">
+    <value>Palavra-chave: {0}</value>
+  </data>
+  <data name="AnnotationImport_ImportButton.Content" xml:space="preserve">
+    <value>Importar</value>
+  </data>
+  <data name="AnnotationImport_Completed" xml:space="preserve">
+    <value>Arquivos classificados: {0}. Arquivos marcados: {1}.</value>
+  </data>
+  <data name="AnnotationImport_ScanError" xml:space="preserve">
+    <value>Não foi possível verificar os arquivos. Tente novamente.</value>
+  </data>
+  <data name="AnnotationImport_ImportError" xml:space="preserve">
+    <value>Não foi possível concluir a importação. Verifique os arquivos novamente e depois importe.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>Manutenção</value>
@@ -2981,6 +3101,12 @@ Switch display language.</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
     <value>Lê novamente apenas os metadados, como data da foto, câmera e duração. O tamanho do arquivo e o status de erro de leitura não são atualizados.</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations" xml:space="preserve">
+    <value>Importar classificações e palavras-chave...</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations_ToolTip" xml:space="preserve">
+    <value>Importe as classificações e palavras-chave que outros programas gravaram nos arquivos, depois de conferir o conteúdo.</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>Analisar novamente</value>

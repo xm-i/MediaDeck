@@ -66,6 +66,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 - Ordnen Sie Tags einem übergeordneten Tag unter (zum Beispiel Tier > Katze). Wenn Sie nach dem übergeordneten Tag suchen oder filtern, werden auch Dateien mit den untergeordneten Tags gefunden.
 - Fügen Sie im Detailbereich vielen Dateien gleichzeitig Tags hinzu, mit Vorschlägen während der Eingabe.
 - Bewerten Sie Dateien, fügen Sie Notizen hinzu und suchen Sie danach.
+- Importieren Sie Bewertungen und Stichwörter, die Sie Ihren Fotos in Lightroom, digiKam usw. gegeben haben, aus den Bildern und aus `.xmp`-Dateien. Sie prüfen den Inhalt vor dem Import, und die Originaldateien werden nie verändert.
 
 ### Sehen Sie, wo Ihre Fotos entstanden sind
 

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<local:AnnotationImportSelectionViewUserControl x:Class="MediaDeck.Views.Tools.AnnotationImportSelectionView"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
+	xmlns:local="using:MediaDeck.Views.Tools"
+	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
+	xmlns:vm="using:MediaDeck.ViewModels.Tools"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+	<local:AnnotationImportSelectionViewUserControl.Resources>
+		<!-- 付ける評価とタグの見出し -->
+		<DataTemplate x:Key="OptionHeaderTemplate" x:DataType="vm:AnnotationImportOptionHeader" >
+			<StackPanel Padding="0,12,0,4" >
+				<TextBlock Text="{x:Bind Title}"
+					Style="{StaticResource BodyStrongTextBlockStyle}"
+					TextWrapping="Wrap" />
+				<TextBlock Text="{x:Bind Description}"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap"
+					Visibility="{x:Bind local:AnnotationImportContent.VisibleIfText(Description)}" />
+			</StackPanel>
+		</DataTemplate>
+
+		<!-- 付ける評価とタグの行 -->
+		<DataTemplate x:Key="OptionTemplate" x:DataType="vm:AnnotationImportOptionViewModel" >
+			<Grid ColumnSpacing="12" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+				<CheckBox Grid.Column="0"
+					MinWidth="0"
+					MaxWidth="320"
+					IsChecked="{x:Bind IsSelected.Value, Mode=TwoWay}" >
+					<TextBlock Text="{x:Bind Title}"
+						TextTrimming="CharacterEllipsis" />
+				</CheckBox>
+				<Border Grid.Column="1"
+					Style="{StaticResource ManagerCountPillStyle}"
+					Visibility="{x:Bind IsNewTag, Converter={StaticResource BoolToVisibilityConverter}}" >
+					<TextBlock x:Uid="AnnotationImport_NewTagLabel"
+						FontSize="{StaticResource CaptionFontSize}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						VerticalAlignment="Center" />
+				</Border>
+				<TextBlock Grid.Column="2"
+					Text="{x:Bind Detail}"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextTrimming="CharacterEllipsis"
+					TextWrapping="NoWrap"
+					VerticalAlignment="Center" />
+				<TextBlock Grid.Column="3"
+					Text="{x:Bind FileCountText}"
+					Style="{StaticResource CaptionTextBlockStyle}"
+					Typography.NumeralAlignment="Tabular"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					VerticalAlignment="Center" />
+			</Grid>
+		</DataTemplate>
+
+		<local:AnnotationImportOptionTemplateSelector x:Key="OptionTemplateSelector"
+			HeaderTemplate="{StaticResource OptionHeaderTemplate}"
+			OptionTemplate="{StaticResource OptionTemplate}" />
+	</local:AnnotationImportSelectionViewUserControl.Resources>
+
+	<Border Style="{StaticResource PaneSurfaceStyle}" >
+		<Grid>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="400"
+					MinWidth="240" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*"
+					MinWidth="280" />
+			</Grid.ColumnDefinitions>
+
+			<!-- ファイルの一覧 -->
+			<Grid Grid.Column="0" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+				</Grid.RowDefinitions>
+				<Border Grid.Row="0"
+					Style="{StaticResource ManagerPaneHeaderStyle}" >
+					<Grid ColumnSpacing="8" >
+						<Grid.ColumnDefinitions>
+							<ColumnDefinition Width="Auto" />
+							<ColumnDefinition Width="*" />
+							<ColumnDefinition Width="Auto" />
+						</Grid.ColumnDefinitions>
+						<TextBlock Grid.Column="0"
+							x:Uid="AnnotationImport_FileListHeader"
+							Style="{StaticResource BodyStrongTextBlockStyle}"
+							VerticalAlignment="Center" />
+						<TextBlock Grid.Column="1"
+							FontSize="{StaticResource CaptionFontSize}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							Typography.NumeralAlignment="Tabular"
+							VerticalAlignment="Center"
+							Text="{x:Bind local:AnnotationImportSelectionView.FormatCount(ViewModel.Files.Value), Mode=OneWay}" />
+						<Button Grid.Column="2"
+							x:Uid="AnnotationImport_SelectAllButton"
+							Click="SelectAllButton_Click" />
+					</Grid>
+				</Border>
+				<ListView x:Name="FileList"
+					Grid.Row="1"
+					x:Uid="AnnotationImport_FileList"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
+					Padding="4"
+					SelectionMode="Extended"
+					ItemsSource="{x:Bind ViewModel.Files.Value, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.FirstFile.Value, Mode=OneWay}"
+					SelectionChanged="FileList_SelectionChanged" >
+					<ListView.ItemTemplate>
+						<DataTemplate x:DataType="vm:AnnotationImportFileViewModel" >
+							<Grid Padding="0,8"
+								ColumnSpacing="12" >
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" />
+								</Grid.ColumnDefinitions>
+								<Grid Grid.Column="0"
+									Width="48"
+									Height="48" >
+									<Border CornerRadius="{StaticResource ControlCornerRadius}"
+										Background="{ThemeResource ViewerCanvasBrush}" >
+										<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind ThumbnailUri}" >
+											<Image Stretch="UniformToFill"
+												Source="{x:Bind ThumbnailUri}" />
+										</Border>
+									</Border>
+									<Border Style="{StaticResource MediaRowOutlineStyle}"
+										IsHitTestVisible="False" />
+								</Grid>
+								<StackPanel Grid.Column="1"
+									VerticalAlignment="Center" >
+									<TextBlock Text="{x:Bind FileName}"
+										TextTrimming="CharacterEllipsis"
+										ToolTipService.ToolTip="{x:Bind FilePath}" />
+									<TextBlock Text="{x:Bind ContentText.Value, Mode=OneWay}"
+										FontSize="{StaticResource CaptionFontSize}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										TextTrimming="CharacterEllipsis"
+										ToolTipService.ToolTip="{x:Bind ContentText.Value, Mode=OneWay}" />
+								</StackPanel>
+								<FontIcon Grid.Column="2"
+									x:Uid="AnnotationImport_MultipleCandidatesIcon"
+									Glyph="&#xE9CE;"
+									FontSize="{StaticResource IconSizeSmall}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									Visibility="{x:Bind HasMultipleCandidates, Converter={StaticResource BoolToVisibilityConverter}}"
+									helpers:QuickToolTip.IsEnabled="True" />
+							</Grid>
+						</DataTemplate>
+					</ListView.ItemTemplate>
+				</ListView>
+			</Grid>
+
+			<!-- 区切り -->
+			<controls:GridSplitter x:Uid="Common_PaneSplitter"
+				Grid.Column="1"
+				Canvas.ZIndex="1"
+				Style="{StaticResource PaneEdgeSplitterStyle}"
+				ResizeBehavior="BasedOnAlignment" />
+
+			<!-- 選んでいるファイルに付ける評価とタグ -->
+			<Grid Grid.Column="2"
+				Visibility="{x:Bind ViewModel.HasSelectedFiles.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="*" />
+				</Grid.RowDefinitions>
+				<StackPanel Grid.Row="0"
+					Padding="16,12,16,0"
+					Spacing="8" >
+					<StackPanel>
+						<TextBlock Text="{x:Bind ViewModel.SelectedFilesTitle.Value, Mode=OneWay}"
+							Style="{StaticResource BodyStrongTextBlockStyle}"
+							Typography.NumeralAlignment="Tabular"
+							TextTrimming="CharacterEllipsis"
+							TextWrapping="NoWrap"
+							ToolTipService.ToolTip="{x:Bind ViewModel.SelectedFilesTitle.Value, Mode=OneWay}" />
+						<TextBlock Text="{x:Bind ViewModel.SelectedFilesDetail.Value, Mode=OneWay}"
+							Style="{StaticResource CaptionTextBlockStyle}"
+							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+							TextTrimming="CharacterEllipsis"
+							TextWrapping="NoWrap"
+							ToolTipService.ToolTip="{x:Bind ViewModel.SelectedFilesDetail.Value, Mode=OneWay}"
+							Visibility="{x:Bind local:AnnotationImportContent.VisibleIfText(ViewModel.SelectedFilesDetail.Value), Mode=OneWay}" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal"
+						Spacing="8" >
+						<Button x:Uid="AnnotationImport_SelectNothingButton"
+							Command="{x:Bind ViewModel.SelectNothingCommand, Mode=OneWay}" />
+						<Button x:Uid="AnnotationImport_SelectDefaultButton"
+							Command="{x:Bind ViewModel.SelectDefaultCommand, Mode=OneWay}" />
+					</StackPanel>
+				</StackPanel>
+				<ListView Grid.Row="1"
+					x:Uid="AnnotationImport_OptionList"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
+					Padding="4"
+					SelectionMode="None"
+					ItemsSource="{x:Bind ViewModel.Options.Value, Mode=OneWay}"
+					ItemTemplateSelector="{StaticResource OptionTemplateSelector}" >
+					<ListView.ItemContainerStyle>
+						<Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}" >
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="Padding" Value="12,0" />
+						</Style>
+					</ListView.ItemContainerStyle>
+				</ListView>
+			</Grid>
+			<TextBlock Grid.Column="2"
+				x:Uid="AnnotationImport_NoSelectedFiles"
+				Margin="16"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				TextAlignment="Center"
+				TextWrapping="Wrap"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				Visibility="{x:Bind ViewModel.HasSelectedFiles.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
+		</Grid>
+	</Border>
+</local:AnnotationImportSelectionViewUserControl>

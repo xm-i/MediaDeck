@@ -66,6 +66,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 - Nest tags under a parent tag (for example Animal > Cat). Searching or filtering by the parent also finds files tagged with its children.
 - Add tags to many files at once from the detail pane, with suggestions as you type.
 - Rate files and add notes, then search by them.
+- Import the ratings and keywords you gave your photos in Lightroom, digiKam and similar apps, reading them from the images and from `.xmp` files. You review what will be added first, and the original files are never changed.
 
 ### See where your photos were taken
 

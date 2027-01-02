@@ -289,6 +289,12 @@
   <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Добавление папок для работы в MediaDeck и их сканирование, чтобы добавить файлы.</value>
   </data>
+  <data name="NavMenu_AnnotationImport.Text" xml:space="preserve">
+    <value>Импорт оценок и ключевых слов</value>
+  </data>
+  <data name="NavMenu_AnnotationImport.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Импорт оценок и ключевых слов, добавленных в Lightroom, digiKam и других программах, в виде оценок и тегов MediaDeck.</value>
+  </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>Поиск дубликатов файлов</value>
   </data>
@@ -360,6 +366,144 @@
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
     <value>Обслуживание библиотеки: например, резервное копирование и восстановление базы данных или очистка истории просмотра.</value>
+  </data>
+  <data name="AnnotationImport_WindowTitle" xml:space="preserve">
+    <value>Импорт оценок и ключевых слов</value>
+  </data>
+  <data name="AnnotationImport_Description.Text" xml:space="preserve">
+    <value>Импортирует оценки и ключевые слова, добавленные в таких программах, как Lightroom и digiKam, в виде оценок и тегов MediaDeck. Они считываются из изображений и из файлов .xmp в той же папке. Исходные файлы не изменяются.</value>
+  </data>
+  <data name="AnnotationImport_TargetAll" xml:space="preserve">
+    <value>Объект: все файлы библиотеки</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_One" xml:space="preserve">
+    <value>Объект: {0} выбранный файл</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Few" xml:space="preserve">
+    <value>Объект: {0} выбранных файла</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Many" xml:space="preserve">
+    <value>Объект: {0} выбранных файлов</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Other" xml:space="preserve">
+    <value>Объект: {0} выбранных файлов</value>
+  </data>
+  <data name="AnnotationImport_ScanButton.Content" xml:space="preserve">
+    <value>Проверить</value>
+  </data>
+  <data name="AnnotationImport_CancelButton.Content" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="AnnotationImport_ScanProgress" xml:space="preserve">
+    <value>Проверка... {0} / {1}</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_One" xml:space="preserve">
+    <value>Проверен {0} файл.</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Few" xml:space="preserve">
+    <value>Проверено {0} файла.</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Many" xml:space="preserve">
+    <value>Проверено {0} файлов.</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Other" xml:space="preserve">
+    <value>Проверено {0} файлов.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_One" xml:space="preserve">
+    <value>Не удалось прочитать {0} файл.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Few" xml:space="preserve">
+    <value>Не удалось прочитать {0} файла.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Many" xml:space="preserve">
+    <value>Не удалось прочитать {0} файлов.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Other" xml:space="preserve">
+    <value>Не удалось прочитать {0} файлов.</value>
+  </data>
+  <data name="AnnotationImport_Nothing" xml:space="preserve">
+    <value>Новых оценок и ключевых слов для импорта нет.</value>
+  </data>
+  <data name="AnnotationImport_Selection" xml:space="preserve">
+    <value>Файлов для оценки: {0}. Файлов для добавления тегов: {1}. Новых тегов: {2}.</value>
+  </data>
+  <data name="AnnotationImport_NotImported" xml:space="preserve">
+    <value>Не импортировать</value>
+  </data>
+  <data name="AnnotationImport_FileListHeader.Text" xml:space="preserve">
+    <value>Файлы</value>
+  </data>
+  <data name="AnnotationImport_FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Импортируемые файлы</value>
+  </data>
+  <data name="AnnotationImport_SelectAllButton.Content" xml:space="preserve">
+    <value>Выбрать все</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Подходит несколько тегов</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Подходит несколько тегов</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_One" xml:space="preserve">
+    <value>Выбран {0} файл</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Few" xml:space="preserve">
+    <value>Выбрано {0} файла</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Many" xml:space="preserve">
+    <value>Выбрано {0} файлов</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Other" xml:space="preserve">
+    <value>Выбрано {0} файла</value>
+  </data>
+  <data name="AnnotationImport_NoSelectedFiles.Text" xml:space="preserve">
+    <value>Выберите файл в списке, чтобы указать его оценку и теги.</value>
+  </data>
+  <data name="AnnotationImport_SelectNothingButton.Content" xml:space="preserve">
+    <value>Снять все</value>
+  </data>
+  <data name="AnnotationImport_SelectDefaultButton.Content" xml:space="preserve">
+    <value>Вернуть исходный выбор</value>
+  </data>
+  <data name="AnnotationImport_OptionList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Добавляемые оценка и теги</value>
+  </data>
+  <data name="AnnotationImport_RateSection" xml:space="preserve">
+    <value>Оценка</value>
+  </data>
+  <data name="AnnotationImport_RateSectionDescription" xml:space="preserve">
+    <value>Добавляется только к файлам без оценки.</value>
+  </data>
+  <data name="AnnotationImport_MultipleSection" xml:space="preserve">
+    <value>Теги, соответствующие «{0}»</value>
+  </data>
+  <data name="AnnotationImport_MultipleSectionDescription" xml:space="preserve">
+    <value>Их несколько. Выберите теги, которые нужно добавить.</value>
+  </data>
+  <data name="AnnotationImport_TagSection" xml:space="preserve">
+    <value>Теги</value>
+  </data>
+  <data name="AnnotationImport_TagSectionDescription" xml:space="preserve">
+    <value>Теги с пометкой «Новый» создаются при импорте. Недостающие родительские теги также будут созданы.</value>
+  </data>
+  <data name="AnnotationImport_NewTagLabel.Text" xml:space="preserve">
+    <value>Новый</value>
+  </data>
+  <data name="AnnotationImport_KeywordDetail" xml:space="preserve">
+    <value>Ключевое слово: {0}</value>
+  </data>
+  <data name="AnnotationImport_ImportButton.Content" xml:space="preserve">
+    <value>Импортировать</value>
+  </data>
+  <data name="AnnotationImport_Completed" xml:space="preserve">
+    <value>Файлов с новой оценкой: {0}. Файлов с новыми тегами: {1}.</value>
+  </data>
+  <data name="AnnotationImport_ScanError" xml:space="preserve">
+    <value>Не удалось проверить файлы. Повторите попытку.</value>
+  </data>
+  <data name="AnnotationImport_ImportError" xml:space="preserve">
+    <value>Не удалось завершить импорт. Проверьте файлы еще раз, а затем импортируйте.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>Обслуживание</value>
@@ -3083,6 +3227,12 @@ Switch display language.</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
     <value>Заново считывает только метаданные, например дату съемки, камеру и продолжительность. Размер файла и состояние ошибки чтения не обновляются.</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations" xml:space="preserve">
+    <value>Импортировать оценки и ключевые слова...</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations_ToolTip" xml:space="preserve">
+    <value>Импорт оценок и ключевых слов, записанных в файлы другими программами, после проверки содержимого.</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>Повторить анализ</value>

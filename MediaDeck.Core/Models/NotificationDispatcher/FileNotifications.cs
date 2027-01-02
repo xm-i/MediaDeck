@@ -65,6 +65,13 @@ public static class FileNotifications {
 	} = new();
 
 	/// <summary>
+	/// ファイルに書かれた評価とキーワードの取り込みがデータベースへ反映された際の通知ストリーム
+	/// </summary>
+	public static Subject<ImportedAnnotations> AnnotationsImported {
+		get;
+	} = new();
+
+	/// <summary>
 	/// バックグラウンドで作り直したサムネイルがデータベースへ反映された際の通知ストリーム
 	/// </summary>
 	public static Subject<MediaItemThumbnail> ThumbnailRegenerated {

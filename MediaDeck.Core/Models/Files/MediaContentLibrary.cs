@@ -124,6 +124,13 @@ public class MediaContentLibrary : ModelBase {
 			}, AwaitOperation.Sequential, false)
 			.AddTo(this.CompositeDisposable);
 
+		// 評価とキーワードの取り込みも同じく、読み込み済みモデルをインプレース更新する。
+		FileNotifications.AnnotationsImported
+			.SubscribeAwait(async (annotations, ct) => {
+				await this.ApplyImportedAnnotationsAsync(annotations, ct).ConfigureAwait(false);
+			}, AwaitOperation.Sequential, false)
+			.AddTo(this.CompositeDisposable);
+
 		// カスタムプロパティの値は、カード・ツールチップ・ステータスバーに出す設定のときだけ一覧と一緒に読む。
 		// 出す設定に変わったら、読み込み済みのファイルの値を足りない分だけ読む。
 		if (displayItemsConfig is not null) {
@@ -382,6 +389,40 @@ public class MediaContentLibrary : ModelBase {
 			if (this._loadedFilesById.TryGetValue(thumbnail.MediaItemId, out var target)) {
 				thumbnail.ApplyTo(target);
 			}
+		}).ConfigureAwait(false);
+	}
+
+	/// <summary>
+	/// 取り込んだ評価とタグを、現在の検索結果に読み込み済みのモデルへ反映します。
+	/// </summary>
+	/// <param name="annotations">取り込んだ内容。</param>
+	/// <param name="token">キャンセルトークン。</param>
+	private async Task ApplyImportedAnnotationsAsync(ImportedAnnotations annotations, CancellationToken token) {
+		// 検索の読み込み中は、取り込む前の内容で読み込んだファイルがまだ一覧に加わっていないことがある
+		using var _ = await this._asyncLock.LockAsync(token).ConfigureAwait(false);
+		await this._uiDispatcher.RunAsync(() => {
+			if (this.DisposeState != DisposeState.NotDisposed) {
+				return;
+			}
+			var targets = annotations.Rates.Keys
+				.Union(annotations.Tags.Keys)
+				.Select(this._loadedFilesById.GetValueOrDefault)
+				.OfType<IMediaItemModel>()
+				.ToArray();
+			if (targets.Length == 0) {
+				return;
+			}
+			foreach (var file in targets) {
+				// 取り込みのあとに付けた評価は上書きしない
+				if (RateDisplayUtility.IsUnrated(file.Rate) && annotations.Rates.TryGetValue(file.Id, out var rate)) {
+					file.Rate = rate;
+				}
+				if (annotations.Tags.TryGetValue(file.Id, out var tags)) {
+					file.Tags.AddRange(tags.Where(tag => !file.Tags.Any(x => x.TagId == tag.TagId)).ToArray());
+				}
+				file.NotifyChanged();
+			}
+			this._batchUpdated.OnNext(Unit.Default);
 		}).ConfigureAwait(false);
 	}
 

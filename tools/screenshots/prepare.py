@@ -53,6 +53,14 @@ TRANSPARENT_IMAGE = "図形/ロゴ（背景が透明）.png"
 PDF = "PDF・書庫/説明書.pdf"
 ARCHIVE = "PDF・書庫/画像セット.zip"
 
+# ほかのソフトで付けた評価とキーワード。画像の横の .xmp ファイルに書いておき、「評価とキーワードの取り込み」の画面で使う。
+# ファイル →（評価, キーワード）。「|」で区切ると、親子のキーワードになる。今あるタグを使うもの、新しく作るもの、複数のタグに当てはまるもの、もう評価してあるファイルを入れる
+ANNOTATIONS = {
+    "風景/パノラマ.jpg": (3, ["山", "海", "旅行", "CAT"]),
+    "図形/小さい画像.png": (4, ["場所|日本|東京", "旅行"]),
+    "風景/夜空.jpg": (5, ["CAT", "場所|日本|一覧で長いキーワードがどこで省略されるかを確かめるためのとても長いキーワード"]),
+}
+
 # カテゴリ → タグ。「その他」とカテゴリの数は、一覧がスクロールする長さにするためのもの
 TAGS = {
     "場所": ["海", "山", "空"],
@@ -68,7 +76,7 @@ SAME_MEANING_TAGS = {
     "猫": ("", "", None, [("にゃんこ", "")], ["図形/渦.png", "風景/パノラマ.jpg"]),
     "ネコ": ("ねこ", "近所の猫の写真", None, [("CAT", "きゃっと")], ["図形/渦.png", "図形/小さい画像.png", "図形/三角形のコピー.png"]),
     "黒猫": ("", "", "猫", [], []),
-    "三毛猫": ("", "", "ネコ", [], []),
+    "三毛猫": ("", "", "ネコ", [("CAT", "")], []),
 }
 # 撮影日。カレンダーに、写真のある日・複数ある日・別の月や年が出るようにする（ほかのファイルは撮影日時なし）
 TAKEN_DATES = {
@@ -169,11 +177,23 @@ def create_media(work: pathlib.Path, ffmpeg: str) -> None:
         for page, name in enumerate([*list(IMAGES)[:3], TRANSPARENT_IMAGE], 1):
             archive.write(media / name, f"{page}{pathlib.PurePath(name).suffix}")
 
+    for name, (rate, keywords) in ANNOTATIONS.items():
+        write_annotations(media / f"{name}.xmp", rate, keywords)
+
     write_config(work, scan=True)
 
 
+def write_annotations(path: pathlib.Path, rate: int, keywords: list[str]) -> None:
+    flat = "".join(f"<rdf:li>{keyword.split('|')[-1]}</rdf:li>" for keyword in keywords)
+    hierarchical = "".join(f"<rdf:li>{keyword}</rdf:li>" for keyword in keywords)
+    path.write_text(f"""<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:lr="http://ns.adobe.com/lightroom/1.0/" xmp:Rating="{rate}">
+<dc:subject><rdf:Bag>{flat}</rdf:Bag></dc:subject><lr:hierarchicalSubject><rdf:Bag>{hierarchical}</rdf:Bag></lr:hierarchicalSubject>
+</rdf:Description></rdf:RDF></x:xmpmeta>""", encoding="utf-8")
+
+
 def media_files(work: pathlib.Path) -> list[pathlib.Path]:
-    return [path for path in (work / "見本").rglob("*") if path.is_file()]
+    return [path for path in (work / "見本").rglob("*") if path.is_file() and path.suffix != ".xmp"]
 
 
 def write_config(work: pathlib.Path, scan: bool, theme: int = 1, **sections: dict) -> None:

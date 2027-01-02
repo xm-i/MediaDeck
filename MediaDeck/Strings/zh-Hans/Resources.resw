@@ -271,6 +271,12 @@
   <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>添加要在 MediaDeck 中使用的文件夹，并通过扫描添加其中的文件。</value>
   </data>
+  <data name="NavMenu_AnnotationImport.Text" xml:space="preserve">
+    <value>导入评分和关键字</value>
+  </data>
+  <data name="NavMenu_AnnotationImport.ToolTipService.ToolTip" xml:space="preserve">
+    <value>将在 Lightroom、digiKam 等软件中添加的评分和关键字导入为 MediaDeck 的评分和标签。</value>
+  </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>重复文件检测</value>
   </data>
@@ -333,6 +339,108 @@
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
     <value>备份和还原数据库、清除查看历史记录等，对媒体库进行维护。</value>
+  </data>
+  <data name="AnnotationImport_WindowTitle" xml:space="preserve">
+    <value>导入评分和关键字</value>
+  </data>
+  <data name="AnnotationImport_Description.Text" xml:space="preserve">
+    <value>将在 Lightroom、digiKam 等软件中添加的评分和关键字导入为 MediaDeck 的评分和标签。从图像内部以及同一文件夹中的 .xmp 文件读取。不会修改原始文件。</value>
+  </data>
+  <data name="AnnotationImport_TargetAll" xml:space="preserve">
+    <value>对象：媒体库中的所有文件</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Other" xml:space="preserve">
+    <value>对象：所选的 {0} 个文件</value>
+  </data>
+  <data name="AnnotationImport_ScanButton.Content" xml:space="preserve">
+    <value>检查</value>
+  </data>
+  <data name="AnnotationImport_CancelButton.Content" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="AnnotationImport_ScanProgress" xml:space="preserve">
+    <value>正在检查... {0} / {1}</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Other" xml:space="preserve">
+    <value>已检查 {0} 个文件。</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Other" xml:space="preserve">
+    <value>{0} 个文件无法读取。</value>
+  </data>
+  <data name="AnnotationImport_Nothing" xml:space="preserve">
+    <value>没有可新导入的评分和关键字。</value>
+  </data>
+  <data name="AnnotationImport_Selection" xml:space="preserve">
+    <value>为 {0} 个文件添加评分，为 {1} 个文件添加标签（新标签 {2} 个）</value>
+  </data>
+  <data name="AnnotationImport_NotImported" xml:space="preserve">
+    <value>不导入</value>
+  </data>
+  <data name="AnnotationImport_FileListHeader.Text" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="AnnotationImport_FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>要导入的文件</value>
+  </data>
+  <data name="AnnotationImport_SelectAllButton.Content" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>有多个匹配的标签</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>有多个匹配的标签</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Other" xml:space="preserve">
+    <value>已选择 {0} 个文件</value>
+  </data>
+  <data name="AnnotationImport_NoSelectedFiles.Text" xml:space="preserve">
+    <value>在左侧列表中选择文件后，可以选择要添加的评分和标签。</value>
+  </data>
+  <data name="AnnotationImport_SelectNothingButton.Content" xml:space="preserve">
+    <value>全部取消</value>
+  </data>
+  <data name="AnnotationImport_SelectDefaultButton.Content" xml:space="preserve">
+    <value>恢复初始选择</value>
+  </data>
+  <data name="AnnotationImport_OptionList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>要添加的评分和标签</value>
+  </data>
+  <data name="AnnotationImport_RateSection" xml:space="preserve">
+    <value>评分</value>
+  </data>
+  <data name="AnnotationImport_RateSectionDescription" xml:space="preserve">
+    <value>仅添加到未评分的文件。</value>
+  </data>
+  <data name="AnnotationImport_MultipleSection" xml:space="preserve">
+    <value>与“{0}”匹配的标签</value>
+  </data>
+  <data name="AnnotationImport_MultipleSectionDescription" xml:space="preserve">
+    <value>有多个标签。请选择要添加的标签。</value>
+  </data>
+  <data name="AnnotationImport_TagSection" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="AnnotationImport_TagSectionDescription" xml:space="preserve">
+    <value>标有“新建”的标签会在导入时创建。如果没有父标签，会一并创建。</value>
+  </data>
+  <data name="AnnotationImport_NewTagLabel.Text" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="AnnotationImport_KeywordDetail" xml:space="preserve">
+    <value>关键字：{0}</value>
+  </data>
+  <data name="AnnotationImport_ImportButton.Content" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="AnnotationImport_Completed" xml:space="preserve">
+    <value>已为 {0} 个文件添加评分，为 {1} 个文件添加标签。</value>
+  </data>
+  <data name="AnnotationImport_ScanError" xml:space="preserve">
+    <value>无法检查文件。请重试。</value>
+  </data>
+  <data name="AnnotationImport_ImportError" xml:space="preserve">
+    <value>未能完成导入。请重新检查后再导入。</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>维护</value>
@@ -2930,6 +3038,12 @@ Switch display language.</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
     <value>仅重新读取拍摄时间、相机、播放时长等元数据。不会更新文件大小和读取错误状态。</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations" xml:space="preserve">
+    <value>导入评分和关键字...</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations_ToolTip" xml:space="preserve">
+    <value>确认内容后，导入其他软件写入文件的评分和关键字。</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>重新分析</value>

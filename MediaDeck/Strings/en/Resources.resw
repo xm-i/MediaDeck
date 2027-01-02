@@ -278,6 +278,12 @@
   <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>Add the folders you want to use in MediaDeck and scan them to add their files.</value>
   </data>
+  <data name="NavMenu_AnnotationImport.Text" xml:space="preserve">
+    <value>Import Ratings and Keywords</value>
+  </data>
+  <data name="NavMenu_AnnotationImport.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Import ratings and keywords added in Lightroom, digiKam, and other apps as MediaDeck ratings and tags.</value>
+  </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>Duplicate File Finder</value>
   </data>
@@ -343,6 +349,120 @@
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
     <value>Look after your library, such as backing up and restoring the database or clearing the viewing history.</value>
+  </data>
+  <data name="AnnotationImport_WindowTitle" xml:space="preserve">
+    <value>Import Ratings and Keywords</value>
+  </data>
+  <data name="AnnotationImport_Description.Text" xml:space="preserve">
+    <value>Imports ratings and keywords added in apps such as Lightroom and digiKam as MediaDeck ratings and tags. They are read from the images and from .xmp files in the same folder. The original files are not changed.</value>
+  </data>
+  <data name="AnnotationImport_TargetAll" xml:space="preserve">
+    <value>Target: all files in the library</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_One" xml:space="preserve">
+    <value>Target: {0} selected file</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Other" xml:space="preserve">
+    <value>Target: {0} selected files</value>
+  </data>
+  <data name="AnnotationImport_ScanButton.Content" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="AnnotationImport_CancelButton.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AnnotationImport_ScanProgress" xml:space="preserve">
+    <value>Checking... {0} / {1}</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_One" xml:space="preserve">
+    <value>Checked {0} file.</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Other" xml:space="preserve">
+    <value>Checked {0} files.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_One" xml:space="preserve">
+    <value>{0} file could not be read.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Other" xml:space="preserve">
+    <value>{0} files could not be read.</value>
+  </data>
+  <data name="AnnotationImport_Nothing" xml:space="preserve">
+    <value>No new ratings or keywords to import.</value>
+  </data>
+  <data name="AnnotationImport_Selection" xml:space="preserve">
+    <value>Files to rate: {0}. Files to tag: {1}. New tags: {2}.</value>
+  </data>
+  <data name="AnnotationImport_NotImported" xml:space="preserve">
+    <value>Not imported</value>
+  </data>
+  <data name="AnnotationImport_FileListHeader.Text" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="AnnotationImport_FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Files to import</value>
+  </data>
+  <data name="AnnotationImport_SelectAllButton.Content" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Matches more than one tag</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Matches more than one tag</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_One" xml:space="preserve">
+    <value>{0} file selected</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Other" xml:space="preserve">
+    <value>{0} files selected</value>
+  </data>
+  <data name="AnnotationImport_NoSelectedFiles.Text" xml:space="preserve">
+    <value>Select a file in the list to choose its rating and tags.</value>
+  </data>
+  <data name="AnnotationImport_SelectNothingButton.Content" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="AnnotationImport_SelectDefaultButton.Content" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="AnnotationImport_OptionList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rating and tags to add</value>
+  </data>
+  <data name="AnnotationImport_RateSection" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="AnnotationImport_RateSectionDescription" xml:space="preserve">
+    <value>Only added to unrated files.</value>
+  </data>
+  <data name="AnnotationImport_MultipleSection" xml:space="preserve">
+    <value>Tags that match "{0}"</value>
+  </data>
+  <data name="AnnotationImport_MultipleSectionDescription" xml:space="preserve">
+    <value>There is more than one. Choose the tags to add.</value>
+  </data>
+  <data name="AnnotationImport_TagSection" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="AnnotationImport_TagSectionDescription" xml:space="preserve">
+    <value>Tags marked "New" are created when you import. Missing parent tags are created together.</value>
+  </data>
+  <data name="AnnotationImport_NewTagLabel.Text" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="AnnotationImport_KeywordDetail" xml:space="preserve">
+    <value>Keyword: {0}</value>
+  </data>
+  <data name="AnnotationImport_ImportButton.Content" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="AnnotationImport_Completed" xml:space="preserve">
+    <value>Files rated: {0}. Files tagged: {1}.</value>
+  </data>
+  <data name="AnnotationImport_ScanError" xml:space="preserve">
+    <value>Could not check the files. Try again.</value>
+  </data>
+  <data name="AnnotationImport_ImportError" xml:space="preserve">
+    <value>Could not finish importing. Check the files again, and then import.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>Maintenance</value>
@@ -2985,6 +3105,12 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
     <value>Reads only the metadata again, such as the date taken, camera, and duration. The file size and read error status are not updated.</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations" xml:space="preserve">
+    <value>Import ratings and keywords...</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations_ToolTip" xml:space="preserve">
+    <value>Import the ratings and keywords that other apps wrote to the files, after reviewing what will be added.</value>
   </data>
   <data name="Viewer_ContextRemoveFile" xml:space="preserve">
     <value>Remove from library</value>

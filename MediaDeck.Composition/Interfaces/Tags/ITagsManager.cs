@@ -207,6 +207,14 @@ public interface ITagsManager {
 	public Task AddTagAsync(IMediaItemModel[] fileModels, ITagModel tag);
 
 	/// <summary>
+	/// 複数のタグを、まとめてファイルに付けます。まだないタグは作ります。途中で失敗した場合は、何も変わりません。
+	/// 読み込み済みのファイルのモデルは書き換えないため、呼び出し元で反映します。
+	/// </summary>
+	/// <param name="items">付けるタグ。新しく作る親タグも含める</param>
+	/// <returns>ファイルの ID ごとの、新しく付いたタグ</returns>
+	public Task<IReadOnlyDictionary<long, IReadOnlyList<ITagModel>>> ImportTagsAsync(IReadOnlyCollection<TagImportItem> items);
+
+	/// <summary>
 	/// ファイルからタグを削除する
 	/// </summary>
 	/// <param name="fileModels">対象ファイル</param>
