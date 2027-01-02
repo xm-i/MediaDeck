@@ -13,10 +13,9 @@ internal static class MainWindowShortcuts {
 	/// </summary>
 	/// <param name="element">登録する要素。</param>
 	/// <param name="viewModel">メインウィンドウの ViewModel。</param>
-	/// <param name="navigationMenu">各ウィンドウを開くメニュー。</param>
-	public static void Register(UIElement element, MainWindowViewModel viewModel, NavigationMenu navigationMenu) {
-		KeyboardInputHelper.AddAccelerator(element, VirtualKeyModifiers.None, VirtualKey.F1, () => navigationMenu.OpenWindow("Shortcuts"));
-		KeyboardInputHelper.AddAccelerator(element, VirtualKeyModifiers.Control, KeyboardInputHelper.CommaKey, () => navigationMenu.OpenWindow("Config"));
+	public static void Register(FrameworkElement element, MainWindowViewModel viewModel) {
+		KeyboardInputHelper.AddAccelerator(element, VirtualKeyModifiers.None, VirtualKey.F1, () => NavigationMenu.OpenWindow(element, "Shortcuts"));
+		KeyboardInputHelper.AddAccelerator(element, VirtualKeyModifiers.Control, KeyboardInputHelper.CommaKey, () => NavigationMenu.OpenWindow(element, "Config"));
 		KeyboardInputHelper.AddAccelerator(element, VirtualKeyModifiers.Control, VirtualKey.R, () => viewModel.SelectedTab.Value?.Content.Value?.Reload());
 
 		for (var i = 1; i <= 9; i++) {

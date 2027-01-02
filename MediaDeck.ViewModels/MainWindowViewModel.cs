@@ -30,11 +30,9 @@ public class MainWindowViewModel : ViewModelBase {
 		IStateStore stateStore,
 		WindowStateProvider windowStateProvider,
 		ITabScopeFactory tabScopeFactory,
-		NavigationMenuViewModel navigationMenuViewModel,
 		GlobalInfoBarViewModel globalInfoBarViewModel) {
 		this._rootServiceProvider = serviceProvider;
 		this._tabScopeFactory = tabScopeFactory;
-		this.NavigationMenuViewModel = navigationMenuViewModel;
 		this.GlobalInfoBarViewModel = globalInfoBarViewModel.AddTo(this.CompositeDisposable);
 		this._rootState = stateStore.RootState;
 
@@ -90,10 +88,6 @@ public class MainWindowViewModel : ViewModelBase {
 	/// 選択中のタブ
 	/// </summary>
 	public BindableReactiveProperty<TabViewModel?> SelectedTab {
-		get;
-	}
-
-	public NavigationMenuViewModel NavigationMenuViewModel {
 		get;
 	}
 

@@ -502,9 +502,6 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>文件更改（{0}）</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
-    <value>有 {0} 个未处理的文件更改。单击以查看。</value>
-  </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>关于 MediaDeck</value>
   </data>
@@ -3205,12 +3202,6 @@ Switch display language.</value>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>更新（v{0}）</value>
   </data>
-  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
-    <value>有新版本可用。单击查看详细信息。</value>
-  </data>
-  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
-    <value>有新版本（v{0}）可用。单击查看详细信息。</value>
-  </data>
   <data name="UpdateNotificationWindow_Title" xml:space="preserve">
     <value>新版本通知</value>
   </data>
@@ -3275,10 +3266,10 @@ Switch display language.</value>
     <value>有可用更新</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>MediaDeck v{0} 现已可用。可通过标题栏中的更新按钮进行更新。</value>
+    <value>MediaDeck v{0} 现已可用。可通过左下角的更新按钮进行更新。</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>MediaDeck 有新版本可用。可通过标题栏中的更新按钮进行更新。</value>
+    <value>MediaDeck 有新版本可用。可通过左下角的更新按钮进行更新。</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>关闭</value>
@@ -3335,7 +3326,7 @@ Switch display language.</value>
     <value>自动检查新版本</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>在启动时以及运行期间每隔 6 小时检查最新版本，如有新版本，将通过通知和标题栏中的按钮提醒您。检查时会连接到 GitHub（应用商店版还会连接到 Microsoft Store）并发送应用版本。</value>
+    <value>在启动时以及运行期间每隔 6 小时检查最新版本，如有新版本，将通过通知和左下角的按钮提醒您。检查时会连接到 GitHub（应用商店版还会连接到 Microsoft Store）并发送应用版本。</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
@@ -4240,9 +4231,6 @@ Switch display language.</value>
   </data>
   <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
     <value>帮助</value>
-  </data>
-  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
-    <value>Menu</value>
   </data>
   <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
     <value>搜索栏</value>

@@ -502,9 +502,6 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>파일 변경({0}개)</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
-    <value>처리되지 않은 파일 변경이 {0}개 있습니다. 클릭하여 확인하세요.</value>
-  </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>MediaDeck 정보</value>
   </data>
@@ -3205,12 +3202,6 @@ Switch display language.</value>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>업데이트(v{0})</value>
   </data>
-  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
-    <value>새 버전을 사용할 수 있습니다. 클릭하여 세부 정보를 확인하세요.</value>
-  </data>
-  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
-    <value>새 버전(v{0})을 사용할 수 있습니다. 클릭하여 세부 정보를 확인하세요.</value>
-  </data>
   <data name="UpdateNotificationWindow_Title" xml:space="preserve">
     <value>새 버전 알림</value>
   </data>
@@ -3275,10 +3266,10 @@ Switch display language.</value>
     <value>업데이트 사용 가능</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>MediaDeck 새 버전(v{0})을 사용할 수 있습니다. 제목 표시줄의 [업데이트] 단추를 눌러 업데이트할 수 있습니다.</value>
+    <value>MediaDeck 새 버전(v{0})을 사용할 수 있습니다. 화면 왼쪽 아래의 업데이트 단추를 눌러 업데이트할 수 있습니다.</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>새 버전의 MediaDeck을 사용할 수 있습니다. 제목 표시줄의 [업데이트] 단추를 눌러 업데이트할 수 있습니다.</value>
+    <value>새 버전의 MediaDeck을 사용할 수 있습니다. 화면 왼쪽 아래의 업데이트 단추를 눌러 업데이트할 수 있습니다.</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>닫기</value>
@@ -3335,7 +3326,7 @@ Switch display language.</value>
     <value>자동으로 업데이트 확인</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>시작할 때와 실행 중 6시간마다 최신 릴리스를 확인하고, 새 버전이 있으면 알림과 제목 표시줄의 단추로 알려 줍니다. 확인 시 GitHub(Store 버전은 Microsoft Store도)에 연결하여 앱 버전을 전송합니다.</value>
+    <value>시작할 때와 실행 중 6시간마다 최신 릴리스를 확인하고, 새 버전이 있으면 알림과 화면 왼쪽 아래의 단추로 알려 줍니다. 확인 시 GitHub(Store 버전은 Microsoft Store도)에 연결하여 앱 버전을 전송합니다.</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
@@ -4240,9 +4231,6 @@ Switch display language.</value>
   </data>
   <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
     <value>도움말</value>
-  </data>
-  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
-    <value>Menu</value>
   </data>
   <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
     <value>검색 표시줄</value>

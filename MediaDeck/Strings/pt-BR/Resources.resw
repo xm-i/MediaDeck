@@ -517,12 +517,6 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>Alterações de arquivos ({0})</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_One" xml:space="preserve">
-    <value>Há {0} alteração de arquivo não processada. Clique para revisá-la.</value>
-  </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
-    <value>Há {0} alterações de arquivos não processadas. Clique para revisá-las.</value>
-  </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>Sobre o MediaDeck</value>
   </data>
@@ -3262,12 +3256,6 @@ Switch display language.</value>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>Atualização (v{0})</value>
   </data>
-  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
-    <value>Uma nova versão está disponível. Clique para ver os detalhes.</value>
-  </data>
-  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
-    <value>Uma nova versão (v{0}) está disponível. Clique para ver os detalhes.</value>
-  </data>
   <data name="UpdateNotificationWindow_Title" xml:space="preserve">
     <value>Nova versão disponível</value>
   </data>
@@ -3332,10 +3320,10 @@ Switch display language.</value>
     <value>Atualização disponível</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>O MediaDeck v{0} está disponível. Use o botão “Atualização” na barra de título para atualizar.</value>
+    <value>O MediaDeck v{0} está disponível. Use o botão de atualização no canto inferior esquerdo para atualizar.</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>Uma nova versão do MediaDeck está disponível. Use o botão “Atualização” na barra de título para atualizar.</value>
+    <value>Uma nova versão do MediaDeck está disponível. Use o botão de atualização no canto inferior esquerdo para atualizar.</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Fechar</value>
@@ -3392,7 +3380,7 @@ Switch display language.</value>
     <value>Verificar novas versões automaticamente</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Verifica a versão mais recente ao iniciar e a cada 6 horas durante a execução e, quando há uma nova versão, avisa você com uma notificação e um botão na barra de título. A verificação se conecta ao GitHub (e à Microsoft Store, na versão da Store) e envia a versão do aplicativo.</value>
+    <value>Verifica a versão mais recente ao iniciar e a cada 6 horas durante a execução e, quando há uma nova versão, avisa você com uma notificação e um botão no canto inferior esquerdo. A verificação se conecta ao GitHub (e à Microsoft Store, na versão da Store) e envia a versão do aplicativo.</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
@@ -4351,9 +4339,6 @@ Switch display language.</value>
   </data>
   <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
     <value>Ajuda</value>
-  </data>
-  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
-    <value>Menu</value>
   </data>
   <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
     <value>Barra de pesquisa</value>

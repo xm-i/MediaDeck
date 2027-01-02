@@ -83,6 +83,13 @@ public class TabContentViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 左下アクティビティバーに表示する通知・メニューのViewModelを取得します（シングルトン）。
+	/// </summary>
+	public NavigationMenuViewModel NavigationMenuViewModel {
+		get;
+	}
+
+	/// <summary>
 	/// 検索バーに出すボタンを取得します。設定だけで決まり、左ペインに開いているものも出します。
 	/// </summary>
 	public BindableReactiveProperty<SearchBarLayout> SearchBar {
@@ -138,6 +145,7 @@ public class TabContentViewModel : ViewModelBase {
 	/// <param name="repositorySelectorViewModel">リポジトリセレクターViewModel。</param>
 	/// <param name="statusBarViewModel">ステータスバーViewModel。</param>
 	/// <param name="leftPaneViewModel">左ペインの配置のViewModel。</param>
+	/// <param name="navigationMenuViewModel">左下アクティビティバーの通知・メニューのViewModel。</param>
 	/// <param name="uiConfig">UI設定モデル。</param>
 	public TabContentViewModel(
 		TabStateModel tabState,
@@ -149,10 +157,13 @@ public class TabContentViewModel : ViewModelBase {
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
 		LeftPaneViewModel leftPaneViewModel,
+		NavigationMenuViewModel navigationMenuViewModel,
 		UiConfigModel uiConfig) {
 		this.TabState = tabState;
 
 		this.LeftPaneViewModel = leftPaneViewModel;
+		// シングルトンなので CompositeDisposable には登録しない
+		this.NavigationMenuViewModel = navigationMenuViewModel;
 		this.SearchBar = uiConfig.ShowSortInSearchBar
 			.CombineLatest(uiConfig.ShowGroupInSearchBar, uiConfig.ShowFilterInSearchBar, (sort, group, filter) => new SearchBarLayout(sort, group, filter))
 			.ToBindableReactiveProperty(new SearchBarLayout(false, false, false))

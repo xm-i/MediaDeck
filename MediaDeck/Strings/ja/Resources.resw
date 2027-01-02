@@ -502,9 +502,6 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>ファイル変更（{0} 件）</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
-    <value>未処理のファイル変更が {0} 件あります。クリックして確認します。</value>
-  </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>MediaDeck について</value>
   </data>
@@ -3205,12 +3202,6 @@ Switch display language.</value>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>アップデート (v{0})</value>
   </data>
-  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
-    <value>新しいバージョンを利用できます。クリックして詳細を確認します。</value>
-  </data>
-  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
-    <value>新しいバージョン（v{0}）を利用できます。クリックして詳細を確認します。</value>
-  </data>
   <data name="UpdateNotificationWindow_Title" xml:space="preserve">
     <value>新しいバージョンのお知らせ</value>
   </data>
@@ -3275,10 +3266,10 @@ Switch display language.</value>
     <value>アップデートがあります</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>MediaDeck v{0} を利用できます。タイトルバーの「アップデート」ボタンから更新できます。</value>
+    <value>MediaDeck v{0} を利用できます。画面左下のアップデートボタンから更新できます。</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>MediaDeck の新しいバージョンを利用できます。タイトルバーの「アップデート」ボタンから更新できます。</value>
+    <value>MediaDeck の新しいバージョンを利用できます。画面左下のアップデートボタンから更新できます。</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>閉じる</value>
@@ -3335,7 +3326,7 @@ Switch display language.</value>
     <value>新しいバージョンを自動で確認する</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>起動時と、起動中は 6 時間ごとに最新リリースを確認し、新しいバージョンがある場合は通知とタイトルバーのボタンでお知らせします。確認では GitHub（Store 版は Microsoft Store も）に接続し、アプリのバージョンを送信します。</value>
+    <value>起動時と、起動中は 6 時間ごとに最新リリースを確認し、新しいバージョンがある場合は通知と画面左下のボタンでお知らせします。確認では GitHub（Store 版は Microsoft Store も）に接続し、アプリのバージョンを送信します。</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
@@ -4240,9 +4231,6 @@ Switch display language.</value>
   </data>
   <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
     <value>ヘルプ</value>
-  </data>
-  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
-    <value>Menu</value>
   </data>
   <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
     <value>検索バー</value>

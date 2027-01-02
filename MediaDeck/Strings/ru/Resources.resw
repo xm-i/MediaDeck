@@ -547,18 +547,6 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>Изменения файлов ({0})</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_One" xml:space="preserve">
-    <value>Есть {0} необработанное изменение файлов. Щелкните, чтобы просмотреть.</value>
-  </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Few" xml:space="preserve">
-    <value>Есть {0} необработанных изменения файлов. Щелкните, чтобы просмотреть.</value>
-  </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Many" xml:space="preserve">
-    <value>Есть {0} необработанных изменений файлов. Щелкните, чтобы просмотреть.</value>
-  </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
-    <value>Есть {0} необработанных изменений файлов. Щелкните, чтобы просмотреть.</value>
-  </data>
   <data name="NavMenu_About.Text" xml:space="preserve">
     <value>О программе MediaDeck</value>
   </data>
@@ -3376,12 +3364,6 @@ Switch display language.</value>
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>Обновление (v{0})</value>
   </data>
-  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
-    <value>Доступна новая версия. Щелкните, чтобы просмотреть подробности.</value>
-  </data>
-  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
-    <value>Доступна новая версия (v{0}). Щелкните, чтобы просмотреть подробности.</value>
-  </data>
   <data name="UpdateNotificationWindow_Title" xml:space="preserve">
     <value>Доступно обновление</value>
   </data>
@@ -3446,10 +3428,10 @@ Switch display language.</value>
     <value>Доступно обновление</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>Доступна версия MediaDeck v{0}. Обновить приложение можно кнопкой обновления в заголовке окна.</value>
+    <value>Доступна версия MediaDeck v{0}. Обновить приложение можно кнопкой обновления в левом нижнем углу.</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>Доступна новая версия MediaDeck. Обновить приложение можно кнопкой обновления в заголовке окна.</value>
+    <value>Доступна новая версия MediaDeck. Обновить приложение можно кнопкой обновления в левом нижнем углу.</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Закрыть</value>
@@ -3506,7 +3488,7 @@ Switch display language.</value>
     <value>Автоматически проверять наличие новых версий</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Последний выпуск проверяется при запуске и каждые 6 часов во время работы; если есть новая версия, вы получите уведомление, а в заголовке окна появится кнопка. При проверке выполняется подключение к GitHub (для версии из Store — также к Microsoft Store) и передается версия приложения.</value>
+    <value>Последний выпуск проверяется при запуске и каждые 6 часов во время работы; если есть новая версия, вы получите уведомление, а в левом нижнем углу появится кнопка. При проверке выполняется подключение к GitHub (для версии из Store — также к Microsoft Store) и передается версия приложения.</value>
   </data>
 
   <!-- SortManager / FilterManager UI刷新追加分 -->
@@ -4573,9 +4555,6 @@ Switch display language.</value>
   </data>
   <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
     <value>Справка</value>
-  </data>
-  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
-    <value>Menu</value>
   </data>
   <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
     <value>Панель поиска</value>

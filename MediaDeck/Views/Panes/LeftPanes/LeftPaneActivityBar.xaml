@@ -4,6 +4,7 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:helpers="using:MediaDeck.Views.Helpers"
 	xmlns:local="using:MediaDeck.Views.Panes.LeftPanes"
+	xmlns:views="using:MediaDeck.Views"
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:vm="using:MediaDeck.ViewModels.Panes.LeftPanes"
@@ -83,48 +84,65 @@
 		</Style>
 	</local:LeftPaneActivityBarUserControl.Resources>
 
-	<Border Padding="4" >
-		<!-- Tab キーでは列全体を 1 つとして移り、項目の間は上下の矢印キーで移る -->
-		<ItemsControl x:Uid="LeftPane_ActivityBar"
-			IsTabStop="False"
-			AutomationProperties.LandmarkType="Navigation"
-			ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"
-			TabFocusNavigation="Once"
-			XYFocusKeyboardNavigation="Enabled" >
-			<ItemsControl.ItemsPanel>
-				<ItemsPanelTemplate>
-					<StackPanel Spacing="4" />
-				</ItemsPanelTemplate>
-			</ItemsControl.ItemsPanel>
-			<ItemsControl.ItemTemplate>
-				<DataTemplate x:DataType="vm:LeftPaneItemViewModel" >
-					<StackPanel>
-						<!-- 上の段に開くものと、下の段に積むものの間に引く線 -->
-						<Rectangle Height="1"
-							Margin="8,4,8,8"
-							Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
-							Visibility="{x:Bind StartsSection, Converter={StaticResource BoolToVisibilityConverter}}" />
-						<!-- 押すとボタン自身がオン・オフを切り替え、コマンドが同じ状態にする -->
-						<ToggleButton Style="{StaticResource ActivityBarButtonStyle}"
-							IsChecked="{x:Bind IsOpen.Value, Mode=OneWay}"
-							Command="{x:Bind ToggleCommand}"
-							AutomationProperties.Name="{x:Bind Name}"
-							AutomationProperties.ItemStatus="{x:Bind local:LeftPaneActivityBar.ToStatus(ActiveCount.Value), Mode=OneWay}"
-							ToolTipService.ToolTip="{x:Bind Name}"
-							ToolTipService.Placement="Right" >
-							<Grid Width="40" Height="40" >
-								<FontIcon Glyph="{x:Bind IconGlyph}"
-									FontSize="{StaticResource IconSizeMedium}" />
-								<InfoBadge Margin="0,2,2,0"
-									HorizontalAlignment="Right"
-									VerticalAlignment="Top"
-									Value="{x:Bind ActiveCount.Value, Mode=OneWay}"
-									Visibility="{x:Bind local:LeftPaneActivityBar.ToBadgeVisibility(ActiveCount.Value), Mode=OneWay}" />
-							</Grid>
-						</ToggleButton>
-					</StackPanel>
-				</DataTemplate>
-			</ItemsControl.ItemTemplate>
-		</ItemsControl>
-	</Border>
+	<!-- 上側はリポジトリ・条件ボタン（画面が低いときはスクロール可能）、下側は通知アイコンと歯車メニューを固定配置する -->
+	<Grid RowSpacing="4" >
+		<Grid.RowDefinitions>
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+		<ScrollViewer Grid.Row="0"
+			helpers:ScrollEdgeShadow.IsEnabled="True"
+			VerticalScrollBarVisibility="Hidden"
+			HorizontalScrollBarVisibility="Disabled"
+			HorizontalScrollMode="Disabled"
+			IsTabStop="False" >
+			<!-- Tab キーでは列全体を 1 つとして移り、項目の間は上下の矢印キーで移る -->
+			<ItemsControl x:Uid="LeftPane_ActivityBar"
+				Margin="4,4,4,0"
+				IsTabStop="False"
+				AutomationProperties.LandmarkType="Navigation"
+				ItemsSource="{x:Bind ViewModel.Items, Mode=OneWay}"
+				TabFocusNavigation="Once"
+				XYFocusKeyboardNavigation="Enabled" >
+				<ItemsControl.ItemsPanel>
+					<ItemsPanelTemplate>
+						<StackPanel Spacing="4" />
+					</ItemsPanelTemplate>
+				</ItemsControl.ItemsPanel>
+				<ItemsControl.ItemTemplate>
+					<DataTemplate x:DataType="vm:LeftPaneItemViewModel" >
+						<StackPanel>
+							<!-- 上の段に開くものと、下の段に積むものの間に引く線 -->
+							<Rectangle Height="1"
+								Margin="8,4,8,8"
+								Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+								Visibility="{x:Bind StartsSection, Converter={StaticResource BoolToVisibilityConverter}}" />
+							<!-- 押すとボタン自身がオン・オフを切り替え、コマンドが同じ状態にする -->
+							<ToggleButton Style="{StaticResource ActivityBarButtonStyle}"
+								IsChecked="{x:Bind IsOpen.Value, Mode=OneWay}"
+								Command="{x:Bind ToggleCommand}"
+								AutomationProperties.Name="{x:Bind Name}"
+								AutomationProperties.ItemStatus="{x:Bind local:LeftPaneActivityBar.ToStatus(ActiveCount.Value), Mode=OneWay}"
+								ToolTipService.ToolTip="{x:Bind Name}"
+								ToolTipService.Placement="Right" >
+								<Grid Width="40" Height="40" >
+									<FontIcon Glyph="{x:Bind IconGlyph}"
+										FontSize="{StaticResource IconSizeMedium}" />
+									<InfoBadge Margin="0,2,2,0"
+										HorizontalAlignment="Right"
+										VerticalAlignment="Top"
+										Value="{x:Bind ActiveCount.Value, Mode=OneWay}"
+										Visibility="{x:Bind local:LeftPaneActivityBar.ToBadgeVisibility(ActiveCount.Value), Mode=OneWay}" />
+								</Grid>
+							</ToggleButton>
+						</StackPanel>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+		</ScrollViewer>
+		<views:NavigationMenu Grid.Row="1"
+			x:Name="NavigationMenuControl"
+			Margin="4,0,4,4"
+			ViewModel="{x:Bind NavigationMenuViewModel, Mode=OneWay}" />
+	</Grid>
 </local:LeftPaneActivityBarUserControl>

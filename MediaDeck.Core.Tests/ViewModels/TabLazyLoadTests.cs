@@ -1435,6 +1435,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 		RepositorySelectorViewModel repositorySelectorViewModel,
 		StatusBarViewModel statusBarViewModel,
 		LeftPaneViewModel leftPaneViewModel,
+		NavigationMenuViewModel navigationMenuViewModel,
 		UiConfigModel uiConfig,
 		TabLoadTracker tracker)
 		: TabContentViewModel(
@@ -1447,6 +1448,7 @@ public sealed class TabLazyLoadTests : IDisposable {
 			repositorySelectorViewModel,
 			statusBarViewModel,
 			leftPaneViewModel,
+			navigationMenuViewModel,
 			uiConfig) {
 		/// <inheritdoc />
 		public override void Reload() {

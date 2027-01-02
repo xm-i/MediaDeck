@@ -46,7 +46,8 @@
 		<Border Grid.Column="0" Grid.Row="0" Grid.RowSpan="4"
 			BorderBrush="{ThemeResource SurfaceLineBrush}"
 			BorderThickness="0,0,1,0" >
-			<leftPanes:LeftPaneActivityBar ViewModel="{x:Bind ViewModel.LeftPaneViewModel, Mode=OneWay}" />
+			<leftPanes:LeftPaneActivityBar ViewModel="{x:Bind ViewModel.LeftPaneViewModel, Mode=OneWay}"
+				NavigationMenuViewModel="{x:Bind ViewModel.NavigationMenuViewModel, Mode=OneWay}" />
 		</Border>
 		<!-- 左ペイン全体の面。セクションはこの 1 枚の上に置き、線で区切る -->
 		<Border Grid.Column="1" Grid.Row="0" Grid.RowSpan="4"

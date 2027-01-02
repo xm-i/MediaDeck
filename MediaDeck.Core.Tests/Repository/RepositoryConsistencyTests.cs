@@ -241,7 +241,6 @@ public partial class RepositoryConsistencyTests {
 		var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", folder, "Resources.resw"));
 
 		var exactEnglishKeys = new[] {
-			"NavMenu_MoreButtonLabel.Text",
 			"NavMenu_MoreButton.ToolTipService.ToolTip",
 			"NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name",
 		};
@@ -366,7 +365,6 @@ public partial class RepositoryConsistencyTests {
 		var japaneseValues = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", "ja", "Resources.resw"));
 
 		var exactEnglishValues = new Dictionary<string, string>(StringComparer.Ordinal) {
-			["NavMenu_MoreButtonLabel.Text"] = "Menu",
 			["NavMenu_MoreButton.ToolTipService.ToolTip"] = "Menu",
 			["NavMenu_MoreButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name"] = "Menu",
 		};

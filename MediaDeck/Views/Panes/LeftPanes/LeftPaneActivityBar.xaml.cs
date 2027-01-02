@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using MediaDeck.ViewModels;
 using MediaDeck.ViewModels.Panes.LeftPanes;
 
 using Microsoft.UI.Xaml;
@@ -7,14 +8,48 @@ using Microsoft.UI.Xaml;
 namespace MediaDeck.Views.Panes.LeftPanes;
 
 /// <summary>
-/// 左端に縦に並べるアイコンの列。左ペインの上の段に開くリポジトリの切り替えと、下の段に積む並べ替え・グループ・フィルターの出し入れを行います。
+/// 左端に縦に並べるアイコンの列。左ペインの上の段に開くリポジトリの切り替え、下の段に積む並べ替え・グループ・フィルターの出し入れ、および下端の通知・歯車メニューを表示します。
 /// </summary>
 public sealed partial class LeftPaneActivityBar {
+	/// <summary>
+	/// 下端に表示する通知・歯車メニューの ViewModel の依存関係プロパティ。
+	/// </summary>
+	public static readonly DependencyProperty NavigationMenuViewModelProperty =
+		DependencyProperty.Register(
+			nameof(NavigationMenuViewModel),
+			typeof(NavigationMenuViewModel),
+			typeof(LeftPaneActivityBar),
+			new PropertyMetadata(null, OnNavigationMenuViewModelChanged));
+
+	/// <summary>
+	/// 下端に表示する通知・歯車メニューの ViewModel を取得または設定します。
+	/// </summary>
+	public NavigationMenuViewModel? NavigationMenuViewModel {
+		get {
+			return (NavigationMenuViewModel?)this.GetValue(NavigationMenuViewModelProperty);
+		}
+
+		set {
+			this.SetValue(NavigationMenuViewModelProperty, value);
+		}
+	}
+
 	/// <summary>
 	/// <see cref="LeftPaneActivityBar"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	public LeftPaneActivityBar() {
 		this.InitializeComponent();
+	}
+
+	/// <summary>
+	/// <see cref="NavigationMenuViewModel"/> の変更をバインディング先へ通知します。
+	/// </summary>
+	/// <param name="d">対象のコントロール。</param>
+	/// <param name="e">イベント引数。</param>
+	private static void OnNavigationMenuViewModelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+		if (d is LeftPaneActivityBar control) {
+			control.RaisePropertyChanged(nameof(control.NavigationMenuViewModel));
+		}
 	}
 
 	/// <summary>

@@ -483,6 +483,7 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		}
 
 		this._tracker.StabilityDelay = TimeSpan.FromMilliseconds(100);
+		this._sut.StartMonitoring();
 		this._config.FolderManagerConfig.Folders.Add(new FolderModel {
 			FolderPath = this._tempRoot,
 			IsGroupingRoot = false
@@ -1051,6 +1052,44 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 		(await this._sut.ApplyChangesAsync([item], false, isAtomic: true)).ShouldBeTrue();
 
 		notifications.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// <see cref="FileChangeMonitorService.StartMonitoring"/> を呼ぶ前は監視を始めず、呼んだあとに登録済みフォルダーの変更を検知すること、
+	/// および複数回呼んでも重複せず動作することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task StartMonitoring_WatchesExistingFolderOnlyAfterStartAndIsIdempotent() {
+		this._tracker.StabilityDelay = TimeSpan.FromMilliseconds(100);
+		this._config.FolderManagerConfig.Folders.Add(new FolderModel {
+			FolderPath = this._tempRoot,
+			IsGroupingRoot = false
+		});
+
+		var beforeStartFile = Path.Combine(this._tempRoot, "before_start.jpg");
+		File.WriteAllText(beforeStartFile, "before-start");
+
+		// 複数回呼んでも 1 回だけ開始される
+		this._sut.StartMonitoring();
+		this._sut.StartMonitoring();
+
+		var afterStartFile = Path.Combine(this._tempRoot, "after_start.jpg");
+		File.WriteAllText(afterStartFile, "after-start");
+
+		var deadline = DateTime.UtcNow + TestTimeouts.Wait;
+		List<FileChangeItem> changes = [];
+		while (DateTime.UtcNow < deadline) {
+			lock (this._tracker.UnprocessedChanges.SyncRoot) {
+				changes = [.. this._tracker.UnprocessedChanges];
+			}
+			if (changes.Any(x => x.NewPath == afterStartFile)) {
+				break;
+			}
+			await Task.Delay(50);
+		}
+
+		changes.ShouldContain(x => x.ChangeType == FileChangeType.Added && x.NewPath == afterStartFile);
+		changes.ShouldNotContain(x => x.NewPath == beforeStartFile);
 	}
 
 	/// <summary>
