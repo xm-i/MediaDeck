@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using ImageMagick;
 using MediaDeck.MediaItemTypes.Archive.Models;
+using MediaDeck.MediaItemTypes.Base.Models;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.MediaItemTypes;
@@ -234,6 +235,153 @@ public sealed class ArchivePageSessionTests : IDisposable {
 		info.Width.ShouldBe(40u);
 		info.Height.ShouldBe(30u);
 		(await session.ReadPageAsync(0)).ShouldBeSameAs(converted);
+	}
+
+	/// <summary>
+	/// 表示中のページの情報を、アーカイブを読み直さずに読み取ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReadPageInfoAsync_CachedPage_ReadsInfoWithoutReadingArchive() {
+		var content = CreateJpeg(48, 32, "TestMaker");
+		var openCount = 0;
+		using var session = new ArchivePageSession(
+			this.CreateZip("info.zip", ("photos/p1.jpg", content)),
+			_ => true,
+			p => {
+				Interlocked.Increment(ref openCount);
+				return ArchiveFileReader.Open(p);
+			});
+		await session.OpenAndReadFirstPageAsync();
+		session.ReleaseReader();
+
+		var info = await new ArchivePage(session, 0).ReadInfoAsync();
+
+		info.FileName.ShouldBe("p1.jpg");
+		info.FileSize.ShouldBe(content.Length);
+		info.Resolution.ToString().ShouldBe("48×32");
+		info.Metadata.Entries.ShouldContain(x => x.Value == "TestMaker");
+		openCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 表示用に変換したページでも、元の画像の情報を読み取り、キャッシュは変換済みの内容のまま残すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReadPageInfoAsync_ConvertedPage_ReadsOriginalAndKeepsConvertedCache() {
+		// 変換すると長辺が上限まで縮み、元の画像と大きさが変わる
+		var width = DisplayableJpegConverter.MaxLongEdge + 100;
+		var content = CreateJpeg(width, 8, "TestMaker");
+		using var session = new ArchivePageSession(this.CreateZip("converted.zip", ("p1.jpg", content)), _ => true);
+		var original = (await session.OpenAndReadFirstPageAsync()).FirstPageBytes.ShouldNotBeNull();
+		var converted = await session.ConvertPageToJpegAsync(0, original);
+
+		var info = await session.ReadPageInfoAsync(0);
+
+		info.FileSize.ShouldBe(content.Length);
+		info.Resolution.ToString().ShouldBe($"{width}×8");
+		(await session.ReadPageAsync(0)).ShouldBeSameAs(converted);
+	}
+
+	/// <summary>
+	/// キャッシュにないページの情報を読み取ったあと、閉じてあったリーダーは閉じ直し、開いていたリーダーは開いたままにすることを検証します。
+	/// </summary>
+	/// <param name="isReaderOpen">読み取る前に、リーダーを開いておくかどうか。</param>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task ReadPageInfoAsync_UncachedPage_RestoresReaderState(bool isReaderOpen) {
+		var content = CreateJpeg(20, 10, "TestMaker");
+		using var session = new ArchivePageSession(this.CreateZip("uncached.zip", ("p1.jpg", content), ("p2.jpg", content)), _ => true);
+		await session.OpenAndReadFirstPageAsync();
+		if (!isReaderOpen) {
+			session.ReleaseReader();
+		}
+
+		var info = await session.ReadPageInfoAsync(1);
+
+		info.FileName.ShouldBe("p2.jpg");
+		session.IsReaderOpen.ShouldBe(isReaderOpen);
+		session.TryGetCachedPage(1, out _).ShouldBeTrue();
+	}
+
+	/// <summary>
+	/// メタデータの読み取りに対応していない形式でも大きさを返し、画像として読めないページでもファイル名とファイルサイズを返すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReadPageInfoAsync_UnsupportedOrBrokenImage_ReturnsReadableItems() {
+		using var image = new MagickImage(MagickColors.Red, 40, 30);
+		var broken = "broken"u8.ToArray();
+		using var session = new ArchivePageSession(this.CreateZip("partial.zip", ("p1.tga", image.ToByteArray(MagickFormat.Tga)), ("p2.jpg", broken)), _ => true);
+
+		var tga = await session.ReadPageInfoAsync(0);
+		var brokenPage = await session.ReadPageInfoAsync(1);
+
+		tga.Resolution.ToString().ShouldBe("40×30");
+		tga.Metadata.Entries.ShouldBeEmpty();
+		brokenPage.FileName.ShouldBe("p2.jpg");
+		brokenPage.FileSize.ShouldBe(broken.Length);
+		brokenPage.Resolution.ShouldBeNull();
+		brokenPage.Metadata.Entries.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// アーカイブから取り出せないページでは例外になり、ほかのページの情報は読み取れることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task ReadPageInfoAsync_BrokenEntry_ThrowsAndKeepsOtherPagesReadable() {
+		var zipPath = this.CreateZipWithPages("broken_info.zip", "p1.png", "p2.png");
+		BreakFirstEntry(zipPath, "p1.png");
+		using var session = new ArchivePageSession(zipPath, IsPng);
+		await session.OpenAndReadFirstPageAsync();
+
+		await Should.ThrowAsync<InvalidDataException>(() => session.ReadPageInfoAsync(0));
+		(await session.ReadPageInfoAsync(1)).FileName.ShouldBe("p2.png");
+		await Should.ThrowAsync<ArgumentOutOfRangeException>(() => session.ReadPageInfoAsync(2));
+	}
+
+	/// <summary>
+	/// 同じセッションの同じページだけを等しいとみなすことを検証します。
+	/// </summary>
+	[Fact]
+	public void ArchivePage_SameSessionAndIndex_AreEqual() {
+		var zipPath = this.CreateZipWithPages("equality.zip", "p1.png", "p2.png");
+		using var session = new ArchivePageSession(zipPath, IsPng);
+		using var other = new ArchivePageSession(zipPath, IsPng);
+
+		new ArchivePage(session, 0).ShouldBe(new ArchivePage(session, 0));
+		new ArchivePage(session, 0).ShouldNotBe(new ArchivePage(session, 1));
+		new ArchivePage(session, 0).ShouldNotBe(new ArchivePage(other, 0));
+	}
+
+	/// <summary>
+	/// 指定した内容のエントリを持つ ZIP を作ります。
+	/// </summary>
+	/// <param name="fileName">ZIP のファイル名。</param>
+	/// <param name="entries">エントリの名前と内容。</param>
+	/// <returns>ZIP のパス。</returns>
+	private string CreateZip(string fileName, params (string Name, byte[] Content)[] entries) {
+		var path = Path.Combine(this._tempDir, fileName);
+		using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
+		foreach (var (name, content) in entries) {
+			using var stream = archive.CreateEntry(name).Open();
+			stream.Write(content);
+		}
+		return path;
+	}
+
+	/// <summary>
+	/// EXIF にメーカー名を持つ JPEG を作ります。
+	/// </summary>
+	/// <param name="width">幅。</param>
+	/// <param name="height">高さ。</param>
+	/// <param name="make">メーカー名。</param>
+	/// <returns>JPEG の内容。</returns>
+	private static byte[] CreateJpeg(uint width, uint height, string make) {
+		using var image = new MagickImage(MagickColors.Blue, width, height);
+		var exif = new ExifProfile();
+		exif.SetValue(ExifTag.Make, make);
+		image.SetProfile(exif);
+		return image.ToByteArray(MagickFormat.Jpeg);
 	}
 
 	/// <summary>

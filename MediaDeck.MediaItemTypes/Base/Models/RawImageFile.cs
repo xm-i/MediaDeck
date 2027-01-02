@@ -95,6 +95,33 @@ public sealed class RawImageFile {
 	}
 
 	/// <summary>
+	/// メモリー上の RAW ファイルの、表示したときのサイズを読み取ります。現像はしません。
+	/// </summary>
+	/// <param name="content">ファイルの内容。</param>
+	/// <param name="fileName">ファイルの名前。RAW かどうかを拡張子で判断するために使います。</param>
+	/// <returns>幅と高さ。RAW の拡張子ではない場合や、RAW として読めない場合は <c>null</c>。</returns>
+	public static (int Width, int Height)? TryReadSize(byte[] content, string fileName) {
+		ArgumentNullException.ThrowIfNull(content);
+		if (!RawExtensions.Contains(Path.GetExtension(fileName))) {
+			return null;
+		}
+		try {
+			using var header = new MagickImage();
+			header.Ping(content, CreateReadSettings(new DngReadDefines {
+				ReadThumbnail = true
+			}));
+			if (header.Width == 0 || header.Height == 0) {
+				return null;
+			}
+			var raw = new RawImageFile(fileName, header);
+			return (raw.Width, raw.Height);
+		} catch (MagickException) {
+			// 中身が RAW ではない、または対応していない機種
+			return null;
+		}
+	}
+
+	/// <summary>
 	/// 画像を、必要な大きさを満たす範囲でなるべく速い方法で読み込みます。
 	/// </summary>
 	/// <param name="requiredLongSide">必要な長辺の大きさ。埋め込みプレビューがこれより小さい場合だけ現像します。</param>

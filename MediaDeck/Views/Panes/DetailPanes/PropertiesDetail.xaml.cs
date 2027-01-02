@@ -1,14 +1,10 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
-using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.Views.Controls;
-using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -260,58 +256,25 @@ public sealed partial class PropertiesDetail {
 	/// <summary>
 	/// メタデータ項目の検索ボタンが押されたときに、その値で検索します。Ctrl を押しながらのときは、今の条件に足します。
 	/// </summary>
-	/// <param name="sender">イベント発生元のボタン。</param>
-	/// <param name="e">イベント引数。</param>
-	private void SearchMetadataButton_Click(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { Tag: MetadataDetailItem item } button && this.ViewModel is { } vm) {
-			ValueSearchHelper.Apply(button, null, vm.SearchConditionManagerViewModel, addTo => vm.SearchByMetadata(item, addTo));
+	/// <param name="sender">イベント発生元の一覧。</param>
+	/// <param name="e">検索する項目。</param>
+	private void MetadataItemsView_SearchRequested(object? sender, MetadataSearchRequestedEventArgs e) {
+		if (this.ViewModel is { } vm) {
+			ValueSearchHelper.Apply(e.Anchor, null, vm.SearchConditionManagerViewModel, addTo => vm.SearchByMetadata(e.Item, addTo));
 		}
 	}
 
 	/// <summary>
-	/// 組み込みプロパティ・内訳行・メタデータ項目のコピーボタンが押されたときに、その値をコピーします。
+	/// 組み込みプロパティ・内訳行のコピーボタンが押されたときに、その値をコピーします。
 	/// </summary>
 	/// <param name="sender">イベント発生元のボタン（<see cref="FrameworkElement.Tag"/> に項目を入れておく）。</param>
 	/// <param name="e">イベント引数。</param>
 	private void CopyValueButton_Click(object sender, RoutedEventArgs e) {
-		switch ((sender as FrameworkElement)?.Tag) {
-			case FileProperty property:
-				this.ViewModel?.CopyProperty(property);
-				break;
-			case FilePropertyBreakdownItem item:
-				this.ViewModel?.CopyBreakdownItem(item);
-				break;
-			case MetadataDetailItem item:
-				this.ViewModel?.CopyMetadata(item);
-				break;
+		if (sender is FrameworkElement { Tag: FileProperty property }) {
+			this.ViewModel?.CopyProperty(property);
+		} else if (sender is FrameworkElement { Tag: FilePropertyBreakdownItem item }) {
+			this.ViewModel?.CopyBreakdownItem(item);
 		}
-	}
-
-	/// <summary>
-	/// メタデータ項目の「全文を表示」が押されたときに、全文のダイアログを開きます。
-	/// </summary>
-	/// <param name="sender">イベント発生元のボタン。</param>
-	/// <param name="e">イベント引数。</param>
-	private async void ShowMetadataValueButton_Click(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { Tag: MetadataDetailItem item }) {
-			await UiActionHelper.RunSafelyAsync(() => this.ShowMetadataValueAsync(item), "メタデータの全文の表示");
-		}
-	}
-
-	/// <summary>
-	/// メタデータ項目の全文のダイアログを開き、閉じるまで待ちます。
-	/// </summary>
-	/// <param name="item">対象のメタデータ項目。</param>
-	/// <returns>ダイアログが閉じるまでのタスク。</returns>
-	private async Task ShowMetadataValueAsync(MetadataDetailItem item) {
-		if (this.ViewModel is not { } vm || this.XamlRoot is not { } xamlRoot) {
-			return;
-		}
-		using var dialogViewModel = vm.CreateMetadataValueDialogViewModel(item);
-		var dialog = new MetadataValueDialog(dialogViewModel, Ioc.Default.GetRequiredService<IConfigStore>()) {
-			XamlRoot = xamlRoot,
-		};
-		await ContentDialogGuard.ShowAsync(dialog);
 	}
 
 	/// <summary>

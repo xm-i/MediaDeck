@@ -4,6 +4,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.MediaItemTypes.Archive;
@@ -26,7 +27,7 @@ namespace MediaDeck.MediaItemTypes.UI.Archive.Views;
 /// 高速送り中は 300px サムネイルのみ表示してファイルを開かず、停止後に 1 回のアーカイブオープンでページ一覧と 1 ページ目を読み出します。
 /// 表示領域サイズへの縮小デコード・前後ページの先読みキャッシュ・閲覧中リーダーの一時保持によりページめくりを高速化します。
 /// </summary>
-public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetailViewerPreviewControlViewUserControl, IPagedPreview, IDeferredDetailPreview {
+public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetailViewerPreviewControlViewUserControl, IPagedPreview, IPageInfoPreview, IDeferredDetailPreview {
 	private static readonly TimeSpan ResizeDebounceInterval = TimeSpan.FromMilliseconds(120);
 	private static readonly TimeSpan ReaderIdleReleaseDelay = TimeSpan.FromSeconds(15);
 
@@ -65,9 +66,24 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 	}
 
 	/// <inheritdoc/>
+	public event EventHandler? CurrentPageChanged;
+
+	/// <inheritdoc/>
 	public PastEndTracker PastEnd {
 		get;
 	} = new();
+
+	/// <inheritdoc/>
+	public IPreviewPage? CurrentPage {
+		get;
+		private set {
+			if (Equals(field, value)) {
+				return;
+			}
+			field = value;
+			this.CurrentPageChanged?.Invoke(this, EventArgs.Empty);
+		}
+	}
 
 	/// <inheritdoc/>
 	public void ShowStagedPreview(IMediaItemViewModel item) {
@@ -259,6 +275,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		this._currentPagePixelWidth = 0;
 		this._currentPagePixelHeight = 0;
 		this._displayedPageIndex = null;
+		this.CurrentPage = null;
 
 		this.PageImage.Source = null;
 		this.PageImage.Visibility = Visibility.Collapsed;
@@ -370,6 +387,8 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 			if (!this.IsCurrentPage(session, index, token)) {
 				return;
 			}
+			// 表示用に変換する前に知らせて、変換を待たずに、読み込んだ内容から情報を読み取れるようにする
+			this.CurrentPage = new ArchivePage(session, index);
 			await this.DisplayPageAsync(session, index, bytes, token);
 		} catch (OperationCanceledException) {
 			// 別のページやファイルに切り替わった
@@ -377,6 +396,7 @@ public sealed partial class ArchiveDetailViewerPreviewControlView : ArchiveDetai
 		} catch (Exception ex) {
 			this._logger?.LogWarning(ex, "Failed to show archive page {Index} of {FilePath}", index, session.FilePath);
 			if (this.IsCurrentPage(session, index, token)) {
+				this.CurrentPage = new ArchivePage(session, index);
 				this.ShowPageError(index);
 			}
 		}

@@ -24,7 +24,7 @@ namespace MediaDeck.ViewModels.Panes.DetailPanes;
 /// プロパティ詳細ペイン（メタデータ・評価・説明文・共通プロパティ）の ViewModel。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
-public class PropertiesDetailViewModel : ViewModelBase {
+public class PropertiesDetailViewModel : ViewModelBase, IMetadataItemActions {
 	private readonly PropertiesDetailModel _model;
 	private readonly IClipboardService _clipboardService;
 	private readonly FileReanalyzer _fileReanalyzer;
@@ -736,20 +736,13 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this.CopyText(item.Label);
 	}
 
-	/// <summary>
-	/// 指定したメタデータ項目の値をクリップボードへコピーします。一覧で省略しているときも、全文をコピーします。
-	/// </summary>
-	/// <param name="item">対象のメタデータ項目。</param>
+	/// <inheritdoc />
 	public void CopyMetadata(MetadataDetailItem item) {
 		ArgumentNullException.ThrowIfNull(item);
 		this.CopyText(item.Value);
 	}
 
-	/// <summary>
-	/// 指定したメタデータ項目の全文を表示するダイアログの ViewModel を作ります。
-	/// </summary>
-	/// <param name="item">対象のメタデータ項目。</param>
-	/// <returns>ダイアログの ViewModel。破棄は呼び出し元で行います。</returns>
+	/// <inheritdoc />
 	public MetadataValueDialogViewModel CreateMetadataValueDialogViewModel(MetadataDetailItem item) {
 		ArgumentNullException.ThrowIfNull(item);
 		return new MetadataValueDialogViewModel(item.Key, item.Value, this._clipboardService, this._stringProvider);

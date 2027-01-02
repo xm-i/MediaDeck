@@ -58,6 +58,27 @@ public sealed class RawImageFileTests : IDisposable {
 	}
 
 	/// <summary>
+	/// アーカイブ内の RAW のように、メモリー上の内容からも、表示したときのサイズを取得することを検証します。
+	/// </summary>
+	[Fact]
+	public void TryReadSize_ReturnsDisplaySizeOfRawImage() {
+		var content = File.ReadAllBytes(this.CreateDng("photo.dng", orientation: 6));
+
+		RawImageFile.TryReadSize(content, "photo.dng").ShouldBe((RawHeight, RawWidth));
+	}
+
+	/// <summary>
+	/// RAW の拡張子ではない場合と、中身が RAW ではない場合は、サイズを返さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void TryReadSize_NotRaw_ReturnsNull() {
+		var content = File.ReadAllBytes(this.CreateDng("photo.dng"));
+
+		RawImageFile.TryReadSize(content, "photo.tif").ShouldBeNull();
+		RawImageFile.TryReadSize("broken"u8.ToArray(), "photo.dng").ShouldBeNull();
+	}
+
+	/// <summary>
 	/// 必要な大きさがプレビュー以下なら埋め込みプレビューを、それより大きければ現像した画像を使うことを検証します。
 	/// </summary>
 	/// <param name="requiredLongSide">必要な長辺の大きさ</param>
