@@ -72,6 +72,10 @@
 								Width="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}"
 								Height="{Binding DataContext.ItemSize.Value, Mode=OneWay, ElementName=List}" />
 
+							<!-- Cloud-only Mark and Overlay -->
+							<controls:CloudOnlyBadge Margin="4" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="{x:Bind IsCloudOnlyMarkVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+							<controls:CloudOnlyOverlay IsCompact="True" Visibility="{x:Bind IsCloudOnlyPlaceholderVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
 							<!-- Missing File Overlay -->
 							<controls:MissingFileOverlay IsCompact="True" Visibility="{x:Bind IsMissingOverlayVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

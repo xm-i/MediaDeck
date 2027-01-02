@@ -12,5 +12,10 @@ public enum FileHealthStatus {
 	/// <summary>
 	/// ファイル破損や非対応形式などにより読み取りに失敗した状態
 	/// </summary>
-	ReadError = 1
+	ReadError = 1,
+
+	/// <summary>
+	/// クラウドにしかないファイルを、ダウンロードせずに登録した状態。サムネイルやメタデータはまだない
+	/// </summary>
+	NotRead = 2
 }

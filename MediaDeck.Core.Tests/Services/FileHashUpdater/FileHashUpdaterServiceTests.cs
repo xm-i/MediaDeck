@@ -145,6 +145,34 @@ public sealed class FileHashUpdaterServiceTests : IDisposable {
 		(await this.GetItemsAsync())[1].FullHash.ShouldBe(expectedFullHash);
 	}
 
+	/// <summary>
+	/// クラウドにしかないファイルは、一括更新でも個別の更新でも、ダウンロードしてよい設定の場合だけハッシュを計算することを検証します。
+	/// 記録が古くても、ファイルの今の状態で判断します。
+	/// </summary>
+	/// <param name="scanMode">クラウドにしかないファイルの扱い</param>
+	/// <param name="expectedIds">ハッシュを計算するファイルの ID</param>
+	[Theory]
+	[InlineData(CloudOnlyFileScanMode.RegisterWithoutDownload, new[] { 1L })]
+	[InlineData(CloudOnlyFileScanMode.Download, new[] { 1L, 2L, 3L })]
+	public async Task EnqueueAllHashUpdatesAsync_ReadsCloudOnlyFilesOnlyWhenDownloadIsAllowed(CloudOnlyFileScanMode scanMode, long[] expectedIds) {
+		var local = this.CreateFile("local.jpg", 1);
+		var cloud = this.CreateFile("cloud.jpg", 2);
+		var freed = this.CreateFile("freed.jpg", 3);
+		await TestMediaItems.SeedAsync(
+			this._dbFactory,
+			TestMediaItems.Create(1, local),
+			TestMediaItems.Create(2, cloud, configure: x => x.IsCloudOnly = true),
+			TestMediaItems.Create(3, freed));
+		var policy = new TestCloudOnlyFiles(cloud, freed).CreatePolicy(TestConfigModelFactory.Create(), scanMode);
+		using var sut = new FileHashUpdaterService(this._dbFactory, this._writeCoordinator, NullLogger<FileHashUpdaterService>.Instance, cloudOnlyFiles: policy);
+
+		await sut.EnqueueAllHashUpdatesAsync();
+		sut.EnqueueHashUpdate(3);
+		await this.WaitUntilAsync(_ => sut.PreHashWorker.IsIdle);
+
+		(await this.GetItemsAsync()).Values.Where(x => x.PreHash != null).Select(x => x.MediaItemId).Order().ShouldBe(expectedIds);
+	}
+
 	private static MediaItem CreateHashed(long id, string preHash, string fullHash, string? path = null, bool isExists = true, DateTime? preHashTime = null) {
 		return TestMediaItems.Create(id, path, configure: x => {
 			x.PreHash = preHash;

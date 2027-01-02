@@ -9,6 +9,7 @@ using MediaDeck.Composition.Stores.Config.Model.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services;
 using MediaDeck.Core.Services.BackgroundWorkers;
 
 using Microsoft.Extensions.Logging;
@@ -48,6 +49,7 @@ public class FileRegistrar : ServiceBase {
 	private readonly IFileReadProblemReporter? _problemReporter;
 	private readonly IDbContextFactory<MediaDeckDbContext>? _dbFactory;
 	private readonly TimeSpan[] _sharingViolationRetryDelays;
+	private readonly CloudOnlyFilePolicy _cloudOnlyFiles;
 	private readonly BackgroundWorker<RegistrationRequest> _worker;
 
 	/// <summary>
@@ -75,8 +77,9 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
 	/// <param name="problemReporter">登録に失敗したファイルを利用者へ知らせるサービス（省略時は通知しない）</param>
 	/// <param name="dbFactory">登録済みのパスを調べる DB コンテキストのファクトリ（省略時はスキャンで登録済みのパスを除かない）</param>
-	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate = null, IFileReadProblemReporter? problemReporter = null, IDbContextFactory<MediaDeckDbContext>? dbFactory = null)
-		: this(config, logger, mediaItemTypeService, priorityGate, problemReporter, DefaultSharingViolationRetryDelays, dbFactory) {
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略時は設定から作る）</param>
+	public FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate = null, IFileReadProblemReporter? problemReporter = null, IDbContextFactory<MediaDeckDbContext>? dbFactory = null, CloudOnlyFilePolicy? cloudOnlyFiles = null)
+		: this(config, logger, mediaItemTypeService, priorityGate, problemReporter, DefaultSharingViolationRetryDelays, dbFactory, cloudOnlyFiles) {
 	}
 
 	/// <summary>
@@ -89,13 +92,15 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="problemReporter">登録に失敗したファイルを利用者へ知らせるサービス</param>
 	/// <param name="sharingViolationRetryDelays">共有違反時のリトライ待機時間配列</param>
 	/// <param name="dbFactory">登録済みのパスを調べる DB コンテキストのファクトリ</param>
-	internal FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate, IFileReadProblemReporter? problemReporter, TimeSpan[] sharingViolationRetryDelays, IDbContextFactory<MediaDeckDbContext>? dbFactory = null) {
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス</param>
+	internal FileRegistrar(ConfigModel config, ILogger<FileRegistrar> logger, IMediaItemTypeService mediaItemTypeService, BackgroundWorkPriorityGate? priorityGate, IFileReadProblemReporter? problemReporter, TimeSpan[] sharingViolationRetryDelays, IDbContextFactory<MediaDeckDbContext>? dbFactory = null, CloudOnlyFilePolicy? cloudOnlyFiles = null) {
 		this.Config = config;
 		this._logger = logger;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._problemReporter = problemReporter;
 		this._sharingViolationRetryDelays = sharingViolationRetryDelays;
 		this._dbFactory = dbFactory;
+		this._cloudOnlyFiles = cloudOnlyFiles ?? new CloudOnlyFilePolicy(config);
 		this._fileOperators = mediaItemTypeService.CreateMediaItemOperators();
 		this._worker = new BackgroundWorker<RegistrationRequest>(
 			"FileRegistration",
@@ -194,6 +199,7 @@ public class FileRegistrar : ServiceBase {
 
 	/// <summary>
 	/// 指定されたフォルダーを非同期で走査し、検出されたメディアファイルを登録キューに追加します。
+	/// 前に「未読み込み」で登録したファイルも、ダウンロードせずに読めるようになったか、ダウンロードしてよい設定であれば、読み込むために追加します。
 	/// </summary>
 	/// <param name="folder">スキャン対象のフォルダーモデル</param>
 	public async Task ScanFolderAsync(FolderModel folder) {
@@ -221,8 +227,13 @@ public class FileRegistrar : ServiceBase {
 			}).ConfigureAwait(false);
 
 			var unregistered = await this.ExcludeRegisteredPathsAsync(files, folder.FolderPath).ConfigureAwait(false);
+			var excludedCount = 0;
+			if (this._cloudOnlyFiles.ScanMode == CloudOnlyFileScanMode.Exclude) {
+				excludedCount = await Task.Run(() => unregistered.RemoveAll(this._cloudOnlyFiles.IsCloudOnly)).ConfigureAwait(false);
+			}
+			var rereadTargets = await this.FindRereadTargetsAsync(files, folder.FolderPath).ConfigureAwait(false);
 			lock (this._fileToFolderLock) {
-				folder.TotalCount.Value = files.Count;
+				folder.TotalCount.Value = files.Count - excludedCount;
 				folder.RemainingCount.Value = unregistered.Count;
 				// 前のスキャンの登録が残っているうちに始めた場合、列挙している間に前の分が終わって表示が消えていることがある
 				folder.IsScanning.Value = unregistered.Count > 0;
@@ -234,13 +245,12 @@ public class FileRegistrar : ServiceBase {
 					folders.Add(folder);
 				}
 			}
-			if (unregistered.Count == 0) {
-				enqueued = true;
-				return;
-			}
 
 			// 一括スキャンは件数が多いため、ファイル変更の反映など後から来た登録を先に処理できるよう低い優先度で投入する
+			// 新しいフォルダーグループのサムネイルに使えるよう、未読み込みのファイルを先に読む
+			this.EnqueueReanalyzeRange(rereadTargets.Files, BackgroundLaneSettings.ScanRegistrationItemPriority);
 			this.EnqueueRange(unregistered, BackgroundLaneSettings.ScanRegistrationItemPriority);
+			this.EnqueueReanalyzeRange(rereadTargets.FolderGroups, BackgroundLaneSettings.ScanRegistrationItemPriority);
 			enqueued = true;
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "Failed to scan folder: {FolderPath}", folder.FolderPath);
@@ -275,6 +285,61 @@ public class FileRegistrar : ServiceBase {
 		// 登録済みの名前のファイルが見つからないときだけ、名前の大文字と小文字が変わった同じファイルとみなす
 		var renamedSet = registered.Where(x => !existingSet.Contains(x)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 		return paths.Where(x => !registeredSet.Contains(x) && !renamedSet.Contains(x)).ToList();
+	}
+
+	/// <summary>
+	/// 登録済みのもののうち、読み直すものを探します。
+	/// 「未読み込み」のファイルのうち今なら読んでよいものと、中のファイルが未読み込みだったためにサムネイルを作れなかったフォルダーグループが対象です。
+	/// </summary>
+	/// <param name="paths">スキャンで見つかったパス。</param>
+	/// <param name="folderPath">スキャンするフォルダーのパス。</param>
+	/// <returns>読み直すファイルとフォルダーグループ。</returns>
+	private async Task<RereadTargets> FindRereadTargetsAsync(List<string> paths, string folderPath) {
+		if (this._dbFactory is null || paths.Count == 0) {
+			return new([], []);
+		}
+		await using var db = await this._dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+		var unreadFiles = await db.MediaItems
+			.Where(x => x.HealthStatus == FileHealthStatus.NotRead && x.FilePath.StartsWith(folderPath))
+			.Select(x => new { x.MediaItemId, x.FilePath })
+			.ToListAsync()
+			.ConfigureAwait(false);
+		var folderGroups = await db.MediaItems
+			.Where(x => x.MediaType == MediaType.FolderGroup && x.ThumbnailFileName == null && x.FilePath.StartsWith(folderPath))
+			.Select(x => new { x.MediaItemId, x.FilePath })
+			.ToListAsync()
+			.ConfigureAwait(false);
+		if (unreadFiles.Count == 0 && folderGroups.Count == 0) {
+			return new([], []);
+		}
+
+		var existingSet = paths.ToHashSet(SqliteNoCaseComparer.Instance);
+		var files = await Task.Run(() => unreadFiles
+			.Where(x => existingSet.Contains(x.FilePath) && this._cloudOnlyFiles.CanReadInBackground(x.FilePath))
+			.Select(x => (x.MediaItemId, x.FilePath))
+			.ToList()).ConfigureAwait(false);
+		if (folderGroups.Count == 0) {
+			return new(files, []);
+		}
+
+		// サムネイルの元になるファイルがあるか、これから読むファイルがあるフォルダーグループだけを対象にする
+		var directories = await db.MediaItems
+			.Where(x => x.MediaType != MediaType.FolderGroup && x.ThumbnailFileName != null && x.FilePath.StartsWith(folderPath))
+			.Select(x => x.DirectoryPath)
+			.Distinct()
+			.ToListAsync()
+			.ConfigureAwait(false);
+		var readableFolders = new HashSet<string>(SqliteNoCaseComparer.Instance);
+		foreach (var directory in directories.Concat(files.Select(x => Path.GetDirectoryName(x.FilePath)))) {
+			for (var current = directory; !string.IsNullOrEmpty(current) && readableFolders.Add(current); current = Path.GetDirectoryName(current)) {
+			}
+		}
+		return new(
+			files,
+			folderGroups
+				.Where(x => existingSet.Contains(x.FilePath) && readableFolders.Contains(x.FilePath))
+				.Select(x => (x.MediaItemId, x.FilePath))
+				.ToList());
 	}
 
 	/// <summary>
@@ -328,11 +393,18 @@ public class FileRegistrar : ServiceBase {
 	/// <summary>
 	/// 新規ファイルをメディアアイテムとして登録します。共有違反時は短時間リトライし、
 	/// それでも読み込めない場合はエラー状態として DB にフォールバック登録します。
+	/// クラウドにしかないファイルは、ダウンロードしてよい設定でダウンロードできた場合を除き、中身を読まずに「未読み込み」として登録します。
 	/// </summary>
 	/// <param name="fileOperator">対象メディア種別のオペレーター</param>
 	/// <param name="filePath">登録するファイルパス</param>
 	/// <param name="ct">キャンセルトークン</param>
 	private async Task RegisterNewFileCoreAsync(IMediaItemOperator fileOperator, string filePath, CancellationToken ct) {
+		if (this._cloudOnlyFiles.IsCloudOnly(filePath)
+			&& (!this._cloudOnlyFiles.CanDownloadInBackground || await this.TryDownloadAsync(filePath, ct).ConfigureAwait(false) is not null)) {
+			await this.RegisterUnreadFileAsync(fileOperator, filePath, ct).ConfigureAwait(false);
+			return;
+		}
+
 		Exception? lastError = null;
 		for (var attempt = 0; attempt <= this._sharingViolationRetryDelays.Length; attempt++) {
 			ct.ThrowIfCancellationRequested();
@@ -382,7 +454,44 @@ public class FileRegistrar : ServiceBase {
 	}
 
 	/// <summary>
+	/// クラウドにしかないファイルを、中身を読まずに「未読み込み」として登録します。
+	/// </summary>
+	/// <param name="fileOperator">対象メディア種別のオペレーター</param>
+	/// <param name="filePath">登録するファイルパス</param>
+	/// <param name="ct">キャンセルトークン</param>
+	private async Task RegisterUnreadFileAsync(IMediaItemOperator fileOperator, string filePath, CancellationToken ct) {
+		try {
+			if (await fileOperator.RegisterUnreadItemAsync(filePath, ct).ConfigureAwait(false) is { } item) {
+				FileNotifications.FileRegistered.OnNext(item);
+			}
+		} catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested) {
+			this._logger.LogError(ex, "Failed to register cloud-only file: {FilePath}", filePath);
+			this._problemReporter?.ReportRegistrationFailed(filePath);
+		}
+	}
+
+	/// <summary>
+	/// クラウドにしかないファイルをダウンロードします。
+	/// </summary>
+	/// <param name="filePath">ファイルのパス</param>
+	/// <param name="ct">キャンセルトークン</param>
+	/// <returns>ダウンロードできなかった場合（OneDrive が止まっている、ネットワークにつながっていないなど）は、その例外。できた場合は <c>null</c></returns>
+	private async Task<Exception?> TryDownloadAsync(string filePath, CancellationToken ct) {
+		try {
+			await this._cloudOnlyFiles.DownloadIfCloudOnlyAsync(filePath, ct).ConfigureAwait(false);
+			return null;
+		} catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) {
+			// 消えたファイルは、続きの処理がそれぞれの決まりで扱う
+			return null;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			this._logger.LogWarning(ex, "Failed to download cloud-only file: {FilePath}", filePath);
+			return ex;
+		}
+	}
+
+	/// <summary>
 	/// 既存メディアアイテムを再解析します。共有違反時は短時間リトライし、上限超過時はエラー状態として記録します。
+	/// クラウドにしかないファイルは、先にダウンロードします。ダウンロードできない場合は、読み込みエラーにはしません。
 	/// </summary>
 	/// <param name="fileOperator">対象メディア種別のオペレーター</param>
 	/// <param name="mediaItemId">メディアアイテムID</param>
@@ -390,6 +499,10 @@ public class FileRegistrar : ServiceBase {
 	/// <param name="ct">キャンセルトークン</param>
 	/// <returns>更新されたメディアアイテム</returns>
 	private async Task<MediaItem?> ReanalyzeItemCoreAsync(IMediaItemOperator fileOperator, long mediaItemId, string filePath, CancellationToken ct) {
+		if (await this.TryDownloadAsync(filePath, ct).ConfigureAwait(false) is { } downloadError) {
+			return await fileOperator.MarkDownloadFailedAsync(mediaItemId, downloadError, ct).ConfigureAwait(false);
+		}
+
 		Exception? lastSharingError = null;
 		for (var attempt = 0; attempt <= this._sharingViolationRetryDelays.Length; attempt++) {
 			ct.ThrowIfCancellationRequested();
@@ -525,6 +638,13 @@ public class FileRegistrar : ServiceBase {
 		}
 		base.Dispose(disposing);
 	}
+
+	/// <summary>
+	/// スキャンで読み直す、登録済みのものの一覧です。
+	/// </summary>
+	/// <param name="Files">未読み込みのファイルの ID とパス</param>
+	/// <param name="FolderGroups">サムネイルのないフォルダーグループの ID とパス</param>
+	private sealed record RereadTargets(List<(long Id, string FilePath)> Files, List<(long Id, string FilePath)> FolderGroups);
 
 	/// <summary>
 	/// 登録または再解析リクエストを表します。

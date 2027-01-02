@@ -1,4 +1,5 @@
 using System.IO;
+using MediaDeck.Common.Utilities;
 using MediaDeck.MediaItemTypes.Base.Models;
 using Microsoft.Extensions.Logging;
 
@@ -10,7 +11,7 @@ namespace MediaDeck.MediaItemTypes.FolderGroup.Models;
 /// <param name="SmallPath">代表のアイテムの小さいサムネイルのパス。ない場合は null。</param>
 /// <param name="LargePath">代表のアイテムの大きいサムネイルのパス。ない場合は null。</param>
 /// <param name="LargeSize">代表のアイテムの大きいサムネイルの長辺の上限サイズ。ない場合は null。</param>
-/// <param name="ImagePath">代表のアイテムが画像の場合は、元の画像のパス。それ以外は null。</param>
+/// <param name="ImagePath">代表のアイテムが画像の場合は、元の画像のパス。それ以外は null。クラウドにしかない画像は、ダウンロードしないよう使わない。</param>
 public readonly record struct FolderGroupThumbnailSource(string? SmallPath, string? LargePath, int? LargeSize, string? ImagePath) {
 	/// <summary>
 	/// フォルダグループのサムネイルを用意します。
@@ -26,7 +27,9 @@ public readonly record struct FolderGroupThumbnailSource(string? SmallPath, stri
 	public ThumbnailGenerationResult? Create(ThumbnailGenerationSize size, ILogger logger) {
 		if (size.Large is { } largeSize) {
 			// 設定のサイズを変えたあとは、代表のアイテムの大きいサムネイルから、今のサイズのものを作る
-			var original = File.Exists(this.LargePath) ? this.LargePath : this.ImagePath;
+			var original = File.Exists(this.LargePath) ? this.LargePath
+				: this.ImagePath is { } imagePath && !CloudOnlyFileUtility.IsCloudOnly(imagePath) ? imagePath
+				: null;
 			try {
 				if (this.LargeSize == largeSize && File.Exists(this.SmallPath) && File.Exists(this.LargePath)) {
 					return new(File.ReadAllBytes(this.SmallPath), File.ReadAllBytes(this.LargePath));

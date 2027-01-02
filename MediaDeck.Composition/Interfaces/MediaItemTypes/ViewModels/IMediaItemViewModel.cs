@@ -80,6 +80,21 @@ public interface IMediaItemViewModel {
 	}
 
 	/// <summary>
+	/// 中身がクラウドにしかないことを示す印を表示するかどうかのリアクティブプロパティ
+	/// </summary>
+	public BindableReactiveProperty<bool> IsCloudOnlyMarkVisible {
+		get;
+	}
+
+	/// <summary>
+	/// サムネイルの代わりに、クラウドにしかないことを大きく表示するかどうかのリアクティブプロパティ。
+	/// クラウドのみのファイルのうち、サムネイルがまだないもので true になります。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsCloudOnlyPlaceholderVisible {
+		get;
+	}
+
+	/// <summary>
 	/// 解像度のリアクティブプロパティ
 	/// </summary>
 	public BindableReactiveProperty<ComparableSize?> Resolution {

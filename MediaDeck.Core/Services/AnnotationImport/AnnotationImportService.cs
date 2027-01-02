@@ -21,13 +21,15 @@ namespace MediaDeck.Core.Services.AnnotationImport;
 /// <param name="tagsManager">タグマネージャー</param>
 /// <param name="annotationReader">評価とキーワードを読み取るサービス</param>
 /// <param name="logger">ロガー</param>
+/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略時はクラウドにしかないかどうかを確かめない）</param>
 [Inject(InjectServiceLifetime.Transient)]
 public class AnnotationImportService(
 	IDbContextFactory<MediaDeckDbContext> dbFactory,
 	IDatabaseWriteCoordinator databaseWriteCoordinator,
 	ITagsManager tagsManager,
 	IFileAnnotationReader annotationReader,
-	ILogger<AnnotationImportService> logger) {
+	ILogger<AnnotationImportService> logger,
+	CloudOnlyFilePolicy? cloudOnlyFiles = null) {
 	/// <summary>
 	/// 進み具合を知らせる間隔。
 	/// </summary>
@@ -38,9 +40,11 @@ public class AnnotationImportService(
 	private readonly ITagsManager _tagsManager = tagsManager;
 	private readonly IFileAnnotationReader _annotationReader = annotationReader;
 	private readonly ILogger<AnnotationImportService> _logger = logger;
+	private readonly CloudOnlyFilePolicy? _cloudOnlyFiles = cloudOnlyFiles;
 
 	/// <summary>
 	/// ファイルに書かれた評価とキーワードを調べます。
+	/// ライブラリのすべてのファイルを調べるときは、クラウドにしかないファイルを、ダウンロードしてよい設定の場合を除いて調べません。
 	/// </summary>
 	/// <param name="mediaItemIds">調べるファイルの ID。<c>null</c> の場合はライブラリのすべてのファイル。フォルダグループは調べない</param>
 	/// <param name="progress">進み具合の通知先</param>
@@ -67,6 +71,9 @@ public class AnnotationImportService(
 					.ToArrayAsync(cancellationToken);
 				foreach (var item in items) {
 					cancellationToken.ThrowIfCancellationRequested();
+					if (mediaItemIds is null && this._cloudOnlyFiles?.CanReadInBackground(item.File.FilePath) is false) {
+						continue;
+					}
 					if (this.TryRead(item, out var annotations)) {
 						var rate = RateDisplayUtility.IsUnrated(item.Rate) && annotations.Rate is { } value && !RateDisplayUtility.IsUnrated(value) ? annotations.Rate : null;
 						if (rate is not null || annotations.Keywords.Count > 0) {

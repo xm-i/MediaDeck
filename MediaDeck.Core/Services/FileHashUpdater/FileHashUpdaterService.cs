@@ -13,11 +13,13 @@ namespace MediaDeck.Core.Services.FileHashUpdater;
 /// メディアアイテムのハッシュ値（PreHashおよびFullHash）を管理し、更新するクラス。
 /// PreHashは高速な部分ハッシュで、FullHashは完全なファイルハッシュ。
 /// PreHashが重複する場合にのみFullHashを計算し、重複がなくなった場合はFullHashをクリアする。
+/// クラウドにしかないファイルは、ダウンロードしてよい設定の場合を除いて計算しない。
 /// </summary>
 [Inject(InjectServiceLifetime.Singleton, typeof(IFileHashUpdaterService))]
 public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
+	private readonly CloudOnlyFilePolicy? _cloudOnlyFiles;
 	private readonly BackgroundWorker<long> _preHashWorker;
 	private readonly BackgroundWorker<long> _fullHashWorker;
 
@@ -83,7 +85,9 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	/// <param name="databaseWriteCoordinator">データベース書き込み直列化サービス</param>
 	/// <param name="logger">ロガー</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
-	public FileHashUpdaterService(IDbContextFactory<MediaDeckDbContext> dbFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, ILogger<FileHashUpdaterService> logger, BackgroundWorkPriorityGate? priorityGate = null) {
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略時はクラウドにしかないかどうかを確かめない）</param>
+	public FileHashUpdaterService(IDbContextFactory<MediaDeckDbContext> dbFactory, IDatabaseWriteCoordinator databaseWriteCoordinator, ILogger<FileHashUpdaterService> logger, BackgroundWorkPriorityGate? priorityGate = null, CloudOnlyFilePolicy? cloudOnlyFiles = null) {
+		this._cloudOnlyFiles = cloudOnlyFiles;
 		this._dbFactory = dbFactory;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._preHashWorker = new BackgroundWorker<long>(
@@ -151,7 +155,7 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	public async Task EnqueueAllHashUpdatesAsync(CancellationToken ct = default) {
 		List<long> ids;
 		await using (var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false)) {
-			ids = await WhereHashTarget(db.MediaItems)
+			ids = await this.WhereReadable(WhereHashTarget(db.MediaItems))
 				.Select(m => m.MediaItemId)
 				.ToListAsync(ct)
 				.ConfigureAwait(false);
@@ -190,17 +194,19 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	/// <summary>
 	/// ハッシュを計算するファイルのパスを取得する。
 	/// メタデータなどの大きな列を読まないよう、パスだけを読み込む。
+	/// クラウドにしかないかどうかは、記録したあとに変わっていることがあるため、ファイルの今の状態で確かめる。
 	/// </summary>
 	/// <param name="mediaItemId">メディアアイテムID</param>
 	/// <param name="ct">キャンセルトークン</param>
 	/// <returns>ファイルのパス。登録がない場合や、計算の対象にならない場合は null</returns>
 	private async Task<string?> FindTargetFilePathAsync(long mediaItemId, CancellationToken ct) {
 		await using var db = await this._dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-		return await WhereHashTarget(db.MediaItems)
+		var filePath = await WhereHashTarget(db.MediaItems)
 			.Where(m => m.MediaItemId == mediaItemId)
 			.Select(m => m.FilePath)
 			.FirstOrDefaultAsync(ct)
 			.ConfigureAwait(false);
+		return filePath is null || this._cloudOnlyFiles?.CanReadInBackground(filePath) is false ? null : filePath;
 	}
 
 	/// <summary>
@@ -226,6 +232,15 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 	/// <returns>絞り込んだクエリ</returns>
 	private static IQueryable<MediaItem> WhereHashTarget(IQueryable<MediaItem> query) {
 		return query.Where(m => m.IsExists && m.HealthStatus == FileHealthStatus.Normal && m.MediaType != MediaType.FolderGroup);
+	}
+
+	/// <summary>
+	/// 中身を読んでよい状態で記録されているファイルだけに絞り込む。ダウンロードしてよい設定の場合は絞り込まない。
+	/// </summary>
+	/// <param name="query">絞り込むクエリ</param>
+	/// <returns>絞り込んだクエリ</returns>
+	private IQueryable<MediaItem> WhereReadable(IQueryable<MediaItem> query) {
+		return this._cloudOnlyFiles is { CanDownloadInBackground: false } ? query.Where(m => !m.IsCloudOnly) : query;
 	}
 
 	/// <summary>
@@ -270,7 +285,7 @@ public class FileHashUpdaterService : ServiceBase, IFileHashUpdaterService {
 			// その中でFullHashが未設定またはPreHashより古いものを抽出
 			var duplicatePreHashes = CreateDuplicatePreHashesQuery(db);
 
-			duplicateIds = await db.MediaItems
+			duplicateIds = await this.WhereReadable(db.MediaItems)
 				.Where(m => m.IsExists &&
 					m.PreHash != null &&
 					duplicatePreHashes.Contains(m.PreHash) &&

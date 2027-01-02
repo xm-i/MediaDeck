@@ -28,14 +28,15 @@ public static class VideoHoverPreviewPolicy {
 	private static readonly TimeSpan MaxEndMargin = TimeSpan.FromSeconds(1);
 
 	/// <summary>
-	/// プレビューできるファイルかどうかを判定します。
+	/// プレビューできるファイルかどうかを判定します。クラウドのみのファイルは、カーソルを載せるだけでダウンロードが始まらないように対象にしません。
 	/// </summary>
 	/// <param name="file">対象のファイル。</param>
-	/// <returns>実在し、読み取りエラーのない動画の場合は <c>true</c>。</returns>
+	/// <returns>PC に実在し、読み取りエラーのない動画の場合は <c>true</c>。</returns>
 	public static bool CanPreview(IMediaItemModel file) {
 		ArgumentNullException.ThrowIfNull(file);
 		return file.MediaType == MediaType.Video
 			&& file.Exists
+			&& !file.IsCloudOnly
 			&& file.HealthStatus != FileHealthStatus.ReadError
 			&& !string.IsNullOrEmpty(file.FilePath);
 	}

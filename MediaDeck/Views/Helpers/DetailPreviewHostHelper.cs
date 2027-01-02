@@ -21,6 +21,7 @@ namespace MediaDeck.Views.Helpers;
 internal readonly record struct PreviewStateSnapshot(
 	bool Exists,
 	FileHealthStatus HealthStatus,
+	bool IsCloudOnly,
 	string? ErrorMessage,
 	string? ThumbnailFilePath,
 	DateTime ModifiedTime,
@@ -40,6 +41,7 @@ internal static class DetailPreviewHostHelper {
 		return new PreviewStateSnapshot(
 			model.Exists,
 			model.HealthStatus,
+			model.IsCloudOnly,
 			model.ErrorMessage,
 			model.ThumbnailFilePath,
 			model.ModifiedTime,

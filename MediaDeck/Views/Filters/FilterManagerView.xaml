@@ -340,6 +340,9 @@
 							<toolkit:Case Value="Exists" >
 								<creatorsViews:ExistsFilter ViewModel="{x:Bind ViewModel.ExistsFilterCreator, Mode=OneWay}" />
 							</toolkit:Case>
+							<toolkit:Case Value="CloudOnly" >
+								<creatorsViews:CloudOnlyFilter ViewModel="{x:Bind ViewModel.CloudOnlyFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
 							<toolkit:Case Value="Favorite" >
 								<creatorsViews:FavoriteFilter ViewModel="{x:Bind ViewModel.FavoriteFilterCreator, Mode=OneWay}" />
 							</toolkit:Case>

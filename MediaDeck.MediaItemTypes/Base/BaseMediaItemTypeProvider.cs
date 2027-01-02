@@ -42,7 +42,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 			return new(false, 0, DateTime.MinValue, DateTime.MinValue, DateTime.MinValue);
 		}
 
-		return new(true, fileInfo.Length, fileInfo.CreationTime, fileInfo.LastWriteTime, fileInfo.LastAccessTime);
+		return new(true, fileInfo.Length, fileInfo.CreationTime, fileInfo.LastWriteTime, fileInfo.LastAccessTime, CloudOnlyFileUtility.IsCloudOnly(fileInfo.Attributes));
 	}
 
 	/// <summary>

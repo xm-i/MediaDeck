@@ -100,10 +100,12 @@ public abstract class BaseMediaItemFactory<TFileOperator, TFileModel, TExecution
 		fileModel.Description = mediaItem.Description;
 		fileModel.UsageCount = mediaItem.UsageCount;
 		fileModel.Exists = mediaItem.IsExists;
+		fileModel.IsCloudOnly = mediaItem.IsCloudOnly;
 		fileModel.HealthStatus = mediaItem.HealthStatus;
 		fileModel.ErrorMessage = mediaItem.ErrorMessage;
 		fileModel.FileSize = mediaItem.FileSize;
-		fileModel.Resolution = new ComparableSize(mediaItem.Width, mediaItem.Height);
+		// まだ読み込んでいないファイルは、0×0 ではなく、解像度が分からないものとして扱う
+		fileModel.Resolution = mediaItem.HealthStatus == FileHealthStatus.NotRead ? null : new ComparableSize(mediaItem.Width, mediaItem.Height);
 		fileModel.Duration = mediaItem.VideoFile?.Duration;
 		fileModel.ThumbnailTime = mediaItem.VideoFile?.ThumbnailTime;
 		fileModel.ResumeTime = mediaItem.VideoFile?.ResumeTime;

@@ -243,6 +243,10 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 			.Property(m => m.IsFavorite)
 			.HasDefaultValue(false);
 
+		modelBuilder.Entity<MediaItem>()
+			.Property(m => m.IsCloudOnly)
+			.HasDefaultValue(false);
+
 		modelBuilder.Entity<CustomProperty>()
 			.Property(x => x.InputMediaTypes)
 			.HasDefaultValue(CustomPropertyMediaTypes.None);

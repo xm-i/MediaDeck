@@ -23,7 +23,9 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient,
 Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 public static class Native {
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
@@ -90,6 +92,27 @@ public static class Native {
     EnumDisplaySettingsW(null, -1, ref settings);
     settings.Width = width; settings.Height = height; settings.Fields = 0x180000;
     return ChangeDisplaySettingsW(ref settings, 0);
+  }
+
+  // OneDrive と同じ Windows の仕組み（Cloud Files API）で、フォルダーの中のファイルを、中身がクラウドにしかない状態にする。
+  // ダウンロードに応じるアプリはないため、中身を読もうとすると必ず失敗する
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct SyncRegistration {
+    public int Size; [MarshalAs(UnmanagedType.LPWStr)] public string ProviderName; [MarshalAs(UnmanagedType.LPWStr)] public string ProviderVersion;
+    public IntPtr RootIdentity; public int RootIdentityLength; public IntPtr FileIdentity; public int FileIdentityLength; public Guid ProviderId;
+  }
+  [StructLayout(LayoutKind.Sequential)] struct SyncPolicies { public int Size; public short Hydration, HydrationModifier, Population, PopulationModifier; public int InSync, HardLink, PlaceholderManagement; }
+  [DllImport("cldapi.dll", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void CfRegisterSyncRoot(string path, ref SyncRegistration registration, ref SyncPolicies policies, int flags);
+  [DllImport("cldapi.dll", PreserveSig = false)] static extern void CfConvertToPlaceholder(SafeFileHandle file, byte[] identity, int identityLength, int flags, IntPtr usn, IntPtr overlapped);
+  public static void MakeCloudOnly(string folder) {
+    var registration = new SyncRegistration { Size = Marshal.SizeOf<SyncRegistration>(), ProviderName = "MediaDeckScreenshots", ProviderVersion = "1.0", ProviderId = new Guid("6a1b8c0e-5f0d-4c55-9a53-0f5d3c0a7b21") };
+    // ファイルの一覧はいつも PC にあるものとし（ALWAYS_FULL）、同期するアプリがつながっていなくても、中身のないファイルを作れるようにする
+    var policies = new SyncPolicies { Size = Marshal.SizeOf<SyncPolicies>(), Hydration = 2, Population = 3, PlaceholderManagement = 7 };
+    CfRegisterSyncRoot(folder, ref registration, ref policies, 6);
+    foreach (var path in Directory.GetFiles(folder)) {
+      using var file = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+      // 同期済みの印を付けて（1）、中身を消す（2）
+      CfConvertToPlaceholder(file.SafeFileHandle, new byte[] { 1 }, 1, 3, IntPtr.Zero, IntPtr.Zero);
+    }
   }
 }
 '@
@@ -1013,7 +1036,7 @@ foreach ($theme in $Themes) {
     Invoke-Element (Get-Owner (Get-Element $texts['FilterManager_AddConditionButton_Text.Text'] -Root $window -Type $types::Text) $types::Button)
     $null = Get-Element $texts['FilterManager_ConditionSettingsHeader.Text'] -Root $window -Type $types::Text
     $modes = @{ Tag = 'FilterCreator_Tag_Mode_Presence'; Resolution = 'FilterCreator_Resolution_Mode_Orientation'; Exists = 'FilterCreator_Exists_Mode_HealthStatus' }
-    $kinds = 'Tag', 'Favorite', 'Description', 'CustomProperty', 'Extension', 'FileSize', 'Resolution', 'DateTime', 'UsageCount', 'Camera', 'Exists'
+    $kinds = 'Tag', 'Favorite', 'Description', 'CustomProperty', 'Extension', 'FileSize', 'Resolution', 'DateTime', 'UsageCount', 'Camera', 'Exists', 'CloudOnly'
     foreach ($number in 1..$kinds.Count) {
       $kind = $kinds[$number - 1]
       Write-Host "フィルターのカテゴリ ${number}: $kind"
@@ -1514,6 +1537,58 @@ foreach ($theme in $Themes) {
   } catch {
     $failures.Add("$theme-thumbnail-folder: $_")
     Write-Host "::error::$theme-thumbnail-folder: $_"
+    if (-not $script:app.HasExited) { $script:app.Kill() }
+  }
+}
+
+# クラウドのみのファイル。1 つは中身のあるうちに取り込み、残りは中身をなくしてから取り込む
+$cloud = Join-Path $Work 'クラウド'
+function Initialize-CloudFile {
+  foreach ($count in 1, 3) {
+    Invoke-Prepare cloud $Work $theme $count
+    if ($count -eq 3) {
+      Get-ChildItem $cloud | ForEach-Object { $_.CreationTime = $_.LastWriteTime = $_.LastAccessTime = '2026-01-15 09:30:00' }
+      [Native]::MakeCloudOnly($cloud)
+      Get-ChildItem $cloud | ForEach-Object { Write-Host "クラウドのみのファイル: $($_.Name)（属性 0x$('{0:X}' -f [int]$_.Attributes)）" }
+    }
+    Start-App
+    Invoke-Prepare cloud-wait $Work $count
+    Stop-App
+  }
+}
+foreach ($theme in $Themes) {
+  try {
+    $start = {
+      if (-not (Test-Path $cloud)) { Initialize-CloudFile }
+      Invoke-Prepare cloud $Work $theme
+      Start-App
+    }
+    Step 'main-cloud-only' {
+      $unread = 'まだ読み込んでいない写真.png'
+      $download = $texts['Details_CloudOnly_Download.Content']
+      Select-Tab 'クラウド'
+      Invoke-Element (Get-Element '読み込み済みの写真.jpg' -Root $main -Type $types::ListItem)
+      $null = Get-Element $download -Root $main -Type $types::Button
+      Save-Picture 'main-cloud-only-read' $main
+      Invoke-Element (Get-Element $unread -Root $main -Type $types::ListItem)
+      $null = Get-Element $texts['Details_CloudOnly_Unread'] -Root $main
+      Save-Picture 'main-cloud-only' $main
+      Select-Tab 'クラウドのリスト'
+      Invoke-Element (Get-Element $unread -Root $main -Type $types::ListItem)
+      Save-Picture 'main-cloud-only-list' $main
+      # ダウンロードに応じるアプリがないため、失敗したときの表示になる
+      Invoke-Element (Get-Element $download -Root $main -Type $types::Button)
+      $failed = $texts['Details_CloudOnly_DownloadFailedFormat'] -replace '\{0\}', '*'
+      $null = Wait-For 'ダウンロードできなかったことの表示' { $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Text)) | Where-Object { $_.Current.Name -like $failed } | Select-Object -First 1 }
+      Save-Picture 'main-cloud-only-failed' $main
+      Select-Tab 'クラウドの詳細'
+      Invoke-Element (Get-Element '読み込み済みの写真.jpg' -Root $main -Type $types::ListItem)
+      Save-Picture 'main-cloud-only-detail' $main
+    }
+    Stop-App
+  } catch {
+    $failures.Add("$theme-cloud-only: $_")
+    Write-Host "::error::$theme-cloud-only: $_"
     if (-not $script:app.HasExited) { $script:app.Kill() }
   }
 }

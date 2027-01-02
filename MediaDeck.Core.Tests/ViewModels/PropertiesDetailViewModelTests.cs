@@ -4,6 +4,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Notifications;
@@ -14,6 +15,7 @@ using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
@@ -91,6 +93,72 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		sut.TargetFiles.Value = [.. rates.Select(x => CreateFile(x))];
 
 		sut.ResolveInputRate(input).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// クラウドのみのファイルを選んでいるときだけ、選び方と状態に合った説明を出すことを検証します。見つからないファイルは数えません。
+	/// </summary>
+	[Fact]
+	public void CloudOnlyMessage_DescribesSelection() {
+		using var sut = this.CreateViewModel();
+
+		sut.TargetFiles.Value = [CreateFile(-1)];
+		(sut.HasCloudOnlyFiles.Value, sut.CloudOnlyMessage.Value).ShouldBe((false, string.Empty));
+
+		sut.TargetFiles.Value = [CreateCloudOnlyFile(FileHealthStatus.NotRead)];
+		(sut.HasCloudOnlyFiles.Value, sut.CloudOnlyMessage.Value).ShouldBe((true, "Details_CloudOnly_Unread"));
+
+		sut.TargetFiles.Value = [CreateCloudOnlyFile(FileHealthStatus.Normal)];
+		sut.CloudOnlyMessage.Value.ShouldBe("Details_CloudOnly_Read");
+
+		sut.TargetFiles.Value = [CreateCloudOnlyFile(FileHealthStatus.NotRead, "offline")];
+		sut.CloudOnlyMessage.Value.ShouldBe("Details_CloudOnly_DownloadFailedFormat(offline)");
+
+		// 読み込みエラーの内容は、読み込みエラーの表示で出す
+		sut.TargetFiles.Value = [CreateCloudOnlyFile(FileHealthStatus.ReadError, "broken")];
+		sut.CloudOnlyMessage.Value.ShouldBe("Details_CloudOnly_Read");
+
+		sut.TargetFiles.Value = [CreateCloudOnlyFile(FileHealthStatus.NotRead), CreateCloudOnlyFile(FileHealthStatus.Normal), CreateFile(-1), CreateCloudOnlyFile(FileHealthStatus.Normal, exists: false)];
+		sut.CloudOnlyMessage.Value.ShouldBe("Details_CloudOnly_MultipleFormat(2)");
+
+		sut.TargetFiles.Value = [CreateCloudOnlyFile(FileHealthStatus.Normal, exists: false)];
+		(sut.HasCloudOnlyFiles.Value, sut.CloudOnlyMessage.Value).ShouldBe((false, string.Empty));
+	}
+
+	/// <summary>
+	/// ダウンロードは、選んでいるもののうちクラウドのみのファイルだけを読み込むことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DownloadCommand_ReadsOnlyCloudOnlyFiles() {
+		var read = new List<long>();
+		var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var fileOperator = new Mock<IMediaItemOperator>();
+		fileOperator.Setup(x => x.TargetMediaType).Returns(MediaType.Image);
+		fileOperator
+			.Setup(x => x.ReanalyzeMediaItemAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((long id, CancellationToken _) => {
+				read.Add(id);
+				done.TrySetResult();
+				return null;
+			});
+		var typeService = new Mock<IMediaItemTypeService>();
+		typeService.Setup(x => x.CreateMediaItemOperators()).Returns([fileOperator.Object]);
+		using var registrar = new FileRegistrar(TestConfigModelFactory.Create(), NullLogger<FileRegistrar>.Instance, typeService.Object);
+		using var sut = this.CreateViewModel(fileReanalyzer: new FileReanalyzer(registrar, new AppNotificationDispatcher(), new StubStringProvider()));
+		sut.TargetFiles.Value = [CreateFile(-1)];
+		sut.DownloadCommand.CanExecute().ShouldBeFalse();
+		var cloud = CreateCloudOnlyFile(FileHealthStatus.NotRead);
+
+		sut.TargetFiles.Value = [CreateFile(-1), cloud, CreateCloudOnlyFile(FileHealthStatus.Normal, exists: false)];
+		sut.DownloadCommand.CanExecute().ShouldBeTrue();
+		sut.DownloadCommand.Execute(Unit.Default);
+		await done.Task.WaitAsync(TestTimeouts.Wait);
+		using var timeout = new CancellationTokenSource(TestTimeouts.Wait);
+		while (!registrar.Worker.IsIdle) {
+			await Task.Delay(10, timeout.Token);
+		}
+
+		read.ShouldBe([cloud.Id]);
 	}
 
 	/// <summary>
@@ -555,7 +623,8 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		MediaItemRateEditor? rateEditor = null,
 		DisplayItemsConfigModel? displayItemsConfig = null,
 		ISearchConditionNotificationDispatcher? dispatcher = null,
-		SearchConfigModel? searchConfig = null) {
+		SearchConfigModel? searchConfig = null,
+		FileReanalyzer? fileReanalyzer = null) {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
@@ -575,7 +644,7 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		var viewModel = new PropertiesDetailViewModel(
 			model,
 			Mock.Of<IClipboardService>(),
-			null!,
+			fileReanalyzer!,
 			dispatcher ?? Mock.Of<ISearchConditionNotificationDispatcher>(),
 			searchConfig ?? new SearchConfigModel(),
 			stringProvider.Object,
@@ -610,6 +679,23 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		file.Setup(x => x.UpdateDescriptionAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
 		file.SetupGet(x => x.Changed).Returns(new Subject<Unit>());
 		return file.Object;
+	}
+
+	/// <summary>
+	/// クラウドのみのファイルを作ります。
+	/// </summary>
+	/// <param name="healthStatus">読み取り状態。</param>
+	/// <param name="errorMessage">エラーの内容。</param>
+	/// <param name="exists">ファイルが見つかっているかどうか。</param>
+	/// <returns>作ったファイル。</returns>
+	private static IMediaItemModel CreateCloudOnlyFile(FileHealthStatus healthStatus, string? errorMessage = null, bool exists = true) {
+		var file = CreateFile(-1);
+		var mock = Mock.Get(file);
+		mock.SetupGet(x => x.Exists).Returns(exists);
+		mock.SetupGet(x => x.IsCloudOnly).Returns(true);
+		mock.SetupGet(x => x.HealthStatus).Returns(healthStatus);
+		mock.SetupGet(x => x.ErrorMessage).Returns(errorMessage);
+		return file;
 	}
 
 	private static IMediaItemViewModel CreateItemViewModel(IMediaItemModel model) {

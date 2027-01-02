@@ -65,6 +65,19 @@ public sealed class FilterItemCreatorTests : IDisposable {
 	}
 
 	/// <summary>
+	/// クラウドのみのファイルのフィルターは、何も入力しなくても、選んだ側で追加できることを検証します。
+	/// </summary>
+	[Fact]
+	public void CloudOnly_AddsSelectedState() {
+		using var creator = new CloudOnlyFilterCreatorViewModel(this._target, this._strings);
+
+		this.Add<CloudOnlyFilterItemObject>(creator).IsCloudOnly.ShouldBeTrue();
+
+		creator.IsCloudOnly.Value = creator.IsCloudOnlyList.Single(x => !x.Value);
+		this.Add<CloudOnlyFilterItemObject>(creator).IsCloudOnly.ShouldBeFalse();
+	}
+
+	/// <summary>
 	/// 今日からさかのぼる日時は、正しい長さを入力しているときだけ追加できることを検証します。
 	/// </summary>
 	[Fact]

@@ -36,6 +36,7 @@ public class ExistsFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewMod
 		this.Mode = new BindableReactiveProperty<DisplayObject<ExistsFilterMode>?>(this.ModeList[0]).AddTo(this.CompositeDisposable);
 		this.HealthStatusList = [
 			new DisplayObject<FileHealthStatus>(this._stringProvider.GetString("SearchEnum_FileHealthStatus_ReadError"), FileHealthStatus.ReadError),
+			new DisplayObject<FileHealthStatus>(this._stringProvider.GetString("SearchEnum_FileHealthStatus_NotRead"), FileHealthStatus.NotRead),
 			new DisplayObject<FileHealthStatus>(this._stringProvider.GetString("SearchEnum_FileHealthStatus_Normal"), FileHealthStatus.Normal)
 		];
 		this.HealthStatus = new BindableReactiveProperty<DisplayObject<FileHealthStatus>?>(this.HealthStatusList[0]).AddTo(this.CompositeDisposable);

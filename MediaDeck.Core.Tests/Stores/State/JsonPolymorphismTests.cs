@@ -48,6 +48,7 @@ public class JsonPolymorphismTests {
 		services.AddTransient<TagPresenceFilterItemObject>();
 		services.AddTransient<OrientationFilterItemObject>();
 		services.AddTransient<HealthStatusFilterItemObject>();
+		services.AddTransient<CloudOnlyFilterItemObject>();
 		services.AddSingleton(this._tagsManagerMock.Object);
 		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
 		this._serviceProvider = services.BuildServiceProvider();
@@ -256,6 +257,8 @@ public class JsonPolymorphismTests {
 				{ new TagPresenceFilterItemObject { HasTags = true }, """{"___Type":"tagPresence","HasTags":true}""" },
 				{ new OrientationFilterItemObject { Orientation = MediaOrientation.Square }, """{"___Type":"orientation","Orientation":2}""" },
 				{ new HealthStatusFilterItemObject { Status = FileHealthStatus.ReadError }, """{"___Type":"healthStatus","Status":1}""" },
+				{ new HealthStatusFilterItemObject { Status = FileHealthStatus.NotRead }, """{"___Type":"healthStatus","Status":2}""" },
+				{ new CloudOnlyFilterItemObject { IsCloudOnly = true }, """{"___Type":"cloudOnly","IsCloudOnly":true}""" },
 			};
 		}
 	}

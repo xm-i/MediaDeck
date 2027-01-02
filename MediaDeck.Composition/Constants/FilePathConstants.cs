@@ -40,6 +40,13 @@ public static class FilePathConstants {
 	} = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "thumbnail_creation_failed.png");
 
 	/// <summary>
+	/// まだ中身を読み込んでいないファイルに、サムネイルの代わりに表示する画像ファイルパスを取得します。
+	/// </summary>
+	public static string NotReadThumbnailFilePath {
+		get;
+	} = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "thumbnail_not_read.png");
+
+	/// <summary>
 	/// 状態ファイルのパスを取得します。
 	/// </summary>
 	public static string StateFilePath {

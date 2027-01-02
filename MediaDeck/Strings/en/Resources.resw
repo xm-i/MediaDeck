@@ -1325,6 +1325,9 @@
   <data name="SearchProperty_IsExists" xml:space="preserve">
     <value>File exists</value>
   </data>
+  <data name="SearchProperty_IsCloudOnly" xml:space="preserve">
+    <value>Cloud only</value>
+  </data>
   <data name="SearchProperty_IsFavorite" xml:space="preserve">
     <value>Favorite</value>
   </data>
@@ -1336,6 +1339,9 @@
   </data>
   <data name="SearchEnum_FileHealthStatus_ReadError" xml:space="preserve">
     <value>Read error</value>
+  </data>
+  <data name="SearchEnum_FileHealthStatus_NotRead" xml:space="preserve">
+    <value>Not read yet</value>
   </data>
   <data name="SearchProperty_IsInvalid" xml:space="preserve">
     <value>Invalid file</value>
@@ -2228,7 +2234,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Scan</value>
   </data>
   <data name="Config_Scan_Description" xml:space="preserve">
-    <value>Configure which file extensions are scanned.</value>
+    <value>Configure which file extensions are scanned and how cloud-only files are handled.</value>
   </data>
   <data name="Config_Search_Name" xml:space="preserve">
     <value>Search</value>
@@ -4341,6 +4347,15 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="ReadError_Label.Text" xml:space="preserve">
     <value>Read error</value>
   </data>
+  <data name="CloudOnly_Label.Text" xml:space="preserve">
+    <value>Cloud only</value>
+  </data>
+  <data name="CloudOnly_Icon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cloud only</value>
+  </data>
+  <data name="CloudOnly_Icon.AutomationProperties.Name" xml:space="preserve">
+    <value>Cloud only</value>
+  </data>
   <data name="DetailViewer_ReadError_Title.Text" xml:space="preserve">
     <value>Could not load file</value>
   </data>
@@ -4361,6 +4376,24 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="Details_ReadError_Reanalyze.Content" xml:space="preserve">
     <value>Reanalyze</value>
+  </data>
+  <data name="Details_CloudOnly_Unread" xml:space="preserve">
+    <value>The content is only in the cloud, so the thumbnail, date taken, and other details have not been read yet.</value>
+  </data>
+  <data name="Details_CloudOnly_Read" xml:space="preserve">
+    <value>The content is only in the cloud. Opening the file downloads it to this PC.</value>
+  </data>
+  <data name="Details_CloudOnly_MultipleFormat_One" xml:space="preserve">
+    <value>The content of {0} file is only in the cloud.</value>
+  </data>
+  <data name="Details_CloudOnly_MultipleFormat_Other" xml:space="preserve">
+    <value>The content of {0} files is only in the cloud.</value>
+  </data>
+  <data name="Details_CloudOnly_DownloadFailedFormat" xml:space="preserve">
+    <value>Could not download the file: {0}</value>
+  </data>
+  <data name="Details_CloudOnly_Download.Content" xml:space="preserve">
+    <value>Download and read</value>
   </data>
   <data name="Details_ReadError_Reanalyze.ToolTipService.ToolTip" xml:space="preserve">
     <value>Reads the file again and updates its size, dates, resolution, location, and metadata together. If a file with a read error can now be read, it returns to normal. Tags, ratings, and thumbnails do not change.</value>
@@ -4586,6 +4619,15 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="FilterCreator_Favorite_Description" xml:space="preserve">
     <value>Filter files by whether they are in your favorites.</value>
+  </data>
+  <data name="FilterCreator_CloudOnly_ShortTitle" xml:space="preserve">
+    <value>Cloud</value>
+  </data>
+  <data name="FilterCreator_CloudOnly_Title" xml:space="preserve">
+    <value>Cloud filter</value>
+  </data>
+  <data name="FilterCreator_CloudOnly_Description" xml:space="preserve">
+    <value>Filter files by whether their content is only in the cloud or is on this PC.</value>
   </data>
   <data name="FilterCreator_DateTime_ShortTitle" xml:space="preserve">
     <value>Date</value>
@@ -4919,6 +4961,15 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="FilterItem_HealthStatus_ReadError" xml:space="preserve">
     <value>Has a read error</value>
+  </data>
+  <data name="FilterItem_HealthStatus_NotRead" xml:space="preserve">
+    <value>Not read yet</value>
+  </data>
+  <data name="FilterItem_CloudOnly_True" xml:space="preserve">
+    <value>Cloud only</value>
+  </data>
+  <data name="FilterItem_CloudOnly_False" xml:space="preserve">
+    <value>On this PC</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Narrows down the search results using conditions you have saved. If you select more than one, only files that match all of them are shown.</value>
@@ -5612,6 +5663,30 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="ScanConfigPage_AddExtensionButton.Text" xml:space="preserve">
     <value>Add</value>
+  </data>
+  <data name="ScanConfigPage_CloudOnlyFilesHeader.Text" xml:space="preserve">
+    <value>Cloud-only files</value>
+  </data>
+  <data name="ScanConfigPage_CloudOnlyFilesDescription.Text" xml:space="preserve">
+    <value>Choose how scans handle files whose content is only in the cloud, such as in OneDrive.</value>
+  </data>
+  <data name="Config_Scan_CloudOnlyFileScanMode_Exclude" xml:space="preserve">
+    <value>Do not scan</value>
+  </data>
+  <data name="Config_Scan_CloudOnlyFileScanMode_Exclude_Description" xml:space="preserve">
+    <value>Files are not added. They are added by a scan after they have been downloaded to this PC. Files that are already registered are kept.</value>
+  </data>
+  <data name="Config_Scan_CloudOnlyFileScanMode_RegisterWithoutDownload" xml:space="preserve">
+    <value>Add without downloading</value>
+  </data>
+  <data name="Config_Scan_CloudOnlyFileScanMode_RegisterWithoutDownload_Description" xml:space="preserve">
+    <value>Files are added with only their name, size, and dates. Thumbnails, dates taken, and other details are read after the files have been downloaded to this PC.</value>
+  </data>
+  <data name="Config_Scan_CloudOnlyFileScanMode_Download" xml:space="preserve">
+    <value>Download and read</value>
+  </data>
+  <data name="Config_Scan_CloudOnlyFileScanMode_Download_Description" xml:space="preserve">
+    <value>Files are downloaded during the scan, and thumbnails, dates taken, and other details are read. Downloaded files stay on this PC and use disk space.</value>
   </data>
   <data name="ScanConfigPage_EmptyGroup.Text" xml:space="preserve">
     <value>No extensions registered.</value>

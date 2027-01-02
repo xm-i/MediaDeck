@@ -122,6 +122,15 @@ public sealed partial class VideoDetailViewerPreviewControlView : VideoDetailVie
 		this.UpdateTransportBarLayout(e.NewSize.Width);
 	}
 
+	/// <summary>
+	/// 動画のファイルを開いているかどうか（サムネイルを表示しているだけの間は <c>false</c>）を取得します。
+	/// </summary>
+	public bool IsOpened {
+		get {
+			return this.PlayerControl.IsOpened;
+		}
+	}
+
 	/// <inheritdoc />
 	public void TogglePlayPause() {
 		this.PlayerControl.TogglePlayPause();

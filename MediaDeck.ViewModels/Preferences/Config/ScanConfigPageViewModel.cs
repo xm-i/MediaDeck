@@ -3,6 +3,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.Config.Model.Objects;
+using MediaDeck.Core.Primitives;
 
 namespace MediaDeck.ViewModels.Preferences.Config;
 
@@ -89,6 +90,27 @@ public class ScanConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 	}
 
 	/// <summary>
+	/// スキャンでの、クラウドのみのファイルの扱い方の選択肢
+	/// </summary>
+	public IReadOnlyList<DisplayObject<CloudOnlyFileScanMode>> CloudOnlyFileScanModeOptions {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中の、クラウドのみのファイルの扱い方
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<CloudOnlyFileScanMode>?> SelectedCloudOnlyFileScanMode {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中の扱い方で何が起きるかの説明
+	/// </summary>
+	public BindableReactiveProperty<string> CloudOnlyFileScanModeDescription {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="ScanConfigPageViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="scanConfig">スキャン設定モデル。</param>
@@ -102,6 +124,23 @@ public class ScanConfigPageViewModel : ViewModelBase, IConfigPageViewModel {
 		this.SelectedMediaType = new BindableReactiveProperty<MediaType>(MediaType.Image).AddTo(this.CompositeDisposable);
 		this.NewExtensionText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.InputErrorMessage = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+
+		// 番号の順ではなく、読み込む量の少ない順に並べる
+		this.CloudOnlyFileScanModeOptions = new[] { CloudOnlyFileScanMode.Exclude, CloudOnlyFileScanMode.RegisterWithoutDownload, CloudOnlyFileScanMode.Download }
+			.Select(x => new DisplayObject<CloudOnlyFileScanMode>(stringProvider.GetString($"Config_Scan_CloudOnlyFileScanMode_{x}"), x))
+			.ToArray();
+		this.SelectedCloudOnlyFileScanMode = new BindableReactiveProperty<DisplayObject<CloudOnlyFileScanMode>?>(
+				this.CloudOnlyFileScanModeOptions.FirstOrDefault(x => x.Value == scanConfig.CloudOnlyFileScanMode.Value)
+				?? this.CloudOnlyFileScanModeOptions.First(x => x.Value == CloudOnlyFileScanMode.RegisterWithoutDownload))
+			.AddTo(this.CompositeDisposable);
+		// 画面側の選択が外れて null が届いても、設定は変えない
+		this.SelectedCloudOnlyFileScanMode
+			.Subscribe(option => scanConfig.CloudOnlyFileScanMode.Value = option?.Value ?? scanConfig.CloudOnlyFileScanMode.Value)
+			.AddTo(this.CompositeDisposable);
+		this.CloudOnlyFileScanModeDescription = scanConfig.CloudOnlyFileScanMode
+			.Select(x => stringProvider.GetString($"Config_Scan_CloudOnlyFileScanMode_{x}_Description"))
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
 
 		this.ExtensionGroups = this._extensionGroups
 			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)

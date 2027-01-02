@@ -140,6 +140,33 @@
 			</StackPanel>
 		</Border>
 
+		<!-- クラウドのみのファイル セクション -->
+		<Border Visibility="{x:Bind ViewModel.HasCloudOnlyFiles.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+			Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderThickness="1"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Padding="12" >
+			<StackPanel Spacing="8" >
+				<StackPanel Orientation="Horizontal" Spacing="8" >
+					<FontIcon Glyph="&#xE753;"
+						FontSize="{StaticResource IconSizeSmall}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						VerticalAlignment="Center" />
+					<TextBlock x:Uid="CloudOnly_Label"
+						Style="{ThemeResource BodyStrongTextBlockStyle}"
+						VerticalAlignment="Center" />
+				</StackPanel>
+				<TextBlock Text="{x:Bind ViewModel.CloudOnlyMessage.Value, Mode=OneWay}"
+					Style="{ThemeResource CaptionTextBlockStyle}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					TextWrapping="Wrap"
+					IsTextSelectionEnabled="True" />
+				<Button x:Uid="Details_CloudOnly_Download"
+					Command="{x:Bind ViewModel.DownloadCommand}" />
+			</StackPanel>
+		</Border>
+
 		<StackPanel x:Name="SectionsPanel" Spacing="12" >
 			<!-- プレビュー: 先頭に置いたときは上の LeadingPreviewHost へ移す -->
 			<local:DetailPanePreview x:Name="PreviewBlock"

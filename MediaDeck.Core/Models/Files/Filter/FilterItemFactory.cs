@@ -79,6 +79,9 @@ public static class FilterItemFactory {
 			case HealthStatusFilterItemObject healthStatus:
 				var status = healthStatus.Status;
 				return new FilterItem(x => x.HealthStatus == status);
+			case CloudOnlyFilterItemObject cloudOnly:
+				// 見つからないファイルは、どちらにも含めない
+				return new FilterItem(x => x.IsExists && x.IsCloudOnly == cloudOnly.IsCloudOnly);
 			default:
 				throw new ArgumentException("undefined filter", nameof(filterItemObject));
 		}

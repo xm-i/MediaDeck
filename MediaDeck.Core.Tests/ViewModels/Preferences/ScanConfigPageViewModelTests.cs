@@ -144,6 +144,29 @@ public sealed class ScanConfigPageViewModelTests : IDisposable {
 		unknownGroup.DisposeState.ShouldNotBe(DisposeState.NotDisposed);
 	}
 
+	/// <summary>
+	/// クラウドのみのファイルの扱いは、既定ではダウンロードせずに登録する設定で、選んだものを保存し、その説明を表示することを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectedCloudOnlyFileScanMode_UpdatesConfigAndDescription() {
+		using var sp = CreateServiceProvider();
+		var model = new ScanConfigModel(sp);
+		using var vm = new ScanConfigPageViewModel(model, new CountFormattingStringProvider());
+
+		vm.CloudOnlyFileScanModeOptions.Select(x => x.Value).ShouldBe([CloudOnlyFileScanMode.Exclude, CloudOnlyFileScanMode.RegisterWithoutDownload, CloudOnlyFileScanMode.Download]);
+		vm.SelectedCloudOnlyFileScanMode.Value.ShouldNotBeNull().Value.ShouldBe(CloudOnlyFileScanMode.RegisterWithoutDownload);
+		vm.CloudOnlyFileScanModeDescription.Value.ShouldBe("Config_Scan_CloudOnlyFileScanMode_RegisterWithoutDownload_Description");
+
+		vm.SelectedCloudOnlyFileScanMode.Value = vm.CloudOnlyFileScanModeOptions.Single(x => x.Value == CloudOnlyFileScanMode.Download);
+
+		model.CloudOnlyFileScanMode.Value.ShouldBe(CloudOnlyFileScanMode.Download);
+		vm.CloudOnlyFileScanModeDescription.Value.ShouldBe("Config_Scan_CloudOnlyFileScanMode_Download_Description");
+
+		// 画面が作り直されるときなどに選択が外れても、設定は変えない
+		vm.SelectedCloudOnlyFileScanMode.Value = null;
+		model.CloudOnlyFileScanMode.Value.ShouldBe(CloudOnlyFileScanMode.Download);
+	}
+
 	private static ServiceProvider CreateServiceProvider() {
 		var services = new ServiceCollection();
 		services.AddTransient<ExtensionObjectModel>();

@@ -189,10 +189,21 @@
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="*" />
 										<ColumnDefinition Width="Auto" />
+										<ColumnDefinition Width="Auto" />
 									</Grid.ColumnDefinitions>
 									<TextBlock Grid.Column="0" Text="{x:Bind FilePath, Converter={StaticResource FilePathToDisplayNameConverter}}" VerticalAlignment="Center" Margin="8,0,8,0" TextTrimming="CharacterEllipsis" />
+									<!-- 中身がクラウドにしかないことを示す印 -->
+									<FontIcon Grid.Column="1"
+										x:Uid="CloudOnly_Icon"
+										helpers:QuickToolTip.IsEnabled="True"
+										Glyph="&#xE753;"
+										Margin="0,0,8,0"
+										VerticalAlignment="Center"
+										FontSize="{StaticResource IconSizeSmall}"
+										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+										Visibility="{x:Bind IsCloudOnlyMarkVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 									<!-- お気に入り。行ごとに Tab キーで止まらないようにする（キーボードでは、メニューか詳細ペインから操作できる） -->
-									<controls:FavoriteButton Grid.Column="1"
+									<controls:FavoriteButton Grid.Column="2"
 										Width="28"
 										Height="28"
 										Margin="0,0,8,0"

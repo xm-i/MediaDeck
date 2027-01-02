@@ -12,6 +12,8 @@
   python prepare.py programs <作業フォルダー> <light|dark>  state と同じ状態に、外部プログラムの登録を加える
   python prepare.py filters <作業フォルダー> <light|dark>  state と同じ状態に、フィルターの登録を加える
   python prepare.py moved <作業フォルダー> <light|dark>  データの保存先が変わり、設定が前の保存先（前の保存先フォルダー）を指したままの状態を作る
+  python prepare.py cloud <作業フォルダー> <light|dark> [数]  クラウドのみのファイルを見る状態を作る。数を付けると、その数だけファイルを置き、起動したときに取り込む設定にする
+  python prepare.py cloud-wait <作業フォルダー> <数>  cloud で置いたファイルを、アプリが取り込み終えるまで待つ
 必要なもの: Python 3.12 以降（標準ライブラリのみ）
 """
 import json
@@ -122,6 +124,15 @@ FILTERS = [
     ("", []),
     *[(f"見本のフィルター {i:02}", [{"___Type": "rate", "Rate": 0, "SearchType": 1}]) for i in range(1, 10)],
 ]
+# クラウドのみのファイルの見本。「クラウド」フォルダーに置く名前 → 元のファイル。中身をなくすのは take.ps1 で行う。
+# 1 つ目だけは、中身のあるうちに取り込んでおき、サムネイルがあるファイルとして使う
+CLOUD_FILES = {"読み込み済みの写真.jpg": "風景/朝焼け.jpg", "まだ読み込んでいない写真.png": "風景/海.png", "まだ読み込んでいない動画.mp4": "動画/テスト映像.mp4"}
+CLOUD_CONDITIONS = [{"___Type": "word", "Word": "クラウド"}]
+CLOUD_TABS = {
+    "クラウド": {"conditions": CLOUD_CONDITIONS},
+    "クラウドのリスト": {"viewer": "list", "conditions": CLOUD_CONDITIONS},
+    "クラウドの詳細": {"viewer": "detail", "conditions": CLOUD_CONDITIONS},
+}
 TABS = {
     "グリッド": {},
     "グループ": {"group": GROUP_BY_MEDIA_TYPE},
@@ -281,6 +292,32 @@ def write_moved_config(work: pathlib.Path, theme: str) -> None:
     write_config(work, scan=False, theme=THEMES[theme], PathConfig={"ThumbnailFolderPath": str(previous / "thumbs"), "TemporaryFolderPath": str(previous / "temp")})
 
 
+def write_cloud(work: pathlib.Path, theme: str, count: str = "0") -> None:
+    folder = work / "クラウド"
+    folder.mkdir(exist_ok=True)
+    for name, original in list(CLOUD_FILES.items())[:int(count)]:
+        if not (folder / name).exists():
+            shutil.copyfile(work / "見本" / original, folder / name)
+    folders = [{"FolderPath": str(path), "IsGroupingRoot": False, "ScanOnStartup": path == folder and count != "0"} for path in (work / "見本", folder)]
+    write_state(work, theme, CLOUD_TABS, FolderManagerConfig={"Folders": folders})
+    # 前のテーマで失敗したダウンロードの記録を消し、撮影のたびに変わる登録日時を固定して、画面を見比べられるようにする
+    with sqlite3.connect(work / "data" / "pix.db") as db:
+        db.execute("UPDATE MediaItems SET ErrorMessage = NULL, RegisteredTime = '2026-01-15 09:30:00' WHERE DirectoryPath = ?", (str(folder),))
+
+
+def wait_for_cloud(work: pathlib.Path, count: str) -> None:
+    """1 つ目だけを置いたときはサムネイルができるまで、残りも置いたときはすべてクラウドのみになるまで待つ。"""
+    column = "ThumbnailFileName IS NOT NULL" if count == "1" else "IsCloudOnly = 1"
+    deadline, ready = time.monotonic() + 60, 0
+    while time.monotonic() < deadline:
+        with sqlite3.connect(f"file:{(work / 'data' / 'pix.db').as_posix()}?mode=ro", uri=True) as db:
+            ready, = db.execute(f"SELECT COUNT(*) FROM MediaItems WHERE DirectoryPath = ? AND {column}", (str(work / "クラウド"),)).fetchone()
+        if ready >= int(count):
+            return
+        time.sleep(1)
+    sys.exit(f"クラウドのファイルの取り込みが終わりません: {count} 件のうち {ready} 件")
+
+
 def write_programs(work: pathlib.Path, theme: str) -> None:
     keys = ("MediaType", "Name", "IsDefault", "ExecutionType")
     programs = [{"___Type": "default", **dict(zip(keys, program)), "Path": f"C:\\Tools\\{program[1]}.exe" if program[1] else "", "Args": "", "PositionArgs": "{path}"} for program in PROGRAMS]
@@ -292,11 +329,11 @@ def write_filters(work: pathlib.Path, theme: str) -> None:
     write_state(work, theme, SearchDefinitions={"FilteringConditions": filters})
 
 
-def write_state(work: pathlib.Path, theme: str, **sections: dict) -> None:
+def write_state(work: pathlib.Path, theme: str, views: dict = TABS, **sections: dict) -> None:
     # メニューや管理の画面を、検索バーのボタンから開けるようにする（既定ではオフ。既定の見た目は、起動し直して撮る main-thumbnail-folder-* に出る）
     write_config(work, scan=False, theme=THEMES[theme], UiConfig={"ShowSortInSearchBar": True, "ShowGroupInSearchBar": True, "ShowFilterInSearchBar": True}, **sections)
     tabs = []
-    for name, tab in TABS.items():
+    for name, tab in views.items():
         tabs.append({
             "TabId": str(uuid.uuid5(uuid.NAMESPACE_URL, name)),
             "DisplayName": name,
@@ -317,7 +354,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     command, work, *rest = sys.argv[1:]
     work = pathlib.Path(work).resolve()
-    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "history": add_view_history, "state": write_state, "programs": write_programs, "filters": write_filters, "moved": write_moved_config}[command](work, *rest)
+    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "history": add_view_history, "state": write_state, "programs": write_programs, "filters": write_filters, "moved": write_moved_config, "cloud": write_cloud, "cloud-wait": wait_for_cloud}[command](work, *rest)
 
 
 if __name__ == "__main__":

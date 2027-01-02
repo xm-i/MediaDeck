@@ -3,6 +3,7 @@ using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.NotificationDispatcher;
 using MediaDeck.Core.Services.BackgroundWorkers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -30,6 +31,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	private readonly IMediaItemTypeService _mediaItemTypeService;
 	private readonly IDatabaseWriteCoordinator _databaseWriteCoordinator;
 	private readonly FileRegistrar? _fileRegistrar;
+	private readonly CloudOnlyFilePolicy? _cloudOnlyFiles;
 	private readonly BackgroundWorker<Unit> _worker;
 	private readonly BackgroundWorkPriorityGate? _priorityGate;
 	private readonly ILogger _logger;
@@ -44,6 +46,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 	/// <param name="logger">ロガー（省略可）</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
 	/// <param name="fileRegistrar">ファイル登録・再解析サービス（省略可）</param>
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略時はダウンロードしない設定として扱う）</param>
 	public FileStatusUpdaterService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IFileHashUpdaterService fileHashUpdaterService,
@@ -51,13 +54,15 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		IDatabaseWriteCoordinator databaseWriteCoordinator,
 		ILogger<FileStatusUpdaterService>? logger = null,
 		BackgroundWorkPriorityGate? priorityGate = null,
-		FileRegistrar? fileRegistrar = null) {
+		FileRegistrar? fileRegistrar = null,
+		CloudOnlyFilePolicy? cloudOnlyFiles = null) {
 		this._dbFactory = dbFactory;
 		this._priorityGate = priorityGate;
 		this._fileHashUpdaterService = fileHashUpdaterService;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._databaseWriteCoordinator = databaseWriteCoordinator;
 		this._fileRegistrar = fileRegistrar;
+		this._cloudOnlyFiles = cloudOnlyFiles;
 		this._logger = (ILogger?)logger ?? NullLogger.Instance;
 
 		this.TargetCount = new ReactiveProperty<long>().AddTo(this.CompositeDisposable);
@@ -184,7 +189,8 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 					x.ModifiedTime,
 					x.LastAccessTime,
 					x.PreHashUpdatedTime,
-					x.HealthStatus
+					x.HealthStatus,
+					x.IsCloudOnly
 				))
 				.AsNoTracking()
 				.ToListAsync(ct);
@@ -196,6 +202,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		var updates = new List<FileStatusUpdateInfo>();
 		var hashUpdateIds = new List<long>();
 		var reanalyzeTargets = new List<(long MediaItemId, string FilePath)>();
+		var cloudOnlyStates = new Dictionary<long, bool>();
 
 		// 2. 状態チェックフェーズ (DBアクセスなし、ディスクI/Oのみ)
 		var checkedCount = 0;
@@ -218,11 +225,13 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 				continue;
 			}
 
-			if (item.HealthStatus == FileHealthStatus.ReadError
-				&& pathStatus.Exists
+			// クラウドにしかないファイルは、読むとダウンロードが始まるため、ダウンロードしてよい設定の場合を除いて中身を読まない
+			var canRead = !pathStatus.IsCloudOnly || this._cloudOnlyFiles is { CanDownloadInBackground: true };
+			var isErrorFileChanged = item.HealthStatus == FileHealthStatus.ReadError
 				&& item.MediaType != MediaType.FolderGroup
-				&& (item.FileSize != pathStatus.FileSize || item.ModifiedTime != pathStatus.ModifiedTime)) {
-				// エラー状態のファイルがサイズまたは更新日時を変えて更新された場合は、直接メタデータを書き換えずに再解析キューへ戻す
+				&& IsContentChanged(item, pathStatus);
+			// エラー状態のファイルがサイズまたは更新日時を変えて更新された場合と、未読み込みのファイルがダウンロードされた場合は、直接メタデータを書き換えずに再解析キューへ戻す
+			if ((isErrorFileChanged && canRead) || (item.HealthStatus == FileHealthStatus.NotRead && pathStatus is { Exists: true, IsCloudOnly: false })) {
 				reanalyzeTargets.Add((item.MediaItemId, item.FilePath));
 			} else if (HasStatusChanged(item, pathStatus)) {
 				updates.Add(new FileStatusUpdateInfo(
@@ -233,11 +242,16 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 					pathStatus.Exists ? pathStatus.CreationTime : item.CreationTime,
 					pathStatus.Exists ? pathStatus.ModifiedTime : item.ModifiedTime,
 					pathStatus.Exists ? pathStatus.LastAccessTime : item.LastAccessTime,
-					IsContentChanged(item, pathStatus)
+					IsContentChanged(item, pathStatus),
+					pathStatus.Exists ? pathStatus.IsCloudOnly : item.IsCloudOnly,
+					isErrorFileChanged
 				));
+				if (pathStatus.Exists && item.IsCloudOnly != pathStatus.IsCloudOnly) {
+					cloudOnlyStates[item.MediaItemId] = pathStatus.IsCloudOnly;
+				}
 			}
 
-			if (NeedsHashUpdate(item, pathStatus)) {
+			if (canRead && NeedsHashUpdate(item, pathStatus)) {
 				hashUpdateIds.Add(item.MediaItemId);
 			}
 
@@ -263,6 +277,10 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 
 		if (ct.IsCancellationRequested) {
 			return;
+		}
+
+		if (cloudOnlyStates.Count > 0) {
+			FileNotifications.CloudOnlyStatesChanged.OnNext(cloudOnlyStates);
 		}
 
 		foreach (var mediaItemId in hashUpdateIds) {
@@ -304,7 +322,8 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		return item.FileSize != pathStatus.FileSize
 			|| item.CreationTime != pathStatus.CreationTime
 			|| item.ModifiedTime != pathStatus.ModifiedTime
-			|| item.LastAccessTime != pathStatus.LastAccessTime;
+			|| item.LastAccessTime != pathStatus.LastAccessTime
+			|| item.IsCloudOnly != pathStatus.IsCloudOnly;
 	}
 
 	/// <summary>
@@ -349,6 +368,10 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 					.SetProperty(m => m.CreationTime, info.CreationTime)
 					.SetProperty(m => m.ModifiedTime, info.ModifiedTime)
 					.SetProperty(m => m.LastAccessTime, info.LastAccessTime)
+					.SetProperty(m => m.IsCloudOnly, info.IsCloudOnly)
+					// 中身が変わったのに読めないため、前の中身のエラーを消して、ダウンロードされたときに読み込む
+					.SetProperty(m => m.HealthStatus, m => info.BecomesUnread ? FileHealthStatus.NotRead : m.HealthStatus)
+					.SetProperty(m => m.ErrorMessage, m => info.BecomesUnread ? null : m.ErrorMessage)
 					// 中身が変わったファイルの FullHash を残すと、内容の違うファイルが重複として検出されてしまう
 					.SetProperty(m => m.PreHashUpdatedTime, m => info.IsContentChanged ? null : m.PreHashUpdatedTime)
 					.SetProperty(m => m.FullHash, m => info.IsContentChanged ? null : m.FullHash)
@@ -391,7 +414,9 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		DateTime CreationTime,
 		DateTime ModifiedTime,
 		DateTime LastAccessTime,
-		bool IsContentChanged
+		bool IsContentChanged,
+		bool IsCloudOnly,
+		bool BecomesUnread
 	);
 
 	private record MediaItemBasicInfo(
@@ -404,6 +429,7 @@ public class FileStatusUpdaterService : ServiceBase, IBackgroundWorker {
 		DateTime ModifiedTime,
 		DateTime LastAccessTime,
 		DateTime? PreHashUpdatedTime,
-		FileHealthStatus HealthStatus
+		FileHealthStatus HealthStatus,
+		bool IsCloudOnly
 	);
 }

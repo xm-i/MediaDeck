@@ -126,6 +126,7 @@
 ## 5. 開発者向けドキュメント（docs/）
 - `docs/background-tasks.md`: バックグラウンド処理ごとの起動契機・流れ・依存関係
 - `docs/background-worker.md`: `BackgroundWorker<TItem>` 共通基盤・優先度制御・アプリ終了時の停止
+- `docs/cloud-only-files.md`: 中身がクラウドにしかないファイル（OneDrive など）を、いつダウンロードし、いつしないか
 - `docs/web-viewer.md`: LAN 内 Web ビューア（アクセス制御・HTTPS 証明書・HTTP API・HLS 変換・フロントエンド）
 - `docs/build-and-release.md`: ビルド構成・CI ワークフロー・配布・自動更新・FFmpeg 管理・自動スクリーンショット撮影
 - `docs/winget.md`: winget での配布（仕組み・決めごと・トークンの準備・失敗したときの対応）

@@ -1093,6 +1093,31 @@ public sealed class FileChangeMonitorServiceTests : IDisposable {
 	}
 
 	/// <summary>
+	/// クラウドのみだったファイルがダウンロードされたことを検知すると、確認を求めずに DB へ保存し、一覧へ知らせることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CloudOnlyChanged_UpdatesDatabaseAndNotifies() {
+		const long id = 9_200_001;
+		var path = Path.Combine(this._tempRoot, "downloaded.jpg");
+		File.WriteAllText(path, "downloaded");
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			db.MediaItems.Add(TestMediaItems.Create(id, path, configure: x => x.IsCloudOnly = true));
+			await db.SaveChangesAsync();
+		}
+		var notified = new TaskCompletionSource<IReadOnlyDictionary<long, bool>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = FileNotifications.CloudOnlyStatesChanged.Where(x => x.ContainsKey(id)).Subscribe(x => notified.TrySetResult(x));
+
+		this._tracker.OnChanged(path);
+		await this._tracker.ProcessPendingChangesAsync();
+
+		(await notified.Task.WaitAsync(TestTimeouts.Wait)).ShouldBe(new Dictionary<long, bool> { [id] = false });
+		await using (var db = new MediaDeckDbContext(this._options)) {
+			(await db.MediaItems.SingleAsync()).IsCloudOnly.ShouldBeFalse();
+		}
+		this._tracker.UnprocessedChanges.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 登録済みのアイテムを 1 件加え、そのアイテムの変更を未処理の変更に加えます。
 	/// </summary>
 	/// <param name="changeType">変更の種類</param>

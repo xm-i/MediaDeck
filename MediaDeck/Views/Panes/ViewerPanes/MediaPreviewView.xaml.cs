@@ -5,6 +5,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.MediaItemTypes.UI.Base.Views;
+using MediaDeck.MediaItemTypes.UI.Video.Views;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
 using MediaDeck.Views.Helpers;
@@ -163,17 +164,28 @@ public sealed partial class MediaPreviewView {
 		viewModel.SelectedFile
 			.Subscribe(file => {
 				if (file != null && (file.FileModel.Changed != null || file.FileModel.ThumbnailChanged != null)) {
-					var lastSnapshot = DetailPreviewHostHelper.CreateSnapshot(file.FileModel);
+					// クラウドのみのファイルも表示するとダウンロードされるため、クラウドのみかどうかが変わっただけでは表示し直さない
+					var lastSnapshot = DetailPreviewHostHelper.CreateSnapshot(file.FileModel) with {
+						IsCloudOnly = false
+					};
 					var fileChangedCd = new CompositeDisposable();
 					void OnSelectedFileChanged(Unit _) {
 						if (!ReferenceEquals(this.ViewModel?.SelectedFile.Value, file)) {
 							return;
 						}
-						var nextSnapshot = DetailPreviewHostHelper.CreateSnapshot(file.FileModel);
+						var nextSnapshot = DetailPreviewHostHelper.CreateSnapshot(file.FileModel) with {
+							IsCloudOnly = false
+						};
 						if (nextSnapshot == lastSnapshot) {
 							return;
 						}
+						// まだ読み込んでいなかった動画は、開いてダウンロードが済んだところで読み込まれる。見ている途中で再生を止めないよう、表示し直さない
+						var isReadWhileOpened = lastSnapshot.HealthStatus == FileHealthStatus.NotRead
+							&& (this._fullScreenPreviewPool ?? this._normalPreviewPool).ActiveView is VideoDetailViewerPreviewControlView { IsOpened: true };
 						lastSnapshot = nextSnapshot;
+						if (isReadWhileOpened) {
+							return;
+						}
 						this.ApplyStagingAction(this._stagingCoordinator.Reset());
 						this.UpdatePreview(file, forceImmediate: true);
 					}

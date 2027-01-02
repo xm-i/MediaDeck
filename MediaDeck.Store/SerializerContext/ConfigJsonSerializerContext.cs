@@ -36,6 +36,7 @@ namespace MediaDeck.Store.SerializerContext;
 [JsonSerializable(typeof(TagPresenceFilterItemObjectForJson))]
 [JsonSerializable(typeof(OrientationFilterItemObjectForJson))]
 [JsonSerializable(typeof(HealthStatusFilterItemObjectForJson))]
+[JsonSerializable(typeof(CloudOnlyFilterItemObjectForJson))]
 [JsonSerializable(typeof(IExecutionProgramObjectModelForJson))]
 [JsonSerializable(typeof(DefaultExecutionProgramObjectModelForJson))]
 [JsonSerializable(typeof(FolderGroupExecutionProgramObjectModelForJson))]

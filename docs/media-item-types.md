@@ -11,7 +11,7 @@
 ### 1.1 列挙型
 
 - `MediaType`（`MediaDeck.Composition/Enum/MediaType.cs`）: `Image = 0`, `Video = 1`, `Pdf = 2`, `Archive = 3`, `FolderGroup = 4`, `Unknown = 99`
-- `FileHealthStatus`（`MediaDeck.Composition/Enum/FileHealthStatus.cs`）: `Normal = 0`, `ReadError = 1`
+- `FileHealthStatus`（`MediaDeck.Composition/Enum/FileHealthStatus.cs`）: `Normal = 0`, `ReadError = 1`, `NotRead = 2`（クラウドにしかないため中身を読んでいない。[cloud-only-files.md](cloud-only-files.md)）
 - `ExecutionType`（`MediaDeck.Composition/Enum/ExecutionType.cs`）: 実行プログラムの設定が、外部プログラム（`External`）か、MediaDeck の中で開くこと（`Internal`）かの区別（3.3 節）
 
 ### 1.2 主要インターフェース（`MediaDeck.Composition/Interfaces/MediaItemTypes/`）
@@ -22,7 +22,7 @@
 | `IMediaItemFactory` / `IMediaItemFactoryOf<TViewModel>` | `Operator`・`Model`・`ViewModel`・`ThumbnailPickerViewModel`・`BulkThumbnailConfigViewModel`・実行設定の生成と DB レコード反映 |
 | `IMediaItemTypeService`（実装: `MediaDeck.Core/Services/MediaItemTypeService.cs`） | 全 `Provider` と `Factory` を束ね、パス/種別解決（未対応は `Unknown` フォールバック）と `IncludeTables` 連結を一元提供 |
 | `IMediaItemModel` | 1 アイテムのメモリ表現（`Changed`, パス/サムネイル/`ThumbnailRevision`, 位置/タグ/メタデータ/撮影情報, `ExecuteFileAsync` 等） |
-| `IMediaItemOperator` | 新規登録、エラーフォールバック登録、再解析、読み込みエラー印付け、メタデータ更新、使用回数/説明更新 |
+| `IMediaItemOperator` | 新規登録、エラーフォールバック登録、中身を読まない登録、再解析、読み込みエラー・ダウンロード失敗の記録、メタデータ更新、使用回数/説明更新 |
 | `IThumbnailRegenerator` | UI 非依存のサムネイル再生成（`ThumbnailRegenerationService` から呼ばれる） |
 | `IExecutionProgramObjectModel` | 外部プログラムと「MediaDeck 内で開く」の設定（`[GenerateJsonConfigDto]`、3.3 節） |
 | `IMediaItemViewModel` / `IThumbnailPickerViewModel` / `IBulkThumbnailConfigViewModel` | View 側で束ねる ViewModel 契約 |
@@ -73,11 +73,11 @@
 - **`BaseMediaItemTypeProvider`**: `ScanConfig.TargetExtensions` による拡張子照合、`FileInfo` ベースの状態取得、`DefaultExecutionProgramObjectModel.BuildArguments` による起動。既定のプログラムがない場合と、`ExecutionType.Internal` のプログラムでは、`OpensInViewer` が真になり、起動せずに内部ビューア（`IInternalViewerLauncher`）で開きます。
 - **`BaseMediaItemFactory<...>`**: DB レコードからモデルへの共通反映（`LargeThumbnailFilePath` 解決含む）。固有列は `ApplyMediaTypeSpecificProperties` をオーバーライドします。
 - **`BaseMediaItemModel`**: `Initialize`, `Changed` 通知、`ExecuteFileAsync`（起動後に使用回数加算）。
-- **`BaseMediaItemOperator` / `MediaItemAnalysisResult`**: 共通の DB 登録・重複/例外時の生成済みサムネイル削除・`Positions` 作成・`MediaCaptureInfoReader.ApplyTo`・`IFileHashUpdaterService.EnqueueHashUpdate`・祖先パス `IN` 照合による `GetIsUnderFolderGroup`・読み込みエラー登録（`RegisterFallbackErrorItemAsync`）・再解析（`ReanalyzeMediaItemAsync`: 成功時は登録済みのサムネイル・手動 GPS・`ThumbnailTime` 等を保持し、サムネイルが無い場合だけ作成）。
+- **`BaseMediaItemOperator` / `MediaItemAnalysisResult`**: 共通の DB 登録・重複/例外時の生成済みサムネイル削除・`Positions` 作成・`MediaCaptureInfoReader.ApplyTo`・`IFileHashUpdaterService.EnqueueHashUpdate`・祖先パス `IN` 照合による `GetIsUnderFolderGroup`・読み込みエラー登録（`RegisterFallbackErrorItemAsync`）・中身を読まない登録（`RegisterUnreadItemAsync`）・再解析（`ReanalyzeMediaItemAsync`: 成功時は登録済みのサムネイル・手動 GPS・`ThumbnailTime` 等を保持し、サムネイルが無い場合だけ作成）。
 - **`BaseThumbnailPickerModel`**: `SafeFileUtility.WriteAllBytesAtomicAsync` で小/大サムネイルを原子的書き込み → モデル更新 → `IDatabaseWriteCoordinator` 経由で DB 更新 → 差し替えられた旧サムネイル削除。
 - **`ThumbnailRegeneratorBase<TSettings>`**: 開始時にサムネイルサイズ設定をスナップショットします。現行維持の再生成（`settings == null`）では、Video / Pdf / Archive / FolderGroup の各 Regenerator は記録済みの再生位置・ページ・エントリ・アイテムがあれば手動で選んだサムネイルでも同じ位置から作り直します。記録がないときだけ `CanRecreateWithDefaultMethod`（未設定または自動生成のみ）で判定し、別画像を指定したサムネイルは作り直さないようにします（画像は常に元ファイルから作り直します）。
 - **サムネイルの位置をランダムに選ぶ方法**: Video / Pdf / Archive / FolderGroup の個別（ピッカーの「ランダム」）と一括（「ファイルごとにランダム」）で使えます。選んだ位置は、手動で選んだときと同じ列（`ThumbnailTime` / `ThumbnailPage` / `ThumbnailEntry` / `ThumbnailItemPath`）に記録します。件数のあるものは `RandomEx.NextOtherIndex` / `NextOther`（`MediaDeck.Common/Extensions/`）で、ほかにあれば今と同じものを避けて選びます。
-- **`BaseMediaItemViewModel`**: `ThumbnailFilePath`, `LargeThumbnailFilePath`, `BestThumbnailFilePath`, 不在/エラーオーバーレイ、キャッシュバスター `?refresh={ticks}` 付き `RefreshThumbnail()`。
+- **`BaseMediaItemViewModel`**: `ThumbnailFilePath`, `LargeThumbnailFilePath`, `BestThumbnailFilePath`, 不在/エラー/クラウドのみの表示、キャッシュバスター `?refresh={ticks}` 付き `RefreshThumbnail()`。
 - **画像・サムネイル支援**:
   - `ThumbnailImageUtility`: Magick.NET で 1 回デコードから `AutoOrient()` → 大（拡大なし）→ 小の順に WebP（品質 85）を生成。CMYK は sRGB へ変換し（印刷用の大きなカラープロファイルは付けない）、透明な部分はそのまま残す（透明度の情報があっても実際には透明な部分がない画像からは取り除く）。Windows の「WebP 画像拡張機能」がなく WebP を表示できない PC では、透明な部分を白で塗った JPEG（品質 90）にする（`UseJpeg`）。どちらにするかは、起動時に `WebPDisplaySupport`（`MediaDeck/Services/`）が小さな WebP を実際に読み込んで決める。すでに作ったサムネイルは変換しない。
   - `ThumbnailFileName`（`MediaDeck.Composition/Utils/`）: サムネイルのファイル名の末尾を中身から決める。透明な部分があれば `-alpha.webp`、なければ `.webp`。画面は、この末尾だけで市松模様を敷くかどうかを判定する（一覧を表示するたびに画像の中身を調べないため）。JPEG（以前のバージョンや、WebP を表示できない PC で作ったもの）は `.jpg` で、作り直すまでそのまま使う。大小のファイル名は、フォルダーを除いて同じにする。

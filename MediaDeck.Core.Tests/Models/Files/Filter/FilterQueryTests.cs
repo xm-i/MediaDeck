@@ -376,6 +376,22 @@ public sealed class FilterQueryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// クラウドのみのファイルと PC にあるファイルを分けられ、見つからないファイルはどちらにも含めないことを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(true, new long[] { 1 })]
+	[InlineData(false, new long[] { 2 })]
+	public async Task CloudOnly_FiltersExistingFilesByState(bool isCloudOnly, long[] expected) {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, configure: x => x.IsCloudOnly = true),
+			TestMediaItems.Create(2),
+			TestMediaItems.Create(3, configure: x => (x.IsExists, x.IsCloudOnly) = (false, true)),
+			TestMediaItems.Create(4, configure: x => x.IsExists = false));
+
+		(await this.FilterAsync(new CloudOnlyFilterItemObject { IsCloudOnly = isCloudOnly })).ShouldBe(expected);
+	}
+
+	/// <summary>
 	/// カスタムプロパティの値で絞り込め、プロパティを削除したあとは何も一致しなくなることを検証します。
 	/// </summary>
 	[Fact]

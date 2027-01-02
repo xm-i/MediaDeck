@@ -10,7 +10,7 @@ using Shouldly;
 namespace MediaDeck.Core.Tests.MediaItemTypes;
 
 /// <summary>
-/// <see cref="BaseMediaItemOperator.ReanalyzeMediaItemAsync"/> がサムネイルと動画のサムネイル再生位置を保持することを検証する単体テスト。
+/// <see cref="BaseMediaItemOperator.ReanalyzeMediaItemAsync"/> がサムネイルと動画のサムネイル再生位置を保持することと、中身を読まない登録・更新を検証する単体テスト。
 /// </summary>
 public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 	private readonly string _tempDir;
@@ -221,6 +221,57 @@ public sealed class BaseMediaItemOperatorReanalyzeTests : IDisposable {
 		reanalyzed.Latitude.ShouldBe(43.1);
 		reanalyzed.Longitude.ShouldBe(141.3);
 		reanalyzed.Altitude.ShouldBeNull();
+	}
+
+	/// <summary>
+	/// 中身を読まない登録では、解析もハッシュの計算もせずに「未読み込み」として登録し、読み込んだときに内容が入ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task RegisterUnreadItemAsync_RegistersBasicInfoOnly_AndReanalyzeFillsContent() {
+		var videoPath = Path.Combine(this._tempDir, "cloud.mp4");
+		await File.WriteAllBytesAsync(videoPath, [1, 2, 3, 4]);
+		var sut = this.CreateFakeOperator(new MediaItemAnalysisResult { ThumbnailFileName = "created.jpg", ThumbnailSize = 300, Width = 1280, Height = 720 });
+
+		var registered = (await sut.RegisterUnreadItemAsync(videoPath)).ShouldNotBeNull();
+
+		sut.LastCreateThumbnail.ShouldBeNull();
+		this._hashService.Verify(x => x.EnqueueHashUpdate(It.IsAny<long>()), Times.Never);
+		(registered.HealthStatus, registered.ErrorMessage, registered.IsExists, registered.FileSize, registered.ThumbnailFileName, registered.Width)
+			.ShouldBe((FileHealthStatus.NotRead, null, true, 4, null, 0));
+		registered.ModifiedTime.ShouldBe(File.GetLastWriteTime(videoPath));
+		(await sut.RegisterUnreadItemAsync(videoPath)).ShouldBeNull();
+
+		var read = (await sut.ReanalyzeMediaItemAsync(registered.MediaItemId)).ShouldNotBeNull();
+
+		(read.HealthStatus, read.ThumbnailFileName, read.Width).ShouldBe((FileHealthStatus.Normal, "created.jpg", 1280));
+		this._hashService.Verify(x => x.EnqueueHashUpdate(registered.MediaItemId), Times.Once);
+	}
+
+	/// <summary>
+	/// ダウンロードできなかったときは、読み込み済みならそのまま、そうでなければ「未読み込み」にして、理由を記録することを検証します。
+	/// </summary>
+	/// <param name="current">今の読み取り状態。</param>
+	/// <param name="expected">期待される読み取り状態。</param>
+	[Theory]
+	[InlineData(FileHealthStatus.Normal, FileHealthStatus.Normal)]
+	[InlineData(FileHealthStatus.NotRead, FileHealthStatus.NotRead)]
+	[InlineData(FileHealthStatus.ReadError, FileHealthStatus.NotRead)]
+	public async Task MarkDownloadFailedAsync_KeepsReadState(FileHealthStatus current, FileHealthStatus expected) {
+		var videoPath = Path.Combine(this._tempDir, "cloud.mp4");
+		await File.WriteAllBytesAsync(videoPath, [1, 2, 3, 4]);
+		await TestMediaItems.SeedAsync(this._dbFactory, TestMediaItems.Create(5, videoPath, MediaType.Video, x => {
+			x.HealthStatus = current;
+			x.ErrorMessage = "old error";
+			x.ThumbnailFileName = "existing.jpg";
+		}));
+
+		var updated = (await this.CreateFakeOperator(new MediaItemAnalysisResult()).MarkDownloadFailedAsync(5, new IOException("offline"))).ShouldNotBeNull();
+
+		updated.HealthStatus.ShouldBe(expected);
+		updated.ErrorMessage.ShouldNotBeNull().ShouldContain("offline");
+		updated.ThumbnailFileName.ShouldBe("existing.jpg");
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		(await db.MediaItems.SingleAsync()).HealthStatus.ShouldBe(expected);
 	}
 
 	private async Task SeedVideoWithLocationAsync(long id, double latitude, double longitude, double altitude) {

@@ -27,6 +27,7 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 	private readonly Dictionary<MediaType, IThumbnailRegenerator> _regenerators;
 	private readonly AppNotificationDispatcher _notificationDispatcher;
 	private readonly IStringProvider _stringProvider;
+	private readonly CloudOnlyFilePolicy? _cloudOnlyFiles;
 	private readonly ILogger _logger;
 	private readonly BackgroundWorker<WorkItem> _worker;
 
@@ -47,6 +48,7 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
 	/// <param name="logger">ロガー（省略可）</param>
 	/// <param name="priorityGate">優先度制御の関所（省略時は優先度制御なし）</param>
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略時はクラウドにしかないかどうかを確かめない）</param>
 	public ThumbnailRegenerationService(
 		IDbContextFactory<MediaDeckDbContext> dbFactory,
 		IMediaItemTypeService mediaItemTypeService,
@@ -54,12 +56,14 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 		AppNotificationDispatcher notificationDispatcher,
 		IStringProvider stringProvider,
 		ILogger<ThumbnailRegenerationService>? logger = null,
-		BackgroundWorkPriorityGate? priorityGate = null) {
+		BackgroundWorkPriorityGate? priorityGate = null,
+		CloudOnlyFilePolicy? cloudOnlyFiles = null) {
 		this._dbFactory = dbFactory;
 		this._mediaItemTypeService = mediaItemTypeService;
 		this._regenerators = regenerators.ToDictionary(x => x.MediaType);
 		this._notificationDispatcher = notificationDispatcher;
 		this._stringProvider = stringProvider;
+		this._cloudOnlyFiles = cloudOnlyFiles;
 		this._logger = (ILogger?)logger ?? NullLogger.Instance;
 		this._currentBatch.AddTo(this.CompositeDisposable);
 		this._worker = new BackgroundWorker<WorkItem>(
@@ -154,6 +158,7 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 
 	/// <summary>
 	/// DB から対象を読み込んでサムネイルを作り直し、表示中のモデルへ反映するための通知を発行します。
+	/// クラウドにしかないファイルは、ダウンロードしてよい設定の場合を除いて作り直しません。
 	/// </summary>
 	/// <param name="item">対象。</param>
 	/// <param name="includeReadErrorItems">読み込みエラー状態のアイテムも作り直すかどうか。</param>
@@ -166,6 +171,12 @@ public sealed class ThumbnailRegenerationService : ServiceBase, IThumbnailRegene
 		using var model = await this.LoadModelAsync(item.Target.MediaItemId, cancellationToken).ConfigureAwait(false);
 		if (model is null || (model.HealthStatus == FileHealthStatus.ReadError && !includeReadErrorItems)) {
 			return null;
+		}
+		if (this._cloudOnlyFiles is { } cloudOnlyFiles) {
+			if (!cloudOnlyFiles.CanReadInBackground(model.FilePath)) {
+				return null;
+			}
+			await cloudOnlyFiles.DownloadIfCloudOnlyAsync(model.FilePath, cancellationToken).ConfigureAwait(false);
 		}
 		if (!await regenerator.RegenerateAsync(model, item.Settings, cancellationToken).ConfigureAwait(false)) {
 			return null;

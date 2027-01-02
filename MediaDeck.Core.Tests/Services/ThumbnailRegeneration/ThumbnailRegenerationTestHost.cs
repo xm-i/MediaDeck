@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.NotificationDispatcher;
+using MediaDeck.Core.Services;
 using MediaDeck.Core.Services.ThumbnailRegeneration;
 using MediaDeck.Core.Tests.Models.Files.Sort;
 using Moq;
@@ -34,7 +35,8 @@ internal sealed class ThumbnailRegenerationTestHost : IDisposable {
 	/// <summary>
 	/// <see cref="ThumbnailRegenerationTestHost"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	public ThumbnailRegenerationTestHost() {
+	/// <param name="cloudOnlyFiles">クラウドにしかないファイルの扱いを決めるクラス（省略可）。</param>
+	public ThumbnailRegenerationTestHost(CloudOnlyFilePolicy? cloudOnlyFiles = null) {
 		var typeService = new Mock<IMediaItemTypeService>();
 		typeService.Setup(x => x.IncludeTables(It.IsAny<IQueryable<MediaItem>>())).Returns<IQueryable<MediaItem>>(x => x);
 		typeService.Setup(x => x.CreateMediaItemModelFromRecord(It.IsAny<MediaItem>())).Returns<MediaItem>(record => new TestFileModel {
@@ -59,7 +61,8 @@ internal sealed class ThumbnailRegenerationTestHost : IDisposable {
 			typeService.Object,
 			Enum.GetValues<MediaType>().Where(x => x != MediaType.Unknown).Select(x => new Regenerator(this, x)),
 			this._notificationDispatcher,
-			stringProvider.Object);
+			stringProvider.Object,
+			cloudOnlyFiles: cloudOnlyFiles);
 	}
 
 	/// <summary>

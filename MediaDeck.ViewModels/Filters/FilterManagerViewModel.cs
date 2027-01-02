@@ -109,6 +109,7 @@ public class FilterManagerViewModel : ViewModelBase {
 			customProperties,
 			valueSuggestions,
 			loggerFactory.CreateLogger<CustomPropertyComparisonDialogViewModel>()).AddTo(this.CompositeDisposable);
+		this.CloudOnlyFilterCreator = new CloudOnlyFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 
 		// 種類が多いため、近いものを並べる（付けた情報、ファイル、中身、日時と使い方、撮影、その他）
 		this.FilterCreatorViewModels = [
@@ -128,7 +129,8 @@ public class FilterManagerViewModel : ViewModelBase {
 			this.LocationFilterCreator,
 			this.CameraFilterCreator,
 			this.FolderGroupFilterCreator,
-			this.ExistsFilterCreator
+			this.ExistsFilterCreator,
+			this.CloudOnlyFilterCreator
 		];
 
 		this.SelectedFilterCreatorViewModel = new BindableReactiveProperty<IFilterCreatorViewModel>(this.TagFilterCreator)
@@ -308,6 +310,13 @@ public class FilterManagerViewModel : ViewModelBase {
 	/// ファイル存在フィルター作成VMを取得します。
 	/// </summary>
 	public ExistsFilterCreatorViewModel ExistsFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// クラウドのみのファイルのフィルター作成VMを取得します。
+	/// </summary>
+	public CloudOnlyFilterCreatorViewModel CloudOnlyFilterCreator {
 		get;
 	}
 
