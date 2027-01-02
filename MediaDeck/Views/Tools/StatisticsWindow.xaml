@@ -85,6 +85,9 @@
 					AutomationProperties.Name="{x:Bind AccessibleName}"
 					IsEnabled="{x:Bind CanSearch}"
 					Click="Row_Click" >
+					<Button.ContextFlyout>
+						<MenuFlyout Opening="RowContextMenu_Opening" />
+					</Button.ContextFlyout>
 					<StackPanel Spacing="8" >
 						<Grid ColumnSpacing="8" >
 							<Grid.ColumnDefinitions>
@@ -128,6 +131,9 @@
 					BorderThickness="0"
 					IsEnabled="{x:Bind CanSearch}"
 					Click="Row_Click" >
+					<Button.ContextFlyout>
+						<MenuFlyout Opening="RowContextMenu_Opening" />
+					</Button.ContextFlyout>
 					<Grid ColumnSpacing="12" >
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="140" />

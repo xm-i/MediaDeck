@@ -225,7 +225,7 @@
     <value>タグを絞り込み</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>クリックでこのタグに切り替え、Ctrl+クリックで AND 条件に追加します。アイテムをドロップするとこのタグを付けます。</value>
+    <value>クリックでこのタグだけで検索し、Ctrl+クリックで検索条件に追加します。アイテムをドロップするとこのタグを付けます。</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>該当するタグがありません</value>
@@ -302,7 +302,7 @@
     <value>しばらくしてから「再集計」を押してください。</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>項目をクリックすると、メインウィンドウで現在のタブの検索条件をその条件に置き換えて検索します（Alt+← やマウスの戻るボタンで元に戻せます）。</value>
+    <value>項目をクリックすると、メインウィンドウの現在のタブで、その条件だけで検索します。Ctrl+クリックでは、今の検索条件に追加します（Alt+← やマウスの戻るボタンで元に戻せます）。</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>整理状況</value>
@@ -926,7 +926,7 @@ Restart the app for the change to take effect.</value>
     <value>このタグが付いたファイル: {0} 件</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
-    <value>ダブルクリックで検索 / 右クリックでメニュー</value>
+    <value>ダブルクリックで検索 / Ctrl+ダブルクリックで検索条件に追加 / 右クリックでメニュー</value>
   </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>作成日時</value>
@@ -5338,12 +5338,9 @@ Switch display language.</value>
     <value>値を外す</value>
   </data>
   <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>この値で検索</value>
+    <value>この値で検索 / Ctrl+クリックで検索条件に追加</value>
   </data>
   <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>この値で検索</value>
-  </data>
-  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
     <value>この値で検索</value>
   </data>
   <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
@@ -5752,19 +5749,19 @@ Switch display language.</value>
     <value>検索条件の履歴を戻る / 進む</value>
   </data>
   <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>この値で検索</value>
+    <value>この値で検索 / Ctrl+クリックで検索条件に追加</value>
   </data>
   <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>この値で検索</value>
   </data>
   <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
-    <value>このフォルダで検索</value>
+    <value>このフォルダで検索 / Ctrl+クリックで検索条件に追加</value>
   </data>
   <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>このフォルダで検索</value>
   </data>
   <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
-    <value>この評価で検索</value>
+    <value>この評価で検索 / Ctrl+クリックで検索条件に追加</value>
   </data>
   <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>この評価で検索</value>
@@ -5798,5 +5795,17 @@ Switch display language.</value>
   </data>
   <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
     <value>同じ秒（1秒）</value>
+  </data>
+  <data name="ValueSearch_Search" xml:space="preserve">
+    <value>この値で検索</value>
+  </data>
+  <data name="ValueSearch_Add" xml:space="preserve">
+    <value>検索条件に追加</value>
+  </data>
+  <data name="ValueSearch_ToolTipHint" xml:space="preserve">
+    <value>クリックで検索 / Ctrl+クリックで検索条件に追加</value>
+  </data>
+  <data name="Shortcuts_SearchByValue" xml:space="preserve">
+    <value>左ペインなどの値だけで検索 / 検索条件に追加（クリックでも可）</value>
   </data>
 </root>

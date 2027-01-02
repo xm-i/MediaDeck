@@ -204,15 +204,12 @@ public class FolderRepository : RepositoryBase {
 	/// </summary>
 	/// <param name="folderObject">対象フォルダ。</param>
 	/// <param name="includeSubDirectory">サブディレクトリを含めるかどうか。</param>
-	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
-	public void SetRepositoryCandidate(FolderObject folderObject, bool includeSubDirectory, SearchConditionRowTarget? target = null) {
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => {
-			SearchConditionRows.ApplyToTarget(
-				x,
-				target ?? SearchConditionRowTarget.FirstRow,
-				c => c is IRepositorySearchCondition,
-				() => new FolderSearchCondition { FolderPath = folderObject.FolderPath, IncludeSubDirectories = includeSubDirectory });
-		});
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこのフォルダだけにします。</param>
+	public void SetRepositoryCandidate(FolderObject folderObject, bool includeSubDirectory, SearchConditionRowTarget? addTo = null) {
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => SearchConditionRows.ApplyValue(
+			x,
+			addTo,
+			() => [new FolderSearchCondition { FolderPath = folderObject.FolderPath, IncludeSubDirectories = includeSubDirectory }]));
 	}
 
 	/// <summary>
@@ -220,47 +217,32 @@ public class FolderRepository : RepositoryBase {
 	/// </summary>
 	/// <param name="folderObject">対象フォルダ。</param>
 	/// <param name="includeSubDirectory">サブディレクトリを含めるかどうか。</param>
-	/// <param name="fallbackToFirstRowIfSingleRow">一致するフォルダ条件が無い場合、1 行だけのときに先頭行を置き換えるかどうか。</param>
-	public void UpdateIncludeSubDirectories(FolderObject folderObject, bool includeSubDirectory, bool fallbackToFirstRowIfSingleRow) {
+	public void UpdateIncludeSubDirectories(FolderObject folderObject, bool includeSubDirectory) {
 		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions =>
-			ApplyIncludeSubDirectories(conditions, folderObject.FolderPath, includeSubDirectory, fallbackToFirstRowIfSingleRow));
+			ApplyIncludeSubDirectories(conditions, folderObject.FolderPath, includeSubDirectory));
 	}
 
 	/// <summary>
-	/// 検索条件一覧内の指定フォルダ条件の <see cref="FolderSearchCondition.IncludeSubDirectories"/> を更新します。
+	/// 検索条件一覧内の指定フォルダ条件の <see cref="FolderSearchCondition.IncludeSubDirectories"/> を更新します。条件にないフォルダは足しません。
 	/// </summary>
 	/// <param name="conditions">検索条件一覧。</param>
 	/// <param name="folderPath">対象のフォルダパス。</param>
 	/// <param name="includeSubDirectory">サブディレクトリを含めるかどうか。</param>
-	/// <param name="fallbackToFirstRowIfSingleRow">一致する条件が無い場合、1 行だけのときに先頭行を置き換えるかどうか。</param>
 	/// <returns>条件を変更した場合は <c>true</c>。</returns>
-	public static bool ApplyIncludeSubDirectories(IList<ISearchCondition> conditions, string folderPath, bool includeSubDirectory, bool fallbackToFirstRowIfSingleRow) {
-		var found = false;
+	public static bool ApplyIncludeSubDirectories(IList<ISearchCondition> conditions, string folderPath, bool includeSubDirectory) {
 		var changed = false;
 		for (var i = 0; i < conditions.Count; i++) {
-			if (conditions[i] is FolderSearchCondition folder && string.Equals(folder.FolderPath, folderPath, StringComparison.Ordinal)) {
-				found = true;
-				if (folder.IncludeSubDirectories != includeSubDirectory) {
-					conditions[i] = new FolderSearchCondition {
-						FolderPath = folder.FolderPath,
-						IncludeSubDirectories = includeSubDirectory,
-					};
-					changed = true;
-				}
+			if (conditions[i] is FolderSearchCondition folder
+				&& string.Equals(folder.FolderPath, folderPath, StringComparison.Ordinal)
+				&& folder.IncludeSubDirectories != includeSubDirectory) {
+				conditions[i] = new FolderSearchCondition {
+					FolderPath = folder.FolderPath,
+					IncludeSubDirectories = includeSubDirectory,
+				};
+				changed = true;
 			}
 		}
-		if (found) {
-			return changed;
-		}
-		if (fallbackToFirstRowIfSingleRow && SearchConditionRows.GetRowCount(conditions) == 1) {
-			SearchConditionRows.ReplaceInRow(
-				conditions,
-				0,
-				c => c is IRepositorySearchCondition,
-				new FolderSearchCondition { FolderPath = folderPath, IncludeSubDirectories = includeSubDirectory });
-			return true;
-		}
-		return false;
+		return changed;
 	}
 
 	/// <summary>

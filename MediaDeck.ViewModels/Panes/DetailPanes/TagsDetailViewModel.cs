@@ -9,6 +9,7 @@ using MediaDeck.Core.Models.Files;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Tags;
 using MediaDeck.Core.Primitives;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.ViewModels.Tags;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
@@ -40,6 +41,7 @@ public class TagsDetailViewModel : ViewModelBase {
 	} = new();
 
 	private readonly TagsDetailModel _model;
+	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
 	private readonly IStringProvider _stringProvider;
 	private readonly ObservableList<TagDetailGroupViewModel> _tagGroups = [];
 
@@ -120,11 +122,11 @@ public class TagsDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// タグ付きファイル検索コマンド
+	/// このタブの検索条件の ViewModel（今の条件に足すときの、追加先の行の選択に使う）
 	/// </summary>
-	public ReactiveCommand<ValueCountPair<TagViewModel>> SearchTaggedFilesCommand {
+	public SearchConditionManagerViewModel? SearchConditionManagerViewModel {
 		get;
-	} = new();
+	}
 
 	/// <summary>
 	/// タグ名コピーコマンド
@@ -169,13 +171,17 @@ public class TagsDetailViewModel : ViewModelBase {
 	/// <param name="tagModelFactory">タグモデルファクトリー</param>
 	/// <param name="clipboardService">クリップボードサービス</param>
 	/// <param name="stringProvider">文字列リソースプロバイダー</param>
+	/// <param name="searchConditionManagerViewModel">このタブの検索条件の ViewModel</param>
 	public TagsDetailViewModel(
 		TagsDetailModel model,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		ITagModelFactory tagModelFactory,
 		IClipboardService clipboardService,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) {
 		this._model = model.AddTo(this.CompositeDisposable);
+		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
+		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this._stringProvider = stringProvider;
 		this.TagModelFactory = tagModelFactory;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
@@ -185,7 +191,6 @@ public class TagsDetailViewModel : ViewModelBase {
 		this.NewTagRequested.AddTo(this.CompositeDisposable);
 		this.OpenTagManagerRequested.AddTo(this.CompositeDisposable);
 		this.RefreshFilteredTagCandidatesCommand.AddTo(this.CompositeDisposable);
-		this.SearchTaggedFilesCommand.AddTo(this.CompositeDisposable);
 		this.CopyTagNameCommand.AddTo(this.CompositeDisposable);
 		this.OpenTagManagerCommand.AddTo(this.CompositeDisposable);
 		this.RemoveTagCommand.AddTo(this.CompositeDisposable);
@@ -244,16 +249,6 @@ public class TagsDetailViewModel : ViewModelBase {
 			this.Text.Value = string.Empty;
 		}, AwaitOperation.Drop).AddTo(this.CompositeDisposable);
 
-		this.SearchTaggedFilesCommand.Subscribe(x => {
-			searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
-				conditions.Clear();
-				var condition = new TagSearchCondition(this._model.TagsManager) {
-					TagId = x.Value.Model.TagId
-				};
-				conditions.Add(condition);
-			});
-		}).AddTo(this.CompositeDisposable);
-
 		this.CopyTagNameCommand.Subscribe(x => {
 			if (x.Value is { TagName.Value: { Length: > 0 } tagName }) {
 				clipboardService.SetText(tagName);
@@ -272,6 +267,19 @@ public class TagsDetailViewModel : ViewModelBase {
 	/// </summary>
 	public ITagsManager GetTagsManager() {
 		return this._model.TagsManager;
+	}
+
+	/// <summary>
+	/// 指定したタグが付いたファイルを検索します。
+	/// </summary>
+	/// <param name="tag">検索するタグ。</param>
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこのタグだけで検索します。</param>
+	public void SearchByTag(TagViewModel tag, SearchConditionRowTarget? addTo = null) {
+		ArgumentNullException.ThrowIfNull(tag);
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => SearchConditionRows.ApplyValue(
+			conditions,
+			addTo,
+			() => [new TagSearchCondition(this._model.TagsManager) { TagId = tag.Model.TagId }]));
 	}
 
 	/// <summary>

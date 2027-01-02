@@ -421,33 +421,26 @@ public sealed class FolderRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
-	/// ApplyIncludeSubDirectories が一致するフォルダ条件を新しいインスタンスに差し替え、複数行時に不一致フォルダで他行を書き換えないことを検証します。
+	/// ApplyIncludeSubDirectories が一致するフォルダ条件を新しいインスタンスに差し替え、条件にないフォルダでは何も変えないことを検証します。
 	/// </summary>
 	[Fact]
-	public void ApplyIncludeSubDirectories_UpdatesMatchingRowsAndRespectsFallbackRule() {
+	public void ApplyIncludeSubDirectories_UpdatesOnlyMatchingConditions() {
 		var targetPath = Path.Combine("media", "Photos");
 		var otherPath = Path.Combine("media", "Videos");
 		var first = new FolderSearchCondition { FolderPath = targetPath, IncludeSubDirectories = false };
 		var second = new FolderSearchCondition { FolderPath = targetPath, IncludeSubDirectories = false };
 		var list = new List<ISearchCondition> { first, new OrSeparatorSearchCondition(), second };
 
-		FolderRepository.ApplyIncludeSubDirectories(list, targetPath, includeSubDirectory: true, fallbackToFirstRowIfSingleRow: false).ShouldBeTrue();
+		FolderRepository.ApplyIncludeSubDirectories(list, targetPath, includeSubDirectory: true).ShouldBeTrue();
 		var updated = list.OfType<FolderSearchCondition>().ToArray();
 		updated.Length.ShouldBe(2);
 		updated.ShouldAllBe(x => x.IncludeSubDirectories);
 		ReferenceEquals(updated[0], first).ShouldBeFalse();
 		ReferenceEquals(updated[1], second).ShouldBeFalse();
 
-		// 複数行で不一致フォルダの場合は変更しない
-		FolderRepository.ApplyIncludeSubDirectories(list, otherPath, includeSubDirectory: false, fallbackToFirstRowIfSingleRow: false).ShouldBeFalse();
+		// 条件にないフォルダの場合は変更しない
+		FolderRepository.ApplyIncludeSubDirectories(list, otherPath, includeSubDirectory: false).ShouldBeFalse();
 		list.OfType<FolderSearchCondition>().ShouldAllBe(x => x.FolderPath == targetPath);
-
-		// 単一行で不一致フォルダかつフォールバック有効なら 1 行目を置き換える
-		var singleRow = new List<ISearchCondition> { new FolderSearchCondition { FolderPath = targetPath, IncludeSubDirectories = true } };
-		FolderRepository.ApplyIncludeSubDirectories(singleRow, otherPath, includeSubDirectory: false, fallbackToFirstRowIfSingleRow: true).ShouldBeTrue();
-		var replaced = singleRow.OfType<FolderSearchCondition>().ShouldHaveSingleItem();
-		replaced.FolderPath.ShouldBe(otherPath);
-		replaced.IncludeSubDirectories.ShouldBeFalse();
 	}
 
 	/// <summary>

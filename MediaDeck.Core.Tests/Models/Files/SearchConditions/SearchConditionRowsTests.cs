@@ -3,6 +3,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Models.Maps;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Models.Files.SearchConditions;
@@ -425,6 +426,81 @@ public class SearchConditionRowsTests {
 	}
 
 	/// <summary>
+	/// 値を選んだとき、追加先がなければ OR の行も含めて今の条件をすべて外し、選んだ値だけにすることを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyValue_WithoutTarget_LeavesOnlySelectedValue() {
+		List<ISearchCondition> conditions = [
+			new FolderSearchCondition { FolderPath = "photos" },
+			new WordSearchCondition { Word = "a" },
+			new OrSeparatorSearchCondition(),
+			new WordSearchCondition { Word = "b" },
+		];
+
+		SearchConditionRows.ApplyValue(conditions, null, () => [new WordSearchCondition { Word = "c" }]);
+
+		conditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>().Word.ShouldBe("c");
+	}
+
+	/// <summary>
+	/// 値を足すとき、指定した行だけに足し、同じ条件がある行には足さないことを検証します。
+	/// 全行に足すときは、行ごとに別のインスタンスを使います。
+	/// </summary>
+	[Fact]
+	public void ApplyValue_WithTarget_AddsWithoutDuplicates() {
+		List<ISearchCondition> conditions = [
+			new WordSearchCondition { Word = "a" },
+			new OrSeparatorSearchCondition(),
+			new WordSearchCondition { Word = "b" },
+		];
+
+		SearchConditionRows.ApplyValue(conditions, SearchConditionRowTarget.ForRow(1), () => [new WordSearchCondition { Word = "c" }]);
+		ToText(conditions).ShouldBe("a|bc");
+
+		SearchConditionRows.ApplyValue(conditions, SearchConditionRowTarget.ForAllRows(), () => [new WordSearchCondition { Word = "c" }]);
+		ToText(conditions).ShouldBe("ac|bc");
+		conditions.OfType<WordSearchCondition>().Where(x => x.Word == "c").Distinct(ReferenceEqualityComparer.Instance).Count().ShouldBe(2);
+
+		SearchConditionRows.ApplyValue(conditions, SearchConditionRowTarget.ForNewRow(), () => [new WordSearchCondition { Word = "d" }]);
+		ToText(conditions).ShouldBe("ac|bc|d");
+	}
+
+	/// <summary>
+	/// フォルダかアルバムを足すと行の中のフォルダかアルバムと、場所を足すと行の中の場所と入れ替わり、ほかの条件は残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void ApplyValue_WithTarget_SwapsFolderAlbumAndAddressInRow() {
+		var word = new WordSearchCondition { Word = "a" };
+		var otherRowFolder = new FolderSearchCondition { FolderPath = "other" };
+		var album = new AlbumSearchCondition { AlbumPath = "Travel" };
+		var tokyo = new AddressSearchCondition { Address = new Address { Name = "東京" } };
+		var osaka = new AddressSearchCondition { Address = new Address { Name = "大阪" } };
+		List<ISearchCondition> conditions = [
+			new FolderSearchCondition { FolderPath = "photos" },
+			tokyo,
+			word,
+			new OrSeparatorSearchCondition(),
+			otherRowFolder,
+		];
+
+		SearchConditionRows.ApplyValue(conditions, SearchConditionRowTarget.FirstRow, () => [album]);
+		SearchConditionRows.ApplyValue(conditions, SearchConditionRowTarget.FirstRow, () => [osaka]);
+
+		var rows = SearchConditionRows.Split(conditions);
+		rows[0].ShouldBe([album, osaka, word]);
+		rows[1].ShouldBe([otherRowFolder]);
+	}
+
+	/// <summary>
+	/// 条件の並びを、ワードを英字、OR 区切りを「|」にした文字列にします。
+	/// </summary>
+	/// <param name="conditions">ワードの条件と OR 区切りだけの並び。</param>
+	/// <returns>並びを表す文字列。</returns>
+	private static string ToText(IEnumerable<ISearchCondition> conditions) {
+		return string.Concat(conditions.Select(x => x is WordSearchCondition word ? word.Word : "|"));
+	}
+
+	/// <summary>
 	/// 同じ条件が重なったときに、1 つの行の中では条件を、複数の行の間では行を 1 つだけ残すことを検証します。
 	/// 条件の並び順だけが違う行も同じ行とみなし、重なりのない並びはそのまま残します。
 	/// </summary>
@@ -443,6 +519,6 @@ public class SearchConditionRowsTests {
 
 		SearchConditionRows.RemoveDuplicates(conditions);
 
-		string.Concat(conditions.Select(x => x is WordSearchCondition word ? word.Word : "|")).ShouldBe(expected);
+		ToText(conditions).ShouldBe(expected);
 	}
 }

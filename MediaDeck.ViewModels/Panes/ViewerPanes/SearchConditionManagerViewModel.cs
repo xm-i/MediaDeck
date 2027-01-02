@@ -852,6 +852,15 @@ public class SearchConditionManagerViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 「＋ OR」で足したまま、まだ条件を入れていない行を取り除きます（今の条件をすべて外して検索し直すときに使う）。
+	/// </summary>
+	public void RemovePendingRow() {
+		if (this.Rows[^1].IsPending) {
+			this.RemoveRow(this.Rows[^1]);
+		}
+	}
+
+	/// <summary>
 	/// 適用中の検索条件に、指定した条件を満たすものが含まれているかどうかを判定します。
 	/// </summary>
 	/// <param name="predicate">判定条件。</param>

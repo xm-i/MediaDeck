@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Windows.Foundation;
 using Windows.System;
 
 namespace MediaDeck.Views.Panes.DetailPanes;
@@ -251,25 +252,50 @@ public sealed partial class TagsDetail {
 	}
 
 	/// <summary>
-	/// タグチップがダブルタップされたときに、そのタグが付与されたファイルを検索します。
+	/// タグチップがダブルタップされたときに、そのタグが付与されたファイルを検索します。Ctrl を押しながらのときは、今の条件に足します。
 	/// </summary>
 	/// <param name="sender">イベント発生元の要素。</param>
 	/// <param name="e">イベント引数。</param>
 	private void TagChip_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
-		if (sender is not FrameworkElement { DataContext: TagDetailItemViewModel item }) {
-			return;
+		if (sender is FrameworkElement { DataContext: TagDetailItemViewModel item } chip) {
+			this.SearchTag(item, chip, e.GetPosition);
 		}
-		this.ViewModel?.SearchTaggedFilesCommand.Execute(item.TagPair);
 	}
 
 	/// <summary>
-	/// タグチップ上でコンテキストメニューが要求されたときに、アタッチされたメニューを表示します。
+	/// タグチップにフォーカスがあるときの Enter キーと Ctrl+Enter キーで、ダブルタップと同じ検索を実行します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TagChip_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (KeyboardInputHelper.HandleValueSearchKey(e) && sender is FrameworkElement { DataContext: TagDetailItemViewModel item } chip) {
+			this.SearchTag(item, chip, null);
+		}
+	}
+
+	/// <summary>
+	/// Ctrl キーの状態に合わせて、タグだけで検索するか、今の条件に足します。
+	/// </summary>
+	/// <param name="item">検索するタグ。</param>
+	/// <param name="anchor">足す行を選ぶメニューの表示基準となる要素。</param>
+	/// <param name="getPosition">足す行を選ぶメニューの位置を取得する処理。キーボード操作のように位置がない場合は <c>null</c>。</param>
+	private void SearchTag(TagDetailItemViewModel item, FrameworkElement anchor, Func<UIElement, Point>? getPosition) {
+		if (this.ViewModel is { } vm) {
+			ValueSearchHelper.Apply(anchor, getPosition, vm.SearchConditionManagerViewModel, addTo => vm.SearchByTag(item.Tag, addTo));
+		}
+	}
+
+	/// <summary>
+	/// タグチップ上でコンテキストメニューが要求されたときに、検索の項目を入れて、アタッチされたメニューを表示します。
 	/// </summary>
 	/// <param name="sender">イベント発生元の要素。</param>
 	/// <param name="args">イベント引数。</param>
 	private void TagChip_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
-		if (sender is not FrameworkElement element || FlyoutBase.GetAttachedFlyout(element) is not { } flyout) {
+		if (sender is not FrameworkElement element || FlyoutBase.GetAttachedFlyout(element) is not MenuFlyout flyout) {
 			return;
+		}
+		if (this.ViewModel is { } vm && element.DataContext is TagDetailItemViewModel item) {
+			ValueSearchHelper.SetMenuItems(flyout, vm.SearchConditionManagerViewModel, addTo => vm.SearchByTag(item.Tag, addTo));
 		}
 
 		if (args.TryGetPosition(element, out var point)) {

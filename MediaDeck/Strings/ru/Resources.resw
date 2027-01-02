@@ -243,7 +243,7 @@
     <value>Найти тег</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Щелкните, чтобы переключиться на этот тег; Ctrl+щелчок — добавить его с условием AND. Перетащите сюда элементы, чтобы назначить им тег.</value>
+    <value>Щелкните, чтобы искать только по этому тегу; Ctrl+щелчок — добавить его к условиям поиска. Перетащите сюда элементы, чтобы назначить им тег.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Подходящих тегов нет</value>
@@ -329,7 +329,7 @@
     <value>Немного подождите и нажмите «Пересчитать».</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Щелкните пункт, чтобы заменить им условия поиска текущей вкладки в главном окне (вернуться к предыдущему поиску можно с помощью Alt+← или кнопки «Назад» на мыши).</value>
+    <value>Щелкните пункт, чтобы искать только по этому условию на текущей вкладке главного окна. Ctrl+щелчок добавляет его к текущим условиям поиска (вернуться к предыдущему поиску можно с помощью Alt+← или кнопки «Назад» на мыши).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Требуют внимания</value>
@@ -998,7 +998,7 @@ Restart the app for the change to take effect.</value>
     <value>Файлов с этим тегом: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
-    <value>Двойной щелчок — поиск / щелчок правой кнопкой — меню</value>
+    <value>Двойной щелчок — поиск / Ctrl+двойной щелчок — добавить к условиям поиска / щелчок правой кнопкой — меню</value>
   </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>Дата создания</value>
@@ -5752,12 +5752,9 @@ Switch display language.</value>
     <value>Убрать значение</value>
   </data>
   <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Искать по этому значению</value>
+    <value>Искать по этому значению / Ctrl+щелчок — добавить к условиям поиска</value>
   </data>
   <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Искать по этому значению</value>
-  </data>
-  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
     <value>Искать по этому значению</value>
   </data>
   <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
@@ -6220,19 +6217,19 @@ Switch display language.</value>
     <value>Назад / вперед по истории поиска</value>
   </data>
   <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Искать по этому значению</value>
+    <value>Искать по этому значению / Ctrl+щелчок — добавить к условиям поиска</value>
   </data>
   <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Искать по этому значению</value>
   </data>
   <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Искать в этой папке</value>
+    <value>Искать в этой папке / Ctrl+щелчок — добавить к условиям поиска</value>
   </data>
   <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Искать в этой папке</value>
   </data>
   <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Искать по этой оценке</value>
+    <value>Искать по этой оценке / Ctrl+щелчок — добавить к условиям поиска</value>
   </data>
   <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Искать по этой оценке</value>
@@ -6266,5 +6263,17 @@ Switch display language.</value>
   </data>
   <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
     <value>Та же секунда</value>
+  </data>
+  <data name="ValueSearch_Search" xml:space="preserve">
+    <value>Искать по этому значению</value>
+  </data>
+  <data name="ValueSearch_Add" xml:space="preserve">
+    <value>Добавить к условиям поиска</value>
+  </data>
+  <data name="ValueSearch_ToolTipHint" xml:space="preserve">
+    <value>Щелчок — поиск / Ctrl+щелчок — добавить к условиям поиска</value>
+  </data>
+  <data name="Shortcuts_SearchByValue" xml:space="preserve">
+    <value>Искать только по значению, выбранному на левой панели и т. д. / добавить его к условиям поиска (можно и щелчком / Ctrl+щелчком)</value>
   </data>
 </root>

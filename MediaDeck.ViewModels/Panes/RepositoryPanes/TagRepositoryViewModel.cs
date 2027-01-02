@@ -53,7 +53,6 @@ public sealed record TagManagerOpenRequest(int? TagId = null, int? CategoryId = 
 public class TagRepositoryViewModel : RepositoryViewModelBase {
 	private readonly TagRepository _tagRepository;
 	private readonly IStringProvider _stringProvider;
-	private readonly SearchConditionManagerViewModel? _searchConditionManagerViewModel;
 	private readonly Subject<Unit> _listChanged = new();
 	private readonly Subject<TagManagerOpenRequest> _openTagManagerRequested = new();
 	private Dictionary<TagRepositoryItem, TagRepositoryGroup> _itemGroupMap = new(ReferenceEqualityComparer.Instance);
@@ -73,7 +72,7 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Tag, stringProvider.GetString("Repository_Tab_Tag"), tagRepository) {
 		this._tagRepository = tagRepository;
 		this._stringProvider = stringProvider;
-		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this._listChanged.AddTo(this.CompositeDisposable);
 		this._openTagManagerRequested.AddTo(this.CompositeDisposable);
 
@@ -349,30 +348,19 @@ public class TagRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
-	/// 検索行が 2 行以上あるかどうかを取得します。
+	/// このタブの検索条件の ViewModel を取得します（今の条件に足すときの、追加先の行の選択に使う）。
 	/// </summary>
-	public bool HasMultipleSearchRows {
-		get {
-			return this._searchConditionManagerViewModel?.HasMultipleRows == true;
-		}
-	}
-
-	/// <summary>
-	/// 複数行時に表示する適用先行の選択肢一覧を取得します。
-	/// </summary>
-	/// <returns>選択肢一覧。</returns>
-	public IReadOnlyList<SearchConditionRowOption> GetSearchRowOptions() {
-		return this._searchConditionManagerViewModel?.GetRowTargetOptions() ?? [];
+	public SearchConditionManagerViewModel? SearchConditionManagerViewModel {
+		get;
 	}
 
 	/// <summary>
 	/// タグを検索条件にします。
 	/// </summary>
 	/// <param name="item">選んだタグ。</param>
-	/// <param name="addWithAnd">true のときは今のタグ条件を残して AND で追加し、false のときは切り替えます。</param>
-	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
-	public void SelectTag(TagRepositoryItem item, bool addWithAnd, SearchConditionRowTarget? target = null) {
-		this._tagRepository.SelectTag(item.Model, addWithAnd, target);
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこのタグだけで検索します。</param>
+	public void SelectTag(TagRepositoryItem item, SearchConditionRowTarget? addTo = null) {
+		this._tagRepository.SelectTag(item.Model, addTo);
 	}
 
 	/// <summary>

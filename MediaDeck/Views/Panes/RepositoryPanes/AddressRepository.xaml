@@ -19,17 +19,20 @@
 			helpers:ScrollEdgeShadow.IsEnabled="True"
 			ItemsSource="{x:Bind ViewModel.RootAddress.Value.ChildAddresses, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.SelectedAddress.Value, Mode=TwoWay}"
+			ItemInvoked="AddressTreeView_ItemInvoked"
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" >
 			<TreeView.ItemTemplate>
 				<DataTemplate x:DataType="objects:AddressObject" >
 					<TreeViewItem AutomationProperties.Name="{x:Bind DisplayName}"
-						ToolTipService.ToolTip="{x:Bind ToolTipText}"
+						ToolTipService.ToolTip="{x:Bind helpers:ValueSearchHelper.FormatToolTip(ToolTipText, x:True)}"
 						Tag="{x:Bind}"
 						ItemsSource="{x:Bind ChildAddresses}"
-						DoubleTapped="TreeViewItem_DoubleTapped"
 						PreviewKeyDown="TreeViewItem_PreviewKeyDown"
 						HorizontalContentAlignment="Stretch"
 						IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" >
+						<TreeViewItem.ContextFlyout>
+							<MenuFlyout Opening="AddressContextMenu_Opening" />
+						</TreeViewItem.ContextFlyout>
 						<Grid ColumnSpacing="8" >
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="Auto" />

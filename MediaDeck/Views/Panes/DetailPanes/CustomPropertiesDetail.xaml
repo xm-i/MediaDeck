@@ -115,7 +115,9 @@
 																	Padding="4"
 																	VerticalAlignment="Center"
 																	Visibility="{x:Bind ShowsSearchButton}"
-																	Command="{x:Bind SearchCommand}"
+																	Tag="{x:Bind}"
+																	IsEnabled="{x:Bind CanSearch.Value, Mode=OneWay}"
+																	Click="SearchButton_Click"
 																	helpers:QuickToolTip.IsEnabled="True" >
 																	<FontIcon Glyph="&#xE721;"
 																		FontSize="{StaticResource IconSizeXSmall}" />
@@ -186,13 +188,6 @@
 																		</StackPanel>
 																		<FlyoutBase.AttachedFlyout>
 																			<MenuFlyout>
-																				<MenuFlyoutItem x:Uid="Details_CustomProperty_SearchValue"
-																					Tag="{x:Bind}"
-																					Click="SearchChipMenuItem_Click" >
-																					<MenuFlyoutItem.Icon>
-																						<FontIcon Glyph="&#xE721;" />
-																					</MenuFlyoutItem.Icon>
-																				</MenuFlyoutItem>
 																				<MenuFlyoutItem x:Uid="Details_CustomProperty_CopyValue"
 																					Tag="{x:Bind}"
 																					Click="CopyChipMenuItem_Click" >
@@ -417,7 +412,8 @@
 										x:Uid="Details_CustomProperty_Search"
 										Style="{StaticResource InlineIconButtonStyle}"
 										Visibility="{x:Bind CanSearch.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-										Command="{x:Bind SearchCommand}" >
+										Tag="{x:Bind}"
+										Click="SearchButton_Click" >
 										<FontIcon Glyph="&#xE721;"
 											FontSize="{StaticResource IconSizeXSmall}" />
 									</Button>
@@ -497,6 +493,7 @@
 												Tag="{x:Bind}"
 												IsDoubleTapEnabled="True"
 												DoubleTapped="Chip_DoubleTapped"
+												PreviewKeyDown="Chip_PreviewKeyDown"
 												ContextRequested="Chip_ContextRequested"
 												ToolTipService.ToolTip="{x:Bind ToolTipText}" >
 												<StackPanel Orientation="Horizontal"
@@ -520,13 +517,6 @@
 												</StackPanel>
 												<FlyoutBase.AttachedFlyout>
 													<MenuFlyout>
-														<MenuFlyoutItem x:Uid="Details_CustomProperty_SearchValue"
-															Tag="{x:Bind}"
-															Click="SearchChipMenuItem_Click" >
-															<MenuFlyoutItem.Icon>
-																<FontIcon Glyph="&#xE721;" />
-															</MenuFlyoutItem.Icon>
-														</MenuFlyoutItem>
 														<MenuFlyoutItem x:Uid="Details_CustomProperty_CopyValue"
 															Tag="{x:Bind}"
 															Click="CopyChipMenuItem_Click" >

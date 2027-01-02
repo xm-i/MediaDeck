@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Tables;
 
 namespace MediaDeck.Core.Models.Files.SearchConditions;
@@ -207,23 +208,75 @@ public static class SearchConditionRows {
 		ArgumentNullException.ThrowIfNull(removePredicate);
 		ArgumentNullException.ThrowIfNull(createCondition);
 
-		switch (target.Kind) {
-			case SearchConditionRowTargetKind.Row:
-				ReplaceInRow(conditions, target.RowIndex, removePredicate, createCondition());
-				break;
-			case SearchConditionRowTargetKind.NewRow:
-				var newIndex = target.RowIndex >= 0 ? target.RowIndex : GetRowCount(conditions);
-				AddToRow(conditions, newIndex, createCondition());
-				break;
-			case SearchConditionRowTargetKind.AllRows:
-				var count = Math.Max(GetRowCount(conditions), target.RowIndex);
-				for (var row = 0; row < count; row++) {
-					ReplaceInRow(conditions, row, removePredicate, createCondition());
-				}
-				break;
-			default:
-				throw new ArgumentOutOfRangeException(nameof(target));
+		foreach (var rowIndex in ResolveRowIndexes(conditions, target)) {
+			ReplaceInRow(conditions, rowIndex, removePredicate, createCondition());
 		}
+	}
+
+	/// <summary>
+	/// フォルダやタグなど、選んだ値の条件を検索条件に反映します。
+	/// </summary>
+	/// <remarks>
+	/// 左ペイン・詳細ペイン・統計のどこから選んでも同じ動きになるよう、値を選んで検索する操作はすべてこのメソッドを使います。
+	/// </remarks>
+	/// <param name="conditions">検索条件の一覧（直接書き換えます）。</param>
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、OR の行も含めて今の条件をすべて外し、選んだ値だけにします。</param>
+	/// <param name="createConditions">選んだ値の条件を生成する関数（全行に足すときは行ごとに呼ばれます）。</param>
+	public static void ApplyValue(
+		IList<ISearchCondition> conditions,
+		SearchConditionRowTarget? addTo,
+		Func<IReadOnlyList<ISearchCondition>> createConditions) {
+		ArgumentNullException.ThrowIfNull(conditions);
+		ArgumentNullException.ThrowIfNull(createConditions);
+
+		if (addTo is not { } target) {
+			conditions.Clear();
+			target = SearchConditionRowTarget.FirstRow;
+		}
+		foreach (var rowIndex in ResolveRowIndexes(conditions, target)) {
+			foreach (var condition in createConditions()) {
+				AddValueToRow(conditions, rowIndex, condition);
+			}
+		}
+	}
+
+	/// <summary>
+	/// 選んだ値の条件を、指定した行に足します。同じ内容の条件が既にある行には足しません。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <param name="rowIndex">行番号（0 始まり）。</param>
+	/// <param name="condition">足す条件。</param>
+	private static void AddValueToRow(IList<ISearchCondition> conditions, int rowIndex, ISearchCondition condition) {
+		switch (condition) {
+			// フォルダとアルバムは、行の中でどちらか 1 つだけを使う。場所も 1 つだけを使う。選び直したときは入れ替える
+			case IRepositorySearchCondition:
+				ReplaceInRow(conditions, rowIndex, x => x is IRepositorySearchCondition, condition);
+				return;
+			case AddressSearchCondition:
+				ReplaceInRow(conditions, rowIndex, x => x is AddressSearchCondition, condition);
+				return;
+		}
+		var (start, length) = GetRowRange(conditions, rowIndex);
+		var identity = condition.GetIdentity();
+		if (conditions.Skip(start).Take(length).Any(x => x.GetIdentity() == identity)) {
+			return;
+		}
+		AddToRow(conditions, rowIndex, condition);
+	}
+
+	/// <summary>
+	/// ターゲットが指す行の番号を取得します。
+	/// </summary>
+	/// <param name="conditions">検索条件の一覧。</param>
+	/// <param name="target">適用先のターゲット。</param>
+	/// <returns>行番号（0 始まり）の一覧。まだない行の番号を含むことがあります。</returns>
+	private static int[] ResolveRowIndexes(IList<ISearchCondition> conditions, SearchConditionRowTarget target) {
+		return target.Kind switch {
+			SearchConditionRowTargetKind.Row => [target.RowIndex],
+			SearchConditionRowTargetKind.NewRow => [target.RowIndex >= 0 ? target.RowIndex : GetRowCount(conditions)],
+			SearchConditionRowTargetKind.AllRows => [.. Enumerable.Range(0, Math.Max(GetRowCount(conditions), target.RowIndex))],
+			_ => throw new ArgumentOutOfRangeException(nameof(target)),
+		};
 	}
 
 	/// <summary>

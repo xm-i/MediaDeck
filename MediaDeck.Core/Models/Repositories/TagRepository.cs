@@ -1,4 +1,3 @@
-using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files;
@@ -50,72 +49,12 @@ public class TagRepository : RepositoryBase {
 	/// タグを検索条件にします。
 	/// </summary>
 	/// <param name="tag">選んだタグ。</param>
-	/// <param name="addWithAnd">
-	/// true のときは今のタグ条件を残して AND で追加します（同じタグが既にあれば何もしません）。
-	/// false のときはフォルダを選んだときと同じく、今のタグ条件をこのタグだけに切り替えます。
-	/// </param>
-	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
-	public void SelectTag(ITagModel tag, bool addWithAnd, SearchConditionRowTarget? target = null) {
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => ApplyTagSelection(conditions, tag.TagId, addWithAnd, () => new TagSearchCondition(this.TagsManager) { TagId = tag.TagId }, target));
-	}
-
-	/// <summary>
-	/// 検索条件の一覧にタグの選択を反映します。
-	/// </summary>
-	/// <param name="conditions">検索条件の一覧。</param>
-	/// <param name="tagId">選んだタグの ID。</param>
-	/// <param name="addWithAnd">true のときは既存のタグ条件を残して追加し、false のときは置き換えます。</param>
-	/// <param name="createCondition">追加するタグ条件を作る関数。</param>
-	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
-	public static void ApplyTagSelection(ObservableList<ISearchCondition> conditions, int tagId, bool addWithAnd, Func<ISearchCondition> createCondition, SearchConditionRowTarget? target = null) {
-		var resolvedTarget = target ?? SearchConditionRowTarget.FirstRow;
-		switch (resolvedTarget.Kind) {
-			case SearchConditionRowTargetKind.Row:
-				ApplyTagSelectionToRow(conditions, resolvedTarget.RowIndex, tagId, addWithAnd, createCondition);
-				break;
-			case SearchConditionRowTargetKind.NewRow:
-				var newIndex = resolvedTarget.RowIndex >= 0 ? resolvedTarget.RowIndex : SearchConditionRows.GetRowCount(conditions);
-				SearchConditionRows.AddToRow(conditions, newIndex, createCondition());
-				break;
-			case SearchConditionRowTargetKind.AllRows:
-				var count = Math.Max(SearchConditionRows.GetRowCount(conditions), resolvedTarget.RowIndex);
-				for (var row = 0; row < count; row++) {
-					ApplyTagSelectionToRow(conditions, row, tagId, addWithAnd, createCondition);
-				}
-				break;
-			default:
-				throw new ArgumentOutOfRangeException(nameof(target));
-		}
-	}
-
-	/// <summary>
-	/// 指定した行にタグの選択を反映します。
-	/// </summary>
-	/// <param name="conditions">検索条件の一覧。</param>
-	/// <param name="rowIndex">行番号（0 始まり）。</param>
-	/// <param name="tagId">選んだタグの ID。</param>
-	/// <param name="addWithAnd">true のときは既存のタグ条件を残して追加し、false のときは置き換えます。</param>
-	/// <param name="createCondition">追加するタグ条件を作る関数。</param>
-	private static void ApplyTagSelectionToRow(ObservableList<ISearchCondition> conditions, int rowIndex, int tagId, bool addWithAnd, Func<ISearchCondition> createCondition) {
-		if (rowIndex >= SearchConditionRows.GetRowCount(conditions)) {
-			SearchConditionRows.AddToRow(conditions, rowIndex, createCondition());
-			return;
-		}
-		var (start, length) = SearchConditionRows.GetRowRange(conditions, rowIndex);
-		if (!addWithAnd) {
-			for (var i = start + length - 1; i >= start; i--) {
-				if (conditions[i] is TagSearchCondition t && (t.TagId != tagId || t.IsExcluded)) {
-					conditions.RemoveAt(i);
-					length--;
-				}
-			}
-		}
-		for (var i = start; i < start + length; i++) {
-			if (conditions[i] is TagSearchCondition { IsExcluded: false } t && t.TagId == tagId) {
-				return;
-			}
-		}
-		conditions.Insert(start + length, createCondition());
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこのタグだけにします。</param>
+	public void SelectTag(ITagModel tag, SearchConditionRowTarget? addTo = null) {
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => SearchConditionRows.ApplyValue(
+			x,
+			addTo,
+			() => [new TagSearchCondition(this.TagsManager) { TagId = tag.TagId }]));
 	}
 
 	/// <summary>

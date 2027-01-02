@@ -21,7 +21,7 @@ public class StatisticsViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
 	private readonly ILogger<StatisticsViewModel> _logger;
 	private readonly CancellationTokenSource _loadCts;
-	private readonly Subject<IReadOnlyList<ISearchCondition>> _searchRequested = new();
+	private readonly Subject<StatisticsSearchRequest> _searchRequested = new();
 
 	/// <summary>
 	/// <see cref="StatisticsViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -109,7 +109,7 @@ public class StatisticsViewModel : ViewModelBase {
 	/// <summary>
 	/// 行がクリックされ、その検索条件でメインウィンドウを検索するよう求められたときに通知します。
 	/// </summary>
-	public Observable<IReadOnlyList<ISearchCondition>> SearchRequested {
+	public Observable<StatisticsSearchRequest> SearchRequested {
 		get {
 			return this._searchRequested;
 		}
@@ -154,11 +154,12 @@ public class StatisticsViewModel : ViewModelBase {
 	/// 行の検索条件でメインウィンドウを検索するよう求めます。検索条件の無い行では何もしません。
 	/// </summary>
 	/// <param name="row">クリックされた行。</param>
-	public void RequestSearch(StatisticsRow row) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索します。</param>
+	public void RequestSearch(StatisticsRow row, SearchConditionRowTarget? addTo = null) {
 		if (row.SearchConditions.Count == 0) {
 			return;
 		}
-		this._searchRequested.OnNext(row.SearchConditions);
+		this._searchRequested.OnNext(new StatisticsSearchRequest(row.SearchConditions, addTo));
 	}
 
 	/// <summary>
@@ -309,6 +310,13 @@ public class StatisticsViewModel : ViewModelBase {
 		return max <= 0 ? 0 : Math.Clamp((double)value / max, 0, 1);
 	}
 }
+
+/// <summary>
+/// 統計ウィンドウから、メインウィンドウでの検索を求める内容。
+/// </summary>
+/// <param name="Conditions">選んだ行の検索条件。</param>
+/// <param name="AddTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する。</param>
+public sealed record StatisticsSearchRequest(IReadOnlyList<ISearchCondition> Conditions, SearchConditionRowTarget? AddTo);
 
 /// <summary>
 /// 統計ウィンドウの 1 行。

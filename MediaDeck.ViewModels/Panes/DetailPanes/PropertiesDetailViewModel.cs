@@ -292,23 +292,30 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 代表ファイルと同じフォルダ直下を検索するコマンド
+	/// 代表ファイルと同じフォルダ直下を検索するコマンド。今の条件に足すときは追加先の行を渡す
 	/// </summary>
-	public ReactiveCommand SearchByFolderCommand {
+	public ReactiveCommand<SearchConditionRowTarget?> SearchByFolderCommand {
 		get;
 	}
 
 	/// <summary>
-	/// 選択中のファイルの評価で検索するコマンド
+	/// 選択中のファイルの評価で検索するコマンド。今の条件に足すときは追加先の行を渡す
 	/// </summary>
-	public ReactiveCommand SearchByRateCommand {
+	public ReactiveCommand<SearchConditionRowTarget?> SearchByRateCommand {
 		get;
 	}
 
 	/// <summary>
-	/// 説明文で一致検索するコマンド
+	/// 説明文で一致検索するコマンド。今の条件に足すときは追加先の行を渡す
 	/// </summary>
-	public ReactiveCommand SearchByDescriptionCommand {
+	public ReactiveCommand<SearchConditionRowTarget?> SearchByDescriptionCommand {
+		get;
+	}
+
+	/// <summary>
+	/// このタブの検索条件の ViewModel（今の条件に足すときの、追加先の行の選択に使う）
+	/// </summary>
+	public SearchConditionManagerViewModel? SearchConditionManagerViewModel {
 		get;
 	}
 
@@ -324,6 +331,7 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	/// <param name="favoriteToggle">お気に入りを切り替える操作の ViewModel</param>
 	/// <param name="displayItemsConfig">表示する項目の設定モデル</param>
 	/// <param name="customProperties">カスタムプロパティの欄の ViewModel</param>
+	/// <param name="searchConditionManagerViewModel">このタブの検索条件の ViewModel</param>
 	public PropertiesDetailViewModel(
 		PropertiesDetailModel model,
 		IClipboardService clipboardService,
@@ -333,12 +341,14 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		IStringProvider stringProvider,
 		FavoriteToggleViewModel favoriteToggle,
 		DisplayItemsConfigModel displayItemsConfig,
-		CustomPropertiesDetailViewModel customProperties) {
+		CustomPropertiesDetailViewModel customProperties,
+		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) {
 		this._model = model.AddTo(this.CompositeDisposable);
 		this.CustomProperties = customProperties.AddTo(this.CompositeDisposable);
 		this._fileReanalyzer = fileReanalyzer;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
 		this._searchConfig = searchConfig;
+		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this._stringProvider = stringProvider;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
 		this.PreviewItems.AddTo(this.CompositeDisposable);
@@ -470,33 +480,33 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		}).AddTo(this.CompositeDisposable);
 
 		this.SearchByFolderCommand = this.CanSearchByFolder
-			.ToReactiveCommand(false)
+			.ToReactiveCommand<SearchConditionRowTarget?>(false)
 			.AddTo(this.CompositeDisposable);
 		this.SearchByFolderCommand
-			.Subscribe(_ => this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateFolderConditions(model.RepresentativeDirectoryPath.Value)))
+			.Subscribe(addTo => this.ApplySearchConditions(DetailSearchConditionFactory.CreateFolderConditions(model.RepresentativeDirectoryPath.Value), addTo))
 			.AddTo(this.CompositeDisposable);
 
 		this.SearchByRateCommand = this.CanSearchByRate
-			.ToReactiveCommand(false)
+			.ToReactiveCommand<SearchConditionRowTarget?>(false)
 			.AddTo(this.CompositeDisposable);
-		this.SearchByRateCommand.Subscribe(_ => {
+		this.SearchByRateCommand.Subscribe(addTo => {
 			var summary = model.RateSummary.Value;
 			if (this.TargetFileModels.Length == 0 || summary.IsMixed) {
 				return;
 			}
 			var rate = double.IsNaN(summary.Average) || summary.Average < 1 ? 0 : (int)Math.Round(summary.Average);
-			this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateRateConditions(rate));
+			this.ApplySearchConditions(DetailSearchConditionFactory.CreateRateConditions(rate), addTo);
 		}).AddTo(this.CompositeDisposable);
 
 		this.SearchByDescriptionCommand = this.ShowsDescriptionText
-			.ToReactiveCommand(false)
+			.ToReactiveCommand<SearchConditionRowTarget?>(false)
 			.AddTo(this.CompositeDisposable);
-		this.SearchByDescriptionCommand.Subscribe(_ => {
+		this.SearchByDescriptionCommand.Subscribe(addTo => {
 			if (this.TargetFileModels.Length != 1) {
 				return;
 			}
 			this.CommitDescriptionEdit();
-			this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateDescriptionConditions(this.Description.Value));
+			this.ApplySearchConditions(DetailSearchConditionFactory.CreateDescriptionConditions(this.Description.Value), addTo);
 		}).AddTo(this.CompositeDisposable);
 
 		this.CopyFilePathCommand.Subscribe(_ => {
@@ -640,47 +650,51 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 指定した組み込みプロパティの値で検索します。現在の検索条件は置き換えます。
+	/// 指定した組み込みプロパティの値で検索します。
 	/// </summary>
 	/// <param name="property">対象のプロパティ。</param>
-	public void SearchByProperty(FileProperty property) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する。</param>
+	public void SearchByProperty(FileProperty property, SearchConditionRowTarget? addTo = null) {
 		ArgumentNullException.ThrowIfNull(property);
-		this.ReplaceSearchConditions(property.CreateSearchConditions?.Invoke(this._searchConfig.DetailDateSearchPrecision.Value));
+		this.ApplySearchConditions(property.CreateSearchConditions?.Invoke(this._searchConfig.DetailDateSearchPrecision.Value), addTo);
 	}
 
 	/// <summary>
-	/// 指定した内訳行の値で検索します。現在の検索条件は置き換えます。
+	/// 指定した内訳行の値で検索します。
 	/// </summary>
 	/// <param name="item">対象の内訳行。</param>
-	public void SearchByBreakdownItem(FilePropertyBreakdownItem item) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する。</param>
+	public void SearchByBreakdownItem(FilePropertyBreakdownItem item, SearchConditionRowTarget? addTo = null) {
 		ArgumentNullException.ThrowIfNull(item);
-		this.ReplaceSearchConditions(item.CreateSearchConditions?.Invoke());
+		this.ApplySearchConditions(item.CreateSearchConditions?.Invoke(), addTo);
 	}
 
 	/// <summary>
-	/// 指定したメタデータ項目の値で検索します。現在の検索条件は置き換えます。
+	/// 指定したメタデータ項目の値で検索します。
 	/// </summary>
 	/// <param name="item">対象のメタデータ項目。</param>
-	public void SearchByMetadata(MetadataDetailItem item) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する。</param>
+	public void SearchByMetadata(MetadataDetailItem item, SearchConditionRowTarget? addTo = null) {
 		ArgumentNullException.ThrowIfNull(item);
-		this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateMetadataConditions(
-			item.Key,
-			item.Value,
-			this._searchConfig.DetailDateSearchPrecision.Value));
+		this.ApplySearchConditions(
+			DetailSearchConditionFactory.CreateMetadataConditions(
+				item.Key,
+				item.Value,
+				this._searchConfig.DetailDateSearchPrecision.Value),
+			addTo);
 	}
 
 	/// <summary>
-	/// 現在の検索条件を、指定した条件一覧で置き換えます。空の場合は何もしません。
+	/// 選んだ値の条件を、検索条件に反映します。空の場合は何もしません。
 	/// </summary>
-	/// <param name="nextConditions">新しい検索条件一覧。</param>
-	private void ReplaceSearchConditions(IReadOnlyList<ISearchCondition>? nextConditions) {
+	/// <param name="nextConditions">選んだ値の条件。</param>
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する。</param>
+	private void ApplySearchConditions(IReadOnlyList<ISearchCondition>? nextConditions, SearchConditionRowTarget? addTo) {
 		if (nextConditions is not { Count: > 0 }) {
 			return;
 		}
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
-			conditions.Clear();
-			conditions.AddRange(nextConditions);
-		});
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions =>
+			SearchConditionRows.ApplyValue(conditions, addTo, () => [.. nextConditions.Select(x => x.Copy())]));
 	}
 
 	/// <summary>

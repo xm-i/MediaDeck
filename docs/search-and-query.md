@@ -54,6 +54,21 @@
 - **`RecentSearchConditionHistory`**（Singleton）: 検索欄で使った条件（入力したワードと、候補から選んだ条件）を新しい順に 20 件まで `AppStateModel.RecentSearchConditions` に保存し、すべてのタブで共有します。検索欄に何も入力していないときに、入力先の行にまだない条件を 8 件まで候補に出します。左ペインや詳細ペインから適用した条件は記録しません。
 - **`SearchNavigationHistory`**（Scoped）: タブごとのメモリ内履歴（`MaxEntries = 50`、永続化なし）。ソート・グループ・フィルターは対象外。未確定スタブ含有時や直前と同一条件時は積まず、アルバムパスの変更と、タグ・カスタムプロパティの削除、タグの統合には追従します。
 
+### 1.5 値を選んで検索する操作
+
+左ペイン・詳細ペイン・統計のどこでも、値を選んだときの動きは同じです。今の条件を消すか足すかは `SearchConditionRows.ApplyValue` が決め、各画面はクリックの種類に合わせて追加先（`SearchConditionRowTarget?`）を渡します。
+
+| 操作 | 追加先 | 動き |
+| --- | --- | --- |
+| クリック、`Enter`、右クリックの「この値で検索」 | `null` | OR の行も含めて今の条件をすべて外し、選んだ値だけで検索する |
+| `Ctrl` を押しながらの同じ操作、右クリックの「検索条件に追加」 | 行を指定 | 今の条件を残して足す。OR の行が複数あるときは、足す行（または新しい行・すべての行）をメニューで選ぶ |
+
+- **足したときに重なる条件**: フォルダとアルバムは行の中でどちらか 1 つ、場所も行の中で 1 つだけとし、選び直すと入れ替えます。ほかの値は、同じ条件（`GetIdentity`）が足す行にあれば足しません。
+- **ダブルクリックで検索する場所**: 詳細ペインのタグとカスタムプロパティの値（チップ）。クリックは選択や編集の操作と重なるためです。足すときは `Ctrl` を押しながらダブルクリックします。
+- **スマートアルバム**: 保存した条件を開くものなので、`Ctrl` を押しても今の条件には足さず、いつも保存した条件に切り替えます。右クリックにも「検索条件に追加」は出しません。
+- **この決まりの対象外**: 地図の「この範囲を一覧表示」、カレンダーの「一覧表示」、フォルダグループを開く操作、お気に入りの条件は、見ている結果をさらに絞り込む操作なので、今の条件を残します。
+- **画面側の共通処理（`ValueSearchHelper`）**: `Ctrl` の判定と行を選ぶメニュー（`Apply`）、右クリックの 2 項目（`SetMenuItems`）、ツールチップの説明（`FormatToolTip`）をまとめています。`Enter` と `Ctrl+Enter` は `KeyboardInputHelper.HandleValueSearchKey` で判定します。新しい場所から値で検索できるようにするときも、これらを使います。
+
 ---
 
 ## 2. `prop.`・`meta.` 検索と入力パーサー
@@ -80,7 +95,7 @@
 
 ### 2.1.1 詳細ペインからの値検索（`DetailSearchConditionFactory`）
 
-詳細ペインの各項目の名前や値のすぐ右に出る検索ボタン（`InlineIconButtonStyle`）から、現在の検索条件を置き換えて一致検索できます。検索できない値には、ボタンを出しません。
+詳細ペインの各項目の名前や値のすぐ右に出る検索ボタン（`InlineIconButtonStyle`）から、一致検索できます。今の条件を消すか足すかは 1.5 節の決まりに従い、`Ctrl+クリック`で足します。検索できない値には、ボタンを出しません。
 
 - **見出し**: ファイルパス（`FolderSearchCondition`・サブフォルダを含まない）、評価（未評価は `0`）。
 - **組み込みプロパティ（`FilePropertyListBuilder`）**: 撮影・作成・更新・最終アクセス・最終閲覧・登録の各日時（設定の粒度に従う）、カメラ（機種優先、無ければメーカー）、レンズ、解像度（幅・高さ）、ファイルサイズ（表示と同じ丸め幅）、再生時間（秒切り捨ての 1 秒幅）、ページ数/ファイル数（`MediaType` と `meta.PageCount`）、使用回数。複数選択時は、全件同一の日時・カメラ・レンズ・解像度の本体と、混在時の内訳行（値行のみ。「ほか N 種類」「記録なし」は対象外）から検索できます。
@@ -160,7 +175,7 @@ flowchart LR
 - **リポジトリ層（`MediaDeck.Core/Models/Repositories/`）**:
   - `FolderRepository`: `DirectoryPath` ごとの集計からツリーを構築し `MergeFrom` で展開状態を維持。
   - `AlbumRepository`: 通常アルバムとスマートアルバムを管理。アイテム追加は `IdChunkSize = 500` 分割。リネーム時は配下パス・スマートアルバム JSON・通知・未ロードタブの状態も書き換えます。
-  - `TagRepository`: `ITagsManager` をラップし、AND 追加/置換およびドロップ時のタグ付けを担当。
+  - `TagRepository`: `ITagsManager` をラップし、タグでの検索とドロップ時のタグ付けを担当。
   - `ViewHistoryRepository`: 最近開いたファイルを `RecentlyViewedFileQuery` で `MediaItemViewHistoryId` の降順に 500 件ずつ（`ViewHistoryRepositoryViewModel.PageSize`）読み込みます。検索条件にはせず、左ペインの「履歴」に直接並べ、下までスクロールすると続きを読み込みます。同じファイルは最後の記録の 1 件だけにし、見出しの「表示オプション」の「重複を含める」（`TabStateModel.ShowViewHistoryDuplicates`、既定はオフ）をオンにすると、開いた回数だけ並べます。続きは件数ではなく末尾の ID を目印に読むため、途中で記録が増えても重複や抜けは起きません。「履歴」を表示している間だけ、`FileNotifications` の通知（`ViewHistoryRecorded` など）と検索の終わりに、読み込み済みの分を読み直します。
 - ※ `MediaDeck.WebViewer/Media/WebViewerMediaRepository.cs` も `SearchConditionRows.BuildPredicate`・`ISearchConditionSerializer`・`SortItemFactory`・`maxMediaItemId` スナップショットを共有しています（`MaxTake = 200`）。
 

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Core.Models.DisplayItems;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.Views.Controls;
@@ -231,35 +232,46 @@ public sealed partial class PropertiesDetail {
 	}
 
 	/// <summary>
-	/// 組み込みプロパティの検索ボタンが押されたときに、その値で検索します。
+	/// 組み込みプロパティの検索ボタンが押されたときに、その値で検索します。Ctrl を押しながらのときは、今の条件に足します。
 	/// </summary>
 	/// <param name="sender">イベント発生元のボタン。</param>
 	/// <param name="e">イベント引数。</param>
 	private void SearchPropertyButton_Click(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { Tag: FileProperty property }) {
-			this.ViewModel?.SearchByProperty(property);
+		if (sender is FrameworkElement { Tag: FileProperty property } button && this.ViewModel is { } vm) {
+			ValueSearchHelper.Apply(button, null, vm.SearchConditionManagerViewModel, addTo => vm.SearchByProperty(property, addTo));
 		}
 	}
 
 	/// <summary>
-	/// 複数選択時の内訳行の検索ボタンが押されたときに、その値で検索します。
+	/// 複数選択時の内訳行の検索ボタンが押されたときに、その値で検索します。Ctrl を押しながらのときは、今の条件に足します。
 	/// </summary>
 	/// <param name="sender">イベント発生元のボタン。</param>
 	/// <param name="e">イベント引数。</param>
 	private void SearchBreakdownButton_Click(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { Tag: FilePropertyBreakdownItem item }) {
-			this.ViewModel?.SearchByBreakdownItem(item);
+		if (sender is FrameworkElement { Tag: FilePropertyBreakdownItem item } button && this.ViewModel is { } vm) {
+			ValueSearchHelper.Apply(button, null, vm.SearchConditionManagerViewModel, addTo => vm.SearchByBreakdownItem(item, addTo));
 		}
 	}
 
 	/// <summary>
-	/// メタデータ項目の検索ボタンが押されたときに、その値で検索します。
+	/// メタデータ項目の検索ボタンが押されたときに、その値で検索します。Ctrl を押しながらのときは、今の条件に足します。
 	/// </summary>
 	/// <param name="sender">イベント発生元のボタン。</param>
 	/// <param name="e">イベント引数。</param>
 	private void SearchMetadataButton_Click(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { Tag: MetadataDetailItem item }) {
-			this.ViewModel?.SearchByMetadata(item);
+		if (sender is FrameworkElement { Tag: MetadataDetailItem item } button && this.ViewModel is { } vm) {
+			ValueSearchHelper.Apply(button, null, vm.SearchConditionManagerViewModel, addTo => vm.SearchByMetadata(item, addTo));
+		}
+	}
+
+	/// <summary>
+	/// 見出しの評価・フォルダと、説明の検索ボタンが押されたときに、その値で検索します。Ctrl を押しながらのときは、今の条件に足します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン（<see cref="FrameworkElement.Tag"/> に検索のコマンドを入れておく）。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchCommandButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: ReactiveCommand<SearchConditionRowTarget?> command } button) {
+			ValueSearchHelper.Apply(button, null, this.ViewModel?.SearchConditionManagerViewModel, command.Execute);
 		}
 	}
 

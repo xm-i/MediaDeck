@@ -150,6 +150,7 @@ MediaDeck is a free, open-source media manager for Windows. Point it at the fold
 | `Ctrl+W` | Close the tab |
 | `Ctrl+B` | Show or hide the left pane |
 | `Ctrl+Shift+B` | Show or hide the detail pane |
+| `Enter` / `Ctrl+Enter` | Search only by the value selected in the left pane, etc. / add it to the search conditions (click / Ctrl+click works too) |
 | `Alt+←` / `Alt+→` | Back / forward through the search history |
 | `←` / `→` | Previous / next file in the detail viewer |
 | `Shift+←` / `Shift+→` | Back / forward 5 seconds in a video in the detail viewer |

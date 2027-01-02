@@ -1083,6 +1083,20 @@ public sealed class GroupPaneAndLibraryGroupingTests : IDisposable {
 		confirmedOptions.Count.ShouldBe(4);
 		confirmedOptions[2].Target.ShouldBe(SearchConditionRowTarget.ForNewRow());
 		confirmedOptions[3].Target.ShouldBe(SearchConditionRowTarget.ForAllRows(2));
+
+		// 確定した行は残し、未確定の行だけを取り除く
+		manager.RemovePendingRow();
+		manager.Rows.Count.ShouldBe(2);
+		manager.AddOrRow();
+		manager.Rows.Count.ShouldBe(3);
+		manager.RemovePendingRow();
+		manager.Rows.Count.ShouldBe(2);
+
+		// 追加先を指定せずにフォルダを選ぶと、ほかの行も含めて外し、そのフォルダだけにする
+		folderVm.ApplyFolderCondition(folder);
+		env.WaitUntil(() => conditions.Count == 1);
+		conditions[0].ShouldBeOfType<FolderSearchCondition>().FolderPath.ShouldBe(folder.FolderPath);
+		manager.Rows.Count.ShouldBe(1);
 	}
 
 	/// <summary>

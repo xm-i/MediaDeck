@@ -1,8 +1,10 @@
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Tags;
@@ -49,6 +51,32 @@ public sealed class TagsDetailViewModelTests : IDisposable {
 		vm.CopyTagNameCommand.Execute(new ValueCountPair<TagViewModel>(tagVm, 3));
 
 		clipboardMock.Verify(x => x.SetText("風景"), Times.Once);
+	}
+
+	/// <summary>
+	/// タグでの検索は今の条件をすべて外してそのタグだけにし、追加先を指定したときは今の条件に足すことを検証します。
+	/// </summary>
+	[Fact]
+	public void SearchByTag_ReplacesAllConditionsOrAddsToTarget() {
+		using var disposables = new CompositeDisposable();
+		var word = new WordSearchCondition { Word = "a" };
+		var conditions = new ObservableList<ISearchCondition> { word };
+		using var updateRequest = new Subject<Action<ObservableList<ISearchCondition>>>();
+		using var subscription = updateRequest.Subscribe(x => x(conditions));
+		var dispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
+		dispatcherMock.SetupGet(x => x.UpdateRequest).Returns(updateRequest);
+		var (vm, tagsManagerMock, tagModelFactoryMock) = CreateViewModel(new Mock<IClipboardService>().Object, disposables, notificationDispatcher: dispatcherMock.Object);
+		var tagVm = CreateTagViewModel("風景", tagsManagerMock.Object, tagModelFactoryMock.Object, disposables);
+
+		vm.SearchByTag(tagVm, SearchConditionRowTarget.FirstRow);
+
+		conditions.Count.ShouldBe(2);
+		conditions[0].ShouldBeSameAs(word);
+		conditions[1].ShouldBeOfType<TagSearchCondition>();
+
+		vm.SearchByTag(tagVm);
+
+		conditions.ShouldHaveSingleItem().ShouldBeOfType<TagSearchCondition>().TagId.ShouldBe(tagVm.Model.TagId);
 	}
 
 	/// <summary>
@@ -334,18 +362,18 @@ public sealed class TagsDetailViewModelTests : IDisposable {
 	private static (TagsDetailViewModel ViewModel, Mock<ITagsManager> TagsManagerMock, Mock<ITagModelFactory> TagModelFactoryMock) CreateViewModel(
 		IClipboardService clipboardService,
 		CompositeDisposable disposables,
-		MediaDeck.Composition.Interfaces.IStringProvider? stringProvider = null) {
+		MediaDeck.Composition.Interfaces.IStringProvider? stringProvider = null,
+		ISearchConditionNotificationDispatcher? notificationDispatcher = null) {
 		var tagsManagerMock = new Mock<ITagsManager>();
 		tagsManagerMock.Setup(x => x.Tags).Returns(new ObservableList<ITagModel>());
 		tagsManagerMock.Setup(x => x.TagCategories).Returns(new ObservableList<ITagCategoryModel>());
 
 		var model = new TagsDetailModel(tagsManagerMock.Object).AddTo(disposables);
-		var notificationDispatcherMock = new Mock<ISearchConditionNotificationDispatcher>();
 		var tagModelFactoryMock = new Mock<ITagModelFactory>();
 
 		var vm = new TagsDetailViewModel(
 			model,
-			notificationDispatcherMock.Object,
+			notificationDispatcher ?? new Mock<ISearchConditionNotificationDispatcher>().Object,
 			tagModelFactoryMock.Object,
 			clipboardService,
 			stringProvider ?? new StubStringProvider()).AddTo(disposables);

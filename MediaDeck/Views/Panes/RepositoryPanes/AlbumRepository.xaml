@@ -34,6 +34,7 @@
 			Visibility="{x:Bind ViewModel.IsEmpty.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
 			ItemsSource="{x:Bind ViewModel.RootAlbum.Value.ChildAlbums, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.SelectedAlbum.Value,Mode=TwoWay}"
+			ItemInvoked="AlbumTreeView_ItemInvoked"
 			AllowDrop="True"
 			CanDragItems="False"
 			CanReorderItems="False"
@@ -42,10 +43,10 @@
 			<TreeView.ItemTemplate>
 				<DataTemplate x:DataType="objects:AlbumObject" >
 					<TreeViewItem AutomationProperties.Name="{x:Bind AlbumName}"
+						ToolTipService.ToolTip="{x:Bind helpers:ValueSearchHelper.FormatToolTip(AlbumPath, IsNotSmart), Mode=OneWay}"
 						Tag="{x:Bind}"
 						ItemsSource="{x:Bind ChildAlbums}"
 						HorizontalContentAlignment="Stretch"
-						DoubleTapped="TreeViewItem_DoubleTapped"
 						PreviewKeyDown="TreeViewItem_PreviewKeyDown"
 						AllowDrop="True"
 						DragEnter="TreeViewItem_DragEnter"
@@ -54,7 +55,7 @@
 						Drop="TreeViewItem_Drop"
 						IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" >
 						<TreeViewItem.ContextFlyout>
-							<MenuFlyout>
+							<MenuFlyout Opening="AlbumContextMenu_Opening" >
 								<!-- スマートアルバム: 今の検索条件で保存し直す（条件の編集は、開いて検索欄で変えてからこれを選ぶ） -->
 								<MenuFlyoutItem x:Uid="AlbumRepository_ContextUpdateSmartAlbum"
 									Tag="{x:Bind}"

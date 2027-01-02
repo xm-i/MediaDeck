@@ -225,7 +225,7 @@
     <value>筛选标签</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>单击可切换到此标签，Ctrl+单击可将其添加为 AND 条件。将项目拖放到此处可为其添加此标签。</value>
+    <value>单击可仅按此标签搜索，Ctrl+单击可将其添加到搜索条件。将项目拖放到此处可为其添加此标签。</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>没有匹配的标签</value>
@@ -302,7 +302,7 @@
     <value>请稍后单击“重新统计”重试。</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>单击某一项，将在主窗口中用该条件替换当前选项卡的搜索条件（可按 Alt+← 或鼠标后退键恢复）。</value>
+    <value>单击某一项，将在主窗口的当前选项卡中仅按该条件搜索；Ctrl+单击则将其添加到当前搜索条件（可按 Alt+← 或鼠标后退键恢复）。</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>整理情况</value>
@@ -926,7 +926,7 @@ Restart the app for the change to take effect.</value>
     <value>带有此标签的文件：{0} 个</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
-    <value>双击以搜索 / 右键单击打开菜单</value>
+    <value>双击以搜索 / Ctrl+双击可添加到搜索条件 / 右键单击打开菜单</value>
   </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>创建时间</value>
@@ -5338,12 +5338,9 @@ Switch display language.</value>
     <value>移除值</value>
   </data>
   <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>按此值搜索</value>
+    <value>按此值搜索 / Ctrl+单击可添加到搜索条件</value>
   </data>
   <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>按此值搜索</value>
-  </data>
-  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
     <value>按此值搜索</value>
   </data>
   <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
@@ -5752,19 +5749,19 @@ Switch display language.</value>
     <value>在搜索历史记录中后退 / 前进</value>
   </data>
   <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>按此值搜索</value>
+    <value>按此值搜索 / Ctrl+单击可添加到搜索条件</value>
   </data>
   <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>按此值搜索</value>
   </data>
   <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
-    <value>在此文件夹中搜索</value>
+    <value>在此文件夹中搜索 / Ctrl+单击可添加到搜索条件</value>
   </data>
   <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>在此文件夹中搜索</value>
   </data>
   <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
-    <value>按此评分搜索</value>
+    <value>按此评分搜索 / Ctrl+单击可添加到搜索条件</value>
   </data>
   <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>按此评分搜索</value>
@@ -5798,5 +5795,17 @@ Switch display language.</value>
   </data>
   <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
     <value>同一秒（1秒）</value>
+  </data>
+  <data name="ValueSearch_Search" xml:space="preserve">
+    <value>按此值搜索</value>
+  </data>
+  <data name="ValueSearch_Add" xml:space="preserve">
+    <value>添加到搜索条件</value>
+  </data>
+  <data name="ValueSearch_ToolTipHint" xml:space="preserve">
+    <value>单击以搜索 / Ctrl+单击可添加到搜索条件</value>
+  </data>
+  <data name="Shortcuts_SearchByValue" xml:space="preserve">
+    <value>仅按在左窗格等处选择的值搜索 / 将其添加到搜索条件（也可使用单击 / Ctrl+单击）</value>
   </data>
 </root>

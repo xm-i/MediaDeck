@@ -4,9 +4,11 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.Services;
 using MediaDeck.ViewModels;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Input;
@@ -267,22 +269,30 @@ public sealed partial class MainWindow : Window {
 	}
 
 	/// <summary>
-	/// 選択中のタブの検索条件を指定した条件に置き換えて検索し、このウィンドウを前面に出します（統計ウィンドウから使用）。
+	/// 選択中のタブの検索条件の ViewModel を取得します（統計ウィンドウから使用）。
+	/// </summary>
+	/// <returns>検索条件の ViewModel。選択中のタブがない場合は <c>null</c>。</returns>
+	public SearchConditionManagerViewModel? GetSelectedSearchConditions() {
+		if (this._viewModel.SelectedTab.Value is not { } tab) {
+			return null;
+		}
+		tab.EnsureLoaded();
+		return tab.Content.Value?.ViewerSelectorViewModel.SearchConditionManagerViewModel;
+	}
+
+	/// <summary>
+	/// 選択中のタブで、指定した条件だけで検索するか、今の条件に足して検索し、このウィンドウを前面に出します（統計ウィンドウから使用）。
 	/// 利用者の操作として扱うので、戻るで元の検索に戻れます。
 	/// </summary>
 	/// <param name="conditions">検索条件。</param>
-	public void ShowSearchResults(IReadOnlyList<ISearchCondition> conditions) {
-		if (this._viewModel.SelectedTab.Value is not { } tab) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索します。</param>
+	public void ShowSearchResults(IReadOnlyList<ISearchCondition> conditions, SearchConditionRowTarget? addTo) {
+		var searchConditions = this.GetSelectedSearchConditions();
+		if (searchConditions is null) {
 			return;
 		}
-		tab.EnsureLoaded();
-		if (tab.Content.Value is not { } content) {
-			return;
-		}
-		content.ViewerSelectorViewModel.SearchConditionManagerViewModel.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list => {
-			list.Clear();
-			list.AddRange(conditions.ToArray());
-		});
+		searchConditions.SearchConditionNotificationDispatcher.UpdateRequest.OnNext(list =>
+			SearchConditionRows.ApplyValue(list, addTo, () => conditions.Select(x => x.Copy()).ToArray()));
 		this.Activate();
 	}
 

@@ -19,7 +19,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	private readonly CustomPropertyValueEditor _editor;
 	private readonly IStringProvider _stringProvider;
 	private readonly Action<int, bool> _setKeepsVisible;
-	private readonly Action<CustomPropertyValue> _search;
+	private readonly Action<CustomPropertyValue, SearchConditionRowTarget?> _search;
 	private readonly Func<CustomPropertyValue, ISearchCondition?> _createSearchCondition;
 	private readonly Action<string> _copy;
 	private CustomPropertyDetail _detail;
@@ -45,7 +45,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// <param name="editor">値を読み書きするクラス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="setKeepsVisible">値がなくなっても入力欄を残すかどうかを、カスタムプロパティID とともに伝える処理</param>
-	/// <param name="search">指定した値で検索する処理</param>
+	/// <param name="search">指定した値で検索する処理。今の条件に足すときは、追加先の行も渡す</param>
 	/// <param name="createSearchCondition">指定した値から検索条件を作る処理</param>
 	/// <param name="copy">指定した値をクリップボードにコピーする処理</param>
 	public CustomPropertyDetailItemViewModel(
@@ -54,7 +54,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		CustomPropertyValueEditor editor,
 		IStringProvider stringProvider,
 		Action<int, bool> setKeepsVisible,
-		Action<CustomPropertyValue> search,
+		Action<CustomPropertyValue, SearchConditionRowTarget?> search,
 		Func<CustomPropertyValue, ISearchCondition?> createSearchCondition,
 		Action<string> copy) {
 		ArgumentNullException.ThrowIfNull(detail);
@@ -98,9 +98,9 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		this.HasInvalidInput = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.Message = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.HasMessage = this.Message.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
-		this.SearchCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.SearchCommand = new ReactiveCommand<SearchConditionRowTarget?>().AddTo(this.CompositeDisposable);
 		this.SearchCommand
-			.SubscribeAwait(async (_, ct) => await this.SearchAsync(ct), AwaitOperation.Drop)
+			.SubscribeAwait(async (addTo, ct) => await this.SearchAsync(addTo, ct), AwaitOperation.Drop)
 			.AddTo(this.CompositeDisposable);
 		this.ClearCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.ClearCommand.Subscribe(_ => this.Clear()).AddTo(this.CompositeDisposable);
@@ -377,9 +377,10 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 
 	/// <summary>
 	/// 選択中のファイルに共通する値で検索するコマンドを取得します。
+	/// 引数は、今の条件に足すときの追加先です。<c>null</c> の場合は、今の条件をすべて外して検索します。
 	/// 複数の値を入れられる場合、または値が空・混在している場合は実行できません。
 	/// </summary>
-	public ReactiveCommand SearchCommand {
+	public ReactiveCommand<SearchConditionRowTarget?> SearchCommand {
 		get;
 	}
 
@@ -618,9 +619,10 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// <summary>
 	/// 未保存の入力があれば確定し、保存が終わってから現在の値で検索します。
 	/// </summary>
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する</param>
 	/// <param name="ct">キャンセルトークン</param>
 	/// <returns>検索の開始処理を表すタスク</returns>
-	private async Task SearchAsync(CancellationToken ct) {
+	private async Task SearchAsync(SearchConditionRowTarget? addTo, CancellationToken ct) {
 		if (this.IsArray || this.DisposeState != DisposeState.NotDisposed) {
 			return;
 		}
@@ -636,7 +638,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			}
 		}
 		if (this.DisposeState == DisposeState.NotDisposed) {
-			this._search(value);
+			this._search(value, addTo);
 		}
 	}
 
@@ -704,7 +706,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			value.Count,
 			this._detail.FileCount,
 			this._stringProvider,
-			() => this._search(value.Value),
+			addTo => this._search(value.Value, addTo),
 			() => this._copy(text),
 			() => {
 				// 最後の値を外しても、続けて別の値を入れられるように入力欄を残す

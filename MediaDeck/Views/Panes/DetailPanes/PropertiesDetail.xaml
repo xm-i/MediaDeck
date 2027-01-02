@@ -172,7 +172,8 @@
 					Style="{StaticResource InlineIconButtonStyle}"
 					HorizontalAlignment="Left"
 					Visibility="{x:Bind ViewModel.CanSearchByRate.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-					Command="{x:Bind ViewModel.SearchByRateCommand}" >
+					Tag="{x:Bind ViewModel.SearchByRateCommand}"
+					Click="SearchCommandButton_Click" >
 					<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
 				</Button>
 				<controls:FavoriteButton Grid.Column="2"
@@ -214,7 +215,8 @@
 					x:Uid="Details_SearchByFolder"
 					Style="{StaticResource InlineIconButtonStyle}"
 					Visibility="{x:Bind ViewModel.CanSearchByFolder.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-					Command="{x:Bind ViewModel.SearchByFolderCommand}" >
+					Tag="{x:Bind ViewModel.SearchByFolderCommand}"
+					Click="SearchCommandButton_Click" >
 					<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
 				</Button>
 				<Button Grid.Column="2"
@@ -323,7 +325,8 @@
 								x:Uid="Details_Property_Search"
 								Style="{StaticResource InlineIconButtonStyle}"
 								Visibility="{x:Bind ViewModel.ShowsDescriptionText.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-								Command="{x:Bind ViewModel.SearchByDescriptionCommand}" >
+								Tag="{x:Bind ViewModel.SearchByDescriptionCommand}"
+								Click="SearchCommandButton_Click" >
 								<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
 							</Button>
 						</Grid>

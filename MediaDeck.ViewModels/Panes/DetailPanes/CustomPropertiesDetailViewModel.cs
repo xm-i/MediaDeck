@@ -9,6 +9,7 @@ using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
+using MediaDeck.ViewModels.Panes.ViewerPanes;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
 
@@ -56,14 +57,17 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャー</param>
 	/// <param name="clipboardService">クリップボードサービス</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
+	/// <param name="searchConditionManagerViewModel">このタブの検索条件の ViewModel</param>
 	public CustomPropertiesDetailViewModel(
 		CustomPropertiesDetailModel model,
 		CustomPropertiesManager manager,
 		CustomPropertyValueEditor editor,
 		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
 		IClipboardService clipboardService,
-		IStringProvider stringProvider) {
+		IStringProvider stringProvider,
+		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) {
 		this._model = model.AddTo(this.CompositeDisposable);
+		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this._manager = manager;
 		this._editor = editor;
 		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
@@ -81,6 +85,13 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 		this.DisplayItems = this._displayItems.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		Disposable.Create(this.DisposeItems).AddTo(this.CompositeDisposable);
 		model.Detail.Subscribe(this.ShowDetail).AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// このタブの検索条件の ViewModel を取得します（今の条件に足すときの、追加先の行の選択に使う）。
+	/// </summary>
+	public SearchConditionManagerViewModel? SearchConditionManagerViewModel {
+		get;
 	}
 
 	/// <summary>
@@ -220,7 +231,7 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 				this._editor,
 				this._stringProvider,
 				this.SetKeepsVisible,
-				value => this.SearchByValue(x.Definition.Id, value),
+				(value, addTo) => this.SearchByValue(x.Definition.Id, value, addTo),
 				value => this.CreateSearchCondition(x.Definition.Id, value),
 				this.CopyValue) {
 				IsNew = x.Definition.Id == this._addingId,
@@ -251,33 +262,31 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 指定した内訳行の値で検索します。現在の検索条件は置き換えます。
+	/// 指定した内訳行の値で検索します。
 	/// </summary>
 	/// <param name="item">対象の内訳行。</param>
-	public void SearchByBreakdownItem(FilePropertyBreakdownItem item) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する。</param>
+	public void SearchByBreakdownItem(FilePropertyBreakdownItem item, SearchConditionRowTarget? addTo = null) {
 		ArgumentNullException.ThrowIfNull(item);
 		if (item.CreateSearchConditions?.Invoke() is not { Count: > 0 } nextConditions) {
 			return;
 		}
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
-			conditions.Clear();
-			conditions.AddRange(nextConditions);
-		});
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions =>
+			SearchConditionRows.ApplyValue(conditions, addTo, () => [.. nextConditions.Select(x => x.Copy())]));
 	}
 
 	/// <summary>
-	/// 指定したカスタムプロパティの値と一致するファイルを検索します。現在の検索条件は置き換えます。
+	/// 指定したカスタムプロパティの値と一致するファイルを検索します。
 	/// </summary>
 	/// <param name="customPropertyId">カスタムプロパティID</param>
 	/// <param name="value">検索する値</param>
-	private void SearchByValue(int customPropertyId, CustomPropertyValue value) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外して検索する</param>
+	private void SearchByValue(int customPropertyId, CustomPropertyValue value, SearchConditionRowTarget? addTo) {
 		if (this.CreateSearchCondition(customPropertyId, value) is not { } condition) {
 			return;
 		}
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
-			conditions.Clear();
-			conditions.Add(condition);
-		});
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions =>
+			SearchConditionRows.ApplyValue(conditions, addTo, () => [condition.Copy()]));
 	}
 
 	/// <summary>

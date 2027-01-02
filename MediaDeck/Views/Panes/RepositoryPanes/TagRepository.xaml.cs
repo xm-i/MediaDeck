@@ -7,15 +7,12 @@ using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Tags;
-using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
-using Windows.System;
-using Windows.UI.Core;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
@@ -418,25 +415,38 @@ public sealed partial class TagRepository {
 	}
 
 	/// <summary>
-	/// タグをクリックしたら、そのタグで絞り込みます。Ctrl を押しながらのときは今の条件に AND で追加します。
+	/// クリックしたタグで検索します。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">クリックされたアイテムのイベント引数。</param>
 	private void TagListView_ItemClick(object sender, ItemClickEventArgs e) {
-		if (e.ClickedItem is not TagRepositoryItem item || this.ViewModel is not { } vm) {
-			return;
+		if (e.ClickedItem is TagRepositoryItem item) {
+			this.SearchTag(item, this.TagListView.ContainerFromItem(item) as FrameworkElement ?? this.TagListView);
 		}
-		var isCtrlDown = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down);
-		if (!vm.HasMultipleSearchRows) {
-			vm.SelectTag(item, isCtrlDown);
-			return;
+	}
+
+	/// <summary>
+	/// タグにフォーカスがあるときの Enter キーと Ctrl+Enter キーで、クリックと Ctrl+クリックと同じ検索を実行します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void TagListView_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (e.OriginalSource is ListViewItem container
+			&& this.TagListView.ItemFromContainer(container) is TagRepositoryItem item
+			&& KeyboardInputHelper.HandleValueSearchKey(e)) {
+			this.SearchTag(item, container);
 		}
-		var anchor = this.TagListView.ContainerFromItem(item) as FrameworkElement ?? this.TagListView;
-		SearchRowSelectionMenuHelper.Show(
-			anchor,
-			null,
-			vm.GetSearchRowOptions(),
-			target => vm.SelectTag(item, isCtrlDown, target));
+	}
+
+	/// <summary>
+	/// Ctrl キーの状態に合わせて、タグだけで検索するか、今の条件に足します。
+	/// </summary>
+	/// <param name="item">検索するタグ。</param>
+	/// <param name="anchor">足す行を選ぶメニューの表示基準となる要素。</param>
+	private void SearchTag(TagRepositoryItem item, FrameworkElement anchor) {
+		if (this.ViewModel is { } vm) {
+			ValueSearchHelper.Apply(anchor, null, vm.SearchConditionManagerViewModel, addTo => vm.SelectTag(item, addTo));
+		}
 	}
 
 	/// <summary>
@@ -445,18 +455,19 @@ public sealed partial class TagRepository {
 	/// <param name="sender">イベント発生元のコンテナ要素。</param>
 	/// <param name="args">イベント引数。</param>
 	private void TagContentGrid_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
-		if (this.ViewModel is null) {
+		if (this.ViewModel is not { } vm) {
 			return;
 		}
 		if (this.TagContentGrid.Resources["TagContextMenu"] is not MenuFlyout flyout
-			|| flyout.Items.OfType<MenuFlyoutItem>().FirstOrDefault() is not { } openMenuItem) {
+			|| flyout.Items.OfType<MenuFlyoutItem>().LastOrDefault() is not { } openMenuItem) {
 			return;
 		}
-		if (!this.TryResolveContextTarget(args.OriginalSource as DependencyObject, sender, out var request, out var anchor)) {
+		if (!this.TryResolveContextTarget(args.OriginalSource as DependencyObject, sender, out var request, out var item, out var anchor)) {
 			return;
 		}
 
 		openMenuItem.Tag = request;
+		ValueSearchHelper.SetMenuItems(flyout, vm.SearchConditionManagerViewModel, item is null ? null : addTo => vm.SelectTag(item, addTo));
 		if (args.TryGetPosition(sender, out var point)) {
 			flyout.ShowAt(sender, new FlyoutShowOptions { Position = point });
 		} else {
@@ -466,19 +477,22 @@ public sealed partial class TagRepository {
 	}
 
 	/// <summary>
-	/// コンテキストメニューの操作元要素からタグ管理の初期選択リクエストと表示アンカーを解決します。
+	/// コンテキストメニューの操作元要素から、対象のタグ、タグ管理の初期選択リクエスト、表示アンカーを解決します。
 	/// ボタンやスクロールバー上の場合は <c>false</c> を返してメニュー表示を抑止します。
 	/// </summary>
 	/// <param name="source">イベント発生元のビジュアル要素。</param>
 	/// <param name="root">探索を打ち切る親要素。</param>
 	/// <param name="request">解決された初期選択リクエスト。</param>
+	/// <param name="item">対象のタグ。カテゴリの見出しや空白領域の場合は <c>null</c>。</param>
 	/// <param name="anchor">キーボード起動時などに用いる表示基準要素。</param>
 	/// <returns>コンテキストメニューを表示する場合は <c>true</c>。</returns>
 	private bool TryResolveContextTarget(
 		DependencyObject? source,
 		DependencyObject root,
 		out TagManagerOpenRequest request,
+		out TagRepositoryItem? item,
 		out FrameworkElement anchor) {
+		item = null;
 		TagManagerOpenRequest? resolvedRequest = null;
 		FrameworkElement? resolvedAnchor = null;
 		var current = source;
@@ -491,6 +505,7 @@ public sealed partial class TagRepository {
 			if (current is ListViewItem listViewItem) {
 				if (resolvedRequest is null && this.TagListView.ItemFromContainer(listViewItem) is TagRepositoryItem containerItem) {
 					resolvedRequest = TagManagerOpenRequest.ForTag(containerItem.Model.TagId);
+					item = containerItem;
 				}
 				resolvedAnchor = listViewItem;
 				break;
@@ -506,6 +521,7 @@ public sealed partial class TagRepository {
 			if (resolvedRequest is null && current is FrameworkElement element) {
 				if (element.Tag is TagRepositoryItem tagItem) {
 					resolvedRequest = TagManagerOpenRequest.ForTag(tagItem.Model.TagId);
+					item = tagItem;
 					resolvedAnchor ??= element;
 				} else if (element.Tag is TagRepositoryGroup tagGroup) {
 					resolvedRequest = TagManagerOpenRequest.ForCategory(tagGroup.CategoryId);
