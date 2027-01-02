@@ -26,7 +26,7 @@ public class ExecutionArgumentGuideTests {
 		}
 
 		var positionPlaceholders = ExecutionArgumentGuide.GetPositionPlaceholders(mediaType, new StubStringProvider());
-		positionPlaceholders.Any().ShouldBe(ExecutionArgumentGuide.SupportsPositionArgs(mediaType));
+		(positionPlaceholders.Count > 0).ShouldBe(ExecutionArgumentGuide.SupportsPositionArgs(mediaType));
 		foreach (var placeholder in positionPlaceholders) {
 			ArgumentPlaceholderResolver.Resolve($"{{path}} {placeholder.Text}", samplePath, ExecutionArgumentGuide.GetSamplePosition(mediaType)!.Value).ShouldNotContain(placeholder.Text);
 		}
