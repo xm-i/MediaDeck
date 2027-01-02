@@ -91,8 +91,9 @@ flowchart TD
 
 1. `App.InitializeAsync`（スプラッシュ画面の表示中）で、DB の復元予約の適用とマイグレーション、タグの初期化などを行う
 2. その最後に `BackgroundTasksModel.Start()` を呼び、**ファイル状態更新** を始める
-3. ウィンドウを復元してスプラッシュ画面を閉じる
-4. `App.StartStartupFolderScan` が、「起動時に自動でスキャンする」（`FolderModel.ScanOnStartup`）が有効なフォルダーの **スキャン** を始める
+3. 続けて `FileChangeMonitorService.StartMonitoring()` を呼び、登録済みフォルダーの **ファイル変更監視** を始める
+4. ウィンドウを復元してスプラッシュ画面を閉じる
+5. `App.StartStartupFolderScan` が、「起動時に自動でスキャンする」（`FolderModel.ScanOnStartup`）が有効なフォルダーの **スキャン** を始める
 
 ### 2.2 表示の状態
 
@@ -292,7 +293,7 @@ sequenceDiagram
 | クラス | 役割 |
 | --- | --- |
 | `FileSystemWatcherManager` | 管理対象フォルダーごとに `FileSystemWatcher` を作る。監視を始められない・途中で止まった場合は 30 秒ごとにやり直す |
-| `FileChangeMonitorService`（Singleton） | フォルダーの追加・削除への追従、変更の DB への反映（`ApplyDetectedChangesAsync` / `ApplyChangesAsync`）、破棄（`DiscardChanges`） |
+| `FileChangeMonitorService`（Singleton） | フォルダー監視の開始・停止（`StartMonitoring` / `StopMonitoring`）と追加・削除への追従、変更の DB への反映（`ApplyDetectedChangesAsync` / `ApplyChangesAsync`）、破棄（`DiscardChanges`） |
 | `FileChangeTracker`（Singleton） | イベントの蓄積、差分計算の予約、未処理の変更の一覧（`UnprocessedChanges`）の管理 |
 | `FileChangeReconciler` | DB と実際のファイルを突き合わせて `Added` / `Deleted` / `Renamed` / `Moved` に分類 |
 

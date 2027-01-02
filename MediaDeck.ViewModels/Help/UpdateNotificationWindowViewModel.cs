@@ -286,7 +286,7 @@ public class UpdateNotificationWindowViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// このバージョンをスキップし、自動の通知とタイトルバーのボタンを出さないようにしてウィンドウを閉じるコマンド
+	/// このバージョンをスキップし、自動の通知と画面左下のボタンを出さないようにしてウィンドウを閉じるコマンド
 	/// </summary>
 	public ReactiveCommand SkipVersionCommand {
 		get;

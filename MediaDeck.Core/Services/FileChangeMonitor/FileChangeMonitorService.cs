@@ -28,6 +28,7 @@ public class FileChangeMonitorService : ModelBase {
 	private readonly IStringProvider _stringProvider;
 	private readonly IFilePathService _filePathService;
 	private readonly TagUsageCountUpdater _tagUsageCountUpdater;
+	private int _isMonitoringStarted;
 
 	/// <summary>
 	/// 未処理の変更リストを管理するトラッカー
@@ -70,6 +71,23 @@ public class FileChangeMonitorService : ModelBase {
 			onResumed: this.Tracker.ReevaluatePendingChanges)
 			.AddTo(this.CompositeDisposable);
 
+		// エラー状態ファイルの更新検知による自動再解析
+		this.Tracker.ReanalyzeRequested
+			.Subscribe(targets => {
+				this._fileRegistrar.EnqueueReanalyzeRange(targets, BackgroundLaneSettings.AppliedChangeRegistrationItemPriority);
+			})
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
+	/// 登録済みフォルダーのファイル変更監視を開始し、以降のフォルダー追加・削除に追従します。
+	/// 複数回呼び出しても 1 回だけ開始します。
+	/// </summary>
+	public void StartMonitoring() {
+		if (Interlocked.Exchange(ref this._isMonitoringStarted, 1) != 0) {
+			return;
+		}
+
 		// 初期フォルダーの監視を開始
 		foreach (var folder in this._fileRegistrar.Config.FolderManagerConfig.Folders) {
 			this._watcherManager.AddWatcher(folder.FolderPath);
@@ -86,13 +104,6 @@ public class FileChangeMonitorService : ModelBase {
 		this._fileRegistrar.Config.FolderManagerConfig.Folders.ObserveRemove()
 			.Subscribe(ev => {
 				this._watcherManager.RemoveWatcher(ev.Value.FolderPath);
-			})
-			.AddTo(this.CompositeDisposable);
-
-		// エラー状態ファイルの更新検知による自動再解析
-		this.Tracker.ReanalyzeRequested
-			.Subscribe(targets => {
-				this._fileRegistrar.EnqueueReanalyzeRange(targets, BackgroundLaneSettings.AppliedChangeRegistrationItemPriority);
 			})
 			.AddTo(this.CompositeDisposable);
 	}

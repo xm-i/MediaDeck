@@ -23,6 +23,7 @@ using MediaDeck.Core.Models.FolderManager;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.AutoSave;
 using MediaDeck.Core.Services.Database;
+using MediaDeck.Core.Services.FileChangeMonitor;
 using MediaDeck.Core.Services.Logging;
 using MediaDeck.Core.Services.Shutdown;
 using MediaDeck.Core.Services.ThumbnailFolder;
@@ -915,6 +916,7 @@ public partial class App {
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_PreparingBackgroundTasks"));
 			var backgroundTasksModel = Ioc.Default.GetRequiredService<BackgroundTasksModel>();
 			backgroundTasksModel.Start();
+			Ioc.Default.GetRequiredService<FileChangeMonitorService>().StartMonitoring();
 			this._isBackgroundStarted = true;
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_Ready"));

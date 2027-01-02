@@ -153,7 +153,7 @@ sequenceDiagram
       - `DatabaseRestoreService.InitializeDatabaseAsync()`（復元→マイグレーション→WAL）
       - 一時フォルダ作成、`ConfigureFFMpeg()`
       - `ImageMagickResourceLimiter.Apply()` / `ImageMagickFormatRestriction.Apply()`
-      - `ITagsManager.InitializeAsync()`、`BackgroundTasksModel.Start()`
+      - `ITagsManager.InitializeAsync()`、`BackgroundTasksModel.Start()`、`FileChangeMonitorService.StartMonitoring()`
    2. `WindowManager.RestoreWindows()`（最低 1 ウィンドウ 1 タブ保証・`SessionEndingHook.Attach`）。登録フォルダ 0 件なら `FolderManagerWindow` を自動表示。
    3. 起動失敗時は `StartupErrorReporter.Show` で例外種別ごとのメッセージとログフォルダを表示して終了（DB の破損では、バックアップから戻す手順を案内する。3.5）。
    4. スプラッシュを閉じた後、`StoreAutoSaveService.Start()` → 前回更新結果通知 → 復元結果通知 → サムネイルの場所の変更の通知 → `StartStartupFolderScan()` → `AppUpdateCheckScheduler.Start()` → `IWebViewerService.Initialize()`。

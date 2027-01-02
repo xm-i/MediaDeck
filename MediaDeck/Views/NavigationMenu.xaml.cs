@@ -13,33 +13,83 @@ using Microsoft.UI.Xaml;
 
 namespace MediaDeck.Views;
 
+/// <summary>
+/// 左下アクティビティバーに表示する通知アイコンと歯車メニューのコントロール。
+/// </summary>
 public sealed partial class NavigationMenu {
 	private readonly IWindowService _windowService;
+	private readonly SerialDisposable _unprocessedChangesSubscription = new();
 
+	/// <summary>
+	/// <see cref="NavigationMenu"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
 	public NavigationMenu() {
 		this.InitializeComponent();
 		this._windowService = Ioc.Default.GetRequiredService<IWindowService>();
 		this.Loaded += this.NavigationMenu_Loaded;
+		this.Unloaded += this.NavigationMenu_Unloaded;
 		// 実際のキー入力は MainWindowShortcuts で受け取るため、メニューにはキーの表示だけを付ける
 		var stringProvider = Ioc.Default.GetRequiredService<IStringProvider>();
 		this.ConfigMenuItem.KeyboardAcceleratorTextOverride = ShortcutKeyText.Format(stringProvider, "Ctrl ,");
 		this.ShortcutsMenuItem.KeyboardAcceleratorTextOverride = ShortcutKeyText.Format(stringProvider, "F1");
 	}
 
+	/// <summary>
+	/// 表示開始時に、未処理のファイル変更状態の購読を開始します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
 	private void NavigationMenu_Loaded(object sender, RoutedEventArgs e) {
-		if (this.ViewModel == null) {
+		this.SubscribeUnprocessedChanges(this.ViewModel);
+	}
+
+	/// <summary>
+	/// 表示終了時に、購読の解除とアニメーションの停止を行います。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void NavigationMenu_Unloaded(object sender, RoutedEventArgs e) {
+		if (this.IsUnloadedEventStale) {
 			return;
 		}
-		this.ViewModel.HasUnprocessedChanges.Subscribe(hasChanges => {
-			this.DispatcherQueue?.TryEnqueue(() => {
-				if (hasChanges) {
-					this.NotificationPulseStoryboard.Begin();
-				} else {
-					this.NotificationPulseStoryboard.Stop();
-				}
-			});
-		})
-			.AddTo(this.ViewModel.CompositeDisposable);
+		this._unprocessedChangesSubscription.Disposable = null;
+		this.NotificationPulseStoryboard.Stop();
+	}
+
+	/// <inheritdoc />
+	protected override void OnViewModelChanged(NavigationMenuViewModel? oldViewModel, NavigationMenuViewModel? newViewModel) {
+		base.OnViewModelChanged(oldViewModel, newViewModel);
+		this.SubscribeUnprocessedChanges(newViewModel);
+	}
+
+	/// <summary>
+	/// 未処理のファイル変更状態の購読を管理します。表示中のみ購読し、非表示時や ViewModel がない場合は解除してアニメーションを停止します。
+	/// </summary>
+	/// <param name="viewModel">購読対象の ViewModel。</param>
+	private void SubscribeUnprocessedChanges(NavigationMenuViewModel? viewModel) {
+		if (viewModel is null || !this.IsLoaded) {
+			this._unprocessedChangesSubscription.Disposable = null;
+			this.NotificationPulseStoryboard.Stop();
+			return;
+		}
+		this._unprocessedChangesSubscription.Disposable = viewModel.HasUnprocessedChanges.Subscribe(this.UpdatePulseAnimation);
+	}
+
+	/// <summary>
+	/// 未処理のファイル変更の有無に応じて、同期通知アイコンのパルスアニメーションを切り替えます。
+	/// </summary>
+	/// <param name="hasChanges">未処理の変更が存在する場合は <c>true</c>。</param>
+	private void UpdatePulseAnimation(bool hasChanges) {
+		this.DispatcherQueue?.TryEnqueue(() => {
+			if (!this.IsLoaded) {
+				return;
+			}
+			if (hasChanges) {
+				this.NotificationPulseStoryboard.Begin();
+			} else {
+				this.NotificationPulseStoryboard.Stop();
+			}
+		});
 	}
 
 	/// <summary>
@@ -49,69 +99,73 @@ public sealed partial class NavigationMenu {
 	/// <param name="e">イベント引数。</param>
 	private void NavigationItem_Click(object sender, RoutedEventArgs e) {
 		if (sender is FrameworkElement { Tag: string tag }) {
-			this.OpenWindow(tag);
+			OpenWindow(this, tag);
 		}
 	}
 
 	/// <summary>
 	/// 名前に応じて、対応する画面を開きます。「Exit」ではアプリを終了します。
 	/// </summary>
+	/// <param name="anchor">開くウィンドウの基準位置となる要素。</param>
 	/// <param name="tag">画面の名前（メニュー項目の Tag と同じ）。</param>
-	public void OpenWindow(string tag) {
+	public static void OpenWindow(FrameworkElement anchor, string tag) {
 		if (tag == "Exit") {
 			(Application.Current as App)?.RequestShutdown();
 			return;
 		}
 
+		var windowService = Ioc.Default.GetRequiredService<IWindowService>();
 		switch (tag) {
 			case "TagManager":
-				this._windowService.ActivateCentered<TagManagerWindow>(this);
+				windowService.ActivateCentered<TagManagerWindow>(anchor);
 				break;
 			case "CustomPropertyManager":
-				this._windowService.ActivateCentered<CustomPropertyManagerWindow>(this);
+				windowService.ActivateCentered<CustomPropertyManagerWindow>(anchor);
 				break;
 			case "FolderManager":
-				this._windowService.ActivateCentered<FolderManagerWindow>(this);
+				windowService.ActivateCentered<FolderManagerWindow>(anchor);
 				break;
 			case "DuplicateDetector":
-				this._windowService.ActivateCentered<DuplicateDetectorWindow>(this);
+				windowService.ActivateCentered<DuplicateDetectorWindow>(anchor);
 				break;
 			case "Statistics":
-				this.OpenStatisticsWindow();
+				OpenStatisticsWindow(anchor, windowService);
 				break;
 			case "WebViewer":
-				this._windowService.ActivateCentered<WebViewerWindow>(this);
+				windowService.ActivateCentered<WebViewerWindow>(anchor);
 				break;
 			case "Maintenance":
-				this._windowService.ActivateCentered<MaintenanceWindow>(this);
+				windowService.ActivateCentered<MaintenanceWindow>(anchor);
 				break;
 			case "Config":
-				this._windowService.ActivateCentered<ConfigWindow>(this);
+				windowService.ActivateCentered<ConfigWindow>(anchor);
 				break;
 			case "Shortcuts":
-				this._windowService.ActivateCentered<ShortcutsWindow>(this);
+				windowService.ActivateCentered<ShortcutsWindow>(anchor);
 				break;
 			case "About":
-				this._windowService.ActivateCentered<AboutWindow>(this);
+				windowService.ActivateCentered<AboutWindow>(anchor);
 				break;
 			case "License":
-				this._windowService.ActivateCentered<LicenseWindow>(this);
+				windowService.ActivateCentered<LicenseWindow>(anchor);
 				break;
 			case "Feedback":
-				this._windowService.ActivateCentered<FeedbackWindow>(this);
+				windowService.ActivateCentered<FeedbackWindow>(anchor);
 				break;
 			case "LogConsole":
-				this._windowService.ActivateCentered<LogConsoleWindow>(this);
+				windowService.ActivateCentered<LogConsoleWindow>(anchor);
 				break;
 		}
 	}
 
 	/// <summary>
-	/// 統計ウィンドウを開きます。件数をクリックしたときは、このメニューのあるメインウィンドウで検索します。
+	/// 統計ウィンドウを開きます。件数をクリックしたときは、基準要素のあるメインウィンドウで検索します。
 	/// </summary>
-	private void OpenStatisticsWindow() {
-		var mainWindow = Ioc.Default.GetRequiredService<WindowManager>().GetWindowFromElement(this) as MainWindow;
-		this._windowService.ActivateCentered<StatisticsWindow>(this, window => {
+	/// <param name="anchor">開くウィンドウの基準位置となる要素。</param>
+	/// <param name="windowService">ウィンドウを開くサービス。</param>
+	private static void OpenStatisticsWindow(FrameworkElement anchor, IWindowService windowService) {
+		var mainWindow = Ioc.Default.GetRequiredService<WindowManager>().GetWindowFromElement(anchor) as MainWindow;
+		windowService.ActivateCentered<StatisticsWindow>(anchor, window => {
 			if (mainWindow is not null) {
 				window.SearchHandler = mainWindow.ShowSearchResults;
 				window.SearchConditionsProvider = mainWindow.GetSelectedSearchConditions;

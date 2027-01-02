@@ -35,7 +35,7 @@ public class EnvironmentConfigModel {
 	} = new(true);
 
 	/// <summary>
-	/// 利用者が「このバージョンをスキップ」したバージョン（例: 1.2.0）。自動の通知とタイトルバーのボタンを出さない。未設定は空文字
+	/// 利用者が「このバージョンをスキップ」したバージョン（例: 1.2.0）。自動の通知と画面左下のボタンを出さない。未設定は空文字
 	/// </summary>
 	public ReactiveProperty<string> SkippedUpdateVersion {
 		get;

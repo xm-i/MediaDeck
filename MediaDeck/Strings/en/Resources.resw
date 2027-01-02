@@ -518,12 +518,6 @@
   <data name="NavMenu_SyncNotificationFormat" xml:space="preserve">
     <value>File changes ({0})</value>
   </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_One" xml:space="preserve">
-    <value>{0} pending file change. Select to review.</value>
-  </data>
-  <data name="NavMenu_SyncNotification_ToolTipFormat_Other" xml:space="preserve">
-    <value>{0} pending file changes. Select to review.</value>
-  </data>
 
   <!-- Settings window -->
   <data name="NavMenu_About.Text" xml:space="preserve">
@@ -3239,12 +3233,6 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="NavMenu_UpdateAvailableFormat" xml:space="preserve">
     <value>Update (v{0})</value>
   </data>
-  <data name="NavMenu_UpdateNotification_ToolTip" xml:space="preserve">
-    <value>A new version is available. Select to view details.</value>
-  </data>
-  <data name="NavMenu_UpdateNotification_ToolTipFormat" xml:space="preserve">
-    <value>A new version (v{0}) is available. Select to view details.</value>
-  </data>
   <data name="UpdateNotificationWindow_Title" xml:space="preserve">
     <value>Update available</value>
   </data>
@@ -3309,10 +3297,10 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Update available</value>
   </data>
   <data name="UpdateAvailableNotification_MessageFormat" xml:space="preserve">
-    <value>MediaDeck v{0} is available. Use the update button in the title bar to update.</value>
+    <value>MediaDeck v{0} is available. Use the update button at the bottom left to update.</value>
   </data>
   <data name="UpdateAvailableNotification_Message" xml:space="preserve">
-    <value>A new version of MediaDeck is available. Use the update button in the title bar to update.</value>
+    <value>A new version of MediaDeck is available. Use the update button at the bottom left to update.</value>
   </data>
   <data name="UpdateNotification_CloseButton.Content" xml:space="preserve">
     <value>Close</value>
@@ -3369,7 +3357,7 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Check for updates automatically</value>
   </data>
   <data name="EnvironmentConfigPage_CheckForUpdatesOnStartupDescription.Text" xml:space="preserve">
-    <value>Checks for the latest release at startup and every 6 hours while MediaDeck is running, and lets you know with a notification and a button in the title bar when a new version is available. Checking connects to GitHub (and the Microsoft Store for the Store version) and sends the app version.</value>
+    <value>Checks for the latest release at startup and every 6 hours while MediaDeck is running, and lets you know with a notification and a button at the bottom left when a new version is available. Checking connects to GitHub (and the Microsoft Store for the Store version) and sends the app version.</value>
   </data>
 
   <!-- SortManager / FilterManager UI Redesign -->
@@ -4331,9 +4319,6 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="NavMenu_HelpSubMenu.Text" xml:space="preserve">
     <value>Help</value>
-  </data>
-  <data name="NavMenu_MoreButtonLabel.Text" xml:space="preserve">
-    <value>Menu</value>
   </data>
   <data name="UiConfigPage_SearchBarSectionHeader.Text" xml:space="preserve">
     <value>Search bar</value>
