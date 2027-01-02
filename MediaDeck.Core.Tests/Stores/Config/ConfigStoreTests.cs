@@ -632,4 +632,72 @@ public sealed class ConfigStoreTests : IDisposable {
 		DisplayItemCatalog.ResolveToolTipItems(config.ToolTipItems.Value).ShouldBe([DisplayItemIds.Tags]);
 		DisplayItemCatalog.ResolveStatusBarItems(config.StatusBarItems.Value).ShouldBe([DisplayItemIds.FileSize]);
 	}
+
+	/// <summary>
+	/// 設定ファイルが存在しない場合に既定値としてダークテーマが適用され、保存・再読み込みおよびライトテーマ・システム追従への変更が永続化されることを確認します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenConfigFileDoesNotExist_UsesDarkThemeDefaultAndPersistsChange() {
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		using (var store = new TestableConfigStore(serviceProvider, pathProvider)) {
+			store.Config.EnvironmentConfig.Theme.Value.ShouldBe(AppTheme.Dark);
+			store.Save();
+		}
+
+		using (var reloadedStore = new TestableConfigStore(serviceProvider, pathProvider)) {
+			reloadedStore.Config.EnvironmentConfig.Theme.Value.ShouldBe(AppTheme.Dark);
+			reloadedStore.Config.EnvironmentConfig.Theme.Value = AppTheme.Light;
+			reloadedStore.Save();
+		}
+
+		using (var lightStore = new TestableConfigStore(serviceProvider, pathProvider)) {
+			lightStore.Config.EnvironmentConfig.Theme.Value.ShouldBe(AppTheme.Light);
+			lightStore.Config.EnvironmentConfig.Theme.Value = AppTheme.Default;
+			lightStore.Save();
+		}
+
+		using var defaultStore = new TestableConfigStore(serviceProvider, pathProvider);
+		defaultStore.Config.EnvironmentConfig.Theme.Value.ShouldBe(AppTheme.Default);
+	}
+
+	/// <summary>
+	/// 既存のJSON設定ファイルで Theme が欠落している場合はダークテーマが適用され、Theme が明記されている場合は既存値が上書きされずに維持されることを確認します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenThemeIsMissingOrPresentInJson_UsesDarkDefaultOrPreservesValue() {
+		var services = CreateConfigStoreTestServices();
+		using var serviceProvider = services.BuildServiceProvider();
+		var pathProvider = serviceProvider.GetRequiredService<IAppPathProvider>();
+
+		File.WriteAllText(
+			this._testConfigFilePath,
+			"""
+			{
+			  "Version": 1,
+			  "EnvironmentConfig": {
+			    "SystemBackdrop": 1
+			  }
+			}
+			""");
+		using (var missingThemeStore = new TestableConfigStore(serviceProvider, pathProvider)) {
+			missingThemeStore.Config.EnvironmentConfig.Theme.Value.ShouldBe(AppTheme.Dark);
+		}
+
+		File.WriteAllText(
+			this._testConfigFilePath,
+			"""
+			{
+			  "Version": 1,
+			  "EnvironmentConfig": {
+			    "Theme": 0,
+			    "SystemBackdrop": 1
+			  }
+			}
+			""");
+		using var preservedThemeStore = new TestableConfigStore(serviceProvider, pathProvider);
+		preservedThemeStore.Config.EnvironmentConfig.Theme.Value.ShouldBe(AppTheme.Default);
+	}
 }

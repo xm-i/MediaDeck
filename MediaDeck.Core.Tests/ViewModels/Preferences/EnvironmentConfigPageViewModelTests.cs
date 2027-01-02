@@ -19,11 +19,14 @@ public sealed class EnvironmentConfigPageViewModelTests {
 		var config = new EnvironmentConfigModel();
 		using var vm = new EnvironmentConfigPageViewModel(config, new StubStringProvider(), Mock.Of<IAppPathProvider>());
 
-		vm.SelectedTheme.Value = vm.ThemeOptions.Single(x => x.Theme == AppTheme.Dark);
+		config.Theme.Value.ShouldBe(AppTheme.Dark);
+		vm.SelectedTheme.Value.Theme.ShouldBe(AppTheme.Dark);
+
+		vm.SelectedTheme.Value = vm.ThemeOptions.Single(x => x.Theme == AppTheme.Light);
 		vm.SelectedSystemBackdrop.Value = vm.SystemBackdropOptions.Single(x => x.Backdrop == AppSystemBackdrop.Acrylic);
 		vm.SelectedAccentColor.Value = vm.AccentColorOptions.Single(x => x.AccentColor == AppAccentColor.Slate);
 
-		config.Theme.Value.ShouldBe(AppTheme.Dark);
+		config.Theme.Value.ShouldBe(AppTheme.Light);
 		config.SystemBackdrop.Value.ShouldBe(AppSystemBackdrop.Acrylic);
 		config.AccentColor.Value.ShouldBe(AppAccentColor.Slate);
 
@@ -31,7 +34,7 @@ public sealed class EnvironmentConfigPageViewModelTests {
 		vm.SelectedSystemBackdrop.Value = null!;
 		vm.SelectedAccentColor.Value = null!;
 
-		config.Theme.Value.ShouldBe(AppTheme.Dark);
+		config.Theme.Value.ShouldBe(AppTheme.Light);
 		config.SystemBackdrop.Value.ShouldBe(AppSystemBackdrop.Acrylic);
 		config.AccentColor.Value.ShouldBe(AppAccentColor.Slate);
 	}

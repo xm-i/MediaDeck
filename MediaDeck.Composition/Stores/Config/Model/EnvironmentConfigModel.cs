@@ -11,7 +11,7 @@ public class EnvironmentConfigModel {
 	/// </summary>
 	public ReactiveProperty<AppTheme> Theme {
 		get;
-	} = new(AppTheme.Default);
+	} = new(AppTheme.Dark);
 
 	/// <summary>
 	/// アプリケーションのシステムバックドロップ設定
