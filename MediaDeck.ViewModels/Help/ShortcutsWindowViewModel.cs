@@ -31,6 +31,7 @@ public class ShortcutsWindowViewModel : ViewModelBase {
 				("Shortcuts_RenameTab", ["F2"])),
 			this.CreateGroup("Shortcuts_Group_Search", null,
 				("Shortcuts_FocusSearch", ["Ctrl F"]),
+				("Shortcuts_SearchByValue", ["Enter", "Ctrl Enter"]),
 				("Shortcuts_History", ["Alt ←", "Alt →"]),
 				("Shortcuts_Refresh", ["Ctrl R"]),
 				("Shortcuts_SwitchView", ["Ctrl Shift 1–5"]),

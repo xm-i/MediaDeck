@@ -231,7 +231,7 @@
     <value>Filtra tag</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Fare clic per passare a questo tag, Ctrl+clic per aggiungerlo come condizione AND. Trascinare qui gli elementi per assegnare il tag</value>
+    <value>Fare clic per cercare solo questo tag, Ctrl+clic per aggiungerlo alle condizioni di ricerca. Trascinare qui gli elementi per assegnare il tag</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>Nessun tag corrispondente</value>
@@ -311,7 +311,7 @@
     <value>Attendere qualche istante e fare clic su “Ricalcola”.</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Fare clic su un elemento per sostituire la ricerca della scheda corrente nella finestra principale con quella condizione (con Alt+← o il pulsante Indietro del mouse si torna alla ricerca precedente).</value>
+    <value>Fare clic su un elemento per cercare solo con quella condizione nella scheda corrente della finestra principale. Con Ctrl+clic la si aggiunge alle condizioni di ricerca correnti (con Alt+← o il pulsante Indietro del mouse si torna alla ricerca precedente).</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Stato di organizzazione</value>
@@ -950,7 +950,7 @@ Restart the app for the change to take effect.</value>
     <value>File con questo tag: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
-    <value>Doppio clic per cercare / Clic con il pulsante destro per il menu</value>
+    <value>Doppio clic per cercare / Ctrl+doppio clic per aggiungere alle condizioni di ricerca / Clic con il pulsante destro per il menu</value>
   </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>Data creazione</value>
@@ -5476,12 +5476,9 @@ Switch display language.</value>
     <value>Rimuovi valore</value>
   </data>
   <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Cerca questo valore</value>
+    <value>Cerca questo valore / Ctrl+clic per aggiungere alle condizioni di ricerca</value>
   </data>
   <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Cerca questo valore</value>
-  </data>
-  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
     <value>Cerca questo valore</value>
   </data>
   <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
@@ -5908,19 +5905,19 @@ Switch display language.</value>
     <value>Indietro / avanti nella cronologia delle ricerche</value>
   </data>
   <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Cerca questo valore</value>
+    <value>Cerca questo valore / Ctrl+clic per aggiungere alle condizioni di ricerca</value>
   </data>
   <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Cerca questo valore</value>
   </data>
   <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Cerca in questa cartella</value>
+    <value>Cerca in questa cartella / Ctrl+clic per aggiungere alle condizioni di ricerca</value>
   </data>
   <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Cerca in questa cartella</value>
   </data>
   <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Cerca per questa classificazione</value>
+    <value>Cerca per questa classificazione / Ctrl+clic per aggiungere alle condizioni di ricerca</value>
   </data>
   <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Cerca per questa classificazione</value>
@@ -5954,5 +5951,17 @@ Switch display language.</value>
   </data>
   <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
     <value>Stesso secondo</value>
+  </data>
+  <data name="ValueSearch_Search" xml:space="preserve">
+    <value>Cerca questo valore</value>
+  </data>
+  <data name="ValueSearch_Add" xml:space="preserve">
+    <value>Aggiungi alle condizioni di ricerca</value>
+  </data>
+  <data name="ValueSearch_ToolTipHint" xml:space="preserve">
+    <value>Clic per cercare / Ctrl+clic per aggiungere alle condizioni di ricerca</value>
+  </data>
+  <data name="Shortcuts_SearchByValue" xml:space="preserve">
+    <value>Cerca solo il valore selezionato nel riquadro sinistro ecc. / aggiungilo alle condizioni di ricerca (anche con clic / Ctrl+clic)</value>
   </data>
 </root>

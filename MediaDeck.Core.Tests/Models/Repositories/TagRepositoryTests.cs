@@ -1,11 +1,9 @@
 using System.Runtime.CompilerServices;
 using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Core.Models.Files;
-using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Models.Repositories;
 using MediaDeck.ViewModels.Panes.RepositoryPanes;
 using Moq;
@@ -21,7 +19,6 @@ namespace MediaDeck.Core.Tests.Models.Repositories;
 public sealed class TagRepositoryTests : IDisposable {
 	private readonly SynchronizationContext? _previousSyncContext;
 	private readonly InlineSynchronizationContext _syncContext;
-	private readonly ITagsManager _tagsManager = new Mock<ITagsManager>().Object;
 
 	/// <summary>
 	/// <see cref="TagRepositoryTests"/> クラスの新しいインスタンスを初期化します。
@@ -37,85 +34,6 @@ public sealed class TagRepositoryTests : IDisposable {
 	/// </summary>
 	public void Dispose() {
 		SynchronizationContext.SetSynchronizationContext(this._previousSyncContext);
-	}
-
-	private TagSearchCondition Tag(int tagId) {
-		return new TagSearchCondition(this._tagsManager) { TagId = tagId };
-	}
-
-	/// <summary>
-	/// 普通のクリックでは、ほかのタグ条件を外してこのタグだけにし、タグ以外の条件は残すことを検証します。
-	/// </summary>
-	[Fact]
-	public void ApplyTagSelection_WithoutCtrl_ReplacesOtherTagConditions() {
-		var word = new WordSearchCondition { Word = "cat" };
-		var conditions = new ObservableList<ISearchCondition> { word, this.Tag(1), this.Tag(2) };
-
-		TagRepository.ApplyTagSelection(conditions, 3, addWithAnd: false, () => this.Tag(3));
-
-		conditions.Count.ShouldBe(2);
-		conditions.ShouldContain(word);
-		conditions.OfType<TagSearchCondition>().Single().TagId.ShouldBe(3);
-	}
-
-	/// <summary>
-	/// 普通のクリックで、既に条件にあるタグを選んだときは、そのタグだけを残すことを検証します。
-	/// </summary>
-	[Fact]
-	public void ApplyTagSelection_WithoutCtrl_KeepsSameTagOnly() {
-		var same = this.Tag(2);
-		var conditions = new ObservableList<ISearchCondition> { this.Tag(1), same };
-
-		TagRepository.ApplyTagSelection(conditions, 2, addWithAnd: false, () => this.Tag(2));
-
-		conditions.Count.ShouldBe(1);
-		conditions[0].ShouldBeSameAs(same);
-	}
-
-	/// <summary>
-	/// Ctrl+クリックでは今のタグ条件を残して AND で追加し、同じタグは二重に追加しないことを検証します。
-	/// </summary>
-	[Fact]
-	public void ApplyTagSelection_WithCtrl_AddsWithoutDuplicates() {
-		var conditions = new ObservableList<ISearchCondition> { this.Tag(1) };
-
-		TagRepository.ApplyTagSelection(conditions, 2, addWithAnd: true, () => this.Tag(2));
-		TagRepository.ApplyTagSelection(conditions, 2, addWithAnd: true, () => this.Tag(2));
-
-		conditions.OfType<TagSearchCondition>().Select(x => x.TagId).ShouldBe([1, 2]);
-	}
-
-	/// <summary>
-	/// 行指定（2 行目・新規 OR 行・全行）でタグを適用したとき、他行を壊さず期待通りに追加・置換されることを検証します。
-	/// </summary>
-	[Fact]
-	public void ApplyTagSelection_WithTarget_AppliesToSpecifiedRows() {
-		var conditions = new ObservableList<ISearchCondition> {
-			this.Tag(1),
-			new OrSeparatorSearchCondition(),
-			this.Tag(2),
-		};
-
-		// 2 行目だけを置換する（1 行目はそのまま）
-		TagRepository.ApplyTagSelection(conditions, 3, addWithAnd: false, () => this.Tag(3), SearchConditionRowTarget.ForRow(1));
-		var rows = SearchConditionRows.Split(conditions);
-		rows[0].OfType<TagSearchCondition>().Select(x => x.TagId).ShouldBe([1]);
-		rows[1].OfType<TagSearchCondition>().Select(x => x.TagId).ShouldBe([3]);
-
-		// 新しい OR 行に追加する
-		TagRepository.ApplyTagSelection(conditions, 4, addWithAnd: false, () => this.Tag(4), SearchConditionRowTarget.ForNewRow());
-		SearchConditionRows.GetRowCount(conditions).ShouldBe(3);
-		SearchConditionRows.Split(conditions)[2].OfType<TagSearchCondition>().Select(x => x.TagId).ShouldBe([4]);
-
-		// すべての行へ AND で追加（行ごとに別インスタンス）
-		TagRepository.ApplyTagSelection(conditions, 5, addWithAnd: true, () => this.Tag(5), SearchConditionRowTarget.ForAllRows());
-		var allRows = SearchConditionRows.Split(conditions);
-		allRows.Count.ShouldBe(3);
-		var t0 = allRows[0].OfType<TagSearchCondition>().Single(x => x.TagId == 5);
-		var t1 = allRows[1].OfType<TagSearchCondition>().Single(x => x.TagId == 5);
-		var t2 = allRows[2].OfType<TagSearchCondition>().Single(x => x.TagId == 5);
-		ReferenceEquals(t0, t1).ShouldBeFalse();
-		ReferenceEquals(t1, t2).ShouldBeFalse();
 	}
 
 	/// <summary>

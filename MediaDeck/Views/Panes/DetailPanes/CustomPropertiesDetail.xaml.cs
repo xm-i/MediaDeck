@@ -276,7 +276,19 @@ public sealed partial class CustomPropertiesDetail {
 	}
 
 	/// <summary>
-	/// 値のチップがダブルタップされたときに、その値で検索します。チップ内のボタン（×）上の操作は無視します。
+	/// 検索ボタンが押されたときに、選択中のファイルに共通する値で検索します。Ctrl を押しながらのときは、今の条件に足します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: CustomPropertyDetailItemViewModel item } button) {
+			ValueSearchHelper.Apply(button, null, this.ViewModel?.SearchConditionManagerViewModel, item.SearchCommand.Execute);
+		}
+	}
+
+	/// <summary>
+	/// 値のチップがダブルタップされたときに、その値で検索します。Ctrl を押しながらのときは、今の条件に足します。
+	/// チップ内のボタン（×）上の操作は無視します。
 	/// </summary>
 	/// <param name="sender">イベント発生元の要素。</param>
 	/// <param name="e">イベント引数。</param>
@@ -287,18 +299,30 @@ public sealed partial class CustomPropertiesDetail {
 		if (IsFromChildButton(e.OriginalSource as DependencyObject, root)) {
 			return;
 		}
-		chip.SearchCommand.Execute(R3.Unit.Default);
+		ValueSearchHelper.Apply(root, e.GetPosition, this.ViewModel?.SearchConditionManagerViewModel, chip.SearchCommand.Execute);
 	}
 
 	/// <summary>
-	/// 値のチップ上でコンテキストメニューが要求されたときに、アタッチされたメニューを表示します。
+	/// 値のチップにフォーカスがあるときの Enter キーと Ctrl+Enter キーで、ダブルタップと同じ検索を実行します。
+	/// </summary>
+	/// <param name="sender">イベント発生元の要素。</param>
+	/// <param name="e">イベント引数。</param>
+	private void Chip_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
+		if (KeyboardInputHelper.HandleValueSearchKey(e) && sender is FrameworkElement { Tag: CustomPropertyChipViewModel chip } root) {
+			ValueSearchHelper.Apply(root, null, this.ViewModel?.SearchConditionManagerViewModel, chip.SearchCommand.Execute);
+		}
+	}
+
+	/// <summary>
+	/// 値のチップ上でコンテキストメニューが要求されたときに、検索の項目を入れて、アタッチされたメニューを表示します。
 	/// </summary>
 	/// <param name="sender">イベント発生元の要素。</param>
 	/// <param name="args">イベント引数。</param>
 	private void Chip_ContextRequested(UIElement sender, ContextRequestedEventArgs args) {
-		if (sender is not FrameworkElement element || FlyoutBase.GetAttachedFlyout(element) is not { } flyout) {
+		if (sender is not FrameworkElement { Tag: CustomPropertyChipViewModel chip } element || FlyoutBase.GetAttachedFlyout(element) is not MenuFlyout flyout) {
 			return;
 		}
+		ValueSearchHelper.SetMenuItems(flyout, this.ViewModel?.SearchConditionManagerViewModel, chip.SearchCommand.Execute);
 
 		if (args.TryGetPosition(element, out var point)) {
 			flyout.ShowAt(element, new FlyoutShowOptions { Position = point });
@@ -310,24 +334,13 @@ public sealed partial class CustomPropertiesDetail {
 	}
 
 	/// <summary>
-	/// 複数選択時の内訳行の検索ボタンが押されたときに、その値で検索します。
+	/// 複数選択時の内訳行の検索ボタンが押されたときに、その値で検索します。Ctrl を押しながらのときは、今の条件に足します。
 	/// </summary>
 	/// <param name="sender">イベント発生元のボタン。</param>
 	/// <param name="e">イベント引数。</param>
 	private void SearchBreakdownButton_Click(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { Tag: FilePropertyBreakdownItem item }) {
-			this.ViewModel?.SearchByBreakdownItem(item);
-		}
-	}
-
-	/// <summary>
-	/// コンテキストメニューから「この値で検索」が選択されたときの処理。
-	/// </summary>
-	/// <param name="sender">イベント発生元の要素。</param>
-	/// <param name="e">イベント引数。</param>
-	private void SearchChipMenuItem_Click(object sender, RoutedEventArgs e) {
-		if (sender is FrameworkElement { Tag: CustomPropertyChipViewModel chip }) {
-			chip.SearchCommand.Execute(R3.Unit.Default);
+		if (sender is FrameworkElement { Tag: FilePropertyBreakdownItem item } button && this.ViewModel is { } vm) {
+			ValueSearchHelper.Apply(button, null, vm.SearchConditionManagerViewModel, addTo => vm.SearchByBreakdownItem(item, addTo));
 		}
 	}
 

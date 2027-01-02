@@ -1,6 +1,7 @@
 using System.Globalization;
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Core.Models.Files.SearchConditions;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
 
@@ -15,7 +16,7 @@ public class CustomPropertyChipViewModel : ViewModelBase {
 	/// <param name="count">値の入ったファイルの件数</param>
 	/// <param name="fileCount">選択中のファイルの件数</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
-	/// <param name="search">この値で検索する処理</param>
+	/// <param name="search">この値で検索する処理。今の条件に足すときは、追加先の行も渡す</param>
 	/// <param name="copy">この値をクリップボードにコピーする処理</param>
 	/// <param name="remove">値を外す処理</param>
 	public CustomPropertyChipViewModel(
@@ -23,7 +24,7 @@ public class CustomPropertyChipViewModel : ViewModelBase {
 		int count,
 		int fileCount,
 		IStringProvider stringProvider,
-		Action search,
+		Action<SearchConditionRowTarget?> search,
 		Action copy,
 		Action remove) {
 		ArgumentNullException.ThrowIfNull(search);
@@ -44,8 +45,8 @@ public class CustomPropertyChipViewModel : ViewModelBase {
 		toolTipLines.Add(stringProvider.GetString("Details_TagToolTip_Hint"));
 		this.ToolTipText = string.Join(Environment.NewLine, toolTipLines);
 
-		this.SearchCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.SearchCommand.Subscribe(_ => search()).AddTo(this.CompositeDisposable);
+		this.SearchCommand = new ReactiveCommand<SearchConditionRowTarget?>().AddTo(this.CompositeDisposable);
+		this.SearchCommand.Subscribe(search).AddTo(this.CompositeDisposable);
 		this.CopyCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.CopyCommand.Subscribe(_ => copy()).AddTo(this.CompositeDisposable);
 		this.RemoveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
@@ -98,8 +99,9 @@ public class CustomPropertyChipViewModel : ViewModelBase {
 
 	/// <summary>
 	/// この値で検索するコマンドを取得します。
+	/// 引数は、今の条件に足すときの追加先です。<c>null</c> の場合は、今の条件をすべて外して検索します。
 	/// </summary>
-	public ReactiveCommand SearchCommand {
+	public ReactiveCommand<SearchConditionRowTarget?> SearchCommand {
 		get;
 	}
 

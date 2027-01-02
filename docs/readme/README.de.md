@@ -150,6 +150,7 @@ MediaDeck ist eine kostenlose Open-Source-Medienverwaltung für Windows. Geben S
 | `Strg+W` | Registerkarte schließen |
 | `Strg+B` | Linken Bereich ein- oder ausblenden |
 | `Strg+Umschalt+B` | Detailbereich ein- oder ausblenden |
+| `Enter` / `Strg+Enter` | Nur nach dem im linken Bereich usw. ausgewählten Wert suchen / ihn zu den Suchbedingungen hinzufügen (auch mit Klick / Strg+Klick) |
 | `Alt+←` / `Alt+→` | Im Suchverlauf zurück / vor |
 | `←` / `→` | Vorherige / nächste Datei in der Detailanzeige |
 | `Umschalt+←` / `Umschalt+→` | Video in der Detailanzeige 5 Sekunden zurück / vor |

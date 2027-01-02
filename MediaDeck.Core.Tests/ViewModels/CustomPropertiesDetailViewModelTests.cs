@@ -478,7 +478,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 
 			this.SeedExistingSearchCondition();
 			var updated = this.ExpectNextSearchUpdate();
-			item.SearchCommand.Execute(Unit.Default);
+			item.SearchCommand.Execute(null);
 			await updated;
 
 			var condition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
@@ -522,7 +522,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 
 		this.SeedExistingSearchCondition();
 		var updated = this.ExpectNextSearchUpdate();
-		item.SearchCommand.Execute(Unit.Default);
+		item.SearchCommand.Execute(null);
 		await updated;
 
 		var condition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
@@ -548,7 +548,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 		this.SeedExistingSearchCondition();
 		var updated = this.ExpectNextSearchUpdate();
 		item.Text.Value = "900";
-		item.SearchCommand.Execute(Unit.Default);
+		item.SearchCommand.Execute(null);
 		await updated;
 
 		(await this.ReadAsync(1, price.Id)).ShouldBe([CustomPropertyValue.FromNumber(900)]);
@@ -560,7 +560,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 		// 無効な数値入力では検索されない
 		this.SeedExistingSearchCondition();
 		item.Text.Value = "abc";
-		item.SearchCommand.Execute(Unit.Default);
+		item.SearchCommand.Execute(null);
 		await WaitUntilAsync(() => item.HasMessage.Value);
 		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
 
@@ -570,7 +570,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 		item = this.Items.ShouldHaveSingleItem();
 		this.SeedExistingSearchCondition();
 		item.Text.Value = string.Empty;
-		item.SearchCommand.Execute(Unit.Default);
+		item.SearchCommand.Execute(null);
 		await this.WaitForValuesAsync(1, price.Id);
 		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
 	}
@@ -608,7 +608,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 
 		this.SeedExistingSearchCondition();
 		var textUpdated = this.ExpectNextSearchUpdate();
-		textChip.SearchCommand.Execute(Unit.Default);
+		textChip.SearchCommand.Execute(null);
 		await textUpdated;
 
 		var textCondition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
@@ -624,7 +624,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 
 		this.SeedExistingSearchCondition();
 		var choiceUpdated = this.ExpectNextSearchUpdate();
-		choiceChip.SearchCommand.Execute(Unit.Default);
+		choiceChip.SearchCommand.Execute(null);
 		await choiceUpdated;
 
 		var choiceCondition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
@@ -633,6 +633,12 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 		choiceCondition.Value.ShouldBe(purpose.Choices[1].Id.ToString());
 		choiceCondition.IsConfigured.ShouldBeTrue();
 		choiceCondition.IsExcluded.ShouldBeFalse();
+
+		// 追加先を指定すると、今の条件を残して足す
+		var added = this.ExpectNextSearchUpdate();
+		textChip.SearchCommand.Execute(SearchConditionRowTarget.FirstRow);
+		await added;
+		this._searchConditions.OfType<CustomPropertySearchCondition>().Select(x => x.CustomPropertyId).ShouldBe([purpose.Id, author.Id]);
 	}
 
 	/// <summary>
@@ -650,7 +656,7 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 
 		this.SeedExistingSearchCondition();
 		await this._manager.DeleteAsync(author.Id);
-		item.SearchCommand.Execute(Unit.Default);
+		item.SearchCommand.Execute(null);
 
 		await WaitUntilAsync(() => this.Items.Count == 0);
 		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
@@ -906,6 +912,12 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 		condition.Operator.ShouldBe(CustomPropertySearchOperator.Equal);
 		condition.Value.ShouldBe(breakdown[0].Label);
 		condition.IsConfigured.ShouldBeTrue();
+
+		// 追加先を指定すると、今の条件を残して足す
+		var added = this.ExpectNextSearchUpdate();
+		this._sut.SearchByBreakdownItem(breakdown[1], SearchConditionRowTarget.FirstRow);
+		await added;
+		this._searchConditions.Cast<CustomPropertySearchCondition>().Select(x => x.Value).ShouldBe([breakdown[0].Label, breakdown[1].Label]);
 
 		// 検索不可の行では条件を変更しない
 		this.SeedExistingSearchCondition();

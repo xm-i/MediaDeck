@@ -114,6 +114,7 @@ public sealed partial class NavigationMenu {
 		this._windowService.ActivateCentered<StatisticsWindow>(this, window => {
 			if (mainWindow is not null) {
 				window.SearchHandler = mainWindow.ShowSearchResults;
+				window.SearchConditionsProvider = mainWindow.GetSelectedSearchConditions;
 			}
 		});
 	}

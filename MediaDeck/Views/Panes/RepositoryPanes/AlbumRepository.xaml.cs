@@ -14,7 +14,6 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.ApplicationModel.DataTransfer;
-using Windows.Foundation;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
@@ -43,47 +42,60 @@ public sealed partial class AlbumRepository {
 		this.ClearDragOverState();
 	}
 
-	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
-		e.Handled = true;
-		this.SearchAlbum(sender as FrameworkElement, e.GetPosition);
+	/// <summary>
+	/// クリックしたアルバムで検索します。開閉の矢印や右クリック、ファイルのドロップ、矢印キーでの移動では呼ばれません。
+	/// </summary>
+	/// <param name="sender">イベント発生元のツリー。</param>
+	/// <param name="args">イベント引数。</param>
+	private void AlbumTreeView_ItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args) {
+		if (args.InvokedItem is AlbumObject album) {
+			this.SearchAlbum(album, sender.ContainerFromItem(album) as FrameworkElement ?? sender);
+		}
 	}
 
 	/// <summary>
-	/// アルバムにフォーカスがあるときの Enter キーで、ダブルクリックと同じ検索を実行します。
+	/// アルバムにフォーカスがあるときの Enter キーと Ctrl+Enter キーで、クリックと Ctrl+クリックと同じ検索を実行します。
 	/// </summary>
 	/// <param name="sender">イベント発生元のツリー項目。</param>
 	/// <param name="e">イベント引数。</param>
 	private void TreeViewItem_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
-		if (!KeyboardInputHelper.IsPlainEnter(e)) {
-			return;
+		if (KeyboardInputHelper.HandleValueSearchKey(e) && sender is FrameworkElement item && this.ResolveAlbum(item) is { } album) {
+			this.SearchAlbum(album, item);
 		}
-		e.Handled = true;
-		this.SearchAlbum(sender as FrameworkElement, null);
 	}
 
 	/// <summary>
-	/// ツリー項目のアルバムで検索します。検索条件の行が複数あるときは、適用する行を選ぶメニューを出します。
+	/// アルバムを選択し、Ctrl キーの状態に合わせて、そのアルバムだけで検索するか、今の条件に足します。
+	/// スマートアルバムは検索条件の全体を保存したものなので、Ctrl を押していても、保存した条件で検索します。
 	/// </summary>
-	/// <param name="anchor">操作されたツリー項目。</param>
-	/// <param name="getPosition">メニューを出す位置を取得する処理。キーボード操作のように位置がない場合は <c>null</c>。</param>
-	private void SearchAlbum(FrameworkElement? anchor, Func<UIElement, Point>? getPosition) {
+	/// <param name="album">検索するアルバム。</param>
+	/// <param name="anchor">足す行を選ぶメニューの表示基準となる要素。</param>
+	private void SearchAlbum(AlbumObject album, FrameworkElement anchor) {
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
-		var album = (anchor is null ? null : this.ResolveAlbum(anchor)) ?? vm.SelectedAlbum.Value;
-		if (album == null) {
+		// Ctrl+クリックでは、このあとツリーが選択を外すため、クリックの処理が終わってから選ぶ
+		this.DispatcherQueue.TryEnqueue(() => vm.SelectedAlbum.Value = album);
+		if (album.IsSmart) {
+			ValueSearchHelper.SearchOnly(vm.SearchConditionManagerViewModel, addTo => vm.ApplyAlbumCondition(album, addTo));
 			return;
 		}
-		vm.SelectedAlbum.Value = album;
-		if (album.IsSmart || !vm.HasMultipleSearchRows || anchor is null) {
-			vm.SetRepositoryConditionCommand.Execute(Unit.Default);
-			return;
+		ValueSearchHelper.Apply(anchor, null, vm.SearchConditionManagerViewModel, addTo => vm.ApplyAlbumCondition(album, addTo));
+	}
+
+	/// <summary>
+	/// アルバムのコンテキストメニューを開く際に、検索の項目を入れます。
+	/// </summary>
+	/// <param name="sender">イベント発生元のメニュー。</param>
+	/// <param name="e">イベント引数。</param>
+	private void AlbumContextMenu_Opening(object sender, object e) {
+		if (sender is MenuFlyout { Target: { } target } flyout && this.ResolveAlbum(target) is { } album && this.ViewModel is { } vm) {
+			ValueSearchHelper.SetMenuItems(
+				flyout,
+				vm.SearchConditionManagerViewModel,
+				addTo => vm.ApplyAlbumCondition(album, addTo),
+				canAdd: !album.IsSmart);
 		}
-		SearchRowSelectionMenuHelper.Show(
-			anchor,
-			getPosition?.Invoke(anchor),
-			vm.GetSearchRowOptions(),
-			target => vm.ApplyAlbumCondition(album, target));
 	}
 
 	/// <summary>

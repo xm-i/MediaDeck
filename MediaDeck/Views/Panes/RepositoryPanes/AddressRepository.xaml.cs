@@ -6,8 +6,8 @@ using MediaDeck.ViewModels.Tools;
 using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Tools;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Windows.Foundation;
 
 namespace MediaDeck.Views.Panes.RepositoryPanes;
 
@@ -22,47 +22,51 @@ public sealed partial class AddressRepository : AddressRepositoryUserControl {
 		this.InitializeComponent();
 	}
 
-	private void TreeViewItem_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e) {
-		e.Handled = true;
-		this.SearchAddress(sender as FrameworkElement, e.GetPosition);
+	/// <summary>
+	/// クリックした住所で検索します。開閉の矢印や右クリック、矢印キーでの移動では呼ばれません。
+	/// </summary>
+	/// <param name="sender">イベント発生元のツリー。</param>
+	/// <param name="args">イベント引数。</param>
+	private void AddressTreeView_ItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args) {
+		if (args.InvokedItem is AddressObject address) {
+			this.SearchAddress(address, sender.ContainerFromItem(address) as FrameworkElement ?? sender);
+		}
 	}
 
 	/// <summary>
-	/// 住所ノードにフォーカスがあるときの Enter キーで、ダブルクリックと同じ検索を実行します。
+	/// 住所ノードにフォーカスがあるときの Enter キーと Ctrl+Enter キーで、クリックと Ctrl+クリックと同じ検索を実行します。
 	/// </summary>
 	/// <param name="sender">イベント発生元のツリー項目。</param>
 	/// <param name="e">イベント引数。</param>
 	private void TreeViewItem_PreviewKeyDown(object sender, KeyRoutedEventArgs e) {
-		if (!KeyboardInputHelper.IsPlainEnter(e)) {
-			return;
+		if (KeyboardInputHelper.HandleValueSearchKey(e) && sender is FrameworkElement { Tag: AddressObject address } item) {
+			this.SearchAddress(address, item);
 		}
-		e.Handled = true;
-		this.SearchAddress(sender as FrameworkElement, null);
 	}
 
 	/// <summary>
-	/// ツリー項目の住所で検索します。検索条件の行が複数あるときは、適用する行を選ぶメニューを出します。
+	/// 住所を選択し、Ctrl キーの状態に合わせて、その住所だけで検索するか、今の条件に足します。
 	/// </summary>
-	/// <param name="anchor">操作されたツリー項目。</param>
-	/// <param name="getPosition">メニューを出す位置を取得する処理。キーボード操作のように位置がない場合は <c>null</c>。</param>
-	private void SearchAddress(FrameworkElement? anchor, Func<UIElement, Point>? getPosition) {
+	/// <param name="address">検索する住所ノード。</param>
+	/// <param name="anchor">足す行を選ぶメニューの表示基準となる要素。</param>
+	private void SearchAddress(AddressObject address, FrameworkElement anchor) {
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
-		var address = anchor?.DataContext as AddressObject ?? anchor?.Tag as AddressObject ?? vm.SelectedAddress.Value;
-		if (address is null) {
-			return;
+		// Ctrl+クリックでは、このあとツリーが選択を外すため、クリックの処理が終わってから選ぶ
+		this.DispatcherQueue.TryEnqueue(() => vm.SelectedAddress.Value = address);
+		ValueSearchHelper.Apply(anchor, null, vm.SearchConditionManagerViewModel, addTo => vm.ApplyAddressCondition(address, addTo));
+	}
+
+	/// <summary>
+	/// 住所のコンテキストメニューを開く際に、検索の項目を入れます。
+	/// </summary>
+	/// <param name="sender">イベント発生元のメニュー。</param>
+	/// <param name="e">イベント引数。</param>
+	private void AddressContextMenu_Opening(object sender, object e) {
+		if (sender is MenuFlyout { Target.Tag: AddressObject address } flyout && this.ViewModel is { } vm) {
+			ValueSearchHelper.SetMenuItems(flyout, vm.SearchConditionManagerViewModel, addTo => vm.ApplyAddressCondition(address, addTo));
 		}
-		vm.SelectedAddress.Value = address;
-		if (!vm.HasMultipleSearchRows || anchor is null) {
-			vm.ApplyAddressCondition(address);
-			return;
-		}
-		SearchRowSelectionMenuHelper.Show(
-			anchor,
-			getPosition?.Invoke(anchor),
-			vm.GetSearchRowOptions(),
-			target => vm.ApplyAddressCondition(address, target));
 	}
 
 	/// <summary>

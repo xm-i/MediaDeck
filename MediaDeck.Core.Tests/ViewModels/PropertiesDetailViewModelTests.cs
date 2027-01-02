@@ -432,10 +432,10 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// フォルダ・評価・説明・組み込みプロパティ・内訳行・メタデータから既存の検索条件を置き換えて検索できることを検証します。
+	/// フォルダ・評価・説明・組み込みプロパティ・内訳行・メタデータから、既存の検索条件を置き換えるか、追加先に足して検索できることを検証します。
 	/// </summary>
 	[Fact]
-	public async Task DetailSearchCommandsAndMethods_ReplaceSearchConditions() {
+	public async Task DetailSearchCommandsAndMethods_ReplaceOrAddSearchConditions() {
 		var dir = Path.Combine("photos", "2026");
 		var filePath = Path.Combine(dir, "a.jpg");
 		var conditions = new ObservableList<ISearchCondition>();
@@ -467,21 +467,21 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		// フォルダで検索
 		SeedDummy();
 		sut.CanSearchByFolder.Value.ShouldBeTrue();
-		sut.SearchByFolderCommand.Execute(Unit.Default);
+		sut.SearchByFolderCommand.Execute(null);
 		var folder = conditions.ShouldHaveSingleItem().ShouldBeOfType<FolderSearchCondition>();
 		(folder.FolderPath, folder.IncludeSubDirectories).ShouldBe((dir, false));
 
 		// 評価で検索
 		SeedDummy();
 		sut.CanSearchByRate.Value.ShouldBeTrue();
-		sut.SearchByRateCommand.Execute(Unit.Default);
+		sut.SearchByRateCommand.Execute(null);
 		var rate = conditions.ShouldHaveSingleItem().ShouldBeOfType<PropertySearchCondition>();
 		(rate.PropertyName, rate.Value).ShouldBe(("Rate", "4"));
 
 		// 未保存の説明文は確定してから検索
 		SeedDummy();
 		sut.Description.Value = "Edited";
-		sut.SearchByDescriptionCommand.Execute(Unit.Default);
+		sut.SearchByDescriptionCommand.Execute(null);
 		Mock.Get(file).Verify(x => x.UpdateDescriptionAsync("Edited"), Times.Once);
 		var description = conditions.ShouldHaveSingleItem().ShouldBeOfType<PropertySearchCondition>();
 		(description.PropertyName, description.Value).ShouldBe(("Description", "Edited"));
@@ -514,6 +514,19 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		sut.SearchByMetadata(autoIsoItem);
 		conditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
 
+		// 追加先を指定すると、今の条件を残して足す（フォルダは、行の中のフォルダと入れ替わる）
+		SeedDummy();
+		sut.SearchByRateCommand.Execute(SearchConditionRowTarget.FirstRow);
+		sut.SearchByDescriptionCommand.Execute(SearchConditionRowTarget.FirstRow);
+		sut.SearchByProperty(takenProperty, SearchConditionRowTarget.FirstRow);
+		sut.SearchByMetadata(makeItem, SearchConditionRowTarget.FirstRow);
+		conditions.Add(new FolderSearchCondition { FolderPath = "other" });
+		sut.SearchByFolderCommand.Execute(SearchConditionRowTarget.FirstRow);
+		conditions[0].ShouldBeOfType<WordSearchCondition>();
+		conditions.OfType<PropertySearchCondition>().Select(x => x.PropertyName).ShouldBe(["Rate", "Description", "TakenTime", "TakenTime"]);
+		conditions.OfType<MetadataSearchCondition>().ShouldHaveSingleItem();
+		conditions.OfType<FolderSearchCondition>().ShouldHaveSingleItem().FolderPath.ShouldBe(dir);
+
 		// 複数選択時の内訳行検索と評価混在ガード
 		var other = CreateFile(2);
 		Mock.Get(other).SetupGet(x => x.LensModel).Returns("RF 35mm");
@@ -529,6 +542,8 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		sut.SearchByBreakdownItem(lensBreakdown[0]);
 		var lens = conditions.ShouldHaveSingleItem().ShouldBeOfType<PropertySearchCondition>();
 		(lens.PropertyName, lens.Value).ShouldBe(("LensModel", "RF 50mm"));
+		sut.SearchByBreakdownItem(lensBreakdown[1], SearchConditionRowTarget.ForNewRow());
+		SearchConditionRows.Split(conditions).Select(x => x.Cast<PropertySearchCondition>().Single().Value).ShouldBe(["RF 50mm", "RF 35mm"]);
 
 		void SeedDummy() {
 			conditions.Clear();

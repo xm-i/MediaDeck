@@ -257,19 +257,16 @@ public class AddressRepository : RepositoryBase {
 
 	/// <summary>
 	/// 選択された住所ノードを検索条件として設定します。
-	/// 同じ検索行の既存 <see cref="AddressSearchCondition"/> のみを置き換え、フォルダ／アルバム条件とは共存させます。
+	/// 今の条件に足すときは、同じ検索行の既存 <see cref="AddressSearchCondition"/> のみを置き換え、フォルダ／アルバム条件とは共存させます。
 	/// </summary>
 	/// <param name="addressObject">対象の住所ノード。</param>
-	/// <param name="target">適用先の行指定（省略時は先頭行）。</param>
-	public void SetAddressCondition(AddressObject addressObject, SearchConditionRowTarget? target = null) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこの場所だけにします。</param>
+	public void SetAddressCondition(AddressObject addressObject, SearchConditionRowTarget? addTo = null) {
 		ArgumentNullException.ThrowIfNull(addressObject);
-		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => {
-			SearchConditionRows.ApplyToTarget(
-				x,
-				target ?? SearchConditionRowTarget.FirstRow,
-				c => c is AddressSearchCondition,
-				() => new AddressSearchCondition { Address = addressObject.Address, IncludeSubDirectories = true });
-		});
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(x => SearchConditionRows.ApplyValue(
+			x,
+			addTo,
+			() => [new AddressSearchCondition { Address = addressObject.Address, IncludeSubDirectories = true }]));
 	}
 
 	/// <summary>

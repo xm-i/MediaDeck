@@ -231,7 +231,7 @@
     <value>Filter tags</value>
   </data>
   <data name="TagRepository_TagButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Select to switch to this tag. Ctrl+click to add it as an AND condition. Drop items here to tag them.</value>
+    <value>Click to search only by this tag. Ctrl+click to add it to the search conditions. Drop items here to tag them.</value>
   </data>
   <data name="TagRepository_EmptyTitle.Text" xml:space="preserve">
     <value>No matching tags</value>
@@ -312,7 +312,7 @@
     <value>Wait a moment, then select "Refresh".</value>
   </data>
   <data name="Statistics_Hint.Text" xml:space="preserve">
-    <value>Select an item to replace the search in the current tab of the main window with that condition. Press Alt+Left or the mouse Back button to return to the previous search.</value>
+    <value>Click an item to search only by that condition in the current tab of the main window, or Ctrl+click to add it to the current search conditions. Press Alt+Left or the mouse Back button to return to the previous search.</value>
   </data>
   <data name="Statistics_CleanupHeader.Text" xml:space="preserve">
     <value>Items to organize</value>
@@ -949,7 +949,7 @@
     <value>Files with this tag: {0}</value>
   </data>
   <data name="Details_TagToolTip_Hint" xml:space="preserve">
-    <value>Double-click to search / Right-click for menu</value>
+    <value>Double-click to search / Ctrl+double-click to add to the search conditions / Right-click for menu</value>
   </data>
   <data name="Details_Property_CreationTime" xml:space="preserve">
     <value>Date created</value>
@@ -5474,12 +5474,9 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Remove value</value>
   </data>
   <data name="Details_CustomProperty_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Search by this value</value>
+    <value>Search by this value / Ctrl+click to add to the search conditions</value>
   </data>
   <data name="Details_CustomProperty_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Search by this value</value>
-  </data>
-  <data name="Details_CustomProperty_SearchValue.Text" xml:space="preserve">
     <value>Search by this value</value>
   </data>
   <data name="Details_CustomProperty_CopyValue.Text" xml:space="preserve">
@@ -5906,19 +5903,19 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
     <value>Back / forward through the search history</value>
   </data>
   <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Search by this value</value>
+    <value>Search by this value / Ctrl+click to add to the search conditions</value>
   </data>
   <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Search by this value</value>
   </data>
   <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Search in this folder</value>
+    <value>Search in this folder / Ctrl+click to add to the search conditions</value>
   </data>
   <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Search in this folder</value>
   </data>
   <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Search by this rating</value>
+    <value>Search by this rating / Ctrl+click to add to the search conditions</value>
   </data>
   <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Search by this rating</value>
@@ -5952,5 +5949,17 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   </data>
   <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
     <value>Same second</value>
+  </data>
+  <data name="ValueSearch_Search" xml:space="preserve">
+    <value>Search by this value</value>
+  </data>
+  <data name="ValueSearch_Add" xml:space="preserve">
+    <value>Add to search conditions</value>
+  </data>
+  <data name="ValueSearch_ToolTipHint" xml:space="preserve">
+    <value>Click to search / Ctrl+click to add to the search conditions</value>
+  </data>
+  <data name="Shortcuts_SearchByValue" xml:space="preserve">
+    <value>Search only by the value selected in the left pane, etc. / add it to the search conditions (click / Ctrl+click works too)</value>
   </data>
 </root>

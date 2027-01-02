@@ -14,7 +14,7 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 [Inject(InjectServiceLifetime.Scoped)]
 public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	private readonly MediaContentLibrary _mediaContentLibrary;
-	private readonly SearchConditionManagerViewModel? _searchConditionManagerViewModel;
+	private readonly ReactiveCommand<(AlbumObject Album, SearchConditionRowTarget? AddTo)> _searchCommand = new();
 
 	/// <summary>
 	/// <see cref="AlbumRepositoryViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -30,25 +30,24 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Album, stringProvider.GetString("Repository_Tab_Album"), albumRepository) {
 		this.AlbumRepository = albumRepository;
 		this._mediaContentLibrary = mediaContentLibrary;
-		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this.RootAlbum = albumRepository.RootAlbum.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(null!).AddTo(this.CompositeDisposable);
 		this.IsEmpty = albumRepository.RootAlbum
 			.Select(root => root is { ChildAlbums.Count: 0 })
 			.ObserveOnCurrentSynchronizationContext()
 			.ToBindableReactiveProperty(albumRepository.RootAlbum.Value is { ChildAlbums.Count: 0 })
 			.AddTo(this.CompositeDisposable);
-		this.SetRepositoryConditionCommand
-			.SubscribeAwait(async (_, _) => {
-				if (this.SelectedAlbum.Value is not { } album) {
-					return;
-				}
-				if (album.IsSmart) {
+		this._searchCommand.AddTo(this.CompositeDisposable);
+		// スマートアルバムは条件を読み込んでから検索するため、続けて選んだときも、最後に選んだアルバムの検索で終わるよう順に処理する
+		this._searchCommand
+			.SubscribeAwait(async (x, _) => {
+				if (x.Album.IsSmart) {
 					// スマートアルバムは、保存した検索条件でこのタブの検索条件を置き換える
-					await albumRepository.OpenSmartAlbumAsync(album.AlbumPath);
+					await albumRepository.OpenSmartAlbumAsync(x.Album.AlbumPath);
 					return;
 				}
-				albumRepository.SetRepositoryCandidate(album, this.IncludeSubAlbums.Value);
-			}, AwaitOperation.Drop)
+				albumRepository.SetRepositoryCandidate(x.Album, this.IncludeSubAlbums.Value, x.AddTo);
+			}, AwaitOperation.Sequential)
 			.AddTo(this.CompositeDisposable);
 		this.IncludeSubAlbums
 			.Skip(1)
@@ -57,45 +56,34 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 				if (this.SelectedAlbum.Value is not { IsSmart: false } album) {
 					return;
 				}
-				if (this._searchConditionManagerViewModel is { } scm) {
-					var hasMatchingCondition = scm.HasCondition(c =>
+				// 選んでいても条件にないアルバム（ほかの値で検索し直したあとなど）は、切り替えただけでは条件に足さない
+				if (this.SearchConditionManagerViewModel?.HasCondition(c =>
 						c is AlbumSearchCondition a
 						&& string.Equals(a.AlbumPath, album.AlbumPath, StringComparison.Ordinal)
-						&& a.IncludeSubAlbums != includeSub);
-					if (!hasMatchingCondition && scm.HasMultipleRows) {
-						return;
-					}
-					albumRepository.UpdateIncludeSubAlbums(album, includeSub, fallbackToFirstRowIfSingleRow: !scm.HasMultipleRows);
+						&& a.IncludeSubAlbums != includeSub) == false) {
 					return;
 				}
-				albumRepository.UpdateIncludeSubAlbums(album, includeSub, fallbackToFirstRowIfSingleRow: true);
+				albumRepository.UpdateIncludeSubAlbums(album, includeSub);
 			}).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
-	/// 検索行が 2 行以上あるかどうかを取得します。
+	/// このタブの検索条件の ViewModel を取得します（今の条件に足すときの、追加先の行の選択に使う）。
 	/// </summary>
-	public bool HasMultipleSearchRows {
-		get {
-			return this._searchConditionManagerViewModel?.HasMultipleRows == true;
-		}
+	public SearchConditionManagerViewModel? SearchConditionManagerViewModel {
+		get;
 	}
 
 	/// <summary>
-	/// 複数行時に表示する適用先行の選択肢一覧を取得します。
-	/// </summary>
-	/// <returns>選択肢一覧。</returns>
-	public IReadOnlyList<SearchConditionRowOption> GetSearchRowOptions() {
-		return this._searchConditionManagerViewModel?.GetRowTargetOptions() ?? [];
-	}
-
-	/// <summary>
-	/// 指定したアルバムを、指定された適用先（省略時は 1 行目）の検索条件として設定します。
+	/// 指定したアルバムを検索条件として設定します。
 	/// </summary>
 	/// <param name="album">対象アルバム。</param>
-	/// <param name="target">適用先ターゲット。</param>
-	public void ApplyAlbumCondition(AlbumObject album, SearchConditionRowTarget? target = null) {
-		this.AlbumRepository.SetRepositoryCandidate(album, this.IncludeSubAlbums.Value, target);
+	/// <param name="addTo">
+	/// 今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこのアルバムだけで検索します。
+	/// スマートアルバムは検索条件の全体を保存したものなので、追加先を指定しても、保存した検索条件に置き換えます。
+	/// </param>
+	public void ApplyAlbumCondition(AlbumObject album, SearchConditionRowTarget? addTo = null) {
+		this._searchCommand.Execute((album, addTo));
 	}
 
 	/// <summary>
@@ -123,13 +111,6 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	/// 選択中のアルバムを取得または設定します。
 	/// </summary>
 	public BindableReactiveProperty<AlbumObject?> SelectedAlbum {
-		get;
-	} = new();
-
-	/// <summary>
-	/// 選択中のアルバムを検索条件に設定するコマンドを取得します。
-	/// </summary>
-	public ReactiveCommand SetRepositoryConditionCommand {
 		get;
 	} = new();
 
@@ -186,7 +167,7 @@ public class AlbumRepositoryViewModel : RepositoryViewModelBase {
 	/// <param name="path">スマートアルバムのパス。</param>
 	/// <returns>保存処理の結果。</returns>
 	public async Task<SmartAlbumSaveResult> SaveCurrentSearchAsSmartAlbumAsync(string path) {
-		if (this._searchConditionManagerViewModel is { } scm) {
+		if (this.SearchConditionManagerViewModel is { } scm) {
 			return await scm.SaveCurrentSearchAsSmartAlbumAsync(path);
 		}
 		var snapshot = SearchConditionRows.CreateSaveableSnapshot(this._mediaContentLibrary.SearchConditions);

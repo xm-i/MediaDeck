@@ -17,7 +17,6 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 [Inject(InjectServiceLifetime.Scoped)]
 public class FolderRepositoryViewModel : RepositoryViewModelBase {
 	private readonly FolderRepository _folderRepository;
-	private readonly SearchConditionManagerViewModel? _searchConditionManagerViewModel;
 
 	/// <summary>
 	/// <see cref="FolderRepositoryViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -34,7 +33,7 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 		IStringProvider stringProvider,
 		SearchConditionManagerViewModel? searchConditionManagerViewModel = null) : base(RepositoryType.Folder, stringProvider.GetString("Repository_Tab_Folder"), folderRepository) {
 		this._folderRepository = folderRepository;
-		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 		this.ShowFolderGroupContents = folderGroupContentsSelector.ShowFolderGroupContents.ToTwoWayBindableReactiveProperty(folderGroupContentsSelector.ShowFolderGroupContents.Value, this.CompositeDisposable);
 
 		this.RootFolder = folderRepository.RootFolder.ObserveOnCurrentSynchronizationContext().ToBindableReactiveProperty(null!).AddTo(this.CompositeDisposable);
@@ -64,59 +63,37 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 			.ToBindableReactiveProperty(this.IsEmpty.Value && this.HasRegisteredFolders.Value)
 			.AddTo(this.CompositeDisposable);
 
-		this.SetRepositoryConditionCommand
-			.Subscribe(_ => {
-				if (this.SelectedFolder.Value is not { } folder) {
-					return;
-				}
-				folderRepository.SetRepositoryCandidate(folder, this.IncludeSubDirectories.Value);
-			}).AddTo(this.CompositeDisposable);
-
 		this.IncludeSubDirectories
 			.Skip(1)
 			.Subscribe(includeSub => {
 				if (this.SelectedFolder.Value is not { } folder) {
 					return;
 				}
-				if (this._searchConditionManagerViewModel is { } scm) {
-					var hasMatchingCondition = scm.HasCondition(c =>
+				// 選んでいても条件にないフォルダ（ほかの値で検索し直したあとなど）は、切り替えただけでは条件に足さない
+				if (this.SearchConditionManagerViewModel?.HasCondition(c =>
 						c is FolderSearchCondition f
 						&& string.Equals(f.FolderPath, folder.FolderPath, StringComparison.Ordinal)
-						&& f.IncludeSubDirectories != includeSub);
-					if (!hasMatchingCondition && scm.HasMultipleRows) {
-						return;
-					}
-					folderRepository.UpdateIncludeSubDirectories(folder, includeSub, fallbackToFirstRowIfSingleRow: !scm.HasMultipleRows);
+						&& f.IncludeSubDirectories != includeSub) == false) {
 					return;
 				}
-				folderRepository.UpdateIncludeSubDirectories(folder, includeSub, fallbackToFirstRowIfSingleRow: true);
+				folderRepository.UpdateIncludeSubDirectories(folder, includeSub);
 			}).AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
-	/// 検索行が 2 行以上あるかどうかを取得します。
+	/// このタブの検索条件の ViewModel を取得します（今の条件に足すときの、追加先の行の選択に使う）。
 	/// </summary>
-	public bool HasMultipleSearchRows {
-		get {
-			return this._searchConditionManagerViewModel?.HasMultipleRows == true;
-		}
+	public SearchConditionManagerViewModel? SearchConditionManagerViewModel {
+		get;
 	}
 
 	/// <summary>
-	/// 複数行時に表示する適用先行の選択肢一覧を取得します。
-	/// </summary>
-	/// <returns>選択肢一覧。</returns>
-	public IReadOnlyList<SearchConditionRowOption> GetSearchRowOptions() {
-		return this._searchConditionManagerViewModel?.GetRowTargetOptions() ?? [];
-	}
-
-	/// <summary>
-	/// 指定したフォルダを、指定された適用先（省略時は 1 行目）の検索条件として設定します。
+	/// 指定したフォルダを検索条件として設定します。
 	/// </summary>
 	/// <param name="folder">対象フォルダ。</param>
-	/// <param name="target">適用先ターゲット。</param>
-	public void ApplyFolderCondition(FolderObject folder, SearchConditionRowTarget? target = null) {
-		this._folderRepository.SetRepositoryCandidate(folder, this.IncludeSubDirectories.Value, target);
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこのフォルダだけで検索します。</param>
+	public void ApplyFolderCondition(FolderObject folder, SearchConditionRowTarget? addTo = null) {
+		this._folderRepository.SetRepositoryCandidate(folder, this.IncludeSubDirectories.Value, addTo);
 	}
 
 	/// <summary>
@@ -180,13 +157,6 @@ public class FolderRepositoryViewModel : RepositoryViewModelBase {
 	/// 選択中のフォルダを取得します。
 	/// </summary>
 	public BindableReactiveProperty<FolderObject?> SelectedFolder {
-		get;
-	} = new();
-
-	/// <summary>
-	/// 選択フォルダをリポジトリ検索条件に設定するコマンドを取得します。
-	/// </summary>
-	public ReactiveCommand SetRepositoryConditionCommand {
 		get;
 	} = new();
 

@@ -16,7 +16,6 @@ namespace MediaDeck.ViewModels.Panes.RepositoryPanes;
 public class AddressRepositoryViewModel : RepositoryViewModelBase {
 	private readonly AddressRepository _addressRepository;
 	private readonly IStringProvider _stringProvider;
-	private readonly SearchConditionManagerViewModel? _searchConditionManagerViewModel;
 
 	/// <summary>
 	/// <see cref="AddressRepositoryViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -31,7 +30,7 @@ public class AddressRepositoryViewModel : RepositoryViewModelBase {
 		: base(RepositoryType.Address, stringProvider.GetString("Repository_Tab_Address"), addressRepository) {
 		this._addressRepository = addressRepository;
 		this._stringProvider = stringProvider;
-		this._searchConditionManagerViewModel = searchConditionManagerViewModel;
+		this.SearchConditionManagerViewModel = searchConditionManagerViewModel;
 
 		this.SortOrder = addressRepository.SortOrder
 			.ToTwoWayBindableReactiveProperty(addressRepository.SortOrder.Value, this.CompositeDisposable)
@@ -62,15 +61,6 @@ public class AddressRepositoryViewModel : RepositoryViewModelBase {
 			.AddTo(this.CompositeDisposable);
 
 		this.SelectedAddress = new BindableReactiveProperty<AddressObject?>().AddTo(this.CompositeDisposable);
-		this.SetRepositoryConditionCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.SetRepositoryConditionCommand
-			.Subscribe(_ => {
-				if (this.SelectedAddress.Value is not { } address) {
-					return;
-				}
-				this._addressRepository.SetAddressCondition(address);
-			})
-			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -116,18 +106,9 @@ public class AddressRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
-	/// 検索行が 2 行以上あるかどうかを取得します。
+	/// このタブの検索条件の ViewModel を取得します（今の条件に足すときの、追加先の行の選択に使う）。
 	/// </summary>
-	public bool HasMultipleSearchRows {
-		get {
-			return this._searchConditionManagerViewModel?.HasMultipleRows == true;
-		}
-	}
-
-	/// <summary>
-	/// 選択された住所ノードを検索条件に設定するコマンドを取得します。
-	/// </summary>
-	public ReactiveCommand SetRepositoryConditionCommand {
+	public SearchConditionManagerViewModel? SearchConditionManagerViewModel {
 		get;
 	}
 
@@ -145,21 +126,13 @@ public class AddressRepositoryViewModel : RepositoryViewModelBase {
 	}
 
 	/// <summary>
-	/// 複数行時に表示する適用先行の選択肢一覧を取得します。
-	/// </summary>
-	/// <returns>選択肢一覧。</returns>
-	public IReadOnlyList<SearchConditionRowOption> GetSearchRowOptions() {
-		return this._searchConditionManagerViewModel?.GetRowTargetOptions() ?? [];
-	}
-
-	/// <summary>
-	/// 指定した住所ノードを、指定された適用先（省略時は 1 行目）の検索条件として設定します。
+	/// 指定した住所ノードを検索条件として設定します。
 	/// </summary>
 	/// <param name="address">対象の住所ノード。</param>
-	/// <param name="target">適用先ターゲット。</param>
-	public void ApplyAddressCondition(AddressObject address, SearchConditionRowTarget? target = null) {
+	/// <param name="addTo">今の条件に足すときの追加先。<c>null</c> の場合は、今の条件をすべて外してこの場所だけで検索します。</param>
+	public void ApplyAddressCondition(AddressObject address, SearchConditionRowTarget? addTo = null) {
 		ArgumentNullException.ThrowIfNull(address);
-		this._addressRepository.SetAddressCondition(address, target);
+		this._addressRepository.SetAddressCondition(address, addTo);
 	}
 
 	/// <summary>

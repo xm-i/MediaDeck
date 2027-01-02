@@ -150,6 +150,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 | `Ctrl+W` | Chiudi la scheda |
 | `Ctrl+B` | Mostra o nascondi il riquadro sinistro |
 | `Ctrl+Maiusc+B` | Mostra o nascondi il riquadro dei dettagli |
+| `Enter` / `Ctrl+Enter` | Cerca solo il valore selezionato nel riquadro sinistro ecc. / aggiungilo alle condizioni di ricerca (anche con clic / Ctrl+clic) |
 | `Alt+←` / `Alt+→` | Indietro / avanti nella cronologia delle ricerche |
 | `←` / `→` | File precedente / successivo nel visualizzatore dettagli |
 | `Maiusc+←` / `Maiusc+→` | Indietro / avanti di 5 secondi in un video nel visualizzatore dettagli |

@@ -39,6 +39,20 @@ internal static class KeyboardInputHelper {
 	}
 
 	/// <summary>
+	/// 値を選んで検索する項目で押された Enter キー（Ctrl+Enter を含む）を処理済みにし、検索するかどうかを判定します。
+	/// 押しっぱなしによる繰り返しでは検索しません。ほかの修飾キーとの組み合わせは対象外です。
+	/// </summary>
+	/// <param name="e">キー入力のイベント引数。</param>
+	/// <returns>新しく押された Enter キーか Ctrl+Enter キーの場合は <c>true</c>。</returns>
+	public static bool HandleValueSearchKey(KeyRoutedEventArgs e) {
+		if (e.Key != VirtualKey.Enter || GetModifiers() is not (VirtualKeyModifiers.None or VirtualKeyModifiers.Control)) {
+			return false;
+		}
+		e.Handled = true;
+		return !e.KeyStatus.WasKeyDown;
+	}
+
+	/// <summary>
 	/// 文字の入力欄かどうかを判定します。数字や矢印などのキーを文字の入力に使うため、ショートカットより優先させるときに使います。
 	/// </summary>
 	/// <param name="element">フォーカスのある要素、またはキー入力の発生元。</param>

@@ -147,11 +147,11 @@ public sealed class AddressRepositoryTests : IDisposable {
 	}
 
 	/// <summary>
-	/// <see cref="AddressRepository.SetAddressCondition"/> が同じ行の既存住所条件のみを置き換え、
-	/// フォルダ条件と共存すること、および複数行指定に対応することを検証します。
+	/// <see cref="AddressRepository.SetAddressCondition"/> が、足すときは同じ行の住所条件だけを入れ替えてフォルダ条件を残し、
+	/// 追加先を指定しないときは今の条件をすべて外すことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task SetAddressCondition_ReplacesOnlyAddressAndCoexistsWithFolder() {
+	public async Task SetAddressCondition_SwapsAddressWhenAddingAndClearsOthersOtherwise() {
 		var dbFactory = this.CreateDbFactory();
 		await using (var db = await dbFactory.CreateDbContextAsync()) {
 			db.Positions.AddRange(
@@ -173,7 +173,7 @@ public sealed class AddressRepositoryTests : IDisposable {
 		};
 		using var sub = updateSubject.Subscribe(action => action(conditions));
 
-		sut.SetAddressCondition(tokyo);
+		sut.SetAddressCondition(tokyo, SearchConditionRowTarget.FirstRow);
 
 		conditions.Count.ShouldBe(2);
 		conditions.OfType<FolderSearchCondition>().ShouldHaveSingleItem().FolderPath.ShouldBe("photos");
@@ -183,6 +183,10 @@ public sealed class AddressRepositoryTests : IDisposable {
 		sut.SetAddressCondition(osaka, SearchConditionRowTarget.ForNewRow());
 		SearchConditionRows.GetRowCount(conditions).ShouldBe(2);
 		conditions.OfType<AddressSearchCondition>().Select(x => x.Address.Name).ShouldBe(["東京", "大阪"]);
+
+		// 追加先を指定しないと、ほかの行も含めて外し、この場所だけにする
+		sut.SetAddressCondition(osaka);
+		conditions.ShouldHaveSingleItem().ShouldBeOfType<AddressSearchCondition>().Address.Name.ShouldBe("大阪");
 	}
 
 	/// <summary>

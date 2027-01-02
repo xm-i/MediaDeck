@@ -295,6 +295,7 @@
 												Opacity="{x:Bind ChipOpacity, Mode=OneWay}"
 												IsDoubleTapEnabled="True"
 												DoubleTapped="TagChip_DoubleTapped"
+												PreviewKeyDown="TagChip_PreviewKeyDown"
 												ContextRequested="TagChip_ContextRequested"
 												ToolTipService.ToolTip="{x:Bind ToolTipText.Value, Mode=OneWay}" >
 												<StackPanel Orientation="Horizontal"

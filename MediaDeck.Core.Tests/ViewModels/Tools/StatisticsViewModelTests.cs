@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.ViewModels.Tools;
@@ -216,6 +217,26 @@ public sealed class StatisticsViewModelTests {
 		rows.Single().Label.ShouldBe("cat");
 		rows.Single().SearchConditions.ShouldBe([tagCondition]);
 		requested.ShouldBe([7]);
+	}
+
+	/// <summary>
+	/// 行を選ぶと、その行の条件と、今の条件に足すときの追加先を知らせることを検証します。
+	/// </summary>
+	[Fact]
+	public void RequestSearch_NotifiesConditionsAndTarget() {
+		using var dbFactory = new SqliteTestDbFactory();
+		using var viewModel = CreateViewModel(dbFactory);
+		var row = StatisticsViewModel.BuildCleanupRows(Statistics, new StubStringProvider())[0];
+		var requests = new List<StatisticsSearchRequest>();
+		using var subscription = viewModel.SearchRequested.Subscribe(requests.Add);
+
+		viewModel.RequestSearch(row);
+		viewModel.RequestSearch(row, SearchConditionRowTarget.ForRow(1));
+
+		requests.ShouldBe([
+			new StatisticsSearchRequest(row.SearchConditions, null),
+			new StatisticsSearchRequest(row.SearchConditions, SearchConditionRowTarget.ForRow(1)),
+		]);
 	}
 
 	/// <summary>
