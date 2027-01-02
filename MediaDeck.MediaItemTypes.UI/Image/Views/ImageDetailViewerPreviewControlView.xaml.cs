@@ -601,7 +601,7 @@ public sealed partial class ImageDetailViewerPreviewControlView : ImageDetailVie
 		if (delta == 0 || point.Properties.IsHorizontalMouseWheel) {
 			return;
 		}
-		// 詳細ビューア側のホイール操作（前後のファイルへの移動）には渡さない
+		// ビューア側のホイール操作（内部ビューアでの前後のファイルへの移動など）には渡さない
 		e.Handled = true;
 		var factor = Math.Pow(WheelZoomStep, (double)delta / WheelDeltaPerNotch);
 		var previous = this.ViewState;
