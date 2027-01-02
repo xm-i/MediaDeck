@@ -226,7 +226,7 @@ public class JsonPolymorphismTests {
 	/// <param name="filter">フィルター</param>
 	/// <param name="expectedJson">保存される JSON</param>
 	[Theory]
-	[MemberData(nameof(AddedFilters))]
+	[MemberData(nameof(AddedFilters), DisableDiscoveryEnumeration = true)]
 	public void AddedFilterItemObjects_RoundTrip_KeepValues(IFilterItemObject filter, string expectedJson) {
 		var json = JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(filter), this.DefaultOptions);
 		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
