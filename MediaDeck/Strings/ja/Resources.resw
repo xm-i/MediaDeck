@@ -5880,4 +5880,79 @@ Switch display language.</value>
   <data name="Shortcuts_SearchByValue" xml:space="preserve">
     <value>左ペインなどの値だけで検索 / 検索条件に追加（クリックでも可）</value>
   </data>
+  <data name="MapViewer_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="MapViewer_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="MapViewer_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="MapViewer_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="MapViewer_FitToItems.ToolTipService.ToolTip" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="MapViewer_FitToItems.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsTitle.Text" xml:space="preserve">
+    <value>位置情報のあるファイルがありません</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsDescription.Text" xml:space="preserve">
+    <value>ファイルを選んで右クリックするか、地図へドロップして場所を設定できます</value>
+  </data>
+  <data name="MapViewer_PinMenuOpen" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="MapViewer_PinMenuZoomIn" xml:space="preserve">
+    <value>この場所を拡大</value>
+  </data>
+  <data name="MapViewer_PinMenuShowItems" xml:space="preserve">
+    <value>含まれるファイルを表示</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_Other" xml:space="preserve">
+    <value>{0} 件のファイル</value>
+  </data>
+  <data name="UiConfigPage_MapSectionHeader.Text" xml:space="preserve">
+    <value>地図</value>
+  </data>
+  <data name="UiConfigPage_MapSectionDescription.Text" xml:space="preserve">
+    <value>地図ビューの表示スタイルを設定します。</value>
+  </data>
+  <data name="UiConfigPage_MapStyleLabel.Text" xml:space="preserve">
+    <value>地図の種類</value>
+  </data>
+  <data name="UiConfigPage_MapStyleDescription.Text" xml:space="preserve">
+    <value>表示する地図タイルと配色を選択します。変更は開いているすべてのタブにすぐ反映されます（地理院タイルは日本国内の詳細表示に対応しています）。</value>
+  </data>
+  <data name="Config_Ui_MapStyle_Auto" xml:space="preserve">
+    <value>OpenStreetMap（テーマに合わせる）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmStandard" xml:space="preserve">
+    <value>OpenStreetMap（標準）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmDark" xml:space="preserve">
+    <value>OpenStreetMap（ダーク）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmMuted" xml:space="preserve">
+    <value>OpenStreetMap（淡色）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OpenTopoMap" xml:space="preserve">
+    <value>OpenTopoMap（地形図）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiStandard" xml:space="preserve">
+    <value>地理院タイル（標準地図）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPale" xml:space="preserve">
+    <value>地理院タイル（淡色地図）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPhoto" xml:space="preserve">
+    <value>地理院タイル（航空写真）</value>
+  </data>
+  <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
+    <value>出典：地理院タイル（国土地理院）</value>
+  </data>
 </root>

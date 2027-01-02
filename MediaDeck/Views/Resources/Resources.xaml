@@ -45,8 +45,6 @@
 	<converters:FileChangeFilterToDisplayNameConverter x:Key="FileChangeFilterToDisplayNameConverter" />
 	<converters:FileChangeTypeToDisplayNameConverter x:Key="FileChangeTypeToDisplayNameConverter" />
 	<converters:MetadataKeyToDisplayNameConverter x:Key="MetadataKeyToDisplayNameConverter" />
-	<converters:PinStateToBrushConverter x:Key="PinStateToBrushConverter" />
-	<converters:LocationConverter x:Key="LocationConverter" />
 	<converters:DoubleToGridLengthConverter x:Key="DoubleToGridLengthConverter" />
 	<converters:CountToFormattedStringConverter x:Key="CountToFormattedStringConverter" />
 	<converters:NumberToGroupedStringConverter x:Key="NumberToGroupedStringConverter" />

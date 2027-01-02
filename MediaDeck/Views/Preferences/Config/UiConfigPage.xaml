@@ -113,6 +113,30 @@
 				</ItemsControl.ItemTemplate>
 			</ItemsControl>
 
+			<!-- 地図 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="UiConfigPage_MapSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="UiConfigPage_MapSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE909;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="MapStyleLabelText" x:Uid="UiConfigPage_MapStyleLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="UiConfigPage_MapStyleDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind MapStyleLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
+					MinWidth="280"
+					ItemsSource="{x:Bind ViewModel.MapStyleOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedMapStyle.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayString" />
+			</toolkit:SettingsCard>
+
 			<!-- 動画の再生 -->
 			<StackPanel Spacing="2" Margin="0,24,0,8" >
 				<TextBlock x:Uid="UiConfigPage_VideoSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />

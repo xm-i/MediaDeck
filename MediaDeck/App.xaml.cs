@@ -92,6 +92,7 @@ public partial class App {
 	private int _isRelaunchStarted;
 	private Timer? _shutdownWatchdog;
 	private bool _isBackgroundStopped;
+	private MapControl.Caching.ImageFileCache? _mapTileCache;
 	private static ServiceProvider? _rootServiceProvider;
 	private readonly CompositeDisposable _disposable = [];
 
@@ -639,6 +640,12 @@ public partial class App {
 			return;
 		}
 		try {
+			this._mapTileCache?.Dispose();
+			this._mapTileCache = null;
+		} catch (Exception ex) {
+			this._logger.LogWarning(ex, "終了時の地図タイルキャッシュの破棄中にエラーが発生しました。");
+		}
+		try {
 			_rootServiceProvider?.Dispose();
 		} catch (Exception ex) {
 			this._logger.LogError(ex, "終了時のサービスの破棄中にエラーが発生しました。");
@@ -875,6 +882,29 @@ public partial class App {
 		}
 	}
 
+	/// <summary>
+	/// 地図タイルのディスクキャッシュを設定します。
+	/// キャッシュフォルダを作成できない場合は、既定のメモリキャッシュのまま続行します。
+	/// </summary>
+	private void ConfigureMapTileCache() {
+		TileImageLoader.DefaultCacheExpiration = TimeSpan.FromDays(7);
+
+		var tileCachePath = Path.Combine(this._configStore.Config.PathConfig.TemporaryFolderPath.Value, "MapTileCache");
+		try {
+			Directory.CreateDirectory(tileCachePath);
+			var cache = new MapControl.Caching.ImageFileCache(
+				new MapControl.Caching.ImageFileCacheOptions {
+					Path = tileCachePath,
+					ExpirationScanFrequency = TimeSpan.FromHours(1),
+				},
+				Ioc.Default.GetService<ILoggerFactory>());
+			TileImageLoader.Cache = cache;
+			this._mapTileCache = cache;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
+			this._logger.LogWarning(ex, "地図タイルのディスクキャッシュを作成できないため、メモリキャッシュを使用します: {Path}", tileCachePath);
+		}
+	}
+
 	private async Task InitializeAsync(SplashScreenViewModel? splashViewModel = null) {
 
 		await Task.Run(async () => {
@@ -896,6 +926,7 @@ public partial class App {
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_LoadingConfig"));
 			this.CreateTemporaryFolder();
+			this.ConfigureMapTileCache();
 
 			this.ConfigureFFMpeg();
 
@@ -919,6 +950,9 @@ public partial class App {
 
 			splashViewModel?.UpdateStatus(stringProvider.GetString("Splash_Ready"));
 		});
+
+		// MapBase の静的コンストラクタが WinUI のブラシ等を生成するため、UI スレッド上で設定する
+		MapBase.ImageFadeDuration = TimeSpan.FromMilliseconds(80);
 	}
 
 }

@@ -151,8 +151,14 @@ internal sealed class ViewerTestEnvironment : IDisposable {
 	/// </summary>
 	public void SeedLocations(params (long Id, double Latitude, double Longitude)[] items) {
 		using var db = this._dbFactory.CreateDbContext();
+		var positions = new Dictionary<(double Latitude, double Longitude), MediaDeck.Composition.Tables.Position>();
 		db.MediaItems.AddRange(items.Select(item => TestMediaItems.Create(item.Id, configure: (MediaItem x) => {
-			x.Position = new Position { Latitude = item.Latitude, Longitude = item.Longitude };
+			var key = (item.Latitude, item.Longitude);
+			if (!positions.TryGetValue(key, out var position)) {
+				position = new Position { Latitude = item.Latitude, Longitude = item.Longitude };
+				positions[key] = position;
+			}
+			x.Position = position;
 		})));
 		db.SaveChanges();
 	}

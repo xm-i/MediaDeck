@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.Primitives;
 using MediaDeck.Core.Models.Maps;
 using Moq;
+using R3;
 using Shouldly;
 using Rectangle = MediaDeck.Core.Models.Maps.Rectangle;
 
@@ -60,5 +61,29 @@ public class MapPinTests {
 
 		// Assert
 		result.ShouldBe("<[MediaDeck.Core.Models.Maps.MapPin] test/path/to/file.jpg>");
+	}
+
+	/// <summary>
+	/// <see cref="MapPin.ReplaceItems"/> でアイテムを一括置換した際、中間値 0 を挟まず最終件数のみ通知されることを検証します。
+	/// </summary>
+	[Fact]
+	public void ReplaceItems_UpdatesCountWithoutIntermediateZero() {
+		// Arrange
+		var mockFile1 = new Mock<IMediaItemModel>();
+		var mockFile2 = new Mock<IMediaItemModel>();
+		var mockFile3 = new Mock<IMediaItemModel>();
+		var rect = new Rectangle(new Point(0, 0), new Size(64, 72));
+		using var mapPin = new MapPin(mockFile1.Object, rect);
+		var observedCounts = new List<int>();
+		using var subscription = mapPin.Count.Subscribe(x => observedCounts.Add(x));
+		observedCounts.Clear();
+
+		// Act
+		mapPin.ReplaceItems([mockFile1.Object, mockFile2.Object, mockFile3.Object, mockFile2.Object]);
+
+		// Assert
+		observedCounts.ShouldBe([3]);
+		mapPin.Count.Value.ShouldBe(3);
+		mapPin.Items.Count.ShouldBe(3);
 	}
 }

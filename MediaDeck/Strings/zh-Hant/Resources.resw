@@ -5880,4 +5880,79 @@ Switch display language.</value>
   <data name="Shortcuts_SearchByValue" xml:space="preserve">
     <value>僅依在左窗格等處選取的值搜尋 / 將其加入搜尋條件（也可使用按一下 / Ctrl+按一下）</value>
   </data>
+  <data name="MapViewer_ZoomIn.ToolTipService.ToolTip" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="MapViewer_ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="MapViewer_ZoomOut.ToolTipService.ToolTip" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="MapViewer_ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="MapViewer_FitToItems.ToolTipService.ToolTip" xml:space="preserve">
+    <value>顯示全部</value>
+  </data>
+  <data name="MapViewer_FitToItems.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>顯示全部</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsTitle.Text" xml:space="preserve">
+    <value>沒有包含位置資訊的檔案</value>
+  </data>
+  <data name="MapViewer_NoLocatedItemsDescription.Text" xml:space="preserve">
+    <value>選取檔案後按右鍵，或將其拖放到地圖上即可設定位置</value>
+  </data>
+  <data name="MapViewer_PinMenuOpen" xml:space="preserve">
+    <value>開啟</value>
+  </data>
+  <data name="MapViewer_PinMenuZoomIn" xml:space="preserve">
+    <value>放大此位置</value>
+  </data>
+  <data name="MapViewer_PinMenuShowItems" xml:space="preserve">
+    <value>顯示包含的檔案</value>
+  </data>
+  <data name="MapViewer_ClusterFlyoutHeaderFormat_Other" xml:space="preserve">
+    <value>{0} 個檔案</value>
+  </data>
+  <data name="UiConfigPage_MapSectionHeader.Text" xml:space="preserve">
+    <value>地圖</value>
+  </data>
+  <data name="UiConfigPage_MapSectionDescription.Text" xml:space="preserve">
+    <value>設定地圖檢視的顯示樣式。</value>
+  </data>
+  <data name="UiConfigPage_MapStyleLabel.Text" xml:space="preserve">
+    <value>地圖類型</value>
+  </data>
+  <data name="UiConfigPage_MapStyleDescription.Text" xml:space="preserve">
+    <value>選擇要顯示的地圖圖磚與配色。變更會立即套用至所有已開啟的分頁（地理院地圖支援日本國內的詳細顯示）。</value>
+  </data>
+  <data name="Config_Ui_MapStyle_Auto" xml:space="preserve">
+    <value>OpenStreetMap（跟隨應用程式佈景主題）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmStandard" xml:space="preserve">
+    <value>OpenStreetMap（標準）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmDark" xml:space="preserve">
+    <value>OpenStreetMap（深色）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OsmMuted" xml:space="preserve">
+    <value>OpenStreetMap（淡色）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_OpenTopoMap" xml:space="preserve">
+    <value>OpenTopoMap（地形圖）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiStandard" xml:space="preserve">
+    <value>地理院地圖（日本 - 標準地圖）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPale" xml:space="preserve">
+    <value>地理院地圖（日本 - 淡色地圖）</value>
+  </data>
+  <data name="Config_Ui_MapStyle_GsiPhoto" xml:space="preserve">
+    <value>地理院地圖（日本 - 航照圖）</value>
+  </data>
+  <data name="MapViewer_Attribution_Gsi" xml:space="preserve">
+    <value>來源: 地理院地圖（日本國土地理院）</value>
+  </data>
 </root>

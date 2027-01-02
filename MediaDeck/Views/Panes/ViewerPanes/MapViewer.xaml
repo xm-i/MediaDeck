@@ -8,110 +8,265 @@
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	xmlns:uiControls="using:MediaDeck.MediaItemTypes.UI.Base.Controls"
 	xmlns:map="using:MapControl"
-	xmlns:maps="using:MediaDeck.Core.Models.Maps"
 	xmlns:vm="using:MediaDeck.ViewModels.Panes.ViewerPanes"
 	mc:Ignorable="d" >
+	<local:MapViewerUserControl.Resources>
+		<ItemsPanelTemplate x:Key="ClusterFlyoutItemsPanelTemplate" >
+			<ItemsWrapGrid Orientation="Horizontal"
+				MaximumRowsOrColumns="4" />
+		</ItemsPanelTemplate>
+	</local:MapViewerUserControl.Resources>
 	<Grid>
 		<map:Map x:Name="Map"
-			Center="{x:Bind ViewModel.Center.Value, Mode=TwoWay, Converter={StaticResource LocationConverter}}"
+			Background="{ThemeResource MapBackgroundBrush}"
+			Foreground="{ThemeResource TextFillColorPrimaryBrush}"
 			MinZoomLevel="2"
-			MaxZoomLevel="21"
-			ZoomLevel="{x:Bind ViewModel.ZoomLevel.Value, Mode=TwoWay}"
-			ManipulationMode="All"
+			MaxZoomLevel="19"
+			AnimationDuration="0:0:0.15"
 			AllowDrop="True"
 			DragOver="Map_DragOver"
 			Drop="Map_Drop"
 			RightTapped="Map_RightTapped"
 			Loaded="Map_Loaded"
 			Unloaded="Map_Unloaded" >
-			<map:MapItemsControl ItemsSource="{x:Bind ViewModel.MapPins.Value, Mode=OneWay}"
+			<map:MapItemsControl x:Name="PinItemsControl"
+				ItemsSource="{x:Bind ViewModel.MapPins, Mode=OneWay}"
 				LocationMemberPath="Location" >
 				<map:MapItemsControl.ItemTemplate>
 					<DataTemplate x:DataType="vm:MapPinViewModel" >
-						<Grid helpers:MediaItemToolTip.MediaItem="{x:Bind local:MapViewer.ToSingleItem(Core, Count.Value), Mode=OneWay}"
-							RenderTransformOrigin="0,0"
-							Tapped="Pin_Tapped" >
+						<Grid Width="64"
+							Height="72"
+							helpers:MediaItemToolTip.MediaItem="{x:Bind local:MapViewer.ToSingleItem(Core, Count.Value), Mode=OneWay}"
+							RenderTransformOrigin="0.5,1"
+							Tapped="Pin_Tapped"
+							DoubleTapped="Pin_DoubleTapped"
+							RightTapped="Pin_RightTapped"
+							PointerEntered="Pin_PointerEntered"
+							PointerExited="Pin_PointerExited" >
 							<Grid.RenderTransform>
-								<TranslateTransform X="-50"
-									Y="-120" />
+								<CompositeTransform TranslateX="-32"
+									TranslateY="-72"
+									ScaleX="1"
+									ScaleY="1" />
 							</Grid.RenderTransform>
 							<Grid.RowDefinitions>
-								<RowDefinition />
-								<RowDefinition Height="Auto" />
+								<RowDefinition Height="64" />
+								<RowDefinition Height="8" />
 							</Grid.RowDefinitions>
-							<Grid Width="100"
-								Height="100"
-								HorizontalAlignment="Center"
-								VerticalAlignment="Center" >
-								<!-- 透明な部分の下に模様を敷くための要素 -->
-								<Border Width="96"
-									Height="96"
+							<Grid Grid.Row="0"
+								Width="64"
+								Height="64" >
+								<!-- ピン本体 -->
+								<Border Width="64"
+									Height="64"
+									Padding="2"
 									CornerRadius="{StaticResource OverlayCornerRadius}"
-									uiControls:TransparencyBackground.ThumbnailPath="{x:Bind Core.ThumbnailFilePath.Value, Mode=OneWay}" />
-								<Border Width="96"
-									Height="96"
-									CornerRadius="{StaticResource OverlayCornerRadius}"
-									BorderBrush="{x:Bind PinState.Value, Converter={StaticResource PinStateToBrushConverter}, Mode=OneWay}"
-									BorderThickness="2" >
-									<Border.Background>
-										<ImageBrush ImageSource="{x:Bind Core.ThumbnailFilePath.Value, Mode=OneWay}"
-											Stretch="UniformToFill" />
-									</Border.Background>
+									Background="{ThemeResource MapPinFrameBackgroundBrush}"
+									BorderBrush="{ThemeResource MapPinFrameBorderBrush}"
+									BorderThickness="1" >
+									<Border CornerRadius="{StaticResource ControlCornerRadius}" >
+										<Grid>
+											<!-- 透明な部分の下に模様を敷くための要素 -->
+											<Border uiControls:TransparencyBackground.ThumbnailPath="{x:Bind Core.ThumbnailFilePath.Value, Mode=OneWay}" />
+											<Image Stretch="UniformToFill"
+												local:MapPinThumbnail.Uri="{x:Bind Core.ThumbnailFilePath.Value, Mode=OneWay}" />
+										</Grid>
+									</Border>
 								</Border>
-								<Border MinWidth="26"
-									Height="26"
+								<!-- 選択状態フレーム -->
+								<Border CornerRadius="{StaticResource OverlayCornerRadius}"
+									BorderBrush="{ThemeResource AccentIndicatorBrush}"
+									BorderThickness="2"
+									IsHitTestVisible="False"
+									Visibility="{x:Bind IsSelectedState.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+								<Border CornerRadius="{StaticResource OverlayCornerRadius}"
+									BorderBrush="{ThemeResource MapPinIndeterminateBrush}"
+									BorderThickness="2"
+									IsHitTestVisible="False"
+									Visibility="{x:Bind IsIndeterminateState.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+								<!-- 2 件以上のクラスター件数バッジ -->
+								<Border MinWidth="20"
+									Height="20"
 									Padding="4,0"
-									CornerRadius="13"
+									CornerRadius="10"
 									Background="{ThemeResource MapPinBadgeBackgroundBrush}"
 									BorderBrush="{ThemeResource MapPinBadgeBorderBrush}"
-									BorderThickness="2"
+									BorderThickness="1"
 									HorizontalAlignment="Right"
 									VerticalAlignment="Top"
-									Margin="0,-8,-8,0" >
+									Margin="0,-8,-8,0"
+									IsHitTestVisible="False"
+									Visibility="{x:Bind IsCluster.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
 									<TextBlock Text="{x:Bind Count.Value, Mode=OneWay, Converter={StaticResource CountToFormattedStringConverter}}"
 										Foreground="{ThemeResource MapPinBadgeForegroundBrush}"
-										FontSize="{StaticResource BodyFontSize}"
+										FontSize="{StaticResource CaptionFontSize}"
 										FontWeight="SemiBold"
 										HorizontalAlignment="Center"
 										VerticalAlignment="Center" />
 								</Border>
 							</Grid>
+							<!-- 本体と一体化する下向きポインター（上辺に線を引かない） -->
 							<Path Grid.Row="1"
-								Data="M 0,0 L 28,0 L 14,24 Z"
-								Fill="{ThemeResource MapPinBadgeBackgroundBrush}"
-								Stroke="{ThemeResource MapPinBadgeBorderBrush}"
-								StrokeThickness="2"
+								Data="M 0,0 L 12,0 L 6,8 Z"
+								Fill="{ThemeResource MapPinFrameBackgroundBrush}"
 								HorizontalAlignment="Center"
-								Margin="0,-4,0,0" />
+								Margin="0,-1,0,0"
+								IsHitTestVisible="False" />
+							<Polyline Grid.Row="1"
+								Points="0,0 6,8 12,0"
+								Stroke="{ThemeResource MapPinFrameBorderBrush}"
+								StrokeThickness="1"
+								HorizontalAlignment="Center"
+								Margin="0,-1,0,0"
+								IsHitTestVisible="False" />
 						</Grid>
 					</DataTemplate>
 				</map:MapItemsControl.ItemTemplate>
 			</map:MapItemsControl>
+			<map:MapScale HorizontalAlignment="Left"
+				VerticalAlignment="Bottom"
+				Margin="12,0,0,40"
+				Padding="8,4"
+				Background="{ThemeResource MapOverlaySurfaceBrush}"
+				StrokeThickness="1.5"
+				IsHitTestVisible="False" />
 			<map:Map.MapLayer>
-				<map:MapTileLayer TileSource="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+				<map:MapTileLayer x:Name="BaseTileLayer"
 					SourceName="OpenStreetMap"
-					Description="© [OpenStreetMap contributors](http://www.openstreetmap.org/copyright)" />
+					MaxZoomLevel="19"
+					MaxBackgroundLevels="5"
+					UpdateWhileViewportChanging="True"
+					UpdateInterval="0:0:0.08" />
 			</map:Map.MapLayer>
 		</map:Map>
+
+		<!-- タイル読み込み中の細いインジケーター -->
+		<ProgressBar x:Name="TileLoadingProgressBar"
+			VerticalAlignment="Top"
+			Height="2"
+			Minimum="0"
+			Maximum="1"
+			IsHitTestVisible="False"
+			Visibility="Collapsed" />
+
+		<!-- 検索結果があるのに位置情報のあるファイルがないときの案内 -->
+		<Border HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			MaxWidth="360"
+			Margin="12"
+			Padding="12,8"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderThickness="1"
+			IsHitTestVisible="False"
+			Visibility="{x:Bind ViewModel.ShowNoLocatedItemsNotice.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<StackPanel Orientation="Horizontal"
+				Spacing="8"
+				VerticalAlignment="Center" >
+				<FontIcon Glyph="&#xE707;"
+					FontSize="{StaticResource IconSizeSmall}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					VerticalAlignment="Center" />
+				<StackPanel Spacing="2" >
+					<TextBlock x:Uid="MapViewer_NoLocatedItemsTitle"
+						FontSize="{StaticResource BodyFontSize}"
+						FontWeight="SemiBold"
+						TextWrapping="Wrap" />
+					<TextBlock x:Uid="MapViewer_NoLocatedItemsDescription"
+						FontSize="{StaticResource CaptionFontSize}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						TextWrapping="Wrap" />
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<!-- 右上のフローティング操作バー（二重枠を避けるため中のボタンは透明背景） -->
 		<Border HorizontalAlignment="Right"
 			VerticalAlignment="Top"
-			Margin="8"
+			Margin="12"
 			Padding="4"
 			CornerRadius="{StaticResource OverlayCornerRadius}"
 			Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
 			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
 			BorderThickness="1" >
-			<StackPanel Orientation="Horizontal"
-				Spacing="4" >
-				<Button x:Uid="MapViewer_ShowItemsInView"
-					Click="ShowItemsInViewButton_Click" >
-					<StackPanel Orientation="Horizontal"
-						Spacing="8" >
-						<FontIcon Glyph="&#xE80A;"
-							FontSize="{StaticResource IconSizeSmall}" />
-						<TextBlock x:Uid="MapViewer_ShowItemsInViewText" />
-					</StackPanel>
+			<Button x:Uid="MapViewer_ShowItemsInView"
+				Background="Transparent"
+				Click="ShowItemsInViewButton_Click" >
+				<StackPanel Orientation="Horizontal"
+					Spacing="8" >
+					<FontIcon Glyph="&#xE80A;"
+						FontSize="{StaticResource IconSizeSmall}" />
+					<TextBlock x:Uid="MapViewer_ShowItemsInViewText" />
+				</StackPanel>
+			</Button>
+		</Border>
+
+		<!-- 右下のナビゲーションピル（拡大・縮小・全体表示） -->
+		<Border HorizontalAlignment="Right"
+			VerticalAlignment="Bottom"
+			Margin="12"
+			Padding="4"
+			CornerRadius="{StaticResource OverlayCornerRadius}"
+			Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderThickness="1" >
+			<StackPanel Orientation="Vertical"
+				Spacing="2" >
+				<Button x:Uid="MapViewer_ZoomIn"
+					Style="{StaticResource IconButtonStyle}"
+					Click="ZoomInButton_Click" >
+					<FontIcon Glyph="&#xE710;"
+						FontSize="{StaticResource IconSizeSmall}" />
 				</Button>
+				<Button x:Uid="MapViewer_ZoomOut"
+					Style="{StaticResource IconButtonStyle}"
+					Click="ZoomOutButton_Click" >
+					<FontIcon Glyph="&#xE738;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+				<Border Height="1"
+					Margin="4,2"
+					Background="{ThemeResource SurfaceLineBrush}" />
+				<Button x:Uid="MapViewer_FitToItems"
+					Style="{StaticResource IconButtonStyle}"
+					IsEnabled="{x:Bind ViewModel.HasLocatedItems.Value, Mode=OneWay}"
+					Click="FitToItemsButton_Click" >
+					<FontIcon Glyph="&#xE740;"
+						FontSize="{StaticResource IconSizeSmall}" />
+				</Button>
+			</StackPanel>
+		</Border>
+
+		<!-- 左下の著作権表記 -->
+		<Border HorizontalAlignment="Left"
+			VerticalAlignment="Bottom"
+			Margin="12,0,64,12"
+			Padding="8,2"
+			CornerRadius="{StaticResource ControlCornerRadius}"
+			Background="{ThemeResource MapOverlaySurfaceBrush}"
+			BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+			BorderThickness="1" >
+			<StackPanel Orientation="Horizontal"
+				Spacing="4"
+				VerticalAlignment="Center" >
+				<HyperlinkButton x:Name="PrimaryAttributionLink"
+					NavigateUri="https://www.openstreetmap.org/copyright"
+					Padding="0"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Content="© OpenStreetMap contributors" />
+				<TextBlock x:Name="AttributionSeparator"
+					Text="|"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					VerticalAlignment="Center"
+					Visibility="Collapsed" />
+				<HyperlinkButton x:Name="SecondaryAttributionLink"
+					Padding="0"
+					FontSize="{StaticResource CaptionFontSize}"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+					Visibility="Collapsed" />
 			</StackPanel>
 		</Border>
 	</Grid>
