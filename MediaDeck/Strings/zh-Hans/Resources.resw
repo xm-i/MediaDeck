@@ -5268,6 +5268,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesLabel.Text" xml:space="preserve">
+    <value>可用的媒体类型</value>
+  </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesHint.Text" xml:space="preserve">
+    <value>无法为未勾选类型的文件填写值。已填写的值会保留。选择多个文件时，仅当所有文件都属于勾选的类型时才能填写。</value>
+  </data>
   <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
     <value>始终显示输入框</value>
   </data>
@@ -5327,6 +5333,9 @@ Switch display language.</value>
   </data>
   <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
     <value>此操作无法撤消。</value>
+  </data>
+  <data name="Details_CustomProperty_UnavailableNote.Text" xml:space="preserve">
+    <value>所选文件中包含无法使用此属性的类型，因此只能移除值。</value>
   </data>
   <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
     <value>添加属性</value>

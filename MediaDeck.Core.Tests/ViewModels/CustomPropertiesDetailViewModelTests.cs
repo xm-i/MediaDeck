@@ -153,6 +153,95 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 値を入れられない種類のファイルが 1 つでも選ばれている間は、いつも入力欄を表示する設定でも出さず、「追加」の候補にも出さず、設定を戻すとすぐに出すことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UnavailableProperty_IsNotOffered() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		foreach (var id in new[] { author.Id, price.Id }) {
+			await this._manager.SetAvailableMediaTypeAsync(id, MediaType.Video, false);
+		}
+		await this._manager.SetInputMediaTypeAsync(author.Id, MediaType.Video, true);
+
+		await this.SelectAsync((1, MediaType.Image));
+		this._sut.Candidates.Value.Select(x => x.Id).ShouldBe([author.Id, price.Id]);
+
+		await this.SelectAsync((2, MediaType.Video));
+		this.Items.ShouldBeEmpty();
+		this._sut.HasCandidates.Value.ShouldBeFalse();
+		await this.SelectAsync((1, MediaType.Image), (2, MediaType.Video));
+		this.Items.ShouldBeEmpty();
+		this._sut.HasCandidates.Value.ShouldBeFalse();
+
+		await this._manager.SetAvailableMediaTypeAsync(price.Id, MediaType.Video, true);
+		await WaitUntilAsync(() => this._sut.Candidates.Value.Select(x => x.Id).SequenceEqual([price.Id]));
+	}
+
+	/// <summary>
+	/// 値を入れられない種類のファイルに残っている値は、入力欄を出さずに表示し、外すと欄も候補も残らないことを検証します。
+	/// </summary>
+	/// <param name="valueType">値の種類</param>
+	[Theory]
+	[InlineData(CustomPropertyValueType.Text)]
+	[InlineData(CustomPropertyValueType.Number)]
+	[InlineData(CustomPropertyValueType.Date)]
+	[InlineData(CustomPropertyValueType.Boolean)]
+	[InlineData(CustomPropertyValueType.Choice)]
+	public async Task UnavailableProperty_ShowsRemainingValueWithoutInput(CustomPropertyValueType valueType) {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var property = await TestCustomProperties.AddPropertyAsync(this._manager, "項目", valueType, false, "壁紙");
+		var value = valueType switch {
+			CustomPropertyValueType.Number => CustomPropertyValue.FromNumber(5),
+			CustomPropertyValueType.Date => CustomPropertyValue.FromDate(new DateOnly(2026, 1, 10)),
+			CustomPropertyValueType.Boolean => CustomPropertyValue.FromBoolean(true),
+			CustomPropertyValueType.Choice => CustomPropertyValue.FromChoice(property.Choices[0].Id),
+			_ => CustomPropertyValue.FromText("山田"),
+		};
+		await this._editor.SetAsync([1], property.Id, value);
+		await this.SelectAsync(1);
+		var editable = this.Items.ShouldHaveSingleItem();
+		(editable.CanInput, editable.ShowsReadOnlyValue.Value, editable.ShowsUnavailableNote).ShouldBe((true, false, false));
+
+		// 表示している間に外しても、すぐに入力欄が消える
+		await this._manager.SetAvailableMediaTypeAsync(property.Id, MediaType.Image, false);
+		await WaitUntilAsync(() => this.Items is [{ CanInput: false }]);
+
+		var item = this.Items[0];
+		new[] { item.ShowsTextInput, item.ShowsDateInput, item.ShowsBooleanInput, item.ShowsChoiceInput }.ShouldAllBe(x => !x);
+		(item.ShowsReadOnlyValue.Value, item.ShowsUnavailableNote, item.HasValue.Value).ShouldBe((true, true, true));
+		item.DisplayValue.Value.ShouldNotBeEmpty();
+		this.DisplayItems.ShouldHaveSingleItem().ShouldBeSameAs(item);
+
+		item.ClearCommand.CanExecute().ShouldBeTrue();
+		item.ClearCommand.Execute(Unit.Default);
+		await WaitUntilAsync(() => this.Items.Count == 0);
+		this._sut.HasCandidates.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 複数の値を入れられるプロパティでも、値を入れられない種類のファイルでは入っている値だけを並べ、最後の値を外すと欄が残らないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task UnavailableArrayProperty_RemovingLastChipHidesItem() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text, isArray: true);
+		await this._editor.AddAsync([1], author.Id, CustomPropertyValue.FromText("山田"));
+		await this._manager.SetAvailableMediaTypeAsync(author.Id, MediaType.Image, false);
+		await this.SelectAsync(1);
+
+		var item = this.Items.ShouldHaveSingleItem();
+		(item.ShowsTextInput, item.ShowsReadOnlyValue.Value, item.HasChips.Value).ShouldBe((false, false, true));
+
+		item.Chips.Value.ShouldHaveSingleItem().RemoveCommand.Execute(Unit.Default);
+		await WaitUntilAsync(() => this.Items.Count == 0);
+	}
+
+	/// <summary>
 	/// いつも入力欄を表示する設定のプロパティは、× を押すと保存していない入力も含めて空にし、入力欄は残し、外す値がない間は × を押せないことを検証します。
 	/// </summary>
 	[Fact]

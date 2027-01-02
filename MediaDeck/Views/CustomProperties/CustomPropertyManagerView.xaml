@@ -15,6 +15,19 @@
 			<ResourceDictionary.MergedDictionaries>
 				<ResourceDictionary Source="ms-appx:///Views/Resources/Styles/ManagerFormScope.xaml" />
 			</ResourceDictionary.MergedDictionaries>
+
+			<!-- メディアの種類のチェックの並び -->
+			<ItemsPanelTemplate x:Key="MediaTypesPanelTemplate" >
+				<toolkit:WrapPanel Orientation="Horizontal"
+					HorizontalSpacing="16"
+					VerticalSpacing="4" />
+			</ItemsPanelTemplate>
+			<DataTemplate x:Key="MediaTypeTemplate" x:DataType="vm:CustomPropertyMediaTypeViewModel" >
+				<CheckBox Content="{x:Bind DisplayName}"
+					MinWidth="0"
+					IsEnabled="{x:Bind IsEnabled.Value, Mode=OneWay}"
+					IsChecked="{x:Bind IsSelected.Value, Mode=TwoWay}" />
+			</DataTemplate>
 		</ResourceDictionary>
 	</local:CustomPropertyManagerViewUserControl.Resources>
 
@@ -387,6 +400,22 @@
 							</StackPanel>
 						</Border>
 
+						<!-- 値を入れられるメディアの種類 -->
+						<Border Style="{StaticResource ManagerSectionCardStyle}" >
+							<StackPanel Spacing="8" >
+								<TextBlock x:Uid="CustomPropertyManager_AvailableMediaTypesLabel"
+									Style="{StaticResource BodyStrongTextBlockStyle}" />
+								<TextBlock x:Uid="CustomPropertyManager_AvailableMediaTypesHint"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextWrapping="Wrap" />
+								<ItemsControl IsTabStop="False"
+									ItemsSource="{x:Bind ViewModel.CurrentItem.Value.AvailableMediaTypes, Mode=OneWay}"
+									ItemsPanel="{StaticResource MediaTypesPanelTemplate}"
+									ItemTemplate="{StaticResource MediaTypeTemplate}" />
+							</StackPanel>
+						</Border>
+
 						<!-- 値がなくても入力欄を表示するメディアの種類 -->
 						<Border Style="{StaticResource ManagerSectionCardStyle}" >
 							<StackPanel Spacing="8" >
@@ -397,22 +426,9 @@
 									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
 									TextWrapping="Wrap" />
 								<ItemsControl IsTabStop="False"
-									ItemsSource="{x:Bind ViewModel.CurrentItem.Value.InputMediaTypes, Mode=OneWay}" >
-									<ItemsControl.ItemsPanel>
-										<ItemsPanelTemplate>
-											<toolkit:WrapPanel Orientation="Horizontal"
-												HorizontalSpacing="16"
-												VerticalSpacing="4" />
-										</ItemsPanelTemplate>
-									</ItemsControl.ItemsPanel>
-									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="vm:CustomPropertyInputMediaTypeViewModel" >
-											<CheckBox Content="{x:Bind DisplayName}"
-												MinWidth="0"
-												IsChecked="{x:Bind IsSelected.Value, Mode=TwoWay}" />
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
+									ItemsSource="{x:Bind ViewModel.CurrentItem.Value.InputMediaTypes, Mode=OneWay}"
+									ItemsPanel="{StaticResource MediaTypesPanelTemplate}"
+									ItemTemplate="{StaticResource MediaTypeTemplate}" />
 							</StackPanel>
 						</Border>
 

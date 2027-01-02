@@ -245,7 +245,11 @@ public class MediaDeckDbContext(DbContextOptions dbContextOptions) : DbContext(d
 
 		modelBuilder.Entity<CustomProperty>()
 			.Property(x => x.InputMediaTypes)
-			.HasDefaultValue(CustomPropertyInputMediaTypes.None);
+			.HasDefaultValue(CustomPropertyMediaTypes.None);
+
+		modelBuilder.Entity<CustomProperty>()
+			.Property(x => x.UnavailableMediaTypes)
+			.HasDefaultValue(CustomPropertyMediaTypes.None);
 
 		modelBuilder.Entity<MediaItem>()
 			.HasIndex(x => x.FilePath)

@@ -195,11 +195,11 @@
 
 ### 5.2 新しい `MediaType` を追加する場合
 
-1. **`MediaDeck.Composition`**: `Enum/MediaType.cs`、`Enum/CustomPropertyInputMediaTypes.cs`（使っていない次のビット）、`ScanConfigModel.cs`（拡張子ベースの場合）。詳細テーブルが必要なら事前承認を得た上で [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) に従いエンティティ・`MediaDeckDbContext`・マイグレーションを追加。必要なら `IMediaItemModel`・`MediaCaptureInfoReader`・`ThumbnailRegenerationSettings` を更新。
+1. **`MediaDeck.Composition`**: `Enum/MediaType.cs`、`Enum/CustomPropertyMediaTypes.cs`（使っていない次のビット）、`ScanConfigModel.cs`（拡張子ベースの場合）。詳細テーブルが必要なら事前承認を得た上で [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) に従いエンティティ・`MediaDeckDbContext`・マイグレーションを追加。必要なら `IMediaItemModel`・`MediaCaptureInfoReader`・`ThumbnailRegenerationSettings` を更新。
 2. **`MediaDeck.MediaItemTypes`**: `<NewType>` 配下に `TypeProvider`・`Factory`（Model/VM は `UntrackedInstance<T>.Create`）・`MediaItemModel`（`[Inject]` なし）・`MediaItemOperator`・`ThumbnailRegenerator`・`MediaItemViewModel`（`[Inject]` なし）・`ThumbnailPickerViewModel`・`BulkThumbnailConfigViewModel` を追加し、`Base/` の反映箇所（`BaseMediaItemFactory`, `BaseMediaItemOperator`, `BaseThumbnailPickerModel`, `BaseThumbnailPickerViewModel`, `DefaultExecutionProgramConfigViewModel`）を更新。
 3. **`MediaDeck.MediaItemTypes.UI`**: `*DetailViewerPreviewControlView`・`*ThumbnailPickerView`・`*BulkThumbnailConfigView`（＋固有実行設定なら `*ExecutionConfigView`）。WinRT/UI 依存はここに実装・登録。
 4. **`MediaDeck.Store`**: 固有 `IExecutionProgramObjectModel` 派生型を追加した場合は `ConfigJsonSerializerContext.cs` に `[JsonSerializable]` を追記。
-5. **`MediaDeck.Core`**: `MediaItemListQuery.cs`、`FilterItemDisplayHelper.cs`、`MediaTypeFilterItemObject.cs`、`MediaCardItemFormatter.cs`（種類のグリフ）、`CustomPropertyInputMediaTypeHelper.cs`、必要に応じ `FileChangeReconciler.cs` / `FileChangeTracker.cs`。
+5. **`MediaDeck.Core`**: `MediaItemListQuery.cs`、`FilterItemDisplayHelper.cs`、`MediaTypeFilterItemObject.cs`、`MediaCardItemFormatter.cs`（種類のグリフ）、`CustomPropertyMediaTypeHelper.cs`、必要に応じ `FileChangeReconciler.cs` / `FileChangeTracker.cs`。
 6. **`MediaDeck.ViewModels`**: `MediaTypeFilterCreatorViewModel.cs`、`ScanConfigPageViewModel.cs`、`PropertiesDetailViewModel.cs`、`BulkThumbnailConfigSectionViewModel.cs`、`ThumbnailPickerSelectorViewModel.cs`、`ViewerPaneViewModelBase.cs`。
 7. **`MediaDeck`**: 4 つの `DataTemplateSelector`、`Resources.xaml`、`MediaTypeToIconGlyphConverter.cs`、`DetailPreviewHostHelper.cs`（`SupportsDeferredPreview`）。
 8. **`MediaDeck.WebViewer`**: `MediaContentTypes.cs`、`WebViewerEndpoints.cs`、`WebViewerService.cs`、`wwwroot/index.html`、`wwwroot/app.js`。

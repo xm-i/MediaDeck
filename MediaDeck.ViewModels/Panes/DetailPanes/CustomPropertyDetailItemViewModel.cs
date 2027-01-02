@@ -72,6 +72,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		this.Id = detail.Definition.Id;
 		this.ValueType = detail.Definition.ValueType;
 		this.IsArray = detail.Definition.IsArray;
+		this.CanInput = detail.IsAvailable;
 
 		this.Name = new BindableReactiveProperty<string>(detail.Definition.Name).AddTo(this.CompositeDisposable);
 		this.PlaceholderText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
@@ -91,6 +92,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		this.IsSingleValue = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.IsMixedSingleValue = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.DisplayValue = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
+		this.ShowsReadOnlyValue = this.IsSingleValue.Select(x => x && !this.CanInput).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.CanSearch = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.RangeWarning = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
 		this.HasRangeWarning = this.RangeWarning.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
@@ -152,11 +154,27 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 値を入れられるかどうかを取得します。値を入れられない種類のファイルを選んでいる間は入力欄を出さず、入っている値を外すことだけができます。
+	/// </summary>
+	public bool CanInput {
+		get;
+	}
+
+	/// <summary>
+	/// 値を入れられない理由を表示するかどうかを取得します。
+	/// </summary>
+	public bool ShowsUnavailableNote {
+		get {
+			return !this.CanInput;
+		}
+	}
+
+	/// <summary>
 	/// 文字と数値の入力欄を表示するかどうかを取得します。
 	/// </summary>
 	public bool ShowsTextInput {
 		get {
-			return this.ValueType is CustomPropertyValueType.Text or CustomPropertyValueType.Number;
+			return this.CanInput && this.ValueType is CustomPropertyValueType.Text or CustomPropertyValueType.Number;
 		}
 	}
 
@@ -165,7 +183,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// </summary>
 	public bool ShowsDateInput {
 		get {
-			return this.ValueType == CustomPropertyValueType.Date;
+			return this.CanInput && this.ValueType == CustomPropertyValueType.Date;
 		}
 	}
 
@@ -174,7 +192,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// </summary>
 	public bool ShowsBooleanInput {
 		get {
-			return this.ValueType == CustomPropertyValueType.Boolean;
+			return this.CanInput && this.ValueType == CustomPropertyValueType.Boolean;
 		}
 	}
 
@@ -183,7 +201,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// </summary>
 	public bool ShowsChoiceInput {
 		get {
-			return this.ValueType == CustomPropertyValueType.Choice;
+			return this.CanInput && this.ValueType == CustomPropertyValueType.Choice;
 		}
 	}
 
@@ -314,6 +332,13 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// 読み取り専用表示用の値を取得します。単一共通値の場合のみ文字列が入り、それ以外は空文字です。
 	/// </summary>
 	public BindableReactiveProperty<string> DisplayValue {
+		get;
+	}
+
+	/// <summary>
+	/// 編集画面で、入力欄の代わりに <see cref="DisplayValue"/> を表示するかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> ShowsReadOnlyValue {
 		get;
 	}
 

@@ -5406,6 +5406,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesLabel.Text" xml:space="preserve">
+    <value>Tipos multimedia disponibles</value>
+  </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesHint.Text" xml:space="preserve">
+    <value>En los archivos de los tipos no marcados no se pueden introducir valores. Los valores existentes se conservan. Si se seleccionan varios archivos, solo se pueden introducir valores cuando todos son de los tipos marcados.</value>
+  </data>
   <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
     <value>Mostrar siempre el campo de entrada</value>
   </data>
@@ -5465,6 +5471,9 @@ Switch display language.</value>
   </data>
   <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
     <value>Esta acción no se puede deshacer.</value>
+  </data>
+  <data name="Details_CustomProperty_UnavailableNote.Text" xml:space="preserve">
+    <value>La selección incluye un tipo de archivo para el que esta propiedad no está disponible, por lo que solo se pueden quitar valores.</value>
   </data>
   <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
     <value>Agregar propiedad</value>

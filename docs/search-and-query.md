@@ -127,7 +127,7 @@
 
 | テーブル | 主な列 | 内容 |
 | --- | --- | --- |
-| `CustomProperties` | `CustomPropertyId`, `PropertyName`（重複不可）, `ValueType`, `IsArray`, `MinValue`, `MaxValue`, `SortOrder`, `InputMediaTypes` | プロパティの設定。`ValueType` は `Text` / `Number` / `Date` / `Boolean` / `Choice`。範囲は数値だけで使う。`InputMediaTypes` は、値がなくても入力欄を表示するメディアの種類（`CustomPropertyInputMediaTypes` のビットの和。`0` は選択なし） |
+| `CustomProperties` | `CustomPropertyId`, `PropertyName`（重複不可）, `ValueType`, `IsArray`, `MinValue`, `MaxValue`, `SortOrder`, `InputMediaTypes`, `UnavailableMediaTypes` | プロパティの設定。`ValueType` は `Text` / `Number` / `Date` / `Boolean` / `Choice`。範囲は数値だけで使う。`InputMediaTypes` は、値がなくても入力欄を表示するメディアの種類（`CustomPropertyMediaTypes` のビットの和。`0` は選択なし）。`UnavailableMediaTypes` は、値を入れられないようにしたメディアの種類（同じくビットの和。`0` はすべての種類で使える） |
 | `CustomPropertyChoices` | `CustomPropertyChoiceId`, `CustomPropertyId`, `ChoiceName`, `SortOrder` | 選択肢。ファイルの値は ID で持つため、名前を変えても付け直さなくてよい |
 | `MediaItemCustomProperties` | 主キー（`MediaItemId`, `CustomPropertyId`, `Seq`）, `Value`, `NumberValue`, `CustomPropertyChoiceId` | ファイルごとの値。複数の値を入れるプロパティは `Seq`（入れた順）で行を分ける |
 
@@ -135,7 +135,8 @@
 - **`CustomPropertiesManager`**（Singleton）: 設定をメモリに持ち、追加・変更・削除をデータベースへ保存してから `Definitions` に流します。検索の候補・並べ替え・表示する項目の画面は、この通知で更新します。値の種類は値の入ったファイルがある間、`IsArray` のオフは 2 つ以上の値が入ったファイルがある間、変えられません。プロパティを削除すると、値のほかに、並べ替えの条件と表示する項目の設定からも取り除きます。
 - **`CustomPropertyValueEditor`**（Singleton）: 値の読み書きをまとめ、変わったファイルの新しい値を `FileNotifications.CustomPropertiesUpdated` で知らせます。範囲の確認は入力欄で行い、範囲を狭める前に入れた値は残します。
 - **詳細ペインでの表示と編集**: 通常時は値の入っているプロパティだけを読み取り専用（項目名を上、値を下）で表示します。ヘッダー右端の編集ボタンを押すと Flyout が開き、値の入っているプロパティと、`InputMediaTypes` で選んだ種類のファイルだけを選んでいる間の未入力プロパティ（`CustomPropertyDefinition.AlwaysShowsInput`）の入力欄を並べます。ほかのプロパティは Flyout 内のインラインボタンから足して入力できます。保存できない入力エラーが残っている間は Flyout を閉じず（外クリックも一覧へ貫通させない）、エラーがない状態で閉じると、別の操作先へ移っていない限り一覧の選択中ファイルへフォーカスを戻します。
-- **検索（`CustomPropertySearch`）**: 相関サブクエリの `EXISTS` に変換します。複数の値のうち 1 つでも一致すれば一致です。比較方法は、文字が「含む」「等しい」、数値と日付が大小の比較、はい・いいえと選択肢が「等しい」で、どの種類でも「値がある」「値がない」を選べます。索引は（`CustomPropertyId`, `MediaItemId`）と（`CustomPropertyChoiceId`, `MediaItemId`）です。
+- **使えるメディアの種類（`UnavailableMediaTypes`）**: 管理画面では使える種類を選びますが、保存するのは外した種類です。あとで増えた種類も、選び直さずに使えます。選択中のファイルに外した種類が 1 つでも含まれる間は（`CustomPropertyDefinition.IsAvailableFor`）、追加の候補に出さず、`InputMediaTypes` の設定も効きません。すでに入っている値は消さず、表示し、外すことだけができます。
+- **検索（`CustomPropertySearch`）**: 相関サブクエリの `EXISTS` に変換します。複数の値のうち 1 つでも一致すれば一致です。比較方法は、文字が「含む」「等しい」、数値と日付が大小の比較、はい・いいえと選択肢が「等しい」で、どの種類でも「値がある」「値がない」を選べます。「値がない」は、入れ忘れたファイルを探せるよう、使えない種類のファイルを除きます。「値がない」を除外する条件は「値がある」と同じ意味になります。索引は（`CustomPropertyId`, `MediaItemId`）と（`CustomPropertyChoiceId`, `MediaItemId`）です。
 - **並べ替え（`CustomPropertySortItem`）**: 複数の値は最初の値、選択肢は設定した並び順で並べます。値のないファイルは、昇順でも降順でも最後になります。
 - **一覧での読み込み**: カード・ツールチップ・ステータスバーに出す設定（`DisplayItemCatalog.UsesCustomProperties`）のときだけ、タグと同じく 500 件ごとに 1 回の別クエリで読みます。出す設定に変えたときは、`MediaContentLibrary` が読み込み済みのファイルの分を読み足します。閲覧履歴やカレンダーで選んだ、一覧にないファイルの値の変更は `LibraryFileSelector` が反映します。詳細ペインは選択のたびに `CustomPropertiesDetailModel` が読みます。
 - **まだ対応していない場所**: フィルター、グループ化、統計、LAN 内 Web ビューア。

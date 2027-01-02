@@ -1,14 +1,14 @@
 namespace MediaDeck.Composition.Enum;
 
 /// <summary>
-/// カスタムプロパティの入力欄を、値がなくても表示するメディアの種類。DB に数値で保存するため、一度公開した値は変えない。
+/// カスタムプロパティの設定で選ぶメディアの種類。DB に数値で保存するため、一度公開した値は変えない。
 /// </summary>
 /// <remarks>
 /// <see cref="MediaType"/> の値は 1 つずつのビットになっていないため、別に決める。種類を増やすときは、使っていない次のビットを割り当てる。
 /// </remarks>
 [Flags]
-public enum CustomPropertyInputMediaTypes {
-	/// <summary>どの種類でも、値がなければ表示しない</summary>
+public enum CustomPropertyMediaTypes {
+	/// <summary>どの種類も選んでいない</summary>
 	None = 0,
 
 	/// <summary>画像</summary>

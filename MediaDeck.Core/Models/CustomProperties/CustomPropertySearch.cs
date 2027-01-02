@@ -106,8 +106,9 @@ public static class CustomPropertySearch {
 	/// <param name="definition">カスタムプロパティの設定</param>
 	/// <param name="searchOperator">演算子</param>
 	/// <param name="text">保存した文字の比べる値</param>
+	/// <param name="isExcluded">呼び出し元で反転して、一致したファイルを除くのに使うか否か</param>
 	/// <returns>検索の式。種類に合わない演算子や値の場合は <c>null</c></returns>
-	public static Expression<Func<MediaItem, bool>>? Build(CustomPropertyDefinition definition, CustomPropertySearchOperator searchOperator, string text) {
+	public static Expression<Func<MediaItem, bool>>? Build(CustomPropertyDefinition definition, CustomPropertySearchOperator searchOperator, string text, bool isExcluded = false) {
 		ArgumentNullException.ThrowIfNull(definition);
 		if (!GetOperators(definition.ValueType).Contains(searchOperator)) {
 			return null;
@@ -117,7 +118,7 @@ public static class CustomPropertySearch {
 			case CustomPropertySearchOperator.HasValue:
 				return m => m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id);
 			case CustomPropertySearchOperator.HasNoValue:
-				return m => !m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id);
+				return BuildHasNoValue(definition, isExcluded);
 		}
 		if (Deserialize(definition, text) is not { } value) {
 			return null;
@@ -128,6 +129,22 @@ public static class CustomPropertySearch {
 		return value.Number is { } number
 			? BuildNumber(id, searchOperator, number)
 			: BuildText(id, searchOperator, value.Text ?? string.Empty);
+	}
+
+	/// <summary>
+	/// 値が入っていないファイルを探す式を作成します。値を入れ忘れたファイルを探せるよう、値を入れられない種類のファイルには一致しません。
+	/// </summary>
+	/// <param name="definition">カスタムプロパティの設定</param>
+	/// <param name="isExcluded">反転して、一致したファイルを除くのに使うか否か</param>
+	/// <returns>検索の式</returns>
+	private static Expression<Func<MediaItem, bool>> BuildHasNoValue(CustomPropertyDefinition definition, bool isExcluded) {
+		var id = definition.Id;
+		MediaType[] unavailableTypes = [.. CustomPropertyMediaTypeHelper.SelectableTypes.Where(x => CustomPropertyMediaTypeHelper.Includes(definition.UnavailableMediaTypes, x))];
+		// 除く条件は「値がある」と同じ意味になる。種類で絞ってから反転すると、値のない、値を入れられない種類のファイルまで一致してしまう
+		if (isExcluded || unavailableTypes.Length == 0) {
+			return m => !m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id);
+		}
+		return m => !unavailableTypes.Contains(m.MediaType) && !m.MediaItemCustomProperties.Any(x => x.CustomPropertyId == id);
 	}
 
 	/// <summary>

@@ -96,6 +96,6 @@ public class CustomPropertyValueTextTests {
 	}
 
 	private static CustomPropertyDefinition Define(CustomPropertyValueType valueType) {
-		return new(1, "名前", valueType, false, null, null, CustomPropertyInputMediaTypes.None, [new(1, "壁紙")]);
+		return new(1, "名前", valueType, false, null, null, CustomPropertyMediaTypes.None, CustomPropertyMediaTypes.None, [new(1, "壁紙")]);
 	}
 }

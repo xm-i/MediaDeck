@@ -39,8 +39,8 @@ public sealed class Migration015AddCustomPropertiesTests : IDisposable {
 	public async Task ApplyAsync_MatchesEnsureCreated_AndKeepsExistingRows() {
 		await using var db = new MediaDeckDbContext(this._options);
 		await db.Database.EnsureCreatedAsync();
-		// バージョン 17 で足した列を除いて、バージョン 15 の定義に戻す
-		await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "CustomProperties" DROP COLUMN "InputMediaTypes";""");
+		// バージョン 17 と 19 で足した列を除いて、バージョン 15 の定義に戻す
+		await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "CustomProperties" DROP COLUMN "InputMediaTypes"; ALTER TABLE "CustomProperties" DROP COLUMN "UnavailableMediaTypes";""");
 		var expectedSql = await this.ReadSqlAsync();
 		// 3 つのテーブルと 4 つのインデックス
 		expectedSql.Length.ShouldBe(7);
@@ -53,6 +53,7 @@ public sealed class Migration015AddCustomPropertiesTests : IDisposable {
 		(await this.ReadSqlAsync()).ShouldBe(expectedSql);
 		(await db.MediaItems.CountAsync()).ShouldBe(1);
 		await new Migration017AddCustomPropertyInputMediaTypes().ApplyAsync(db);
+		await new Migration019AddCustomPropertyUnavailableMediaTypes().ApplyAsync(db);
 		var property = new CustomProperty {
 			PropertyName = "用途",
 			ValueType = CustomPropertyValueType.Choice,

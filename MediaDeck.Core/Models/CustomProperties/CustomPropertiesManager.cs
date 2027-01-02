@@ -212,8 +212,20 @@ public class CustomPropertiesManager : ModelBase {
 	/// <param name="alwaysShowsInput">値がなくても入力欄を表示するか否か</param>
 	/// <returns>変えた場合は <c>true</c>。すでに削除されている場合は <c>false</c></returns>
 	public Task<bool> SetInputMediaTypeAsync(int customPropertyId, MediaType mediaType, bool alwaysShowsInput) {
-		var flag = CustomPropertyInputMediaTypeHelper.ToFlag(mediaType);
+		var flag = CustomPropertyMediaTypeHelper.ToFlag(mediaType);
 		return this.UpdatePropertyAsync(customPropertyId, x => x.InputMediaTypes = alwaysShowsInput ? x.InputMediaTypes | flag : x.InputMediaTypes & ~flag);
+	}
+
+	/// <summary>
+	/// 値を入れられるメディアの種類を、1 つ変えます。入れられなくした種類のファイルに入っている値と、入力欄をいつも表示する種類の設定は、そのまま残します。
+	/// </summary>
+	/// <param name="customPropertyId">カスタムプロパティID</param>
+	/// <param name="mediaType">メディアの種類</param>
+	/// <param name="isAvailable">値を入れられるか否か</param>
+	/// <returns>変えた場合は <c>true</c>。すでに削除されている場合は <c>false</c></returns>
+	public Task<bool> SetAvailableMediaTypeAsync(int customPropertyId, MediaType mediaType, bool isAvailable) {
+		var flag = CustomPropertyMediaTypeHelper.ToFlag(mediaType);
+		return this.UpdatePropertyAsync(customPropertyId, x => x.UnavailableMediaTypes = isAvailable ? x.UnavailableMediaTypes & ~flag : x.UnavailableMediaTypes | flag);
 	}
 
 	/// <summary>
