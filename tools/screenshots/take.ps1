@@ -466,6 +466,12 @@ $openSubMenu = { param([string]$File, [string]$Key, [string]$DefaultProgram)
 # カスタムプロパティ管理で、プロパティを選ぶ
 $selectProperty = { param([string]$Name) Invoke-Element (Get-Owner (Get-Element $Name -Root $window -Type $types::Text) $types::ListItem) }
 
+# 評価とキーワードの取り込みで、ライブラリのすべてのファイルを調べ、ファイルの一覧が出るのを待つ。取り込みはしないため、ほかの画面の評価とタグは変わらない
+$scanAnnotations = {
+  Invoke-Element (Get-Element $texts['AnnotationImport_ScanButton.Content'] -Root $window -Type $types::Button)
+  $null = Get-Element 'パノラマ.jpg' -Root $window -Type $types::Text
+}
+
 # ファイルを 1 つ選んで、右クリックメニューから「サムネイル選択」を開く
 $openThumbnailPicker = { param([string]$File)
   $item = Get-Element $File -Root $main -Type $types::ListItem
@@ -508,6 +514,24 @@ $windows = [ordered]@{
   'custom-property-manager-choice' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '用途' } }
   'custom-property-manager-unavailable' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '購入日' } }
   'folder-manager' = @{ Open = { Invoke-Menu 'NavMenu_FolderManager' } }
+  'annotation-import' = @{ Open = { Invoke-Menu 'NavMenu_AnnotationImport' }; Prepare = {
+      & $scanAnnotations
+      Invoke-Element (Get-Owner (Get-Element 'パノラマ.jpg' -Root $window -Type $types::Text) $types::ListItem)
+      $null = Get-Element '三毛猫' -Root $window -Type $types::Text
+    } }
+  # 複数のファイルを選ぶと、付けられるファイルの数が出る
+  'annotation-import-multiple' = @{ Open = { Invoke-Menu 'NavMenu_AnnotationImport' }; Prepare = {
+      & $scanAnnotations
+      Invoke-Element (Get-Element $texts['AnnotationImport_SelectAllButton.Content'] -Root $window -Type $types::Button)
+      $null = Get-Element '東京' -Root $window -Type $types::Text
+    } }
+  # 右クリックから開くと、選んだファイルをすぐに調べる。取り込めるものがないファイルを選ぶ
+  'annotation-import-nothing' = @{ Open = {
+      Invoke-Click (Get-Element $image -Root $main -Type $types::ListItem) -Right
+      Invoke-Element (Get-Element $texts['Viewer_ContextImportAnnotations'] -Type $types::MenuItem)
+    }; Prepare = {
+      $null = Wait-For '調べ終わること' { Find-Element $texts['AnnotationImport_ScanButton.Content'] -Root $window -Type $types::Button }
+    } }
   'duplicates' = @{ Open = { Invoke-Menu 'NavMenu_DuplicateDetector' }; Prepare = {
       Invoke-Element (Get-Element $texts['Duplicate_StartDetection.Content'] -Root $window -Type $types::Button)
       $null = Get-Element '三角形のコピー.png' -Root $window

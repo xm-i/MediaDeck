@@ -66,6 +66,7 @@ MediaDeck es un gestor multimedia gratuito y de código abierto para Windows. In
 - Coloque etiquetas bajo una etiqueta principal (por ejemplo, Animal > Gato). Al buscar o filtrar por la principal, también se encuentran los archivos con sus etiquetas secundarias.
 - Agregue etiquetas a muchos archivos a la vez desde el panel de detalles, con sugerencias mientras escribe.
 - Clasifique los archivos, agregue notas y búsquelos por esos datos.
+- Importe las clasificaciones y palabras clave que asignó a sus fotos en Lightroom, digiKam, etc., leídas de las imágenes y de los archivos `.xmp`. Primero revisa lo que se agregará, y los archivos originales nunca se modifican.
 
 ### Vea dónde se tomaron sus fotos
 

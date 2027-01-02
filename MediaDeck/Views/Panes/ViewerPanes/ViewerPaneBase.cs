@@ -18,6 +18,7 @@ using MediaDeck.Views.Controls;
 using MediaDeck.Views.Dialogs;
 using MediaDeck.Views.Helpers;
 using MediaDeck.Views.Thumbnails;
+using MediaDeck.Views.Tools;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -53,6 +54,7 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 	private const string ReanalyzeIconGlyph = "\uE8FE";
 	private const string RecreateThumbnailIconGlyph = "\uEB9F";
 	private const string UpdateMetadataIconGlyph = "\uE72C";
+	private const string ImportAnnotationsIconGlyph = "\uE8B5";
 	private const string RemoveFileIconGlyph = "\uE738";
 	private const string RecycleFileIconGlyph = "\uE74D";
 	private const string RenameFileIconGlyph = "\uE8AC";
@@ -663,6 +665,16 @@ public abstract class ViewerPaneBase<T> : UserControlBase<T> where T : ViewerPan
 			UpdateMetadataIconGlyph,
 			(_, _) => this.UpdateMetadata(targetFile),
 			this._stringProvider.GetString("Viewer_ContextUpdateMetadata_ToolTip")));
+
+		// フォルダグループは中のファイルとは別に登録されていて、評価もキーワードも書き込まれていない
+		var annotatedFiles = this.ViewModel!.ResolveContextMenuTargetFiles(targetFile).Where(x => x.MediaType != MediaType.FolderGroup).Select(x => x.FileModel.Id).ToArray();
+		if (annotatedFiles.Length > 0) {
+			menuFlyout.Items.Add(CreateMenuItem(
+				this._stringProvider.GetString("Viewer_ContextImportAnnotations"),
+				ImportAnnotationsIconGlyph,
+				(_, _) => this._windowService.ActivateCentered<AnnotationImportWindow>(this, window => window.ViewModel.Initialize(annotatedFiles)),
+				this._stringProvider.GetString("Viewer_ContextImportAnnotations_ToolTip")));
+		}
 
 		menuFlyout.Items.Add(CreateMenuItem(
 			this._stringProvider.GetString("Viewer_ContextRecreateThumbnail"),

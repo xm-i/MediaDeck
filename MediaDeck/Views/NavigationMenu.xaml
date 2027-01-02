@@ -110,6 +110,13 @@
 							<FontIcon Glyph="&#xE8B7;" />
 						</MenuFlyoutItem.Icon>
 					</MenuFlyoutItem>
+					<MenuFlyoutItem x:Uid="NavMenu_AnnotationImport"
+						Click="NavigationItem_Click"
+						Tag="AnnotationImport" >
+						<MenuFlyoutItem.Icon>
+							<FontIcon Glyph="&#xE8B5;" />
+						</MenuFlyoutItem.Icon>
+					</MenuFlyoutItem>
 					<MenuFlyoutItem x:Uid="NavMenu_DuplicateDetector"
 						Click="NavigationItem_Click"
 						Tag="DuplicateDetector" >

@@ -271,6 +271,12 @@
   <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>MediaDeck に取り込むフォルダを追加し、スキャンしてファイルを登録します。</value>
   </data>
+  <data name="NavMenu_AnnotationImport.Text" xml:space="preserve">
+    <value>評価とキーワードの取り込み</value>
+  </data>
+  <data name="NavMenu_AnnotationImport.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Lightroom や digiKam などで付けた評価とキーワードを、MediaDeck の評価とタグとして取り込みます。</value>
+  </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>重複ファイル検出</value>
   </data>
@@ -333,6 +339,108 @@
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
     <value>データベースのバックアップと復元、閲覧履歴の消去など、ライブラリの手入れを行います。</value>
+  </data>
+  <data name="AnnotationImport_WindowTitle" xml:space="preserve">
+    <value>評価とキーワードの取り込み</value>
+  </data>
+  <data name="AnnotationImport_Description.Text" xml:space="preserve">
+    <value>Lightroom や digiKam などのソフトで付けた評価とキーワードを、MediaDeck の評価とタグとして取り込みます。画像の中と、同じフォルダにある .xmp ファイルから読み取ります。元のファイルは書き換えません。</value>
+  </data>
+  <data name="AnnotationImport_TargetAll" xml:space="preserve">
+    <value>対象: ライブラリのすべてのファイル</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Other" xml:space="preserve">
+    <value>対象: 選択したファイル {0} 件</value>
+  </data>
+  <data name="AnnotationImport_ScanButton.Content" xml:space="preserve">
+    <value>調べる</value>
+  </data>
+  <data name="AnnotationImport_CancelButton.Content" xml:space="preserve">
+    <value>中止</value>
+  </data>
+  <data name="AnnotationImport_ScanProgress" xml:space="preserve">
+    <value>調べています... {0} / {1}</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Other" xml:space="preserve">
+    <value>{0} 件のファイルを調べました。</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Other" xml:space="preserve">
+    <value>{0} 件のファイルは読めませんでした。</value>
+  </data>
+  <data name="AnnotationImport_Nothing" xml:space="preserve">
+    <value>新しく取り込める評価とキーワードはありませんでした。</value>
+  </data>
+  <data name="AnnotationImport_Selection" xml:space="preserve">
+    <value>評価 {0} 件、タグ {1} 件のファイルに付けます（新しいタグ {2} 個）</value>
+  </data>
+  <data name="AnnotationImport_NotImported" xml:space="preserve">
+    <value>取り込まない</value>
+  </data>
+  <data name="AnnotationImport_FileListHeader.Text" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="AnnotationImport_FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>取り込むファイル</value>
+  </data>
+  <data name="AnnotationImport_SelectAllButton.Content" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>当てはまるタグが複数あります</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>当てはまるタグが複数あります</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Other" xml:space="preserve">
+    <value>{0} 件のファイルを選択中</value>
+  </data>
+  <data name="AnnotationImport_NoSelectedFiles.Text" xml:space="preserve">
+    <value>左の一覧でファイルを選ぶと、付ける評価とタグを選べます。</value>
+  </data>
+  <data name="AnnotationImport_SelectNothingButton.Content" xml:space="preserve">
+    <value>すべて外す</value>
+  </data>
+  <data name="AnnotationImport_SelectDefaultButton.Content" xml:space="preserve">
+    <value>最初の選択に戻す</value>
+  </data>
+  <data name="AnnotationImport_OptionList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>付ける評価とタグ</value>
+  </data>
+  <data name="AnnotationImport_RateSection" xml:space="preserve">
+    <value>評価</value>
+  </data>
+  <data name="AnnotationImport_RateSectionDescription" xml:space="preserve">
+    <value>未評価のファイルにだけ付けます。</value>
+  </data>
+  <data name="AnnotationImport_MultipleSection" xml:space="preserve">
+    <value>「{0}」に当てはまるタグ</value>
+  </data>
+  <data name="AnnotationImport_MultipleSectionDescription" xml:space="preserve">
+    <value>複数あります。付けるタグを選んでください。</value>
+  </data>
+  <data name="AnnotationImport_TagSection" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="AnnotationImport_TagSectionDescription" xml:space="preserve">
+    <value>「新規」のタグは、取り込むときに作ります。親タグがない場合は、親タグも一緒に作ります。</value>
+  </data>
+  <data name="AnnotationImport_NewTagLabel.Text" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="AnnotationImport_KeywordDetail" xml:space="preserve">
+    <value>キーワード: {0}</value>
+  </data>
+  <data name="AnnotationImport_ImportButton.Content" xml:space="preserve">
+    <value>取り込む</value>
+  </data>
+  <data name="AnnotationImport_Completed" xml:space="preserve">
+    <value>評価を {0} 件、タグを {1} 件のファイルに付けました。</value>
+  </data>
+  <data name="AnnotationImport_ScanError" xml:space="preserve">
+    <value>ファイルを調べられませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="AnnotationImport_ImportError" xml:space="preserve">
+    <value>最後まで取り込めませんでした。もう一度調べてから取り込んでください。</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>メンテナンス</value>
@@ -2930,6 +3038,12 @@ Switch display language.</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
     <value>撮影日時やカメラ、再生時間などのメタデータだけを読み直します。ファイルのサイズや、読み込みエラーの状態は更新しません。</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations" xml:space="preserve">
+    <value>評価とキーワードを取り込む...</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations_ToolTip" xml:space="preserve">
+    <value>ほかのソフトがファイルに書き込んだ評価とキーワードを、内容を確かめてから取り込みます。</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>再解析</value>

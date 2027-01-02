@@ -634,6 +634,48 @@ public class TagsManager : ModelBase, ITagsManager {
 	}
 
 	/// <inheritdoc />
+	public async Task<IReadOnlyDictionary<long, IReadOnlyList<ITagModel>>> ImportTagsAsync(IReadOnlyCollection<TagImportItem> items) {
+		ArgumentNullException.ThrowIfNull(items);
+		if (items.Count == 0) {
+			return new Dictionary<long, IReadOnlyList<ITagModel>>();
+		}
+
+		// SQLite の非同期メソッドは呼び出したスレッドで最後まで実行されるため、UI スレッドを止めないよう別スレッドで保存する
+		var saved = await Task.Run(() => this._databaseWriteCoordinator.ExecuteAsync(async ct => {
+			await using var db = await this._dbFactory.CreateDbContextAsync(ct);
+			return await TagImportWriter.SaveAsync(db, items, ct);
+		}));
+
+		// メモリ上のモデルは DB への反映が確定してから更新する
+		var createdModels = new Dictionary<TagImportItem, ITagModel>();
+		foreach (var (item, entity) in saved.CreatedTags) {
+			var model = this._tagModelFactory.Create(entity, this.NoCategory);
+			createdModels.Add(item, model);
+			this.NoCategory.AddTag(model);
+			this._tagsById[model.TagId] = model;
+			this._tags.Add(model);
+		}
+		var tagsByItemId = new Dictionary<long, List<ITagModel>>();
+		foreach (var (item, mediaItemIds) in saved.TaggedItemIds) {
+			var tag = item.ExistingTag ?? createdModels[item];
+			tag.UsageCount.Value += mediaItemIds.Count;
+			foreach (var mediaItemId in mediaItemIds) {
+				if (!tagsByItemId.TryGetValue(mediaItemId, out var tags)) {
+					tags = [];
+					tagsByItemId.Add(mediaItemId, tags);
+				}
+				tags.Add(tag);
+			}
+		}
+		if (createdModels.Count > 0) {
+			this.SyncSavedFilters();
+			this._tagHierarchyChanged.OnNext(Unit.Default);
+		}
+		this._usageCountChanged.OnNext(Unit.Default);
+		return tagsByItemId.ToDictionary(x => x.Key, x => (IReadOnlyList<ITagModel>)x.Value);
+	}
+
+	/// <inheritdoc />
 	public async Task RemoveTagAsync(IMediaItemModel[] fileModels, int tagId) {
 		var target = fileModels.Where(x => x.Tags.Any(t => t.TagId == tagId)).ToArray();
 		if (target.Length == 0) {

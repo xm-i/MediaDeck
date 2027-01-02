@@ -66,6 +66,7 @@ MediaDeck è un gestore multimediale gratuito e open source per Windows. Basta i
 - I tag si possono inserire sotto un tag padre (ad esempio Animale > Gatto). Cercando o filtrando per tag padre vengono trovati anche i file con i tag figli.
 - Dal riquadro dei dettagli si possono aggiungere tag a molti file insieme, con suggerimenti durante la digitazione.
 - È possibile assegnare classificazioni e note ai file e usarle nella ricerca.
+- È possibile importare le classificazioni e le parole chiave assegnate alle foto in Lightroom, digiKam ecc., lette dalle immagini e dai file `.xmp`. Prima si verifica cosa verrà aggiunto e i file originali non vengono mai modificati.
 
 ### Vedere dove sono state scattate le foto
 

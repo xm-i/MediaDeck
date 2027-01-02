@@ -125,6 +125,9 @@ public sealed partial class NavigationMenu {
 			case "FolderManager":
 				windowService.ActivateCentered<FolderManagerWindow>(anchor);
 				break;
+			case "AnnotationImport":
+				windowService.ActivateCentered<AnnotationImportWindow>(anchor, window => window.ViewModel.Initialize(null));
+				break;
 			case "DuplicateDetector":
 				windowService.ActivateCentered<DuplicateDetectorWindow>(anchor);
 				break;

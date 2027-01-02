@@ -566,6 +566,48 @@ public sealed class MediaContentLibraryTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 評価とキーワードを取り込むと、読み込み済みのモデルの評価とタグに反映し、表示の更新を知らせることを確認する。取り込みのあとに付けた評価や、付いているタグは変えない。
+	/// </summary>
+	[Fact]
+	public async Task AnnotationsImported_UpdatesLoadedModels() {
+		var existingTag = new Mock<ITagModel>();
+		existingTag.Setup(x => x.TagId).Returns(1);
+		var newTag = new Mock<ITagModel>();
+		newTag.Setup(x => x.TagId).Returns(2);
+		var unrated = new MediaDeck.Core.Tests.Models.Files.Sort.TestFileModel { Id = 8_200_001, FilePath = "1.jpg", Rate = -1, Tags = [existingTag.Object] };
+		var rated = new MediaDeck.Core.Tests.Models.Files.Sort.TestFileModel { Id = 8_200_002, FilePath = "2.jpg", Rate = 2 };
+		var filesLoaderMock = new Mock<FilesLoader>(MockBehavior.Loose, null!, null!, null!, null!);
+		filesLoaderMock.Setup(x => x.GetFilesStreamAsync(
+				It.IsAny<IEnumerable<MediaDeck.Composition.Interfaces.Files.ISearchCondition>>(),
+				It.IsAny<IReadOnlySet<long>?>(),
+				It.IsAny<int?>(),
+				It.IsAny<long?>(),
+				It.IsAny<CancellationToken>()))
+			.Returns(new MediaDeck.Composition.Interfaces.MediaItemTypes.Models.IMediaItemModel[] { unrated, rated }.ToAsyncEnumerable());
+		var searchRequested = new Subject<Unit>();
+		var dispatcherMock = new Mock<MediaDeck.Composition.Interfaces.Notifications.ISearchConditionNotificationDispatcher>();
+		dispatcherMock.Setup(d => d.SearchRequested).Returns(searchRequested);
+		var uiDispatcher = new Mock<IUiDispatcher>();
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Action>())).Returns<Action>(a => { a(); return Task.CompletedTask; });
+		uiDispatcher.Setup(x => x.RunAsync(It.IsAny<Func<Task>>())).Returns<Func<Task>>(async a => await a());
+		using var sut = new MediaContentLibrary(filesLoaderMock.Object, new SearchConfigModel(), this._searchConditionManager, dispatcherMock.Object, uiDispatcher.Object);
+		searchRequested.OnNext(Unit.Default);
+		await WaitForConditionAsync(() => sut.Files.Count == 2);
+		var updated = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = sut.BatchUpdated.Subscribe(_ => updated.TrySetResult());
+
+		// 読み込んでいないファイルが含まれていてもよい
+		FileNotifications.AnnotationsImported.OnNext(new(
+			new Dictionary<long, int> { [unrated.Id] = 4, [rated.Id] = 5, [8_200_003] = 3 },
+			new Dictionary<long, IReadOnlyList<ITagModel>> { [unrated.Id] = [existingTag.Object, newTag.Object], [8_200_003] = [newTag.Object] }));
+		await updated.Task.WaitAsync(TestTimeouts.Wait);
+
+		(unrated.Rate, rated.Rate).ShouldBe((4, 2));
+		unrated.Tags.ShouldBe([existingTag.Object, newTag.Object]);
+		rated.Tags.ShouldBeEmpty();
+	}
+
+	/// <summary>
 	/// 検索の読み込み中にサムネイルが作り直された場合でも、読み込みの終了を待って、ID が一致するモデルだけに反映することを確認する。
 	/// </summary>
 	[Fact]

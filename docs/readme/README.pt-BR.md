@@ -66,6 +66,7 @@ O MediaDeck é um gerenciador de mídia gratuito e de código aberto para Window
 - Coloque marcas abaixo de uma marca pai (por exemplo, Animal > Gato). Ao pesquisar ou filtrar pela marca pai, os arquivos com as marcas filhas também são encontrados.
 - Adicione marcas a vários arquivos de uma vez no painel de detalhes, com sugestões enquanto você digita.
 - Classifique arquivos, adicione anotações e pesquise por elas.
+- Importe as classificações e palavras-chave que você deu às suas fotos no Lightroom, digiKam etc., lidas das imagens e dos arquivos `.xmp`. Você confere antes o que será adicionado, e os arquivos originais nunca são alterados.
 
 ### Veja onde suas fotos foram tiradas
 

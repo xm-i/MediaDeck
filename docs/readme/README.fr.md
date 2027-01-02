@@ -66,6 +66,7 @@ MediaDeck est un gestionnaire de médias gratuit et open source pour Windows. In
 - Placez des étiquettes sous une étiquette parente (par exemple Animal > Chat). Une recherche ou un filtre sur l’étiquette parente trouve aussi les fichiers portant ses étiquettes enfants.
 - Ajoutez des étiquettes à plusieurs fichiers à la fois depuis le volet de détails, avec des suggestions pendant la saisie.
 - Attribuez un classement et des notes aux fichiers, puis utilisez-les dans vos recherches.
+- Importez les classements et mots clés attribués à vos photos dans Lightroom, digiKam, etc., lus dans les images et dans les fichiers `.xmp`. Vous vérifiez d’abord ce qui sera ajouté, et les fichiers d’origine ne sont jamais modifiés.
 
 ### Voyez où vos photos ont été prises
 

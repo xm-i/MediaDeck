@@ -271,6 +271,12 @@
   <data name="NavMenu_FolderManager.ToolTipService.ToolTip" xml:space="preserve">
     <value>MediaDeck에서 사용할 폴더를 추가하고 스캔하여 파일을 등록합니다.</value>
   </data>
+  <data name="NavMenu_AnnotationImport.Text" xml:space="preserve">
+    <value>등급 및 키워드 가져오기</value>
+  </data>
+  <data name="NavMenu_AnnotationImport.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Lightroom, digiKam 등에서 지정한 등급과 키워드를 MediaDeck의 등급과 태그로 가져옵니다.</value>
+  </data>
   <data name="NavMenu_DuplicateDetector.Text" xml:space="preserve">
     <value>중복 파일 찾기</value>
   </data>
@@ -333,6 +339,108 @@
   </data>
   <data name="NavMenu_Maintenance.ToolTipService.ToolTip" xml:space="preserve">
     <value>데이터베이스 백업 및 복원, 보기 기록 지우기 등 라이브러리를 관리합니다.</value>
+  </data>
+  <data name="AnnotationImport_WindowTitle" xml:space="preserve">
+    <value>등급 및 키워드 가져오기</value>
+  </data>
+  <data name="AnnotationImport_Description.Text" xml:space="preserve">
+    <value>Lightroom, digiKam 등의 프로그램에서 지정한 등급과 키워드를 MediaDeck의 등급과 태그로 가져옵니다. 이미지 안과 같은 폴더에 있는 .xmp 파일에서 읽습니다. 원본 파일은 변경하지 않습니다.</value>
+  </data>
+  <data name="AnnotationImport_TargetAll" xml:space="preserve">
+    <value>대상: 라이브러리의 모든 파일</value>
+  </data>
+  <data name="AnnotationImport_TargetSelected_Other" xml:space="preserve">
+    <value>대상: 선택한 파일 {0}개</value>
+  </data>
+  <data name="AnnotationImport_ScanButton.Content" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="AnnotationImport_CancelButton.Content" xml:space="preserve">
+    <value>중지</value>
+  </data>
+  <data name="AnnotationImport_ScanProgress" xml:space="preserve">
+    <value>확인 중... {0} / {1}</value>
+  </data>
+  <data name="AnnotationImport_ScanSummary_Other" xml:space="preserve">
+    <value>파일 {0}개를 확인했습니다.</value>
+  </data>
+  <data name="AnnotationImport_ScanFailed_Other" xml:space="preserve">
+    <value>파일 {0}개를 읽을 수 없습니다.</value>
+  </data>
+  <data name="AnnotationImport_Nothing" xml:space="preserve">
+    <value>새로 가져올 등급과 키워드가 없습니다.</value>
+  </data>
+  <data name="AnnotationImport_Selection" xml:space="preserve">
+    <value>파일 {0}개에 등급, 파일 {1}개에 태그 지정(새 태그 {2}개)</value>
+  </data>
+  <data name="AnnotationImport_NotImported" xml:space="preserve">
+    <value>가져오지 않음</value>
+  </data>
+  <data name="AnnotationImport_FileListHeader.Text" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="AnnotationImport_FileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>가져올 파일</value>
+  </data>
+  <data name="AnnotationImport_SelectAllButton.Content" xml:space="preserve">
+    <value>모두 선택</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.ToolTipService.ToolTip" xml:space="preserve">
+    <value>일치하는 태그가 여러 개 있습니다</value>
+  </data>
+  <data name="AnnotationImport_MultipleCandidatesIcon.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>일치하는 태그가 여러 개 있습니다</value>
+  </data>
+  <data name="AnnotationImport_SelectedFiles_Other" xml:space="preserve">
+    <value>파일 {0}개 선택됨</value>
+  </data>
+  <data name="AnnotationImport_NoSelectedFiles.Text" xml:space="preserve">
+    <value>왼쪽 목록에서 파일을 선택하면 추가할 등급과 태그를 선택할 수 있습니다.</value>
+  </data>
+  <data name="AnnotationImport_SelectNothingButton.Content" xml:space="preserve">
+    <value>모두 해제</value>
+  </data>
+  <data name="AnnotationImport_SelectDefaultButton.Content" xml:space="preserve">
+    <value>처음 선택으로 되돌리기</value>
+  </data>
+  <data name="AnnotationImport_OptionList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>추가할 등급과 태그</value>
+  </data>
+  <data name="AnnotationImport_RateSection" xml:space="preserve">
+    <value>등급</value>
+  </data>
+  <data name="AnnotationImport_RateSectionDescription" xml:space="preserve">
+    <value>등급이 없는 파일에만 추가합니다.</value>
+  </data>
+  <data name="AnnotationImport_MultipleSection" xml:space="preserve">
+    <value>"{0}"와(과) 일치하는 태그</value>
+  </data>
+  <data name="AnnotationImport_MultipleSectionDescription" xml:space="preserve">
+    <value>여러 개 있습니다. 추가할 태그를 선택하세요.</value>
+  </data>
+  <data name="AnnotationImport_TagSection" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="AnnotationImport_TagSectionDescription" xml:space="preserve">
+    <value>"새 태그"로 표시된 태그는 가져올 때 만듭니다. 상위 태그가 없으면 함께 만듭니다.</value>
+  </data>
+  <data name="AnnotationImport_NewTagLabel.Text" xml:space="preserve">
+    <value>새 태그</value>
+  </data>
+  <data name="AnnotationImport_KeywordDetail" xml:space="preserve">
+    <value>키워드: {0}</value>
+  </data>
+  <data name="AnnotationImport_ImportButton.Content" xml:space="preserve">
+    <value>가져오기</value>
+  </data>
+  <data name="AnnotationImport_Completed" xml:space="preserve">
+    <value>파일 {0}개에 등급을, 파일 {1}개에 태그를 지정했습니다.</value>
+  </data>
+  <data name="AnnotationImport_ScanError" xml:space="preserve">
+    <value>파일을 확인할 수 없습니다. 다시 시도하세요.</value>
+  </data>
+  <data name="AnnotationImport_ImportError" xml:space="preserve">
+    <value>가져오기를 끝까지 완료하지 못했습니다. 다시 확인한 후 가져오세요.</value>
   </data>
   <data name="Maintenance_WindowTitle" xml:space="preserve">
     <value>유지 관리</value>
@@ -2930,6 +3038,12 @@ Switch display language.</value>
   </data>
   <data name="Viewer_ContextUpdateMetadata_ToolTip" xml:space="preserve">
     <value>찍은 날짜, 카메라, 재생 시간 등의 메타데이터만 다시 읽습니다. 파일 크기와 읽기 오류 상태는 업데이트하지 않습니다.</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations" xml:space="preserve">
+    <value>등급 및 키워드 가져오기...</value>
+  </data>
+  <data name="Viewer_ContextImportAnnotations_ToolTip" xml:space="preserve">
+    <value>다른 프로그램이 파일에 기록한 등급과 키워드를 내용을 확인한 후 가져옵니다.</value>
   </data>
   <data name="Viewer_ContextReanalyze" xml:space="preserve">
     <value>다시 분석</value>
