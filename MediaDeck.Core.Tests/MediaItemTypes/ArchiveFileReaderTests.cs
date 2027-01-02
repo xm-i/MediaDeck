@@ -227,4 +227,59 @@ public sealed class ArchiveFileReaderTests : IDisposable {
 		stream.ShouldBeOfType<ArchiveEntryReadLimitStream>();
 		text.ReadToEnd().ShouldBe("hello");
 	}
+
+	/// <summary>
+	/// <see cref="ArchiveFileReader.OpenEntryAsync"/> で 7z の複数エントリを非同期で連続読み出しでき、
+	/// 存在しないエントリは <see cref="FileNotFoundException"/> になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OpenEntryAsync_SevenZip_ReadsMultipleEntriesAsynchronouslyAndThrowsForMissingEntry() {
+		var path = Path.Combine(this._tempDir, "async.7z");
+		await File.WriteAllBytesAsync(path, ArchiveTestFixtures.SevenZip);
+
+		using var reader = ArchiveFileReader.Open(path);
+
+		await using (var page1Stream = await reader.OpenEntryAsync("pages/page1.png")) {
+			using var ms = new MemoryStream();
+			await page1Stream.CopyToAsync(ms);
+			ms.ToArray().Take(4).ShouldBe(PngSignature);
+		}
+
+		await using (var page2Stream = await reader.OpenEntryAsync("pages/page2.png")) {
+			using var ms = new MemoryStream();
+			await page2Stream.CopyToAsync(ms);
+			ms.ToArray().Take(4).ShouldBe(PngSignature);
+		}
+
+		await using (var textStream = await reader.OpenEntryAsync("readme.txt")) {
+			using var text = new StreamReader(textStream);
+			(await text.ReadToEndAsync()).ShouldBe("hello");
+		}
+
+		await Should.ThrowAsync<FileNotFoundException>(async () => await reader.OpenEntryAsync("missing.png"));
+	}
+
+	/// <summary>
+	/// <see cref="ArchiveFileReader.OpenEntryAsync"/> で ZIP のエントリを非同期読み出しでき、
+	/// 存在しないエントリは <see cref="FileNotFoundException"/> になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task OpenEntryAsync_Zip_ReadsEntryAsynchronouslyAndThrowsForMissingEntry() {
+		var path = Path.Combine(this._tempDir, "async.zip");
+		using (var archive = ZipFile.Open(path, ZipArchiveMode.Create)) {
+			using var writer = new StreamWriter(archive.CreateEntry("dir/a.txt").Open());
+			writer.Write("hello-zip");
+		}
+
+		using var reader = ArchiveFileReader.Open(path);
+
+		await using (var stream = await reader.OpenEntryAsync("dir/a.txt")) {
+			stream.ShouldBeOfType<ArchiveEntryReadLimitStream>();
+			using var ms = new MemoryStream();
+			await stream.CopyToAsync(ms);
+			Encoding.UTF8.GetString(ms.ToArray()).ShouldBe("hello-zip");
+		}
+
+		await Should.ThrowAsync<FileNotFoundException>(async () => await reader.OpenEntryAsync("missing.jpg"));
+	}
 }

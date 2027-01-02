@@ -329,7 +329,7 @@ public sealed class ArchivePageSession : IDisposable {
 	}
 
 	private static async Task<byte[]> ReadEntryBytesAsync(ArchiveFileReader reader, string entryName, CancellationToken cancellationToken) {
-		await using var stream = reader.OpenEntry(entryName);
+		await using var stream = await reader.OpenEntryAsync(entryName, cancellationToken).ConfigureAwait(false);
 		using var ms = new MemoryStream();
 		await stream.CopyToAsync(ms, cancellationToken).ConfigureAwait(false);
 		return ms.ToArray();

@@ -49,9 +49,9 @@ public class ArchivePageReader {
 	public Task<byte[]> ReadPageAsync(string filePath, string entryName, CancellationToken cancellationToken = default) {
 		return Task.Run(async () => {
 			using var archive = ArchiveFileReader.Open(filePath);
-			await using var stream = archive.OpenEntry(entryName);
+			await using var stream = await archive.OpenEntryAsync(entryName, cancellationToken).ConfigureAwait(false);
 			using var ms = new MemoryStream();
-			await stream.CopyToAsync(ms, cancellationToken);
+			await stream.CopyToAsync(ms, cancellationToken).ConfigureAwait(false);
 			return ms.ToArray();
 		}, cancellationToken);
 	}

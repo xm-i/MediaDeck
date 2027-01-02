@@ -118,7 +118,7 @@ public partial class ArchiveMediaItemOperator : BaseMediaItemOperator {
 		var height = 0;
 		if (first != null) {
 			try {
-				await using var stream = archiveFile.OpenEntry(first);
+				await using var stream = await archiveFile.OpenEntryAsync(first, cancellationToken);
 				using var ms = new MemoryStream();
 				await stream.CopyToAsync(ms, cancellationToken);
 				(width, height) = ReadImageSize(ms, first);
