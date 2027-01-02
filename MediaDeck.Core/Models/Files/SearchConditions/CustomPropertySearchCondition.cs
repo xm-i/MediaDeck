@@ -98,7 +98,7 @@ public class CustomPropertySearchCondition : IExcludableSearchCondition {
 			// 削除されたあとも条件が残るのはスマートアルバムだけ。中身が勝手に増えないよう、何も一致しない条件にする。
 			// 除外する条件の場合は、除外するファイルがなくなる
 			return this.FindDefinition() is { } definition
-				? CustomPropertySearch.Build(definition, this.Operator, this.Value) ?? (_ => false)
+				? CustomPropertySearch.Build(definition, this.Operator, this.Value, this.IsExcluded) ?? (_ => false)
 				: _ => false;
 		}
 	}

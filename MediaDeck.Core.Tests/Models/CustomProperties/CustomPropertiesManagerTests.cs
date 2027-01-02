@@ -138,7 +138,7 @@ public sealed class CustomPropertiesManagerTests : IDisposable {
 	public async Task SetInputMediaTypeAsync_ChangesOnlyThatType() {
 		var author = await TestCustomProperties.AddPropertyAsync(this._sut, "作者", CustomPropertyValueType.Text);
 		var price = await TestCustomProperties.AddPropertyAsync(this._sut, "価格", CustomPropertyValueType.Number);
-		author.InputMediaTypes.ShouldBe(CustomPropertyInputMediaTypes.None);
+		author.InputMediaTypes.ShouldBe(CustomPropertyMediaTypes.None);
 
 		(await this._sut.SetInputMediaTypeAsync(author.Id, MediaType.Video, true)).ShouldBeTrue();
 		(await this._sut.SetInputMediaTypeAsync(author.Id, MediaType.FolderGroup, true)).ShouldBeTrue();
@@ -148,8 +148,32 @@ public sealed class CustomPropertiesManagerTests : IDisposable {
 		using var reloaded = TestCustomProperties.CreateManager(this._dbFactory);
 		await reloaded.InitializeAsync();
 		foreach (var manager in new[] { this._sut, reloaded }) {
-			manager.Find(author.Id)!.InputMediaTypes.ShouldBe(CustomPropertyInputMediaTypes.Pdf | CustomPropertyInputMediaTypes.FolderGroup);
-			manager.Find(price.Id)!.InputMediaTypes.ShouldBe(CustomPropertyInputMediaTypes.None);
+			manager.Find(author.Id)!.InputMediaTypes.ShouldBe(CustomPropertyMediaTypes.Pdf | CustomPropertyMediaTypes.FolderGroup);
+			manager.Find(price.Id)!.InputMediaTypes.ShouldBe(CustomPropertyMediaTypes.None);
+		}
+	}
+
+	/// <summary>
+	/// 値を入れられる種類は、最初はすべてで、1 つずつ変えてもほかの種類と入力欄をいつも表示する種類は変わらず、読み直しても残ることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task SetAvailableMediaTypeAsync_ChangesOnlyThatType() {
+		var author = await TestCustomProperties.AddPropertyAsync(this._sut, "作者", CustomPropertyValueType.Text);
+		var price = await TestCustomProperties.AddPropertyAsync(this._sut, "価格", CustomPropertyValueType.Number);
+		await this._sut.SetInputMediaTypeAsync(author.Id, MediaType.Video, true);
+		author.UnavailableMediaTypes.ShouldBe(CustomPropertyMediaTypes.None);
+
+		(await this._sut.SetAvailableMediaTypeAsync(author.Id, MediaType.Video, false)).ShouldBeTrue();
+		(await this._sut.SetAvailableMediaTypeAsync(author.Id, MediaType.Pdf, false)).ShouldBeTrue();
+		(await this._sut.SetAvailableMediaTypeAsync(author.Id, MediaType.FolderGroup, false)).ShouldBeTrue();
+		(await this._sut.SetAvailableMediaTypeAsync(author.Id, MediaType.Pdf, true)).ShouldBeTrue();
+
+		using var reloaded = TestCustomProperties.CreateManager(this._dbFactory);
+		await reloaded.InitializeAsync();
+		foreach (var manager in new[] { this._sut, reloaded }) {
+			manager.Find(author.Id)!.UnavailableMediaTypes.ShouldBe(CustomPropertyMediaTypes.Video | CustomPropertyMediaTypes.FolderGroup);
+			manager.Find(author.Id)!.InputMediaTypes.ShouldBe(CustomPropertyMediaTypes.Video);
+			manager.Find(price.Id)!.UnavailableMediaTypes.ShouldBe(CustomPropertyMediaTypes.None);
 		}
 	}
 
@@ -270,6 +294,7 @@ public sealed class CustomPropertiesManagerTests : IDisposable {
 		(await this._sut.SetIsArrayAsync(author.Id, true)).ShouldBeFalse();
 		(await this._sut.SetRangeAsync(author.Id, 0, 1)).ShouldBeFalse();
 		(await this._sut.SetInputMediaTypeAsync(author.Id, MediaType.Image, true)).ShouldBeFalse();
+		(await this._sut.SetAvailableMediaTypeAsync(author.Id, MediaType.Image, false)).ShouldBeFalse();
 		(await this._sut.AddChoiceAsync(author.Id, "壁紙")).ShouldBeNull();
 		await this._sut.MoveAsync(author.Id, 0);
 		await this._sut.DeleteAsync(author.Id);

@@ -12,12 +12,14 @@ namespace MediaDeck.Core.Models.CustomProperties;
 /// <param name="FileCount">選択中のファイルの件数</param>
 /// <param name="Values">入っている値と、その値が入ったファイルの件数</param>
 /// <param name="EmptyFileCount">値が 1 つも入っていないファイルの件数</param>
+/// <param name="IsAvailable">値を入れられるかどうか。値を入れられない種類のファイルを選んでいる間は <c>false</c></param>
 /// <param name="AlwaysShowsInput">値が入っていなくても入力欄を表示するかどうか</param>
 public sealed record CustomPropertyDetail(
 	CustomPropertyDefinition Definition,
 	int FileCount,
 	IReadOnlyList<ValueCountPair<CustomPropertyValue>> Values,
 	int EmptyFileCount,
+	bool IsAvailable,
 	bool AlwaysShowsInput) {
 	/// <summary>
 	/// 値の入ったファイルがあるかどうか
@@ -70,6 +72,7 @@ public sealed record CustomPropertyDetail(
 			valueSets.Count,
 			[.. orderedValues.Select(x => new ValueCountPair<CustomPropertyValue>(x, counts[x]))],
 			emptyFileCount,
+			definition.IsAvailableFor(mediaTypes),
 			definition.AlwaysShowsInput(mediaTypes));
 	}
 

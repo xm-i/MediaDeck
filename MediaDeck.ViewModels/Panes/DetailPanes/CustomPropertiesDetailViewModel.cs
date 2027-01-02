@@ -14,6 +14,7 @@ namespace MediaDeck.ViewModels.Panes.DetailPanes;
 
 /// <summary>
 /// 詳細ペインの、カスタムプロパティの欄の ViewModel。値の入っているプロパティと、いつも入力欄を表示する設定のプロパティだけを並べ、ほかのプロパティは追加してから入力します。
+/// 選択中のファイルの種類で使えないプロパティは、値が入っている場合だけ並べ、追加の候補には出しません。
 /// </summary>
 [Inject(InjectServiceLifetime.Scoped)]
 public class CustomPropertiesDetailViewModel : ViewModelBase {
@@ -210,10 +211,12 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 			this._shownIds = detail.MediaItemIds;
 			this._keptIds.Clear();
 		}
-		var shownProperties = detail.Properties.Where(x => x.HasValue || x.AlwaysShowsInput || this._keptIds.Contains(x.Definition.Id)).ToArray();
+		var shownProperties = detail.Properties
+			.Where(x => x.HasValue || x.AlwaysShowsInput || (x.IsAvailable && this._keptIds.Contains(x.Definition.Id)))
+			.ToArray();
 		var removedItems = this._items.SyncWith(
 			shownProperties,
-			(vm, x) => vm.Id == x.Definition.Id && vm.ValueType == x.Definition.ValueType && vm.IsArray == x.Definition.IsArray,
+			(vm, x) => vm.Id == x.Definition.Id && vm.ValueType == x.Definition.ValueType && vm.IsArray == x.Definition.IsArray && vm.CanInput == x.IsAvailable,
 			x => new CustomPropertyDetailItemViewModel(
 				x,
 				detail.MediaItemIds,
@@ -241,6 +244,7 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 		this.Candidates.Value = [
 			.. detail.Properties
 				.Except(shownProperties)
+				.Where(x => x.IsAvailable)
 				.Select(x => new CustomPropertyCandidate(
 					x.Definition.Id,
 					x.Definition.Name,

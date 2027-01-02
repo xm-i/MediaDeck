@@ -506,6 +506,7 @@ $windows = [ordered]@{
   'custom-property-manager' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' } }
   'custom-property-manager-number' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '価格' } }
   'custom-property-manager-choice' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '用途' } }
+  'custom-property-manager-unavailable' = @{ Open = { Invoke-Menu 'NavMenu_CustomPropertyManager' }; Prepare = { & $selectProperty '購入日' } }
   'folder-manager' = @{ Open = { Invoke-Menu 'NavMenu_FolderManager' } }
   'duplicates' = @{ Open = { Invoke-Menu 'NavMenu_DuplicateDetector' }; Prepare = {
       Invoke-Element (Get-Element $texts['Duplicate_StartDetection.Content'] -Root $window -Type $types::Button)
@@ -850,7 +851,7 @@ foreach ($theme in $Themes) {
     Set-FileFocus
   }
 
-  # いつも入力欄を表示する設定のカスタムプロパティ。値のない動画を選んで編集 Flyout を開くと、空の入力欄が出る
+  # いつも入力欄を表示する設定のカスタムプロパティ。値のない動画を選んで編集 Flyout を開くと、空の入力欄が出る。動画で使えないプロパティは、残っている値と理由だけが出る
   Step 'main-custom-properties-always' {
     Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
     $editButton = Get-Element 'EditCustomPropertiesButton' -Root $main -Type $types::Button -IncludeHidden

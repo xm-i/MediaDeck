@@ -203,7 +203,7 @@ public sealed class CustomPropertyManagerViewModelTests : IDisposable {
 		item.InputMediaTypes[1].IsSelected.Value = true;
 		item.InputMediaTypes[2].IsSelected.Value = false;
 
-		var expected = CustomPropertyInputMediaTypes.Image | CustomPropertyInputMediaTypes.Video;
+		var expected = CustomPropertyMediaTypes.Image | CustomPropertyMediaTypes.Video;
 		await WaitUntilAsync(() => this._manager.Find(author.Id)!.InputMediaTypes == expected);
 		await WaitUntilAsync(() => Selected().SequenceEqual([MediaType.Image, MediaType.Video]));
 
@@ -214,6 +214,40 @@ public sealed class CustomPropertyManagerViewModelTests : IDisposable {
 		IEnumerable<MediaType> Selected() {
 			return item.InputMediaTypes.Where(x => x.IsSelected.Value).Select(x => x.MediaType);
 		}
+	}
+
+	/// <summary>
+	/// 値を入れられる種類は最初はすべて選ばれていて、外すと保存され、入力欄をいつも表示する種類は選んだ内容を残したまま選べなくなり、戻すとまた選べることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task AvailableMediaTypes_SaveSelectionAndDisableAlwaysShown() {
+		await this._uiThread;
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		await this._manager.SetInputMediaTypeAsync(author.Id, MediaType.Video, true);
+		using var sut = this.CreateSut();
+		var item = GetItems(sut)[0];
+		item.AvailableMediaTypes.Select(x => x.MediaType).ShouldBe(CustomPropertyMediaTypeHelper.SelectableTypes);
+		item.AvailableMediaTypes.ShouldAllBe(x => x.IsSelected.Value && x.IsEnabled.Value);
+		item.InputMediaTypes.ShouldAllBe(x => x.IsEnabled.Value);
+
+		item.AvailableMediaTypes[1].IsSelected.Value = false;
+		item.AvailableMediaTypes[2].IsSelected.Value = false;
+
+		await WaitUntilAsync(() => this._manager.Find(author.Id)!.UnavailableMediaTypes == (CustomPropertyMediaTypes.Video | CustomPropertyMediaTypes.Pdf));
+		item.InputMediaTypes.Where(x => !x.IsEnabled.Value).Select(x => x.MediaType).ShouldBe([MediaType.Video, MediaType.Pdf]);
+		item.InputMediaTypes[1].IsSelected.Value.ShouldBeTrue();
+		this._manager.Find(author.Id)!.InputMediaTypes.ShouldBe(CustomPropertyMediaTypes.Video);
+
+		// 開き直しても、外した種類は選べないまま
+		using (var reopened = this.CreateSut()) {
+			var reopenedItem = GetItems(reopened)[0];
+			reopenedItem.AvailableMediaTypes.Where(x => !x.IsSelected.Value).Select(x => x.MediaType).ShouldBe([MediaType.Video, MediaType.Pdf]);
+			reopenedItem.InputMediaTypes.Where(x => !x.IsEnabled.Value).Select(x => x.MediaType).ShouldBe([MediaType.Video, MediaType.Pdf]);
+		}
+
+		item.AvailableMediaTypes[1].IsSelected.Value = true;
+		await WaitUntilAsync(() => this._manager.Find(author.Id)!.UnavailableMediaTypes == CustomPropertyMediaTypes.Pdf);
+		(item.InputMediaTypes[1].IsEnabled.Value, item.InputMediaTypes[1].IsSelected.Value).ShouldBe((true, true));
 	}
 
 	/// <summary>

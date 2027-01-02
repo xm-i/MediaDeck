@@ -5403,6 +5403,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesLabel.Text" xml:space="preserve">
+    <value>Types de médias disponibles</value>
+  </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesHint.Text" xml:space="preserve">
+    <value>Aucune valeur ne peut être saisie pour les fichiers des types non cochés. Les valeurs existantes sont conservées. Si plusieurs fichiers sont sélectionnés, la saisie n’est possible que s’ils sont tous de types cochés.</value>
+  </data>
   <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
     <value>Toujours afficher le champ de saisie</value>
   </data>
@@ -5462,6 +5468,9 @@ Switch display language.</value>
   </data>
   <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
     <value>Cette action est irréversible.</value>
+  </data>
+  <data name="Details_CustomProperty_UnavailableNote.Text" xml:space="preserve">
+    <value>La sélection contient un type de fichier pour lequel cette propriété n’est pas disponible. Les valeurs peuvent seulement être retirées.</value>
   </data>
   <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
     <value>Ajouter une propriété</value>

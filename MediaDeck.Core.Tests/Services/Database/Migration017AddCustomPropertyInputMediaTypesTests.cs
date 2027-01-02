@@ -66,11 +66,11 @@ public sealed class Migration017AddCustomPropertyInputMediaTypesTests : IDisposa
 		(await this.QueryAsync(ColumnsSql)).ShouldBe(expectedColumns, ignoreOrder: true);
 		(await this.ReadSchemaObjectsAsync()).ShouldBe(expectedObjects);
 		var saved = await db.CustomProperties.AsNoTracking().SingleAsync();
-		(saved.PropertyName, saved.ValueType, saved.SortOrder, saved.InputMediaTypes).ShouldBe(("用途", CustomPropertyValueType.Choice, 3, CustomPropertyInputMediaTypes.None));
+		(saved.PropertyName, saved.ValueType, saved.SortOrder, saved.InputMediaTypes).ShouldBe(("用途", CustomPropertyValueType.Choice, 3, CustomPropertyMediaTypes.None));
 		(await db.CustomPropertyChoices.CountAsync()).ShouldBe(1);
 		(await db.MediaItemCustomProperties.CountAsync()).ShouldBe(1);
 
-		var selected = CustomPropertyInputMediaTypes.Video | CustomPropertyInputMediaTypes.Pdf;
+		var selected = CustomPropertyMediaTypes.Video | CustomPropertyMediaTypes.Pdf;
 		await db.CustomProperties.ExecuteUpdateAsync(s => s.SetProperty(x => x.InputMediaTypes, selected));
 		(await this.QueryAsync("""SELECT CAST("InputMediaTypes" AS TEXT) FROM "CustomProperties";""")).ShouldBe(["6"]);
 		await ApplyAsync();

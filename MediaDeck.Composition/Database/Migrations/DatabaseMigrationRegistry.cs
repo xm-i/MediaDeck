@@ -17,7 +17,7 @@ public static class DatabaseMigrationRegistry {
 	/// <summary>
 	/// 現在の最新データベースバージョン。
 	/// </summary>
-	public const int LatestVersion = 18;
+	public const int LatestVersion = 19;
 
 	/// <summary>
 	/// 登録されているマイグレーションステップ一覧を取得します。
@@ -41,6 +41,7 @@ public static class DatabaseMigrationRegistry {
 		new Migration015AddCustomProperties(),
 		new Migration016UpdatePositionSchema(),
 		new Migration017AddCustomPropertyInputMediaTypes(),
-		new Migration018AddThumbnailSourceFileName()
+		new Migration018AddThumbnailSourceFileName(),
+		new Migration019AddCustomPropertyUnavailableMediaTypes()
 	];
 }

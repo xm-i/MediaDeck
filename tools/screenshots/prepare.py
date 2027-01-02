@@ -95,12 +95,14 @@ TEXT, NUMBER, DATE, BOOLEAN, CHOICE = range(5)
 CUSTOM_PROPERTIES = {
     "作者": (TEXT, True, None, None, [], {"図形/フラクタル（縦長）.png": ["見本の作者 A", "見本の作者 B"], "図形/三角形.png": ["見本の作者 A"]}),
     "価格": (NUMBER, False, 0, 10000, [], {"図形/フラクタル（縦長）.png": [1200], "図形/三角形.png": [800], "風景/海.png": [500]}),
-    "購入日": (DATE, False, None, None, [], {"図形/フラクタル（縦長）.png": ["2026-01-10"]}),
+    "購入日": (DATE, False, None, None, [], {"図形/フラクタル（縦長）.png": ["2026-01-10"], "動画/テスト映像.mp4": ["2026-02-01"]}),
     "用途": (CHOICE, True, None, None, ["壁紙", "印刷", "SNS"], {"図形/フラクタル（縦長）.png": ["壁紙", "印刷"], "図形/三角形.png": ["壁紙"]}),
     "整理済み": (BOOLEAN, False, None, None, [], {"図形/フラクタル（縦長）.png": [1]}),
 }
-# 値がなくても入力欄を出すメディアの種類（2 = 動画、4 = PDF の和。CustomPropertyInputMediaTypes と同じ）。画像を選んだほかの画面が変わらないように、画像は選ばない
+# 値がなくても入力欄を出すメディアの種類（2 = 動画、4 = PDF の和。CustomPropertyMediaTypes と同じ）。画像を選んだほかの画面が変わらないように、画像は選ばない
 INPUT_MEDIA_TYPES = {"作者": 6, "用途": 2}
+# 値を入れられないようにしたメディアの種類（2 = 動画）。動画には、使えなくする前に入れた値が残っていることにする
+UNAVAILABLE_MEDIA_TYPES = {"購入日": 2}
 # 外部プログラムの登録。メディアの種類（1 = 動画、2 = PDF）, 名前, 既定かどうか, 実行方法（0 = 外部プログラム、1 = MediaDeck 内）。
 # 撮るのは右クリックメニューだけで、起動はしない。既定のものがメニューの先頭に出ることが分かるように、動画では最後に登録する
 PROGRAMS = [(1, "VLC", False, 0), (1, "", False, 1), (1, "mpv", True, 0), (2, "SumatraPDF", True, 0)]
@@ -223,7 +225,7 @@ def seed_database(work: pathlib.Path) -> None:
         # 「履歴」は記録した順（ID の降順）に並ぶため、古いものから入れる
         db.executemany("INSERT INTO MediaItemViewHistories (MediaItemId, ViewedTime, ViewSource) VALUES (?, ?, 1)", [(ids[name], time) for name, time in reversed(VIEWED_TIMES.items())])
         for order, (name, (value_type, is_array, minimum, maximum, choices, files)) in enumerate(CUSTOM_PROPERTIES.items()):
-            property_id = db.execute("INSERT INTO CustomProperties (PropertyName, ValueType, IsArray, MinValue, MaxValue, SortOrder, InputMediaTypes) VALUES (?, ?, ?, ?, ?, ?, ?)", (name, value_type, is_array, minimum, maximum, order, INPUT_MEDIA_TYPES.get(name, 0))).lastrowid
+            property_id = db.execute("INSERT INTO CustomProperties (PropertyName, ValueType, IsArray, MinValue, MaxValue, SortOrder, InputMediaTypes, UnavailableMediaTypes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (name, value_type, is_array, minimum, maximum, order, INPUT_MEDIA_TYPES.get(name, 0), UNAVAILABLE_MEDIA_TYPES.get(name, 0))).lastrowid
             choice_ids = {choice: db.execute("INSERT INTO CustomPropertyChoices (CustomPropertyId, ChoiceName, SortOrder) VALUES (?, ?, ?)", (property_id, choice, i)).lastrowid for i, choice in enumerate(choices)}
             for file, values in files.items():
                 for seq, value in enumerate(values):

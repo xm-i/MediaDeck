@@ -215,6 +215,17 @@
 															</ItemsControl.ItemTemplate>
 														</ItemsControl>
 
+														<!-- 値を入れられない種類のファイルを選んでいる間は、入力欄の代わりに、入っている値と理由を表示する -->
+														<TextBlock Text="{x:Bind DisplayValue.Value, Mode=OneWay}"
+															Visibility="{x:Bind ShowsReadOnlyValue.Value, Mode=OneWay}"
+															TextWrapping="Wrap"
+															IsTextSelectionEnabled="True" />
+														<TextBlock x:Uid="Details_CustomProperty_UnavailableNote"
+															Visibility="{x:Bind ShowsUnavailableNote}"
+															Style="{ThemeResource CaptionTextBlockStyle}"
+															Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+															TextWrapping="Wrap" />
+
 														<!-- 入力欄。値の種類に合うものだけを表示する。作者名などの固有名詞を入れることが多いので、つづりの確認（赤い波線）は使わない -->
 														<Grid Tag="{x:Bind}"
 															Loaded="InputPanel_Loaded" >

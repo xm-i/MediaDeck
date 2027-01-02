@@ -13,6 +13,7 @@ namespace MediaDeck.Core.Models.CustomProperties;
 /// <param name="MinValue">数値の最小。制限しない場合は <c>null</c></param>
 /// <param name="MaxValue">数値の最大。制限しない場合は <c>null</c></param>
 /// <param name="InputMediaTypes">値がなくても入力欄を表示するメディアの種類</param>
+/// <param name="UnavailableMediaTypes">値を入れられないようにしたメディアの種類</param>
 /// <param name="Choices">選択肢（並び順）</param>
 public sealed record CustomPropertyDefinition(
 	int Id,
@@ -21,7 +22,8 @@ public sealed record CustomPropertyDefinition(
 	bool IsArray,
 	double? MinValue,
 	double? MaxValue,
-	CustomPropertyInputMediaTypes InputMediaTypes,
+	CustomPropertyMediaTypes InputMediaTypes,
+	CustomPropertyMediaTypes UnavailableMediaTypes,
 	IReadOnlyList<CustomPropertyChoiceDefinition> Choices) {
 	/// <summary>
 	/// DB のレコードから設定を作成します。
@@ -38,6 +40,7 @@ public sealed record CustomPropertyDefinition(
 			entity.MinValue,
 			entity.MaxValue,
 			entity.InputMediaTypes,
+			entity.UnavailableMediaTypes,
 			[
 				.. entity.Choices
 					.OrderBy(x => x.SortOrder)
@@ -65,13 +68,25 @@ public sealed record CustomPropertyDefinition(
 	}
 
 	/// <summary>
+	/// 値を入れられるかどうかを判定します。
+	/// </summary>
+	/// <param name="mediaTypes">選択中のファイルの種類</param>
+	/// <returns>選択中のファイルに、値を入れられないようにした種類が 1 つも含まれなければ <c>true</c></returns>
+	public bool IsAvailableFor(IReadOnlyCollection<MediaType> mediaTypes) {
+		ArgumentNullException.ThrowIfNull(mediaTypes);
+		return !mediaTypes.Any(x => CustomPropertyMediaTypeHelper.Includes(this.UnavailableMediaTypes, x));
+	}
+
+	/// <summary>
 	/// 値がなくても入力欄を表示するかどうかを判定します。
 	/// </summary>
 	/// <param name="mediaTypes">選択中のファイルの種類</param>
-	/// <returns>選択中のファイルが、すべて設定で選んだ種類なら <c>true</c></returns>
+	/// <returns>選択中のファイルに値を入れられて、すべて設定で選んだ種類なら <c>true</c></returns>
 	public bool AlwaysShowsInput(IReadOnlyCollection<MediaType> mediaTypes) {
 		ArgumentNullException.ThrowIfNull(mediaTypes);
-		return mediaTypes.Count > 0 && mediaTypes.All(x => (this.InputMediaTypes & CustomPropertyInputMediaTypeHelper.ToFlag(x)) != CustomPropertyInputMediaTypes.None);
+		return mediaTypes.Count > 0
+			&& mediaTypes.All(x => CustomPropertyMediaTypeHelper.Includes(this.InputMediaTypes, x))
+			&& this.IsAvailableFor(mediaTypes);
 	}
 
 	/// <summary>

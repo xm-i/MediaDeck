@@ -79,7 +79,7 @@ public class AccessibleNameTests {
 	[Fact]
 	public void CustomProperty_ReturnsDisplayedName() {
 		var choice = new CustomPropertyChoiceDefinition(1, "壁紙");
-		var definition = new CustomPropertyDefinition(1, "用途", CustomPropertyValueType.Choice, false, null, null, CustomPropertyInputMediaTypes.None, [choice]);
+		var definition = new CustomPropertyDefinition(1, "用途", CustomPropertyValueType.Choice, false, null, null, CustomPropertyMediaTypes.None, CustomPropertyMediaTypes.None, [choice]);
 		var typeOptions = CustomPropertyTypeOption.CreateAll(this._strings);
 		using var vm = new CustomPropertyEditorViewModel(definition, typeOptions, TestCustomProperties.CreateManager(), this._strings, (_, _) => { });
 

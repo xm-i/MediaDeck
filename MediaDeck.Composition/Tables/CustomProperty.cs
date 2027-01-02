@@ -68,7 +68,18 @@ public class CustomProperty {
 	/// <summary>
 	/// 値がなくても入力欄を表示するメディアの種類
 	/// </summary>
-	public CustomPropertyInputMediaTypes InputMediaTypes {
+	public CustomPropertyMediaTypes InputMediaTypes {
+		get;
+		set;
+	}
+
+	/// <summary>
+	/// 値を入れられないようにしたメディアの種類
+	/// </summary>
+	/// <remarks>
+	/// 使える種類ではなく使えない種類を保存し、あとで増えた種類も、選び直さずに使えるようにする。
+	/// </remarks>
+	public CustomPropertyMediaTypes UnavailableMediaTypes {
 		get;
 		set;
 	}

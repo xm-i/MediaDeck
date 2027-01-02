@@ -54,6 +54,27 @@ public sealed class CustomPropertySearchTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 「値がない」は、値を入れられない種類のファイルには一致せず、除外の条件では「値がある」と同じ意味になることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task HasNoValue_SkipsUnavailableMediaTypes() {
+		await this.SeedAsync(4);
+		await using (var db = await this._dbFactory.CreateDbContextAsync()) {
+			await db.MediaItems.Where(x => x.MediaItemId >= 3).ExecuteUpdateAsync(s => s.SetProperty(x => x.MediaType, MediaType.Video));
+		}
+		var price = await TestCustomProperties.AddPropertyAsync(this._manager, "価格", CustomPropertyValueType.Number);
+		await this._editor.SetAsync([1, 3], price.Id, CustomPropertyValue.FromNumber(9));
+		(await this.SearchAsync(price, CustomPropertySearchOperator.HasNoValue)).ShouldBe([2, 4]);
+
+		await this._manager.SetAvailableMediaTypeAsync(price.Id, MediaType.Video, false);
+
+		(await this.SearchAsync(price, CustomPropertySearchOperator.HasNoValue)).ShouldBe([2]);
+		(await this.SearchAsync(price, CustomPropertySearchOperator.HasNoValue, isExcluded: true)).ShouldBe([1, 3]);
+		// 残っている値は、これまでどおり検索できる
+		(await this.SearchAsync(price, CustomPropertySearchOperator.HasValue)).ShouldBe([1, 3]);
+	}
+
+	/// <summary>
 	/// 文字は英字の大文字小文字を区別せず、記号をそのままの文字として探し、複数の値のどれか 1 つが合えば一致することを検証します。
 	/// </summary>
 	[Fact]

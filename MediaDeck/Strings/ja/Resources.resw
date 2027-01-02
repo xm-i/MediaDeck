@@ -5265,6 +5265,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>～</value>
   </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesLabel.Text" xml:space="preserve">
+    <value>利用可能なメディアタイプ</value>
+  </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesHint.Text" xml:space="preserve">
+    <value>チェックを外した種類のファイルには、値を入れられません。すでに入っている値は残ります。複数のファイルを選んだときは、すべてがチェックを入れた種類の場合だけ入力できます。</value>
+  </data>
   <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
     <value>いつも入力欄を表示する</value>
   </data>
@@ -5324,6 +5330,9 @@ Switch display language.</value>
   </data>
   <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
     <value>この操作は元に戻せません。</value>
+  </data>
+  <data name="Details_CustomProperty_UnavailableNote.Text" xml:space="preserve">
+    <value>このプロパティを使えない種類のファイルを選んでいるため、値を外すことだけができます。</value>
   </data>
   <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
     <value>プロパティを追加</value>

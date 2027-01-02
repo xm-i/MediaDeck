@@ -63,12 +63,8 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 		this.HasRangeError = this.RangeError.Select(x => x.Length > 0).ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.ShowsChoices = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this.UsageText = new BindableReactiveProperty<string>(string.Empty).AddTo(this.CompositeDisposable);
-		this.InputMediaTypes = [
-			.. CustomPropertyInputMediaTypeHelper.SelectableTypes.Select(x => new CustomPropertyInputMediaTypeViewModel(
-				x,
-				stringProvider.GetString($"Group_MediaType_{x}"),
-				definition.AlwaysShowsInput([x])).AddTo(this.CompositeDisposable)),
-		];
+		this.AvailableMediaTypes = this.CreateMediaTypes(IsAvailable);
+		this.InputMediaTypes = this.CreateMediaTypes(AlwaysShowsInput);
 		this.Choices = this._choices.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current).AddTo(this.CompositeDisposable);
 		Disposable.Create(this.DisposeChoices).AddTo(this.CompositeDisposable);
 
@@ -96,11 +92,11 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 			.Where(x => x != this._definition.IsArray)
 			.Subscribe(x => this._operations.OnNext(() => this.SaveIsArrayAsync(x)))
 			.AddTo(this.CompositeDisposable);
-		foreach (var item in this.InputMediaTypes) {
-			item.IsSelected
-				.Where(x => x != this._definition.AlwaysShowsInput([item.MediaType]))
-				.Subscribe(x => this._operations.OnNext(() => this._manager.SetInputMediaTypeAsync(this.Id, item.MediaType, x)))
-				.AddTo(this.CompositeDisposable);
+		this.SaveMediaTypesOnChange(this.AvailableMediaTypes, IsAvailable, manager.SetAvailableMediaTypeAsync);
+		this.SaveMediaTypesOnChange(this.InputMediaTypes, AlwaysShowsInput, manager.SetInputMediaTypeAsync);
+		// 値を入れられない種類では、入力欄をいつも表示する設定は効かないので選べなくする。戻したときのために、選んだ内容は残す
+		foreach (var (available, input) in this.AvailableMediaTypes.Zip(this.InputMediaTypes)) {
+			available.IsSelected.Subscribe(x => input.IsEnabled.Value = x).AddTo(this.CompositeDisposable);
 		}
 		this.MinText.Skip(1)
 			.Merge(this.MaxText.Skip(1))
@@ -236,9 +232,16 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 値がなくても入力欄を表示するメディアの種類を取得します。
+	/// 値を入れられるメディアの種類を取得します。
 	/// </summary>
-	public IReadOnlyList<CustomPropertyInputMediaTypeViewModel> InputMediaTypes {
+	public IReadOnlyList<CustomPropertyMediaTypeViewModel> AvailableMediaTypes {
+		get;
+	}
+
+	/// <summary>
+	/// 値がなくても入力欄を表示するメディアの種類を取得します。値を入れられない種類は選べません。
+	/// </summary>
+	public IReadOnlyList<CustomPropertyMediaTypeViewModel> InputMediaTypes {
 		get;
 	}
 
@@ -473,6 +476,58 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 値を入れられる種類として保存されているかどうかを判定します。
+	/// </summary>
+	/// <param name="definition">保存されている設定</param>
+	/// <param name="mediaType">メディアの種類</param>
+	/// <returns>値を入れられる場合は <c>true</c></returns>
+	private static bool IsAvailable(CustomPropertyDefinition definition, MediaType mediaType) {
+		return !CustomPropertyMediaTypeHelper.Includes(definition.UnavailableMediaTypes, mediaType);
+	}
+
+	/// <summary>
+	/// 入力欄をいつも表示する種類として保存されているかどうかを判定します。値を入れられない種類でも、保存されている内容をそのまま返します。
+	/// </summary>
+	/// <param name="definition">保存されている設定</param>
+	/// <param name="mediaType">メディアの種類</param>
+	/// <returns>選ばれている場合は <c>true</c></returns>
+	private static bool AlwaysShowsInput(CustomPropertyDefinition definition, MediaType mediaType) {
+		return CustomPropertyMediaTypeHelper.Includes(definition.InputMediaTypes, mediaType);
+	}
+
+	/// <summary>
+	/// 設定で選べるメディアの種類のチェックを作ります。
+	/// </summary>
+	/// <param name="isSelected">保存されている設定で選ばれているかどうかを判定する処理</param>
+	/// <returns>種類ごとのチェック</returns>
+	private CustomPropertyMediaTypeViewModel[] CreateMediaTypes(Func<CustomPropertyDefinition, MediaType, bool> isSelected) {
+		return [
+			.. CustomPropertyMediaTypeHelper.SelectableTypes.Select(x => new CustomPropertyMediaTypeViewModel(
+				x,
+				this._stringProvider.GetString($"Group_MediaType_{x}"),
+				isSelected(this._definition, x)).AddTo(this.CompositeDisposable)),
+		];
+	}
+
+	/// <summary>
+	/// メディアの種類のチェックを変えたときに保存します。
+	/// </summary>
+	/// <param name="items">種類ごとのチェック</param>
+	/// <param name="isSelected">保存されている設定で選ばれているかどうかを判定する処理</param>
+	/// <param name="save">種類を 1 つ保存する処理</param>
+	private void SaveMediaTypesOnChange(
+		IReadOnlyList<CustomPropertyMediaTypeViewModel> items,
+		Func<CustomPropertyDefinition, MediaType, bool> isSelected,
+		Func<int, MediaType, bool, Task<bool>> save) {
+		foreach (var item in items) {
+			item.IsSelected
+				.Where(x => x != isSelected(this._definition, item.MediaType))
+				.Subscribe(x => this._operations.OnNext(() => save(this.Id, item.MediaType, x)))
+				.AddTo(this.CompositeDisposable);
+		}
+	}
+
+	/// <summary>
 	/// 値の種類を保存します。変えられなかった場合は、表示を元に戻します。
 	/// </summary>
 	/// <param name="valueType">新しい種類</param>
@@ -521,13 +576,16 @@ public class CustomPropertyEditorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 値の種類、複数の値を入れられるか、入力欄をいつも表示する種類、範囲の表示を、保存されている設定に合わせます。
+	/// 値の種類、複数の値を入れられるか、値を入れられる種類、入力欄をいつも表示する種類、範囲の表示を、保存されている設定に合わせます。
 	/// </summary>
 	private void ShowSavedValues() {
 		this.SelectedType.Value = this.TypeOptions.First(x => x.ValueType == this._definition.ValueType);
 		this.IsArray.Value = this._definition.IsArray;
+		foreach (var item in this.AvailableMediaTypes) {
+			item.IsSelected.Value = IsAvailable(this._definition, item.MediaType);
+		}
 		foreach (var item in this.InputMediaTypes) {
-			item.IsSelected.Value = this._definition.AlwaysShowsInput([item.MediaType]);
+			item.IsSelected.Value = AlwaysShowsInput(this._definition, item.MediaType);
 		}
 		// 保存できない範囲を入力している間は、直せるように入力を残す
 		if (!this.HasRangeError.Value) {

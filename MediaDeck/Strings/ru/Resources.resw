@@ -5679,6 +5679,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesLabel.Text" xml:space="preserve">
+    <value>Доступные типы медиа</value>
+  </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesHint.Text" xml:space="preserve">
+    <value>Для файлов неотмеченных типов нельзя вводить значения. Уже введённые значения сохраняются. Если выбрано несколько файлов, вводить значения можно, только когда все они отмеченных типов.</value>
+  </data>
   <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
     <value>Всегда показывать поле ввода</value>
   </data>
@@ -5738,6 +5744,9 @@ Switch display language.</value>
   </data>
   <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
     <value>Это действие нельзя отменить.</value>
+  </data>
+  <data name="Details_CustomProperty_UnavailableNote.Text" xml:space="preserve">
+    <value>Среди выбранных файлов есть тип, для которого это свойство недоступно, поэтому значения можно только убрать.</value>
   </data>
   <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
     <value>Добавить свойство</value>

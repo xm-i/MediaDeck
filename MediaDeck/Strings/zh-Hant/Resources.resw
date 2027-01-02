@@ -5265,6 +5265,12 @@ Switch display language.</value>
   <data name="CustomPropertyManager_RangeSeparator.Text" xml:space="preserve">
     <value>–</value>
   </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesLabel.Text" xml:space="preserve">
+    <value>可用的媒體類型</value>
+  </data>
+  <data name="CustomPropertyManager_AvailableMediaTypesHint.Text" xml:space="preserve">
+    <value>無法為未勾選類型的檔案填入值。已填入的值會保留。選取多個檔案時，只有所有檔案都屬於勾選的類型才能填入。</value>
+  </data>
   <data name="CustomPropertyManager_InputMediaTypesLabel.Text" xml:space="preserve">
     <value>一律顯示輸入方塊</value>
   </data>
@@ -5324,6 +5330,9 @@ Switch display language.</value>
   </data>
   <data name="CustomPropertyManager_DeleteUnusedConfirmation_Content" xml:space="preserve">
     <value>此動作無法復原。</value>
+  </data>
+  <data name="Details_CustomProperty_UnavailableNote.Text" xml:space="preserve">
+    <value>選取的檔案中包含無法使用此屬性的類型，因此只能移除值。</value>
   </data>
   <data name="Details_CustomProperty_Add.Text" xml:space="preserve">
     <value>新增屬性</value>
