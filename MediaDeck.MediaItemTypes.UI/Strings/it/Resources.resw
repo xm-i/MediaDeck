@@ -53,62 +53,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <!-- 実行プログラム個別設定 -->
-
-  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>Nome strumento (es.: VLC)</value>
-  </data>
-  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Nome dello strumento visualizzato nelle impostazioni e nei menu.</value>
-  </data>
-
-  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
-    <value>Es.: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
-  </data>
-  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Percorso assoluto del file eseguibile.</value>
-  </data>
-
-  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
-    <value>Es.: --fullscreen {path}</value>
-  </data>
-  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Argomenti di avvio (facoltativi). Se il campo è vuoto, viene passato automaticamente "{path}" (percorso completo del file).</value>
-  </data>
-  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
-    <value>Manca {path}, quindi il file non viene passato al programma. Aggiungi {path} agli argomenti.</value>
-  </data>
-
-
-  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Apre questa cartella nella visualizzazione della raccolta di MediaDeck.</value>
-  </data>
-  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
-    <value>Mostra il file in grande in MediaDeck, sopra l’elenco. Premere Esc per tornare indietro.</value>
-  </data>
-  <!-- 実行プログラム設定ラベル -->
-  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
-    <value>Nome strumento</value>
-  </data>
-  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
-    <value>Percorso</value>
-  </data>
-  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
-    <value>Argomenti</value>
-  </data>
-  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
-    <value>Argomenti con posizione</value>
-  </data>
-  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Argomenti usati per aprire da una posizione (ad esempio "Riproduci dalla posizione della miniatura" o "Mostra dalla pagina della miniatura"). Per i video, {seconds}, {ms} e {time} vengono sostituiti con la posizione di inizio riproduzione; per PDF e archivi compressi, {page} viene sostituito con la pagina iniziale. Se vuoto, questo programma non compare nei menu che aprono da una posizione. Esempi: --start={seconds} {path}, -page {page} {path}</value>
-  </data>
-  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
-    <value>Predefinito</value>
-  </data>
-  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Modalità di esecuzione</value>
-  </data>
-
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specifica quale immagine dell'archivio compresso usare come miniatura rappresentativa.</value>
@@ -354,14 +298,5 @@
   </data>
   <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>Imposta la posizione corrente come fine della sezione da ripetere (punto B). Se il punto A non è impostato, il video viene ripetuto dall'inizio fino a qui.</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
-    <value>Sfoglia...</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Seleziona file eseguibile</value>
-  </data>
-  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Usata quando si apre un elemento con doppio clic o con il tasto Invio. Può essercene solo una predefinita per ogni tipo di media.</value>
   </data>
 </root>

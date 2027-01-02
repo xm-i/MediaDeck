@@ -3,9 +3,10 @@ using MediaDeck.Composition.Enum;
 namespace MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 
 /// <summary>
-/// 実行設定項目の ViewModel インターフェース。
+/// 外部プログラムを追加・編集するダイアログの ViewModel インターフェース。
+/// 入力した内容は、<see cref="Save"/> を呼ぶまで元の設定に反映しない。
 /// </summary>
-public interface IExecutionProgramConfigViewModel {
+public interface IExecutionProgramConfigViewModel : IDisposable {
 	/// <summary>
 	/// メディアタイプ
 	/// </summary>
@@ -14,44 +15,7 @@ public interface IExecutionProgramConfigViewModel {
 	}
 
 	/// <summary>
-	/// ツール名（表示用）
+	/// 入力した内容を元の設定に反映します。
 	/// </summary>
-	public BindableReactiveProperty<string> Name {
-		get;
-	}
-
-	/// <summary>
-	/// 実行方法が「MediaDeck 内で開く」かどうか
-	/// </summary>
-	public BindableReactiveProperty<bool> IsInternal {
-		get;
-	}
-
-	/// <summary>
-	/// 実行ファイルのパス
-	/// </summary>
-	public BindableReactiveProperty<string> Path {
-		get;
-	}
-
-	/// <summary>
-	/// 既定プログラムかどうか
-	/// </summary>
-	public BindableReactiveProperty<bool> IsDefault {
-		get;
-	}
-
-	/// <summary>
-	/// 設定画面で詳細を展開表示しているかどうか
-	/// </summary>
-	public BindableReactiveProperty<bool> IsExpanded {
-		get;
-	}
-
-	/// <summary>
-	/// このプログラム設定を削除するコマンド
-	/// </summary>
-	public ReactiveCommand RemoveCommand {
-		get;
-	}
+	public void Save();
 }

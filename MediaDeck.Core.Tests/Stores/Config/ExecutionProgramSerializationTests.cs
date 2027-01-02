@@ -2,12 +2,14 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using GenJsonConfig;
 using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.MediaItemTypes;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.MediaItemTypes.Base.Models;
 using MediaDeck.MediaItemTypes.FolderGroup.Models;
 using MediaDeck.Store.SerializerContext;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.Stores.Config;
@@ -26,7 +28,11 @@ public sealed class ExecutionProgramSerializationTests : IDisposable {
 	/// 復元に使うモデルを登録したサービスプロバイダーを用意します。
 	/// </summary>
 	public ExecutionProgramSerializationTests() {
+		var mediaItemTypeService = new Mock<IMediaItemTypeService>();
+		mediaItemTypeService.Setup(x => x.CreateExecutionProgramObjectModel(It.IsAny<MediaType>()))
+			.Returns<MediaType>(x => new DefaultExecutionProgramObjectModel { MediaType = x });
 		var services = new ServiceCollection();
+		services.AddSingleton(mediaItemTypeService.Object);
 		services.AddSingleton<ExecutionConfigModel>();
 		services.AddTransient<DefaultExecutionProgramObjectModel>();
 		services.AddTransient<FolderGroupExecutionProgramObjectModel>();
@@ -137,6 +143,53 @@ public sealed class ExecutionProgramSerializationTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 「実行方法」で MediaDeck を既定にしていた以前の設定を読み込むと、既定も外部プログラムもそのまま使えることを検証します。
+	/// </summary>
+	[Fact]
+	public void Deserialize_LegacyInternalDefault_KeepsDefaultAndPrograms() {
+		const string json = """
+			{
+			  "ExecutionPrograms": [
+			    { "___Type": "default", "ExecutionType": 0, "MediaType": 1, "Name": "Tool", "IsDefault": false, "Path": "C:\\Tools\\tool.exe", "Args": null, "PositionArgs": "" },
+			    { "___Type": "default", "ExecutionType": 1, "MediaType": 1, "Name": "内部", "IsDefault": true, "Path": null, "Args": null, "PositionArgs": "" }
+			  ]
+			}
+			""";
+
+		var config = this.DeserializeConfig(json);
+
+		config.GetPrograms((MediaType)1).Select(x => (x.Name.Value, x.ExecutionType.Value))
+			.ShouldBe([("Tool", ExecutionType.External), ("内部", ExecutionType.Internal)]);
+		config.GetDefaultProgram((MediaType)1)!.Name.Value.ShouldBe("内部");
+	}
+
+	/// <summary>
+	/// 外部プログラムを登録したときに自動で残す「MediaDeck 内で開く」の項目が、外部プログラムの項目と同じ形で保存され、読み直しても既定が MediaDeck のままであることを検証します。
+	/// 保存する項目の種類を増やしていないことの確認も兼ねています。
+	/// </summary>
+	[Fact]
+	public void AddProgram_MediaDeckEntry_IsSavedInExistingShape() {
+		var config = new ExecutionConfigModel(this._serviceProvider);
+		var program = new DefaultExecutionProgramObjectModel { MediaType = MediaType.Video };
+		SetCommonProperties(program);
+		program.IsDefault.Value = false;
+		config.AddProgram(program);
+
+		var json = JsonSerializer.Serialize(ExecutionConfigModelForJson.CreateJson(config), this._options);
+
+		using var document = JsonDocument.Parse(json);
+		var entries = document.RootElement.GetProperty("ExecutionPrograms").EnumerateArray().ToList();
+		entries.Count.ShouldBe(2);
+		foreach (var entry in entries) {
+			entry.EnumerateObject().Select(x => x.Name).Where(x => !x.StartsWith("___", StringComparison.Ordinal))
+				.ShouldBe(["MediaType", "Name", "IsDefault", "ExecutionType", "Path", "Args", "PositionArgs"], ignoreOrder: true);
+		}
+		var restored = this.DeserializeConfig(json);
+		restored.GetPrograms(MediaType.Video).Count.ShouldBe(2);
+		restored.GetDefaultProgram(MediaType.Video)!.ExecutionType.Value.ShouldBe(ExecutionType.Internal);
+	}
+
+	/// <summary>
 	/// メディアタイプによらない共通の項目に、既定値と異なる値を設定します。
 	/// </summary>
 	/// <param name="model">設定先。</param>
@@ -177,7 +230,16 @@ public sealed class ExecutionProgramSerializationTests : IDisposable {
 	/// <param name="json">JSON 文字列。</param>
 	/// <returns>読み込んだ設定。</returns>
 	private IExecutionProgramObjectModel Deserialize(string json) {
+		return this.DeserializeConfig(json).ExecutionPrograms.ShouldHaveSingleItem();
+	}
+
+	/// <summary>
+	/// JSON を設定モデルに読み込みます。
+	/// </summary>
+	/// <param name="json">JSON 文字列。</param>
+	/// <returns>設定モデル。</returns>
+	private ExecutionConfigModel DeserializeConfig(string json) {
 		var dto = JsonSerializer.Deserialize<ExecutionConfigModelForJson>(json, this._options);
-		return ExecutionConfigModelForJson.CreateModel(dto!, this._serviceProvider).ExecutionPrograms.ShouldHaveSingleItem();
+		return ExecutionConfigModelForJson.CreateModel(dto!, this._serviceProvider);
 	}
 }

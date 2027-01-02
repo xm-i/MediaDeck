@@ -53,62 +53,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <!-- 実行プログラム個別設定 -->
-
-  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>ツール名（例: VLC）</value>
-  </data>
-  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>設定画面やメニューに表示されるツールの名前です。</value>
-  </data>
-
-  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
-    <value>例: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
-  </data>
-  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>実行ファイルの絶対パスです。</value>
-  </data>
-
-  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
-    <value>例: --fullscreen {path}</value>
-  </data>
-  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>起動引数（オプション）です。空欄の場合は "{path}"（ファイルのフルパス）が自動的に渡されます。</value>
-  </data>
-  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
-    <value>{path} が入っていないため、ファイルが渡されません。引数に {path} を入れてください。</value>
-  </data>
-
-
-  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>MediaDeck のライブラリ画面でこのフォルダを開きます。</value>
-  </data>
-  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
-    <value>一覧の上に重ねて、MediaDeck の中で大きく表示します。Esc キーで元の表示に戻ります。</value>
-  </data>
-  <!-- 実行プログラム設定ラベル -->
-  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
-    <value>ツール名</value>
-  </data>
-  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
-    <value>パス</value>
-  </data>
-  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
-    <value>引数</value>
-  </data>
-  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
-    <value>位置指定の引数</value>
-  </data>
-  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>位置を指定して開くとき（「サムネイルの位置から再生」「サムネイルのページから表示」など）に使う引数です。動画では {seconds}・{ms}・{time} に再生開始位置が、PDF とアーカイブでは {page} に開始ページが入ります。空欄の場合、このプログラムは位置を指定して開くメニューに表示されません。例: --start={seconds} {path}、-page {page} {path}</value>
-  </data>
-  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
-    <value>既定</value>
-  </data>
-  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>実行方法</value>
-  </data>
-
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>アーカイブ内のどの画像を代表サムネイルにするかを指定します。</value>
@@ -354,14 +298,5 @@
   </data>
   <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>現在の再生位置を、繰り返す区間の終わり（B 点）にします。A 点を設定していないときは、動画の先頭からここまでを繰り返します。</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
-    <value>参照...</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>実行ファイルを選択</value>
-  </data>
-  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
-    <value>ダブルクリックや Enter キーで開くときに、この設定を使います。既定にできるのは、メディアタイプごとに 1 つだけです。</value>
   </data>
 </root>

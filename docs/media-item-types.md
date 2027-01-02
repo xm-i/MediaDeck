@@ -12,7 +12,7 @@
 
 - `MediaType`（`MediaDeck.Composition/Enum/MediaType.cs`）: `Image = 0`, `Video = 1`, `Pdf = 2`, `Archive = 3`, `FolderGroup = 4`, `Unknown = 99`
 - `FileHealthStatus`（`MediaDeck.Composition/Enum/FileHealthStatus.cs`）: `Normal = 0`, `ReadError = 1`
-- `ExecutionType`（`MediaDeck.Composition/Enum/ExecutionType.cs`）: フォルダグループの `Internal` / `External` 実行切り替え
+- `ExecutionType`（`MediaDeck.Composition/Enum/ExecutionType.cs`）: 実行プログラムの設定が、外部プログラム（`External`）か、MediaDeck の中で開くこと（`Internal`）かの区別（3.3 節）
 
 ### 1.2 主要インターフェース（`MediaDeck.Composition/Interfaces/MediaItemTypes/`）
 
@@ -24,8 +24,9 @@
 | `IMediaItemModel` | 1 アイテムのメモリ表現（`Changed`, パス/サムネイル/`ThumbnailRevision`, 位置/タグ/メタデータ/撮影情報, `ExecuteFileAsync` 等） |
 | `IMediaItemOperator` | 新規登録、エラーフォールバック登録、再解析、読み込みエラー印付け、メタデータ更新、使用回数/説明更新 |
 | `IThumbnailRegenerator` | UI 非依存のサムネイル再生成（`ThumbnailRegenerationService` から呼ばれる） |
-| `IExecutionProgramObjectModel` | 外部/内部プログラム起動設定（`[GenerateJsonConfigDto]`） |
-| `IMediaItemViewModel` / `IThumbnailPickerViewModel` / `IBulkThumbnailConfigViewModel` / `IExecutionProgramConfigViewModel` | View 側で束ねる ViewModel 契約 |
+| `IExecutionProgramObjectModel` | 外部プログラムと「MediaDeck 内で開く」の設定（`[GenerateJsonConfigDto]`、3.3 節） |
+| `IMediaItemViewModel` / `IThumbnailPickerViewModel` / `IBulkThumbnailConfigViewModel` | View 側で束ねる ViewModel 契約 |
+| `IExecutionProgramConfigViewModel` | 外部プログラムの追加・編集ダイアログの ViewModel 契約。入力は下書きとして持ち、`Save` を呼ぶまで設定を変えない |
 
 ---
 
@@ -51,14 +52,13 @@
 - `IPdfDocumentOperator` → `PdfDocumentOperator`（`Transient`、WinRT `Windows.Data.Pdf` を使用）
 - `IMediaEngineService` → `FlyleafEngineService`（`Singleton`、FlyleafLib の遅延ロードと終了時解放）
 
-### 2.4 UI 解決機構（4 つの `DataTemplateSelector`）
+### 2.4 UI 解決機構（3 つの `DataTemplateSelector`）
 
-専用の UI プロバイダーインターフェースはなく、`MediaDeck/Views/Resources/` の 4 つの `DataTemplateSelector` と `Resources.xaml` で `MediaType` ごとの XAML View を選択します。
+専用の UI プロバイダーインターフェースはなく、`MediaDeck/Views/Resources/` の 3 つの `DataTemplateSelector` と `Resources.xaml` で `MediaType` ごとの XAML View を選択します。
 
 1. `MediaItemDetailTemplateSelector`: 詳細ビューアと内部ビューア（共通部品の `MediaPreviewView` で表示。`*DetailViewerPreviewControlView`）
 2. `MediaItemThumbnailPickerTemplateSelector`: サムネイル選択（`*ThumbnailPickerView`）
-3. `MediaItemExecutionConfigTemplateSelector`: 実行設定（`DefaultExecutionConfigView` / `FolderGroupExecutionConfigView`）
-4. `BulkThumbnailConfigTemplateSelector`: 一括サムネイル生成設定（`*BulkThumbnailConfigView`）
+3. `BulkThumbnailConfigTemplateSelector`: 一括サムネイル生成設定（`*BulkThumbnailConfigView`）
 
 グリッドのカードは種類ごとの View を持たず、`MediaDeck/Views/Controls/` の `MediaCardThumbnail`（サムネイルの四隅）と `MediaCardInfo`（サムネイルの下）が、設定で選ばれた項目（5.3 節）を並べます。種類ごとの違いは `MediaCardItemFormatter` が文字とグリフで表します。
 
@@ -91,6 +91,28 @@
 - 共通コントロール: `ThumbnailImage`（表示物理 px で小/大サムネイル自動切替。枠への合わせ方は `ThumbnailConfigModel.FitMode` に従い、`DisableEnlargement` がオンなら画像と動画を元の大きさより拡大しない。カレンダーのマスは、ViewModel を持たないため別の `CalendarThumbnailImage` が表示し、同じ 2 つの設定に従う）、`ProgressiveThumbnailPreviewControl`（小→大への 2 レイヤー昇格）、`ThumbnailComparisonView`、`ThumbnailPreviewCard`、`ThumbnailPickerFooter`、`ThumbnailVisibleAreaOverlay`。
 - **一覧で見える範囲の枠（`ThumbnailVisibleAreaOverlay`）**: `FitMode` が `Cover` のとき、「サムネイル選択」の現在・新しいサムネイルと動画プレビューに、一覧で実際に見える範囲の枠を重ね、切り取られる部分を暗くする。範囲の形は、ウィンドウを開いたときに、選んだファイルを一覧で表示していた枠の大きさ（`ThumbnailDisplayArea`）から `ThumbnailDisplaySelector.GetVisibleAspectRatio` で決める。グリッドの枠はウィンドウの幅で横長になり、リストと詳細の枠は正方形になるため、開いた場所によって形が変わる。
 - **透明な画像の背景（`TransparencyBackground`）**: 透明な部分のある画像の下に、灰色の市松模様を敷く添付プロパティ。画像を囲む `Border` に `ThumbnailPath`（パスまたは URI）か `IsTransparent` を付けて使う。余白に模様が出ないよう、`Border` の大きさは画像に合わせる。色は、黒い線も白い線も見えるように、ライトとダークで同じにする。サムネイルを表示する場所を増やしたら、同じように付けること。
+
+### 3.3 既定の開き方と外部プログラム（`ExecutionConfigModel`）
+
+設定の「開き方と外部プログラム」ページ（`ExecutionConfigPage`）で、種別ごとに既定の開き方と外部プログラムを管理します。追加と編集は、全種別で共通の `ExecutionProgramDialog`（ViewModel は `DefaultExecutionProgramConfigViewModel`）で行います。
+
+- **既定の決まり方**: `GetDefaultProgram` は、既定の印（`IsDefault`）のある設定、なければその種別の先頭の設定、1 件もなければ `null` を返します。`null` と `ExecutionType.Internal` は、どちらも MediaDeck の中で開きます。
+- **「MediaDeck 内で開く」の設定**: 外部プログラムがあって既定の印がないと先頭の外部プログラムが既定になるため、MediaDeck を既定に保つには、`Internal` の設定に印を付けて残します。`ExecutionConfigModel` が、外部プログラムを登録したとき（`AddProgram`）、既定を MediaDeck に変えたとき（`SetDefaultProgram`）、既定の外部プログラムを削除して、ほかの外部プログラムが残っているとき（`RemoveProgram`）に、種別ごとに 1 件だけ用意します。画面では行に出さず、既定の開き方の選択肢として見せます。
+- **パスのない外部プログラム**: 以前の画面では、パスを入れずに登録できました。この設定は、Windows の関連付けで開くものとして今も使えます。新しく追加するときは、パスが必要です。
+- **引数の入力の手がかり（`ExecutionArgumentGuide`）**: 使えるプレースホルダー・代表的なアプリの引数・プレビューの見本を、種別ごとに返します。プレースホルダーを増やすときは、置き換える側の `ArgumentPlaceholderResolver` と、ここの両方を変えます。
+
+代表的なアプリの引数は、次の説明に合わせています。足すときは、そのアプリの説明で確かめてから、この表にも書きます。
+
+| アプリ | 引数 | 確かめた場所 |
+| --- | --- | --- |
+| VLC | `--start-time={seconds} {path}` | VideoLAN Wiki の VLC command-line help |
+| mpv | `--start={seconds} {path}` | mpv のマニュアルの `--start` |
+| MPC-HC | `{path} /start {ms}` | 以前の設定画面のヘルプから引き継いだもの（公式の説明では未確認） |
+| SumatraPDF | `-page {page} {path}` | 公式サイトの Command-line arguments（ZIP・RAR・7z の画像も、本として開ける） |
+| Adobe Acrobat | `/A "page={page}" {path}` | Adobe の Parameters for Opening PDF Files |
+| PDF-XChange Editor | `/A "page={page}" {path}` | 公式ヘルプの Command Line Options |
+| IrfanView | `{path} /fs` | 付属の i_options.txt |
+| BandiView | `-fullscreen {path}` | 公式ヘルプのコマンドライン |
 
 ---
 
@@ -197,11 +219,11 @@
 
 1. **`MediaDeck.Composition`**: `Enum/MediaType.cs`、`Enum/CustomPropertyMediaTypes.cs`（使っていない次のビット）、`ScanConfigModel.cs`（拡張子ベースの場合）。詳細テーブルが必要なら事前承認を得た上で [../.agents/skills/db-migration/SKILL.md](../.agents/skills/db-migration/SKILL.md) に従いエンティティ・`MediaDeckDbContext`・マイグレーションを追加。必要なら `IMediaItemModel`・`MediaCaptureInfoReader`・`ThumbnailRegenerationSettings` を更新。
 2. **`MediaDeck.MediaItemTypes`**: `<NewType>` 配下に `TypeProvider`・`Factory`（Model/VM は `UntrackedInstance<T>.Create`）・`MediaItemModel`（`[Inject]` なし）・`MediaItemOperator`・`ThumbnailRegenerator`・`MediaItemViewModel`（`[Inject]` なし）・`ThumbnailPickerViewModel`・`BulkThumbnailConfigViewModel` を追加し、`Base/` の反映箇所（`BaseMediaItemFactory`, `BaseMediaItemOperator`, `BaseThumbnailPickerModel`, `BaseThumbnailPickerViewModel`, `DefaultExecutionProgramConfigViewModel`）を更新。
-3. **`MediaDeck.MediaItemTypes.UI`**: `*DetailViewerPreviewControlView`・`*ThumbnailPickerView`・`*BulkThumbnailConfigView`（＋固有実行設定なら `*ExecutionConfigView`）。WinRT/UI 依存はここに実装・登録。
+3. **`MediaDeck.MediaItemTypes.UI`**: `*DetailViewerPreviewControlView`・`*ThumbnailPickerView`・`*BulkThumbnailConfigView`。WinRT/UI 依存はここに実装・登録。
 4. **`MediaDeck.Store`**: 固有 `IExecutionProgramObjectModel` 派生型を追加した場合は `ConfigJsonSerializerContext.cs` に `[JsonSerializable]` を追記。
 5. **`MediaDeck.Core`**: `MediaItemListQuery.cs`、`FilterItemDisplayHelper.cs`、`MediaTypeFilterItemObject.cs`、`MediaCardItemFormatter.cs`（種類のグリフ）、`CustomPropertyMediaTypeHelper.cs`、必要に応じ `FileChangeReconciler.cs` / `FileChangeTracker.cs`。
 6. **`MediaDeck.ViewModels`**: `MediaTypeFilterCreatorViewModel.cs`、`ScanConfigPageViewModel.cs`、`PropertiesDetailViewModel.cs`、`BulkThumbnailConfigSectionViewModel.cs`、`ThumbnailPickerSelectorViewModel.cs`、`ViewerPaneViewModelBase.cs`。
-7. **`MediaDeck`**: 4 つの `DataTemplateSelector`、`Resources.xaml`、`MediaTypeToIconGlyphConverter.cs`、`DetailPreviewHostHelper.cs`（`SupportsDeferredPreview`）。
+7. **`MediaDeck`**: 3 つの `DataTemplateSelector`、`Resources.xaml`、`DetailPreviewHostHelper.cs`（`SupportsDeferredPreview`）。
 8. **`MediaDeck.WebViewer`**: `MediaContentTypes.cs`、`WebViewerEndpoints.cs`、`WebViewerService.cs`、`wwwroot/index.html`、`wwwroot/app.js`。
 9. **11 言語 `.resw`**: `MediaDeck/Strings/*`（`Group_MediaType_*`, `FilterCreator_MediaType_*`, `FilterItem_MediaType_*`, `WebViewerWeb_Type*` 等）および `MediaDeck.MediaItemTypes.UI/Strings/*`。
 10. **テスト**: `MediaDeck.Core.Tests/MediaItemTypes/MediaItemInstanceLifetimeTests.cs` への追加と、Operator / Regenerator / Picker / BulkConfig の単体テスト追加。

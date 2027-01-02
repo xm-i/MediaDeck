@@ -53,62 +53,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <!-- Individual Execution Program Config -->
-
-  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>Tool name (e.g. VLC)</value>
-  </data>
-  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>The name of the tool displayed in settings and menus.</value>
-  </data>
-
-  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
-    <value>e.g. C:\Program Files\VideoLAN\VLC\vlc.exe</value>
-  </data>
-  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>The absolute path to the executable file.</value>
-  </data>
-
-  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
-    <value>e.g. --fullscreen {path}</value>
-  </data>
-  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Optional startup arguments. If left empty, "{path}" (the full file path) is passed automatically.</value>
-  </data>
-  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
-    <value>{path} is missing, so the file is not passed to the program. Add {path} to the arguments.</value>
-  </data>
-
-
-  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Open this folder in the MediaDeck library view.</value>
-  </data>
-  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
-    <value>Shows the file large inside MediaDeck, on top of the list. Press Esc to go back.</value>
-  </data>
-  <!-- Execution config labels -->
-  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
-    <value>Tool name</value>
-  </data>
-  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
-    <value>Path</value>
-  </data>
-  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
-    <value>Arguments</value>
-  </data>
-  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
-    <value>Arguments with position</value>
-  </data>
-  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Arguments used when opening at a position (such as "Play from thumbnail position" or "Show from thumbnail page"). For videos, {seconds}, {ms}, and {time} are replaced with the playback start position; for PDFs and archives, {page} is replaced with the start page. If left empty, this program does not appear in menus that open at a position. Examples: --start={seconds} {path}, -page {page} {path}</value>
-  </data>
-  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
-    <value>Default</value>
-  </data>
-  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Open with</value>
-  </data>
-
   <!-- Bulk Thumbnail Regeneration Configurations -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Specifies which image entry in the archive to use as the representative thumbnail.</value>
@@ -354,14 +298,5 @@
   </data>
   <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>Sets the current position as the end of the section to repeat (point B). If point A is not set, the video repeats from the beginning to this point.</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
-    <value>Browse...</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Select executable file</value>
-  </data>
-  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Used when you open an item by double-clicking it or pressing Enter. Only one can be the default for each media type.</value>
   </data>
 </root>

@@ -53,62 +53,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <!-- 実行プログラム個別設定 -->
-
-  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>工具名稱（例如: VLC）</value>
-  </data>
-  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>在設定畫面與選單中顯示的工具名稱。</value>
-  </data>
-
-  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
-    <value>例如: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
-  </data>
-  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>執行檔的絕對路徑。</value>
-  </data>
-
-  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
-    <value>例如: --fullscreen {path}</value>
-  </data>
-  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>啟動引數（選用）。若保留空白，會自動傳入 "{path}"（檔案的完整路徑）。</value>
-  </data>
-  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
-    <value>缺少 {path}，檔案不會傳給程式。請在引數中加入 {path}。</value>
-  </data>
-
-
-  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>在 MediaDeck 的媒體櫃畫面中開啟此資料夾。</value>
-  </data>
-  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
-    <value>在 MediaDeck 中覆蓋於清單之上放大顯示。按 Esc 鍵返回原本的檢視。</value>
-  </data>
-  <!-- 実行プログラム設定ラベル -->
-  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
-    <value>工具名稱</value>
-  </data>
-  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
-    <value>路徑</value>
-  </data>
-  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
-    <value>引數</value>
-  </data>
-  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
-    <value>指定位置參數</value>
-  </data>
-  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>指定位置開啟時（例如「從縮圖位置播放」「從縮圖頁顯示」）使用的參數。影片的 {seconds}、{ms}、{time} 會替換為播放起始位置，PDF 和封存檔的 {page} 會替換為起始頁。留空時，此程式不會顯示在指定位置開啟的選單中。範例: --start={seconds} {path}, -page {page} {path}</value>
-  </data>
-  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
-    <value>預設</value>
-  </data>
-  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>執行方式</value>
-  </data>
-
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>指定要將封存檔中的哪個圖片項目作為代表縮圖。</value>
@@ -354,14 +298,5 @@
   </data>
   <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>將目前的播放位置設為重複區間的終點（B 點）。如果未設定 A 點，則會從影片開頭重複播放到此處。</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
-    <value>瀏覽...</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>選取可執行檔</value>
-  </data>
-  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
-    <value>按兩下或按 Enter 鍵開啟時會使用此設定。每種媒體類型只能有一個預設設定。</value>
   </data>
 </root>

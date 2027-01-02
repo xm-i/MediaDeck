@@ -1,13 +1,18 @@
-using System.IO;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
-using MediaDeck.Composition.Enum;
-using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Core.Stores.Config;
+using MediaDeck.MediaItemTypes.Base.ViewModels;
 using MediaDeck.ViewModels.Preferences.Config;
+using MediaDeck.Views.Dialogs;
+using MediaDeck.Views.Helpers;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace MediaDeck.Views.Preferences.Config;
 
 /// <summary>
-/// 外部プログラム設定ページ。
+/// 既定の開き方と外部プログラムの設定ページ。
 /// </summary>
 public sealed partial class ExecutionConfigPage : ExecutionConfigPageBase {
 	/// <summary>
@@ -17,50 +22,31 @@ public sealed partial class ExecutionConfigPage : ExecutionConfigPageBase {
 		this.InitializeComponent();
 	}
 
-	/// <summary>
-	/// プログラムカードの見出し文字列を生成します。
-	/// </summary>
-	/// <param name="isInternal">MediaDeck の中で開く設定かどうか。</param>
-	/// <param name="name">ツール名。</param>
-	/// <param name="path">実行ファイルパス。</param>
-	/// <param name="mediaType">メディアタイプ。</param>
-	/// <returns>見出しに表示する文字列。</returns>
-	public static string FormatProgramTitle(bool isInternal, string? name, string? path, MediaType mediaType) {
-		if (isInternal) {
-			return Ioc.Default.GetRequiredService<IStringProvider>().GetString($"Execution_ExecutionType_{nameof(ExecutionType.Internal)}");
+	private async void AddButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: ExecutionMediaTypeViewModel mediaType }) {
+			await UiActionHelper.RunSafelyAsync(() => mediaType.AddProgramAsync(this.ShowProgramDialogAsync), "外部プログラムの追加");
 		}
-		if (!string.IsNullOrWhiteSpace(name)) {
-			return name;
+	}
+
+	private async void EditButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: ExecutionProgramViewModel program }) {
+			await UiActionHelper.RunSafelyAsync(() => program.EditAsync(this.ShowProgramDialogAsync), "外部プログラムの編集");
 		}
-		if (!string.IsNullOrWhiteSpace(path)) {
-			var fileName = Path.GetFileNameWithoutExtension(path);
-			if (!string.IsNullOrWhiteSpace(fileName)) {
-				return fileName;
-			}
-			var fileNameWithExt = Path.GetFileName(path);
-			if (!string.IsNullOrWhiteSpace(fileNameWithExt)) {
-				return fileNameWithExt;
-			}
-		}
-		return GetMediaTypeDisplayName(mediaType);
 	}
 
 	/// <summary>
-	/// プログラムカードの補足文字列を生成します。
+	/// 外部プログラムの追加・編集ダイアログを表示します。
 	/// </summary>
-	/// <param name="isInternal">MediaDeck の中で開く設定かどうか。</param>
-	/// <param name="path">実行ファイルパス。</param>
-	/// <param name="mediaType">メディアタイプ。</param>
-	/// <returns>補足に表示する文字列。</returns>
-	public static string FormatProgramSubtitle(bool isInternal, string? path, MediaType mediaType) {
-		if (!isInternal && !string.IsNullOrWhiteSpace(path)) {
-			return path;
+	/// <param name="viewModel">編集する設定を読み込んだ ViewModel。</param>
+	/// <returns>保存を押した場合は <c>true</c>。キャンセルした場合と、ほかのダイアログが開いていて表示できなかった場合は <c>false</c>。</returns>
+	private async Task<bool> ShowProgramDialogAsync(IExecutionProgramConfigViewModel viewModel) {
+		if (viewModel is not DefaultExecutionProgramConfigViewModel programViewModel) {
+			return false;
 		}
-		return GetMediaTypeDisplayName(mediaType);
-	}
-
-	private static string GetMediaTypeDisplayName(MediaType mediaType) {
-		return Ioc.Default.GetRequiredService<IStringProvider>().GetString($"Group_MediaType_{mediaType}");
+		var dialog = new ExecutionProgramDialog(programViewModel, Ioc.Default.GetRequiredService<IConfigStore>()) {
+			XamlRoot = this.XamlRoot,
+		};
+		return await ContentDialogGuard.ShowAsync(dialog) == ContentDialogResult.Primary;
 	}
 }
 

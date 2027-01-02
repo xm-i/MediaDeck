@@ -7,7 +7,6 @@
 	xmlns:selectors="using:MediaDeck.Views.Resources"
 	xmlns:vmIf="using:MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels"
 	xmlns:archiveViews="using:MediaDeck.MediaItemTypes.UI.Archive.Views"
-	xmlns:baseViews="using:MediaDeck.MediaItemTypes.UI.Base.Views"
 	xmlns:folderGroupViews="using:MediaDeck.MediaItemTypes.UI.FolderGroup.Views"
 	xmlns:imageViews="using:MediaDeck.MediaItemTypes.UI.Image.Views"
 	xmlns:pdfViews="using:MediaDeck.MediaItemTypes.UI.Pdf.Views"
@@ -53,7 +52,6 @@
 	<converters:NumberToGroupedStringConverter x:Key="NumberToGroupedStringConverter" />
 	<converters:ViewerTypeToDisplayNameConverter x:Key="ViewerTypeToDisplayNameConverter" />
 	<converters:MediaTypeToDisplayNameConverter x:Key="MediaTypeToDisplayNameConverter" />
-	<converters:MediaTypeToIconGlyphConverter x:Key="MediaTypeToIconGlyphConverter" />
 	<converters:FilterItemToDisplayNameConverter x:Key="FilterItemToDisplayNameConverter" />
 	<converters:StringNullOrEmptyToDefaultConverter x:Key="StringNullOrEmptyToDefaultConverter" />
 
@@ -100,13 +98,6 @@
 		<unknownViews:UnknownThumbnailPickerView />
 	</DataTemplate>
 
-	<DataTemplate x:Key="DefaultExecutionConfigTpl" >
-		<baseViews:DefaultExecutionConfigView />
-	</DataTemplate>
-	<DataTemplate x:Key="FolderGroupExecutionConfigTpl" >
-		<folderGroupViews:FolderGroupExecutionConfigView />
-	</DataTemplate>
-
 	<selectors:MediaItemDetailTemplateSelector
 		x:Key="MediaItemDetailTplSel"
 		Image="{StaticResource ImageDetailTpl}"
@@ -124,15 +115,6 @@
 		Archive="{StaticResource ArchiveThumbnailPickerTpl}"
 		FolderGroup="{StaticResource FolderGroupThumbnailPickerTpl}"
 		Unknown="{StaticResource UnknownThumbnailPickerTpl}" />
-
-	<selectors:MediaItemExecutionConfigTemplateSelector
-		x:Key="MediaItemExecutionConfigTplSel"
-		Image="{StaticResource DefaultExecutionConfigTpl}"
-		Video="{StaticResource DefaultExecutionConfigTpl}"
-		Pdf="{StaticResource DefaultExecutionConfigTpl}"
-		Archive="{StaticResource DefaultExecutionConfigTpl}"
-		FolderGroup="{StaticResource FolderGroupExecutionConfigTpl}"
-		Unknown="{StaticResource DefaultExecutionConfigTpl}" />
 
 	<DataTemplate x:Key="ImageBulkThumbnailConfigTpl" >
 		<imageViews:ImageBulkThumbnailConfigView />

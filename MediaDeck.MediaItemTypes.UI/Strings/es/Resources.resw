@@ -53,62 +53,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <!-- 実行プログラム個別設定 -->
-
-  <data name="ExecConfig_ToolName.PlaceholderText" xml:space="preserve">
-    <value>Nombre de la herramienta (ej.: VLC)</value>
-  </data>
-  <data name="ExecConfig_ToolName.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Nombre de la herramienta que se muestra en la configuración y en los menús.</value>
-  </data>
-
-  <data name="ExecConfig_FilePath.PlaceholderText" xml:space="preserve">
-    <value>Ej.: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
-  </data>
-  <data name="ExecConfig_FilePath.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Ruta absoluta del programa ejecutable.</value>
-  </data>
-
-  <data name="ExecConfig_Args.PlaceholderText" xml:space="preserve">
-    <value>Ej.: --fullscreen {path}</value>
-  </data>
-  <data name="ExecConfig_Args.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Argumentos de inicio (opcional). Si se deja en blanco, se pasa automáticamente "{path}" (la ruta completa del archivo).</value>
-  </data>
-  <data name="ExecConfig_ArgsMissingPathError.Text" xml:space="preserve">
-    <value>Falta {path}, por lo que el archivo no se pasa al programa. Agregue {path} a los argumentos.</value>
-  </data>
-
-
-  <data name="ExecConfig_InternalDescription.Text" xml:space="preserve">
-    <value>Abre esta carpeta en la vista de biblioteca de MediaDeck.</value>
-  </data>
-  <data name="ExecConfig_InternalViewerDescription.Text" xml:space="preserve">
-    <value>Muestra el archivo en grande dentro de MediaDeck, sobre la lista. Pulse Esc para volver.</value>
-  </data>
-  <!-- 実行プログラム設定ラベル -->
-  <data name="ExecConfig_ToolNameLabel.Text" xml:space="preserve">
-    <value>Nombre de la herramienta</value>
-  </data>
-  <data name="ExecConfig_FilePathLabel.Text" xml:space="preserve">
-    <value>Ruta</value>
-  </data>
-  <data name="ExecConfig_ArgsLabel.Text" xml:space="preserve">
-    <value>Argumentos</value>
-  </data>
-  <data name="ExecConfig_PositionArgsLabel.Text" xml:space="preserve">
-    <value>Argumentos con posición</value>
-  </data>
-  <data name="ExecConfig_PositionArgs.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Argumentos que se usan al abrir en una posición (como "Reproducir desde la posición de la miniatura" o "Mostrar desde la página de la miniatura"). En los vídeos, {seconds}, {ms} y {time} se reemplazan por la posición de inicio de la reproducción; en los PDF y los archivos comprimidos, {page} se reemplaza por la página inicial. Si se deja vacío, este programa no aparece en los menús que abren en una posición. Ejemplos: --start={seconds} {path}, -page {page} {path}</value>
-  </data>
-  <data name="ExecConfig_IsDefaultLabel.Text" xml:space="preserve">
-    <value>Predeterminada</value>
-  </data>
-  <data name="ExecConfig_ExecutionTypeLabel.Text" xml:space="preserve">
-    <value>Método de ejecución</value>
-  </data>
-
   <!-- 一括サムネイル再生成設定 -->
   <data name="ArchiveBulkThumbnailConfig_Description.Text" xml:space="preserve">
     <value>Especifica qué entrada de imagen del archivo comprimido se usa como miniatura representativa.</value>
@@ -354,14 +298,5 @@
   </data>
   <data name="VideoPlayer_PointBMenuItem.ToolTipService.ToolTip" xml:space="preserve">
     <value>Establece la posición actual como final del tramo que se repetirá (punto B). Si no se ha establecido el punto A, se repite desde el principio del vídeo hasta aquí.</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.Content" xml:space="preserve">
-    <value>Examinar...</value>
-  </data>
-  <data name="ExecConfig_BrowseFileButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Seleccionar archivo ejecutable</value>
-  </data>
-  <data name="ExecConfig_IsDefault.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Se usa al abrir un elemento con doble clic o con la tecla Entrar. Solo puede haber uno predeterminado por tipo multimedia.</value>
   </data>
 </root>

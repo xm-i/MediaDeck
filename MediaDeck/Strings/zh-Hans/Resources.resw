@@ -1294,11 +1294,38 @@ Restart the app for the change to take effect.</value>
     <value>{0} 页</value>
   </data>
   <!-- 実行プログラム設定 -->
-  <data name="Execution_Header.Text" xml:space="preserve">
-    <value>外部程序</value>
+  <data name="Execution_DefaultOpenMethodLabel.Text" xml:space="preserve">
+    <value>默认打开方式</value>
   </data>
-  <data name="Execution_Description.Text" xml:space="preserve">
-    <value>设置用于打开媒体项目的外部程序及其启动参数。</value>
+  <data name="Execution_DefaultOpenMethodNameFormat" xml:space="preserve">
+    <value>默认打开方式：{0}</value>
+  </data>
+  <data name="Execution_DefaultOpenMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>双击或按 Enter 键打开时使用。</value>
+  </data>
+  <data name="Execution_PositionBadge.Text" xml:space="preserve">
+    <value>指定位置</value>
+  </data>
+  <data name="Execution_PositionBadgeToolTipFormat" xml:space="preserve">
+    <value>也可在右键菜单的“{0}”中使用。</value>
+  </data>
+  <data name="Execution_EditProgram.ToolTipService.ToolTip" xml:space="preserve">
+    <value>编辑此程序</value>
+  </data>
+  <data name="Execution_EditProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>编辑此程序</value>
+  </data>
+  <data name="Execution_AddProgramText.Text" xml:space="preserve">
+    <value>添加外部程序</value>
+  </data>
+  <data name="Execution_AddProgramNameFormat" xml:space="preserve">
+    <value>添加外部程序：{0}</value>
+  </data>
+  <data name="Execution_NoPrograms.Text" xml:space="preserve">
+    <value>尚未添加外部程序</value>
+  </data>
+  <data name="Execution_AssociatedAppPath" xml:space="preserve">
+    <value>使用 Windows 中关联的应用打开</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>移除此程序</value>
@@ -1306,51 +1333,105 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>移除此程序</value>
   </data>
-  <data name="Execution_AddProgramButton.Text" xml:space="preserve">
-    <value>添加程序</value>
-  </data>
   <!-- 実行プログラム個別設定 -->
-  <data name="Execution_Help_Expander.Header" xml:space="preserve">
-    <value>启动参数（可选）设置帮助</value>
+  <data name="ExecutionProgramDialog_AddTitleFormat" xml:space="preserve">
+    <value>添加外部程序（{0}）</value>
   </data>
-  <data name="Execution_Help_Intro.Text" xml:space="preserve">
-    <value>可以在启动参数（可选）中使用以下占位符，在运行时动态嵌入文件信息。</value>
+  <data name="ExecutionProgramDialog_EditTitleFormat" xml:space="preserve">
+    <value>编辑外部程序（{0}）</value>
   </data>
-  <data name="Execution_Help_Path.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog.PrimaryButtonText" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
+    <value>可执行文件</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.PlaceholderText" xml:space="preserve">
+    <value>例如：C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.Content" xml:space="preserve">
+    <value>浏览...</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>选择可执行文件</value>
+  </data>
+  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
+    <value>如果留空保存，将使用 Windows 中关联的应用打开。</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
+    <value>显示名称</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
+    <value>在此页面和右键菜单中显示的名称。留空时显示可执行文件的名称。</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
+    <value>高级设置（启动参数）</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsDescription.Text" xml:space="preserve">
+    <value>即使留空，也会将文件路径传给程序。通常无需设置。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetsLabel.Text" xml:space="preserve">
+    <value>填入适合应用的参数</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenFormat" xml:space="preserve">
+    <value>{0}（全屏）</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenDescription" xml:space="preserve">
+    <value>以全屏方式打开。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetPositionDescriptionFormat" xml:space="preserve">
+    <value>使程序可在右键菜单的“{0}”中使用。</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.Header" xml:space="preserve">
+    <value>启动参数</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.PlaceholderText" xml:space="preserve">
+    <value>例如：--fullscreen {path}</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgs.Header" xml:space="preserve">
+    <value>指定位置参数</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgsDescriptionFormat" xml:space="preserve">
+    <value>设置后，可在右键菜单的“{0}”中选择此程序。留空则无法选择。</value>
+  </data>
+  <data name="ExecutionProgramDialog_MissingPathError.Text" xml:space="preserve">
+    <value>缺少 {path}，文件不会传给程序。请在参数中加入 {path}。</value>
+  </data>
+  <data name="ExecutionProgramDialog_HiddenArgsError.Text" xml:space="preserve">
+    <value>高级设置的参数中缺少 {path}，无法保存。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PreviewLabel.Text" xml:space="preserve">
+    <value>将执行的命令（以示例文件为例）</value>
+  </data>
+  <data name="ExecutionProgramDialog_PlaceholderPath" xml:space="preserve">
     <value>文件的完整路径（自动用双引号括起）</value>
   </data>
-  <data name="Execution_Help_Dir.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderDir" xml:space="preserve">
     <value>父文件夹的路径（自动用双引号括起）</value>
   </data>
-  <data name="Execution_Help_Name.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderName" xml:space="preserve">
     <value>包含扩展名的文件名（例如：photo.jpg）</value>
   </data>
-  <data name="Execution_Help_NameNoExt.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderNameNoExt" xml:space="preserve">
     <value>不含扩展名的文件名（例如：photo）</value>
   </data>
-  <data name="Execution_Help_Ext.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderExt" xml:space="preserve">
     <value>文件扩展名（包含点，例如：.jpg）</value>
   </data>
-  <data name="Execution_Help_Note.Text" xml:space="preserve">
-    <value>注：如果启动参数留空，将自动传入 "{path}"。</value>
-  </data>
-  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderSeconds" xml:space="preserve">
     <value>播放起始位置（秒。例: 83.5）</value>
   </data>
-  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderMs" xml:space="preserve">
     <value>播放起始位置（毫秒。例: 83500）</value>
   </data>
-  <data name="Execution_Help_Time.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderTime" xml:space="preserve">
     <value>播放起始位置（时:分:秒。例: 00:01:23.500）</value>
   </data>
-  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※{seconds}、{ms}、{time} 只能用于“指定位置参数”。设置了指定位置参数的程序会在指定播放起始位置打开时使用（例如视频右键菜单中的“从缩略图位置播放”）。示例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
-  </data>
-  <data name="Execution_Help_Page.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderPage" xml:space="preserve">
     <value>起始页码（从 1 开始计数。例: 12）</value>
-  </data>
-  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>※{page} 只能用于“指定位置参数”。在 PDF 或压缩文件的右键菜单的“从缩略图页显示”中选择该程序时，会替换为缩略图的页码。压缩文件的页码是图片按名称排序后的序号。示例: SumatraPDF: -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -1978,10 +2059,10 @@ Switch display language.</value>
     <value>关闭后，选项卡上的关闭按钮将隐藏，可防止误关选项卡（仍可通过右键菜单关闭）。</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
-    <value>外部程序</value>
+    <value>打开方式与外部程序</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>设置用于打开媒体的外部程序。</value>
+    <value>按媒体类型设置双击或按 Enter 键时的动作（默认打开方式），以及用于打开文件的外部程序。</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>扫描</value>
@@ -2863,7 +2944,7 @@ Switch display language.</value>
     <value>打开文件时出错。</value>
   </data>
   <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
-    <value>“{0}”的启动参数中没有 {1}，无法传递文件。请在设置的“外部程序”中为参数加入 {1}。</value>
+    <value>“{0}”的启动参数中没有 {1}，无法传递文件。请在设置的“打开方式与外部程序”中为参数加入 {1}。</value>
   </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>错误</value>
@@ -4940,29 +5021,8 @@ Switch display language.</value>
   <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
     <value>{0} 项</value>
   </data>
-  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
-    <value>添加程序</value>
-  </data>
-  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
-    <value>选择媒体类型并添加外部程序设置。</value>
-  </data>
   <data name="Execution_DefaultBadge.Text" xml:space="preserve">
     <value>默认</value>
-  </data>
-  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
-    <value>尚未添加外部程序</value>
-  </data>
-  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>未添加程序的媒体会在 MediaDeck 中打开。若要用外部程序打开，请通过上方的“添加程序”进行添加。</value>
-  </data>
-  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
-    <value>查看可用于启动参数的占位符列表。</value>
-  </data>
-  <data name="Execution_ExecutionType_External" xml:space="preserve">
-    <value>使用外部程序打开</value>
-  </data>
-  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
-    <value>在 MediaDeck 中打开</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>文件夹</value>

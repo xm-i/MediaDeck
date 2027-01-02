@@ -1294,11 +1294,38 @@ Restart the app for the change to take effect.</value>
     <value>{0} 頁</value>
   </data>
   <!-- 実行プログラム設定 -->
-  <data name="Execution_Header.Text" xml:space="preserve">
-    <value>外部程式</value>
+  <data name="Execution_DefaultOpenMethodLabel.Text" xml:space="preserve">
+    <value>預設開啟方式</value>
   </data>
-  <data name="Execution_Description.Text" xml:space="preserve">
-    <value>設定開啟媒體項目的外部程式及其啟動引數。</value>
+  <data name="Execution_DefaultOpenMethodNameFormat" xml:space="preserve">
+    <value>預設開啟方式: {0}</value>
+  </data>
+  <data name="Execution_DefaultOpenMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>按兩下或按 Enter 鍵開啟時使用。</value>
+  </data>
+  <data name="Execution_PositionBadge.Text" xml:space="preserve">
+    <value>指定位置</value>
+  </data>
+  <data name="Execution_PositionBadgeToolTipFormat" xml:space="preserve">
+    <value>也可在右鍵選單的「{0}」中使用。</value>
+  </data>
+  <data name="Execution_EditProgram.ToolTipService.ToolTip" xml:space="preserve">
+    <value>編輯此程式</value>
+  </data>
+  <data name="Execution_EditProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>編輯此程式</value>
+  </data>
+  <data name="Execution_AddProgramText.Text" xml:space="preserve">
+    <value>新增外部程式</value>
+  </data>
+  <data name="Execution_AddProgramNameFormat" xml:space="preserve">
+    <value>新增外部程式: {0}</value>
+  </data>
+  <data name="Execution_NoPrograms.Text" xml:space="preserve">
+    <value>尚未登錄外部程式</value>
+  </data>
+  <data name="Execution_AssociatedAppPath" xml:space="preserve">
+    <value>以 Windows 中關聯的應用程式開啟</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>移除此程式</value>
@@ -1306,51 +1333,105 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>移除此程式</value>
   </data>
-  <data name="Execution_AddProgramButton.Text" xml:space="preserve">
-    <value>新增程式</value>
-  </data>
   <!-- 実行プログラム個別設定 -->
-  <data name="Execution_Help_Expander.Header" xml:space="preserve">
-    <value>啟動引數（選用）設定說明</value>
+  <data name="ExecutionProgramDialog_AddTitleFormat" xml:space="preserve">
+    <value>新增外部程式（{0}）</value>
   </data>
-  <data name="Execution_Help_Intro.Text" xml:space="preserve">
-    <value>您可以在啟動引數（選用）中使用下列預留位置，在執行時動態嵌入檔案資訊。</value>
+  <data name="ExecutionProgramDialog_EditTitleFormat" xml:space="preserve">
+    <value>編輯外部程式（{0}）</value>
   </data>
-  <data name="Execution_Help_Path.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog.PrimaryButtonText" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
+    <value>執行檔</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.PlaceholderText" xml:space="preserve">
+    <value>例如: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.Content" xml:space="preserve">
+    <value>瀏覽...</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>選取可執行檔</value>
+  </data>
+  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
+    <value>若留空儲存，會以 Windows 中關聯的應用程式開啟。</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
+    <value>顯示名稱</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
+    <value>在此頁面與右鍵選單中顯示的名稱。留空時會顯示執行檔的名稱。</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
+    <value>進階設定（啟動引數）</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsDescription.Text" xml:space="preserve">
+    <value>即使留空，也會將檔案路徑傳給程式。通常不需要設定。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetsLabel.Text" xml:space="preserve">
+    <value>填入適合應用程式的引數</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenFormat" xml:space="preserve">
+    <value>{0}（全螢幕）</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenDescription" xml:space="preserve">
+    <value>以全螢幕開啟。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetPositionDescriptionFormat" xml:space="preserve">
+    <value>讓程式可在右鍵選單的「{0}」中使用。</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.Header" xml:space="preserve">
+    <value>啟動引數</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.PlaceholderText" xml:space="preserve">
+    <value>例如: --fullscreen {path}</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgs.Header" xml:space="preserve">
+    <value>指定位置參數</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgsDescriptionFormat" xml:space="preserve">
+    <value>設定後，可在右鍵選單的「{0}」中選擇此程式。留空則無法選擇。</value>
+  </data>
+  <data name="ExecutionProgramDialog_MissingPathError.Text" xml:space="preserve">
+    <value>缺少 {path}，檔案不會傳給程式。請在引數中加入 {path}。</value>
+  </data>
+  <data name="ExecutionProgramDialog_HiddenArgsError.Text" xml:space="preserve">
+    <value>進階設定的引數中缺少 {path}，無法儲存。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PreviewLabel.Text" xml:space="preserve">
+    <value>將執行的命令（以範例檔案為例）</value>
+  </data>
+  <data name="ExecutionProgramDialog_PlaceholderPath" xml:space="preserve">
     <value>檔案的完整路徑（會自動以雙引號括住）</value>
   </data>
-  <data name="Execution_Help_Dir.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderDir" xml:space="preserve">
     <value>上層資料夾的路徑（會自動以雙引號括住）</value>
   </data>
-  <data name="Execution_Help_Name.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderName" xml:space="preserve">
     <value>含副檔名的檔案名稱（例如: photo.jpg）</value>
   </data>
-  <data name="Execution_Help_NameNoExt.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderNameNoExt" xml:space="preserve">
     <value>不含副檔名的檔案名稱（例如: photo）</value>
   </data>
-  <data name="Execution_Help_Ext.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderExt" xml:space="preserve">
     <value>副檔名（含點號，例如: .jpg）</value>
   </data>
-  <data name="Execution_Help_Note.Text" xml:space="preserve">
-    <value>※ 若將啟動引數保留空白，會自動視為已指定 "{path}" 來執行。</value>
-  </data>
-  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderSeconds" xml:space="preserve">
     <value>播放起始位置（秒。例: 83.5）</value>
   </data>
-  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderMs" xml:space="preserve">
     <value>播放起始位置（毫秒。例: 83500）</value>
   </data>
-  <data name="Execution_Help_Time.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderTime" xml:space="preserve">
     <value>播放起始位置（時:分:秒。例: 00:01:23.500）</value>
   </data>
-  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※{seconds}、{ms}、{time} 只能用於「指定位置參數」。設定了指定位置參數的程式會在指定播放起始位置開啟時使用（例如影片右鍵選單中的「從縮圖位置播放」）。範例: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
-  </data>
-  <data name="Execution_Help_Page.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderPage" xml:space="preserve">
     <value>起始頁碼（從 1 開始計數。例: 12）</value>
-  </data>
-  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>※{page} 只能用於「指定位置參數」。在 PDF 或封存檔的右鍵選單的「從縮圖頁顯示」中選擇該程式時，會替換為縮圖的頁碼。封存檔的頁碼是圖片依名稱排序後的序號。範例: SumatraPDF: -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -1978,10 +2059,10 @@ Switch display language.</value>
     <value>關閉此選項會隱藏索引標籤上的關閉按鈕，以免誤關索引標籤（仍可從右鍵選單關閉）。</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
-    <value>外部程式</value>
+    <value>開啟方式與外部程式</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>設定開啟媒體的外部程式。</value>
+    <value>依媒體類型設定按兩下或按 Enter 鍵時的動作（預設開啟方式），以及用來開啟檔案的外部程式。</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>掃描</value>
@@ -2863,7 +2944,7 @@ Switch display language.</value>
     <value>開啟檔案時發生錯誤。</value>
   </data>
   <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
-    <value>「{0}」的啟動引數中沒有 {1}，無法傳遞檔案。請在設定的「外部程式」中為引數加入 {1}。</value>
+    <value>「{0}」的啟動引數中沒有 {1}，無法傳遞檔案。請在設定的「開啟方式與外部程式」中為引數加入 {1}。</value>
   </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>錯誤</value>
@@ -4940,29 +5021,8 @@ Switch display language.</value>
   <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
     <value>{0} 個</value>
   </data>
-  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
-    <value>新增程式</value>
-  </data>
-  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
-    <value>選擇媒體類型並新增外部程式設定。</value>
-  </data>
   <data name="Execution_DefaultBadge.Text" xml:space="preserve">
     <value>預設</value>
-  </data>
-  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
-    <value>尚未登錄外部程式</value>
-  </data>
-  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>未登錄程式的媒體會在 MediaDeck 中開啟。若要用外部程式開啟，請從上方的「新增程式」登錄。</value>
-  </data>
-  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
-    <value>檢視可用於啟動參數的預留位置清單。</value>
-  </data>
-  <data name="Execution_ExecutionType_External" xml:space="preserve">
-    <value>使用外部程式開啟</value>
-  </data>
-  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
-    <value>在 MediaDeck 中開啟</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>資料夾</value>

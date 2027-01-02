@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Localization;
 using MediaDeck.Core.Services.Update;
 using MediaDeck.ViewModels.Preferences.Config;
@@ -151,7 +150,7 @@ public partial class RepositoryConsistencyTests {
 		string[] projects = ["MediaDeck", "MediaDeck.MediaItemTypes.UI"];
 		var uidsByProject = projects.ToDictionary(x => x, x => LoadXamlUids(Path.Combine(root, x)), StringComparer.Ordinal);
 		uidsByProject["MediaDeck"].ShouldContain("Common_CancelButton");
-		uidsByProject["MediaDeck.MediaItemTypes.UI"].ShouldContain("ExecConfig_ToolNameLabel");
+		uidsByProject["MediaDeck.MediaItemTypes.UI"].ShouldContain("BulkThumbnailConfig_ModeLabel");
 
 		foreach (var project in projects) {
 			var uidKeyBases = LoadReswValues(Path.Combine(root, project, "Strings", "ja", "Resources.resw")).Keys
@@ -191,20 +190,6 @@ public partial class RepositoryConsistencyTests {
 			var uid = element.Attributes().FirstOrDefault(x => x.Name.LocalName == "Uid")?.Value;
 			var text = element.Attribute(property)?.Value ?? values.GetValueOrDefault($"{uid}.{property}");
 			text.ShouldNotBeNullOrEmpty($"{file} の既定のボタンに文言がないため、ボタンが表示されません（{uid}.{property}）。");
-		}
-	}
-
-	/// <summary>
-	/// 実行方法（<see cref="ExecutionType"/>）のすべての値に、設定画面の選択肢に出す表示名があることを検証します。
-	/// 表示名がないと、選択肢にリソースキーがそのまま表示されます。
-	/// </summary>
-	[Fact]
-	public void Resw_ExecutionTypes_HaveDisplayNames() {
-		var root = FindRepositoryRoot();
-		var values = LoadReswValues(Path.Combine(root, "MediaDeck/Strings", "ja", "Resources.resw"));
-
-		foreach (var executionType in Enum.GetValues<ExecutionType>()) {
-			values.ShouldContainKey($"Execution_ExecutionType_{executionType}");
 		}
 	}
 
