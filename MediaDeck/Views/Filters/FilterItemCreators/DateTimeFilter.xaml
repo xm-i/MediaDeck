@@ -1,0 +1,98 @@
+<local:DateTimeFilterControlBase x:Class="MediaDeck.Views.Filters.FilterItemCreators.DateTimeFilter"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.Filters.FilterItemCreators"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+	<StackPanel Spacing="8" >
+		<!-- 比べる日時と、絞り込み方 -->
+		<Grid ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+
+			<ComboBox Grid.Column="0"
+				MinWidth="120"
+				ItemsSource="{x:Bind ViewModel.TargetList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.Target.Value, Mode=TwoWay}"
+				ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
+
+			<ComboBox Grid.Column="1"
+				MinWidth="120"
+				ItemsSource="{x:Bind ViewModel.ModeList.Value, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.Mode.Value, Mode=TwoWay}"
+				ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
+
+			<Button Grid.Column="3"
+				Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
+				Style="{StaticResource ManagerPrimaryButtonStyle}" >
+				<StackPanel Orientation="Horizontal"
+					Spacing="8" >
+					<FontIcon Glyph="&#xE710;"
+						FontSize="{StaticResource IconSizeXSmall}" />
+					<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
+				</StackPanel>
+			</Button>
+		</Grid>
+
+		<!-- 今日からの長さ -->
+		<StackPanel Spacing="8"
+			Visibility="{x:Bind ViewModel.IsRelativeMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<StackPanel Orientation="Horizontal"
+				Spacing="8" >
+				<NumberBox x:Uid="FilterCreator_DateTime_Amount"
+					MinWidth="136"
+					Minimum="1"
+					Maximum="9999"
+					SpinButtonPlacementMode="Compact"
+					Value="{x:Bind ViewModel.AmountValue.Value, Mode=TwoWay}" />
+				<ComboBox MinWidth="120"
+					ItemsSource="{x:Bind ViewModel.UnitList, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.Unit.Value, Mode=TwoWay}"
+					ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}" />
+			</StackPanel>
+			<TextBlock x:Uid="FilterCreator_DateTime_RelativeHint"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				TextWrapping="Wrap" />
+		</StackPanel>
+
+		<!-- 期間 -->
+		<StackPanel Spacing="8"
+			Visibility="{x:Bind ViewModel.IsRangeMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<Grid ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<CalendarDatePicker Grid.Column="0"
+					x:Uid="FilterCreator_DateTime_From"
+					Date="{x:Bind ViewModel.FromDate.Value, Mode=TwoWay}"
+					DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
+					FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}" />
+
+				<TextBlock Grid.Column="1"
+					x:Uid="FilterCreator_Duration_RangeSeparator"
+					VerticalAlignment="Center"
+					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+				<CalendarDatePicker Grid.Column="2"
+					x:Uid="FilterCreator_DateTime_To"
+					Date="{x:Bind ViewModel.ToDate.Value, Mode=TwoWay}"
+					DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
+					FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}" />
+			</Grid>
+			<TextBlock x:Uid="FilterCreator_DateTime_RangeHint"
+				Style="{StaticResource CaptionTextBlockStyle}"
+				Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+				TextWrapping="Wrap" />
+		</StackPanel>
+	</StackPanel>
+</local:DateTimeFilterControlBase>

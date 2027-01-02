@@ -60,36 +60,41 @@ public class ResolutionFilterCreatorViewModel : ViewModelBase, IFilterCreatorVie
 			this.HeightValue.Value = double.NaN;
 		}).AddTo(this.CompositeDisposable);
 
-		this.AddFilterCommand = this.WidthValue
+		this.ModeList = [
+			new DisplayObject<ResolutionFilterMode>(this._stringProvider.GetString("FilterCreator_Resolution_Mode_Size"), ResolutionFilterMode.Size),
+			new DisplayObject<ResolutionFilterMode>(this._stringProvider.GetString("FilterCreator_Resolution_Mode_Orientation"), ResolutionFilterMode.Orientation)
+		];
+		this.Mode = new BindableReactiveProperty<DisplayObject<ResolutionFilterMode>?>(this.ModeList[0]).AddTo(this.CompositeDisposable);
+		this.OrientationList = [
+			new DisplayObject<MediaOrientation>(this._stringProvider.GetString("FilterItem_Orientation_Landscape"), MediaOrientation.Landscape),
+			new DisplayObject<MediaOrientation>(this._stringProvider.GetString("FilterItem_Orientation_Portrait"), MediaOrientation.Portrait),
+			new DisplayObject<MediaOrientation>(this._stringProvider.GetString("FilterItem_Orientation_Square"), MediaOrientation.Square)
+		];
+		this.Orientation = new BindableReactiveProperty<DisplayObject<MediaOrientation>?>(this.OrientationList[0]).AddTo(this.CompositeDisposable);
+
+		this.IsSizeMode = this.Mode
+			.Select(x => x?.Value == ResolutionFilterMode.Size)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.IsOrientationMode = this.Mode
+			.Select(x => x?.Value == ResolutionFilterMode.Orientation)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+
+		this.AddFilterCommand = this.Mode
 			.CombineLatest(
+				this.WidthValue,
 				this.HeightValue,
 				this.SearchType,
-				(w, h, st) => TryParseDimension(w, out var pw) && TryParseDimension(h, out var ph) && (pw.HasValue || ph.HasValue) && st is not null)
+				this.Orientation,
+				(_, _, _, _, _) => this.CreateFilter() is not null)
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 
 		this.AddFilterCommand.Subscribe(_ => {
-			if (!TryParseDimension(this.WidthValue.Value, out var width) ||
-				!TryParseDimension(this.HeightValue.Value, out var height) ||
-				(!width.HasValue && !height.HasValue) ||
-				this.SearchType.Value is not { } searchType) {
-				return;
+			if (this.CreateFilter() is { } filter) {
+				target.Value?.AddFilter(filter);
 			}
-
-			IFilterItemObject filterItemObject;
-			if (width is { } w2 && height is { } h2) {
-				filterItemObject = new ResolutionFilterItemObject {
-					Resolution = new ComparableSize(w2, h2),
-					SearchType = searchType.Value
-				};
-			} else {
-				filterItemObject = new ResolutionFilterItemObject {
-					Width = width,
-					Height = height,
-					SearchType = searchType.Value
-				};
-			}
-			target.Value?.AddFilter(filterItemObject);
 		}).AddTo(this.CompositeDisposable);
 	}
 
@@ -141,6 +146,48 @@ public class ResolutionFilterCreatorViewModel : ViewModelBase, IFilterCreatorVie
 	}
 
 	/// <summary>
+	/// 絞り込みの種類（幅と高さ・向き）の選択状態を取得します。
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<ResolutionFilterMode>?> Mode {
+		get;
+	}
+
+	/// <summary>
+	/// 絞り込みの種類の選択候補一覧を取得します。
+	/// </summary>
+	public IReadOnlyList<DisplayObject<ResolutionFilterMode>> ModeList {
+		get;
+	}
+
+	/// <summary>
+	/// 幅と高さで絞り込む種類が選ばれているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsSizeMode {
+		get;
+	}
+
+	/// <summary>
+	/// 向きで絞り込む種類が選ばれているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsOrientationMode {
+		get;
+	}
+
+	/// <summary>
+	/// 向き（横長・縦長・正方形）の選択状態を取得します。
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<MediaOrientation>?> Orientation {
+		get;
+	}
+
+	/// <summary>
+	/// 向きの選択候補一覧を取得します。
+	/// </summary>
+	public IReadOnlyList<DisplayObject<MediaOrientation>> OrientationList {
+		get;
+	}
+
+	/// <summary>
 	/// 解像度の幅（未指定時は <see cref="double.NaN"/>）を取得します。
 	/// </summary>
 	public BindableReactiveProperty<double> WidthValue {
@@ -185,6 +232,33 @@ public class ResolutionFilterCreatorViewModel : ViewModelBase, IFilterCreatorVie
 	/// <inheritdoc />
 	public ReactiveCommand AddFilterCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 現在の入力から、追加するフィルター項目を作成します。
+	/// </summary>
+	/// <returns>フィルター項目。入力が足りない場合や正しくない場合は <see langword="null"/>。</returns>
+	private IFilterItemObject? CreateFilter() {
+		if (this.Mode.Value?.Value == ResolutionFilterMode.Orientation) {
+			return this.Orientation.Value is { } orientation ? new OrientationFilterItemObject { Orientation = orientation.Value } : null;
+		}
+		if (!TryParseDimension(this.WidthValue.Value, out var width) ||
+			!TryParseDimension(this.HeightValue.Value, out var height) ||
+			(!width.HasValue && !height.HasValue) ||
+			this.SearchType.Value is not { } searchType) {
+			return null;
+		}
+		if (width is { } w && height is { } h) {
+			return new ResolutionFilterItemObject {
+				Resolution = new ComparableSize(w, h),
+				SearchType = searchType.Value
+			};
+		}
+		return new ResolutionFilterItemObject {
+			Width = width,
+			Height = height,
+			SearchType = searchType.Value
+		};
 	}
 
 	/// <summary>

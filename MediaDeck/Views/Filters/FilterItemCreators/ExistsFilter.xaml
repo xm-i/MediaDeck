@@ -6,28 +6,47 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Grid ColumnSpacing="8" >
-		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="*" />
-			<ColumnDefinition Width="Auto" />
-		</Grid.ColumnDefinitions>
+	<StackPanel Spacing="8" >
+		<!-- 絞り込みの種類（ファイルの有無・読み込み状態） -->
+		<Grid ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
 
-		<toolkit:Segmented Grid.Column="0"
+			<toolkit:Segmented Grid.Column="0"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.ModeList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.Mode.Value, Mode=TwoWay}"
+				DisplayMemberPath="DisplayString" />
+
+			<Button Grid.Column="2"
+				Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
+				Style="{StaticResource ManagerPrimaryButtonStyle}" >
+				<StackPanel Orientation="Horizontal"
+					Spacing="8" >
+					<FontIcon Glyph="&#xE710;"
+						FontSize="{StaticResource IconSizeXSmall}" />
+					<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
+				</StackPanel>
+			</Button>
+		</Grid>
+
+		<!-- ファイルの有無 -->
+		<toolkit:Segmented HorizontalAlignment="Left"
+			Visibility="{x:Bind ViewModel.IsExistenceMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 			SelectionMode="Single"
 			ItemsSource="{x:Bind ViewModel.ExistsList, Mode=OneWay}"
 			SelectedItem="{x:Bind ViewModel.Exists.Value, Mode=TwoWay}"
 			DisplayMemberPath="DisplayString" />
 
-		<Button Grid.Column="2"
-			Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
-			Style="{StaticResource ManagerPrimaryButtonStyle}" >
-			<StackPanel Orientation="Horizontal"
-				Spacing="8" >
-				<FontIcon Glyph="&#xE710;"
-					FontSize="{StaticResource IconSizeXSmall}" />
-				<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
-			</StackPanel>
-		</Button>
-	</Grid>
+		<!-- 読み込み状態 -->
+		<toolkit:Segmented HorizontalAlignment="Left"
+			Visibility="{x:Bind ViewModel.IsHealthStatusMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+			SelectionMode="Single"
+			ItemsSource="{x:Bind ViewModel.HealthStatusList, Mode=OneWay}"
+			SelectedItem="{x:Bind ViewModel.HealthStatus.Value, Mode=TwoWay}"
+			DisplayMemberPath="DisplayString" />
+	</StackPanel>
 </local:ExistsFilterControlBase>

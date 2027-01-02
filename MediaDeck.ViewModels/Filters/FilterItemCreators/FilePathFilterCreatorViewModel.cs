@@ -70,7 +70,7 @@ public class FilePathFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewM
 	/// <inheritdoc />
 	public string IconGlyph {
 		get {
-			return "\uE8A5";
+			return "\uE71B";
 		}
 	}
 

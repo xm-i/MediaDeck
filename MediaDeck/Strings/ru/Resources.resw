@@ -1046,12 +1046,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Добавить строку OR</value>
   </data>
-  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Показать только избранное</value>
-  </data>
-  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Показать только избранное</value>
-  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить эту строку</value>
   </data>
@@ -3700,7 +3694,7 @@ Switch display language.</value>
     <value>Наличие</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
-    <value>Отбор файлов, у которых есть (или нет) указанный тег.</value>
+    <value>Отбор файлов, у которых есть (или нет) указанный тег, или по наличию тегов.</value>
   </data>
   <data name="FilterCreator_FilePath_Description" xml:space="preserve">
     <value>Отбор по тексту, содержащемуся в пути к файлу или имени папки.</value>
@@ -3712,7 +3706,7 @@ Switch display language.</value>
     <value>Отбор по условию сравнения оценки в звездах (от 0 до 5).</value>
   </data>
   <data name="FilterCreator_Resolution_Description" xml:space="preserve">
-    <value>Отбор по ширине и (или) высоте изображения в пикселях.</value>
+    <value>Отбор по ширине и (или) высоте изображения в пикселях или по ориентации.</value>
   </data>
   <data name="FilterCreator_Duration_Description" xml:space="preserve">
     <value>Отбор видео по диапазону продолжительности (минимум, максимум или оба значения).</value>
@@ -3724,7 +3718,7 @@ Switch display language.</value>
     <value>Отбор по принадлежности к добавленной группе папок.</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>Отбор по наличию файла на диске (например, для поиска неработающих ссылок).</value>
+    <value>Отбор по наличию файла на диске (например, для поиска неработающих ссылок) или по тому, удалось ли его прочитать.</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>Добавить</value>
@@ -4659,7 +4653,7 @@ Switch display language.</value>
     <value>Убрать из избранного</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
-    <value>Добавить в избранное. Сердце рядом с полем поиска показывает только избранное.</value>
+    <value>Добавить в избранное. Фильтр с условием «Избранное» показывает только избранное.</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>Не удалось сохранить изменение избранного. Подробности см. в журнале.</value>
@@ -4696,6 +4690,372 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
     <value>Открыть обслуживание</value>
+  </data>
+  <data name="FilterCreator_Favorite_ShortTitle" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="FilterCreator_Favorite_Title" xml:space="preserve">
+    <value>Фильтр по избранному</value>
+  </data>
+  <data name="FilterCreator_Favorite_Description" xml:space="preserve">
+    <value>Отбор по тому, добавлен ли файл в избранное.</value>
+  </data>
+  <data name="FilterCreator_DateTime_ShortTitle" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="FilterCreator_DateTime_Title" xml:space="preserve">
+    <value>Фильтр по дате</value>
+  </data>
+  <data name="FilterCreator_DateTime_Description" xml:space="preserve">
+    <value>Отбор по дате съемки, изменения, добавления и другим датам. Период можно отсчитывать и от сегодняшнего дня.</value>
+  </data>
+  <data name="FilterCreator_FileSize_ShortTitle" xml:space="preserve">
+    <value>Размер файла</value>
+  </data>
+  <data name="FilterCreator_FileSize_Title" xml:space="preserve">
+    <value>Фильтр по размеру файла</value>
+  </data>
+  <data name="FilterCreator_FileSize_Description" xml:space="preserve">
+    <value>Отбор по размеру файла (нижняя и (или) верхняя граница).</value>
+  </data>
+  <data name="FilterCreator_Extension_ShortTitle" xml:space="preserve">
+    <value>Расширение</value>
+  </data>
+  <data name="FilterCreator_Extension_Title" xml:space="preserve">
+    <value>Фильтр по расширению</value>
+  </data>
+  <data name="FilterCreator_Extension_Description" xml:space="preserve">
+    <value>Отбор по расширению файла. Можно указать сразу несколько расширений.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_ShortTitle" xml:space="preserve">
+    <value>Число использований</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Title" xml:space="preserve">
+    <value>Фильтр по числу использований</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Description" xml:space="preserve">
+    <value>Отбор по числу открытий файла. Можно найти и файлы, которые ни разу не открывались.</value>
+  </data>
+  <data name="FilterCreator_Camera_ShortTitle" xml:space="preserve">
+    <value>Камера/объектив</value>
+  </data>
+  <data name="FilterCreator_Camera_Title" xml:space="preserve">
+    <value>Фильтр по камере/объективу</value>
+  </data>
+  <data name="FilterCreator_Camera_Description" xml:space="preserve">
+    <value>Отбор по названию камеры или объектива, которыми сделан снимок.</value>
+  </data>
+  <data name="FilterCreator_Description_ShortTitle" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="FilterCreator_Description_Title" xml:space="preserve">
+    <value>Фильтр по описанию</value>
+  </data>
+  <data name="FilterCreator_Description_Description" xml:space="preserve">
+    <value>Отбор по тексту описания или по его наличию.</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_ShortTitle" xml:space="preserve">
+    <value>Пользовательское свойство</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Title" xml:space="preserve">
+    <value>Фильтр по пользовательскому свойству</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Description" xml:space="preserve">
+    <value>Отбор по значениям, введенным в пользовательских свойствах.</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Tag" xml:space="preserve">
+    <value>Определенный тег</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Presence" xml:space="preserve">
+    <value>Наличие тегов</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Size" xml:space="preserve">
+    <value>Ширина и высота</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Orientation" xml:space="preserve">
+    <value>Ориентация</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_Existence" xml:space="preserve">
+    <value>Наличие</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_HealthStatus" xml:space="preserve">
+    <value>Состояние чтения</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Text" xml:space="preserve">
+    <value>Определенный текст</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Presence" xml:space="preserve">
+    <value>Наличие описания</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Camera" xml:space="preserve">
+    <value>Камера</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Lens" xml:space="preserve">
+    <value>Объектив</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Within" xml:space="preserve">
+    <value>За период до сегодняшнего дня</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Before" xml:space="preserve">
+    <value>Раньше периода до сегодняшнего дня</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Range" xml:space="preserve">
+    <value>Диапазон дат</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasValue" xml:space="preserve">
+    <value>Значение указано</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasNoValue" xml:space="preserve">
+    <value>Значение не указано</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Day" xml:space="preserve">
+    <value>Дни</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Week" xml:space="preserve">
+    <value>Недели</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Month" xml:space="preserve">
+    <value>Месяцы</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Year" xml:space="preserve">
+    <value>Годы</value>
+  </data>
+  <data name="FilterCreator_DateTime_Amount.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Длина периода</value>
+  </data>
+  <data name="FilterCreator_DateTime_From.PlaceholderText" xml:space="preserve">
+    <value>Дата начала</value>
+  </data>
+  <data name="FilterCreator_DateTime_To.PlaceholderText" xml:space="preserve">
+    <value>Дата окончания</value>
+  </data>
+  <data name="FilterCreator_DateTime_RelativeHint.Text" xml:space="preserve">
+    <value>При каждом поиске период отсчитывается заново от текущего дня</value>
+  </data>
+  <data name="FilterCreator_DateTime_RangeHint.Text" xml:space="preserve">
+    <value>Можно указать только дату начала или только дату окончания. Обе даты входят в диапазон.</value>
+  </data>
+  <data name="FilterCreator_FileSize_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Мин. (например: 500KB)</value>
+  </data>
+  <data name="FilterCreator_FileSize_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Макс. (например: 20MB)</value>
+  </data>
+  <data name="FilterCreator_FileSize_PresetUnder1MB.Content" xml:space="preserve">
+    <value>до 1 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1MBTo10MB.Content" xml:space="preserve">
+    <value>1–10 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset10MBTo100MB.Content" xml:space="preserve">
+    <value>10–100 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset100MBTo1GB.Content" xml:space="preserve">
+    <value>100 MB – 1 GB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1GBPlus.Content" xml:space="preserve">
+    <value>от 1 GB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Hint.Text" xml:space="preserve">
+    <value>Можно указать только нижнюю или только верхнюю границу. Числа без единицы измерения считаются байтами.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Мин.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Макс.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_PresetZero.Content" xml:space="preserve">
+    <value>Ни разу</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset1Plus.Content" xml:space="preserve">
+    <value>от 1</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset10Plus.Content" xml:space="preserve">
+    <value>от 10</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Hint.Text" xml:space="preserve">
+    <value>Можно указать только нижнюю или только верхнюю границу</value>
+  </data>
+  <data name="FilterCreator_Extension_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Например: jpg, png, webp</value>
+  </data>
+  <data name="FilterCreator_Extension_Hint.Text" xml:space="preserve">
+    <value>Несколько расширений разделяйте запятыми или пробелами. Подходят файлы с любым из них.</value>
+  </data>
+  <data name="FilterCreator_Camera_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Введите часть названия камеры или объектива</value>
+  </data>
+  <data name="FilterCreator_Description_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Введите текст из описания</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Value.PlaceholderText" xml:space="preserve">
+    <value>Введите значение для сравнения</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Date.PlaceholderText" xml:space="preserve">
+    <value>Выберите дату</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Operator.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Оператор</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Property.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Пользовательское свойство</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Empty.Text" xml:space="preserve">
+    <value>Пользовательских свойств пока нет. Добавьте свойство в окне «Управление пользовательскими свойствами», чтобы использовать его здесь.</value>
+  </data>
+  <data name="FilterItem_Favorite_True" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="FilterItem_Favorite_False" xml:space="preserve">
+    <value>Не избранное</value>
+  </data>
+  <data name="FilterItem_DateTime_HasValue" xml:space="preserve">
+    <value>{0}: указано</value>
+  </data>
+  <data name="FilterItem_DateTime_HasNoValue" xml:space="preserve">
+    <value>{0}: не указано</value>
+  </data>
+  <data name="FilterItem_DateTime_Within" xml:space="preserve">
+    <value>{0}: не ранее чем {1} назад</value>
+  </data>
+  <data name="FilterItem_DateTime_Before" xml:space="preserve">
+    <value>{0}: ранее чем {1} назад</value>
+  </data>
+  <data name="FilterItem_DateTime_Range" xml:space="preserve">
+    <value>{0}: {1} – {2}</value>
+  </data>
+  <data name="FilterItem_DateTime_From" xml:space="preserve">
+    <value>{0}: с {1}</value>
+  </data>
+  <data name="FilterItem_DateTime_To" xml:space="preserve">
+    <value>{0}: по {1}</value>
+  </data>
+  <data name="FilterItem_Period_Day_One" xml:space="preserve">
+    <value>{0} день</value>
+  </data>
+  <data name="FilterItem_Period_Day_Few" xml:space="preserve">
+    <value>{0} дня</value>
+  </data>
+  <data name="FilterItem_Period_Day_Many" xml:space="preserve">
+    <value>{0} дней</value>
+  </data>
+  <data name="FilterItem_Period_Day_Other" xml:space="preserve">
+    <value>{0} дней</value>
+  </data>
+  <data name="FilterItem_Period_Week_One" xml:space="preserve">
+    <value>{0} неделю</value>
+  </data>
+  <data name="FilterItem_Period_Week_Few" xml:space="preserve">
+    <value>{0} недели</value>
+  </data>
+  <data name="FilterItem_Period_Week_Many" xml:space="preserve">
+    <value>{0} недель</value>
+  </data>
+  <data name="FilterItem_Period_Week_Other" xml:space="preserve">
+    <value>{0} недель</value>
+  </data>
+  <data name="FilterItem_Period_Month_One" xml:space="preserve">
+    <value>{0} месяц</value>
+  </data>
+  <data name="FilterItem_Period_Month_Few" xml:space="preserve">
+    <value>{0} месяца</value>
+  </data>
+  <data name="FilterItem_Period_Month_Many" xml:space="preserve">
+    <value>{0} месяцев</value>
+  </data>
+  <data name="FilterItem_Period_Month_Other" xml:space="preserve">
+    <value>{0} месяцев</value>
+  </data>
+  <data name="FilterItem_Period_Year_One" xml:space="preserve">
+    <value>{0} год</value>
+  </data>
+  <data name="FilterItem_Period_Year_Few" xml:space="preserve">
+    <value>{0} года</value>
+  </data>
+  <data name="FilterItem_Period_Year_Many" xml:space="preserve">
+    <value>{0} лет</value>
+  </data>
+  <data name="FilterItem_Period_Year_Other" xml:space="preserve">
+    <value>{0} лет</value>
+  </data>
+  <data name="FilterItem_FileSize_Range" xml:space="preserve">
+    <value>Размер файла: {0} – {1}</value>
+  </data>
+  <data name="FilterItem_FileSize_Min" xml:space="preserve">
+    <value>Размер файла не меньше {0}</value>
+  </data>
+  <data name="FilterItem_FileSize_Max" xml:space="preserve">
+    <value>Размер файла не больше {0}</value>
+  </data>
+  <data name="FilterItem_Extension_Include" xml:space="preserve">
+    <value>Расширение: {0}</value>
+  </data>
+  <data name="FilterItem_Extension_Exclude" xml:space="preserve">
+    <value>Расширение, кроме {0}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Zero" xml:space="preserve">
+    <value>Ни разу не открывался</value>
+  </data>
+  <data name="FilterItem_UsageCount_Equal" xml:space="preserve">
+    <value>Число использований равно {0}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Range" xml:space="preserve">
+    <value>Число использований: {0} – {1}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Min" xml:space="preserve">
+    <value>Число использований не меньше {0}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Max" xml:space="preserve">
+    <value>Число использований не больше {0}</value>
+  </data>
+  <data name="FilterItem_Camera_Include" xml:space="preserve">
+    <value>Камера содержит «{0}»</value>
+  </data>
+  <data name="FilterItem_Camera_Exclude" xml:space="preserve">
+    <value>Камера не содержит «{0}»</value>
+  </data>
+  <data name="FilterItem_Lens_Include" xml:space="preserve">
+    <value>Объектив содержит «{0}»</value>
+  </data>
+  <data name="FilterItem_Lens_Exclude" xml:space="preserve">
+    <value>Объектив не содержит «{0}»</value>
+  </data>
+  <data name="FilterItem_Description_Include" xml:space="preserve">
+    <value>Описание содержит «{0}»</value>
+  </data>
+  <data name="FilterItem_Description_Exclude" xml:space="preserve">
+    <value>Описание не содержит «{0}»</value>
+  </data>
+  <data name="FilterItem_Description_HasValue" xml:space="preserve">
+    <value>Есть описание</value>
+  </data>
+  <data name="FilterItem_Description_HasNoValue" xml:space="preserve">
+    <value>Нет описания</value>
+  </data>
+  <data name="FilterItem_CustomProperty_Unavailable" xml:space="preserve">
+    <value>Условие по пользовательскому свойству больше недоступно (не соответствует ни одному файлу)</value>
+  </data>
+  <data name="FilterItem_TagPresence_True" xml:space="preserve">
+    <value>Есть теги</value>
+  </data>
+  <data name="FilterItem_TagPresence_False" xml:space="preserve">
+    <value>Нет тегов</value>
+  </data>
+  <data name="FilterItem_Orientation_Landscape" xml:space="preserve">
+    <value>Горизонтальная</value>
+  </data>
+  <data name="FilterItem_Orientation_Portrait" xml:space="preserve">
+    <value>Вертикальная</value>
+  </data>
+  <data name="FilterItem_Orientation_Square" xml:space="preserve">
+    <value>Квадратная</value>
+  </data>
+  <data name="FilterItem_HealthStatus_Normal" xml:space="preserve">
+    <value>Прочитан без ошибок</value>
+  </data>
+  <data name="FilterItem_HealthStatus_ReadError" xml:space="preserve">
+    <value>Ошибка чтения</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Сужает результаты поиска по сохраненным вами условиям. Если выбрать несколько, показываются только файлы, соответствующие всем условиям.</value>

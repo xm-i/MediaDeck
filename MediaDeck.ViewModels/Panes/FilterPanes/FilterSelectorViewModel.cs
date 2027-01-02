@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
 
 namespace MediaDeck.ViewModels.Panes.FilterPanes;
@@ -21,7 +22,8 @@ public class FilterSelectorViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="model">フィルターセレクターモデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	public FilterSelectorViewModel(FilterSelector model, IStringProvider stringProvider) {
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	public FilterSelectorViewModel(FilterSelector model, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		this._model = model;
 
 		this.FilteringConditions = model.FilteringConditions
@@ -29,7 +31,8 @@ public class FilterSelectorViewModel : ViewModelBase {
 				x,
 				model.CurrentFilteringConditions.Select(selected => selected.Contains(x)),
 				() => this.ToggleCondition(x),
-				stringProvider))
+				stringProvider,
+				customProperties))
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 

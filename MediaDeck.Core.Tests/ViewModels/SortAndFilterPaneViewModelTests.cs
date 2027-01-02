@@ -97,7 +97,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 	public void FilterSelectorViewModel_TracksEmptySelectedCountClearAndTooltips() {
 		using var env = new TestEnvironment();
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 
 		vm.IsEmpty.Value.ShouldBeTrue();
 		vm.SelectedCount.Value.ShouldBe(0);
@@ -173,7 +173,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		using var sortVm = new SortSelectorViewModel(sortSelector, new Mock<IStateStore>().Object, env.StringProvider, TestCustomProperties.CreateManager());
 
 		using var filterSelector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
-		using var filterVm = new FilterSelectorViewModel(filterSelector, env.StringProvider);
+		using var filterVm = new FilterSelectorViewModel(filterSelector, env.StringProvider, TestCustomProperties.CreateManager());
 
 		// ソート条件を移動
 		env.SearchDefinitions.MoveSortCondition(2, 0);
@@ -196,7 +196,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		var filters = env.AddFilters("Filter 1", "Filter 2", "Filter 3");
 		var dispatcher = new SearchConditionNotificationDispatcher();
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
 		var searchCount = 0;
 		using var subscription = dispatcher.FilterChanged.Subscribe(_ => searchCount++);
@@ -225,7 +225,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		env.AddFilters("Filter 1");
 		var dispatcher = new SearchConditionNotificationDispatcher();
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
 		rows[0].ToggleCommand.Execute(Unit.Default);
 		var searchCount = 0;
@@ -245,7 +245,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		using var env = new TestEnvironment();
 		var filters = env.AddFilters("Favorites", string.Empty);
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
 		vm.SelectedConditionName.Value.ShouldBeEmpty();
 		vm.SelectionStatusText.Value.ShouldBeEmpty();
@@ -282,7 +282,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		filters[0].FilterItemObjects.Add(new RateFilterItemObject { Rate = 4, SearchType = SearchTypeComparison.GreaterThanOrEqual });
 		filters[1].FilterItemObjects.Add(new MediaTypeFilterItemObject { MediaType = MediaType.Image });
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
 		vm.SelectionToolTip.Value.ShouldBe("Filter_CompactButton.ToolTipService.ToolTip");
 
@@ -312,7 +312,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		using var env = new TestEnvironment();
 		var filters = env.AddFilters("Filter 1", "Filter 2");
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
 		rows[0].ToggleCommand.Execute(Unit.Default);
 		rows[1].ToggleCommand.Execute(Unit.Default);
@@ -350,7 +350,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		using var env = new TestEnvironment();
 		env.AddFilters("Filter 1", "Filter 2");
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 		vm.FilteringConditions.First().ToggleCommand.Execute(Unit.Default);
 
 		env.SearchDefinitions.FilteringConditions.Reverse();
@@ -375,7 +375,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		var searchCount = 0;
 		using var subscription = dispatcher.FilterChanged.Subscribe(_ => searchCount++);
 
-		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider, TestCustomProperties.CreateManager());
 
 		vm.FilteringConditions.Select(x => x.IsSelected.Value).ShouldBe([false, true]);
 		vm.SelectedCount.Value.ShouldBe(1);

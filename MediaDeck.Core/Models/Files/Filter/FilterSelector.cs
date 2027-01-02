@@ -6,6 +6,7 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.Core.Models.Files.Filter;
 
@@ -15,14 +16,25 @@ namespace MediaDeck.Core.Models.Files.Filter;
 [Inject(InjectServiceLifetime.Scoped)]
 public class FilterSelector : ModelBase {
 	/// <summary>
-	/// コンストラクタ
+	/// <see cref="FilterSelector"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
-	public FilterSelector(TabStateModel tabState, SearchDefinitionsConfigModel searchDefinitions, ISearchConditionNotificationDispatcher dispatcher, ITagsManager? tagsManager = null) {
+	/// <param name="tabState">適用中のフィルターを持つタブの状態</param>
+	/// <param name="searchDefinitions">フィルターの設定</param>
+	/// <param name="dispatcher">検索条件の変更の通知先</param>
+	/// <param name="tagsManager">タグフィルターで子孫タグも含めるためのタグマネージャー</param>
+	/// <param name="customProperties">カスタムプロパティのフィルターに使う設定</param>
+	public FilterSelector(
+		TabStateModel tabState,
+		SearchDefinitionsConfigModel searchDefinitions,
+		ISearchConditionNotificationDispatcher dispatcher,
+		ITagsManager? tagsManager = null,
+		CustomPropertiesManager? customProperties = null) {
 		this._searchConditionNotificationDispatcher = dispatcher;
 		this._tagsManager = tagsManager;
+		this._customProperties = customProperties;
 		this._searchDefinitions = searchDefinitions;
 		foreach (var fo in searchDefinitions.FilteringConditions) {
-			this.FilteringConditions.Add(new FilteringCondition(fo, this._tagsManager));
+			this.FilteringConditions.Add(this.CreateCondition(fo));
 		}
 
 		this.CurrentFilteringConditions.Value = this.FilteringConditions
@@ -55,6 +67,7 @@ public class FilterSelector : ModelBase {
 	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
 	private readonly SearchDefinitionsConfigModel _searchDefinitions;
 	private readonly ITagsManager? _tagsManager;
+	private readonly CustomPropertiesManager? _customProperties;
 	private bool _isRestoringSelection;
 
 	private void OnSearchDefinitionsFilteringConditionsChanged(in NotifyCollectionChangedEventArgs<FilterObject> e) {
@@ -70,11 +83,11 @@ public class FilterSelector : ModelBase {
 			case NotifyCollectionChangedAction.Add: {
 					if (e.IsSingleItem) {
 						var insertIndex = Math.Clamp(e.NewStartingIndex, 0, this.FilteringConditions.Count);
-						this.FilteringConditions.Insert(insertIndex, new FilteringCondition(e.NewItem, this._tagsManager));
+						this.FilteringConditions.Insert(insertIndex, this.CreateCondition(e.NewItem));
 					} else {
 						var insertIndex = Math.Clamp(e.NewStartingIndex, 0, this.FilteringConditions.Count);
 						foreach (var item in e.NewItems) {
-							this.FilteringConditions.Insert(insertIndex++, new FilteringCondition(item, this._tagsManager));
+							this.FilteringConditions.Insert(insertIndex++, this.CreateCondition(item));
 						}
 					}
 					break;
@@ -116,7 +129,7 @@ public class FilterSelector : ModelBase {
 						old.Dispose();
 					}
 					foreach (var fo in this._searchDefinitions.FilteringConditions) {
-						this.FilteringConditions.Add(new FilteringCondition(fo, this._tagsManager));
+						this.FilteringConditions.Add(this.CreateCondition(fo));
 					}
 
 					var restored = this.FilteringConditions.Where(x => previousIdList.Contains(x.FilterObject.Id)).ToArray();
@@ -135,6 +148,15 @@ public class FilterSelector : ModelBase {
 					break;
 				}
 		}
+	}
+
+	/// <summary>
+	/// 設定からフィルター条件を作ります。
+	/// </summary>
+	/// <param name="filterObject">フィルターの設定</param>
+	/// <returns>フィルター条件</returns>
+	private FilteringCondition CreateCondition(FilterObject filterObject) {
+		return new FilteringCondition(filterObject, this._tagsManager, this._customProperties);
 	}
 
 	private void RebuildInnerSubscriptions(IReadOnlyCollection<FilteringCondition> selected) {

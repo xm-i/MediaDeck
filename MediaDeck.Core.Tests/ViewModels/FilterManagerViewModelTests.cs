@@ -9,11 +9,13 @@ using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
+using MediaDeck.Core.Services.PropertyValues;
 using MediaDeck.Core.Stores.Config;
 using MediaDeck.ViewModels.Filters;
 using MediaDeck.ViewModels.Filters.FilterItemCreators;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 using Moq;
 
@@ -564,9 +566,10 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 	[Fact]
 	public void FilterItemDisplayHelper_FormatsAllTypesSummaryAndTooltip() {
 		var sp = new FormatAwareStubStringProvider();
+		var customProperties = TestCustomProperties.CreateManager();
 
-		FilterItemDisplayHelper.FormatSummary([], sp).ShouldBe("FilterManager_NoFilterItemsSummary");
-		FilterItemDisplayHelper.FormatDetailTooltip([], sp).ShouldBe("FilterManager_NoFilterItemsSummary");
+		FilterItemDisplayHelper.FormatSummary([], sp, customProperties).ShouldBe("FilterManager_NoFilterItemsSummary");
+		FilterItemDisplayHelper.FormatDetailTooltip([], sp, customProperties).ShouldBe("FilterManager_NoFilterItemsSummary");
 
 		IFilterItemObject[] items = [
 			new TagFilterItemObject { TagName = "TagA", SearchType = SearchTypeInclude.Include },
@@ -581,8 +584,8 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 		FilterItemDisplayHelper.GetCategoryTitle(items[2], sp).ShouldBe("FilterCreator_Duration_ShortTitle");
 		FilterItemDisplayHelper.GetCategoryIconGlyph(items[2]).ShouldBe("\uE916");
 
-		FilterItemDisplayHelper.FormatSummary(items, sp).ShouldBe("Common_TextAndMoreCountFormat:FilterItem_Tag_Include:TagA,2");
-		FilterItemDisplayHelper.FormatDetailTooltip(items, sp)
+		FilterItemDisplayHelper.FormatSummary(items, sp, customProperties).ShouldBe("Common_TextAndMoreCountFormat:FilterItem_Tag_Include:TagA,2");
+		FilterItemDisplayHelper.FormatDetailTooltip(items, sp, customProperties)
 			.ShouldBe($"• FilterItem_Tag_Include:TagA{Environment.NewLine}• FilterItem_Resolution_Area_GreaterThanOrEqual:1920×1080{Environment.NewLine}• FilterItem_Duration_Range:1:00,10:00");
 	}
 
@@ -643,7 +646,13 @@ public sealed class FilterManagerViewModelTests : IDisposable {
 		}
 
 		public FilterManagerViewModel CreateViewModel() {
-			return new FilterManagerViewModel(this.FilterManager, this.StringProvider, this.TagsManagerMock.Object);
+			return new FilterManagerViewModel(
+				this.FilterManager,
+				this.StringProvider,
+				this.TagsManagerMock.Object,
+				TestCustomProperties.CreateManager(),
+				new Mock<IPropertyValueSuggestionProvider>().Object,
+				NullLoggerFactory.Instance);
 		}
 
 		public void Dispose() {

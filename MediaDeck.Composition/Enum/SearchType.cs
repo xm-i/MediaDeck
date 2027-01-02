@@ -123,7 +123,7 @@ public static class SearchTypeConverters {
 	/// <param name="text">調べる文字列</param>
 	/// <param name="pattern">パターン</param>
 	/// <returns>Expressionボディ</returns>
-	private static MethodCallExpression BuildLikeBody(Expression text, string pattern) {
+	public static MethodCallExpression BuildLikeBody(Expression text, string pattern) {
 		return Expression.Call(
 			typeof(DbFunctionsExtensions),
 			nameof(DbFunctionsExtensions.Like),

@@ -257,26 +257,25 @@ public static class SearchConditionDisplayHelper {
 			var kind = stringProvider.GetString("SearchToken_Kind_CustomProperty");
 			return new(SearchConditionKind.CustomProperty, kind, name, Join(stringProvider, kind, name), string.Empty, false);
 		}
-		var comparison = condition.Operator switch {
-			CustomPropertySearchOperator.HasValue => stringProvider.GetString("SearchToken_HasValue"),
-			CustomPropertySearchOperator.HasNoValue => stringProvider.GetString("SearchToken_HasNoValue"),
-			_ => FormatCustomPropertyComparison(condition, definition, stringProvider),
-		};
+		var comparison = FormatCustomPropertyComparison(definition, condition.Operator, condition.Value, stringProvider);
 		return new(SearchConditionKind.CustomProperty, name, comparison, $"{name} {comparison}", string.Empty, false);
 	}
 
 	/// <summary>
 	/// カスタムプロパティの演算子と比べる値の表示文字列を生成します。
 	/// </summary>
-	/// <param name="condition">カスタムプロパティ検索条件。</param>
 	/// <param name="definition">カスタムプロパティの設定。削除されている場合は <see langword="null"/>。</param>
+	/// <param name="searchOperator">演算子。</param>
+	/// <param name="storedValue">保存した文字の比べる値。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	/// <returns>表示文字列。</returns>
-	private static string FormatCustomPropertyComparison(CustomPropertySearchCondition condition, CustomPropertyDefinition? definition, IStringProvider stringProvider) {
-		var value = definition is not null && CustomPropertySearch.Deserialize(definition, condition.Value) is { } parsed
+	internal static string FormatCustomPropertyComparison(CustomPropertyDefinition? definition, CustomPropertySearchOperator searchOperator, string storedValue, IStringProvider stringProvider) {
+		var value = definition is not null && CustomPropertySearch.Deserialize(definition, storedValue) is { } parsed
 			? CustomPropertyValueText.Format(definition, parsed, stringProvider)
-			: condition.Value;
-		return condition.Operator switch {
+			: storedValue;
+		return searchOperator switch {
+			CustomPropertySearchOperator.HasValue => stringProvider.GetString("SearchToken_HasValue"),
+			CustomPropertySearchOperator.HasNoValue => stringProvider.GetString("SearchToken_HasNoValue"),
 			CustomPropertySearchOperator.Contains => stringProvider.GetString("SearchToken_ContainsFormat", value),
 			CustomPropertySearchOperator.GreaterThan => $"> {value}",
 			CustomPropertySearchOperator.GreaterThanOrEqual => $"≥ {value}",

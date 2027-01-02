@@ -14,13 +14,6 @@
 		<Setter Property="Width" Value="32" />
 		<Setter Property="Padding" Value="0" />
 	</Style>
-	<Style x:Key="CommandBarIconToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}" >
-		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />
-		<Setter Property="Width" Value="32" />
-		<Setter Property="Height" Value="32" />
-		<Setter Property="Padding" Value="0" />
-		<Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
-	</Style>
 	<!-- DefaultDropDownButtonStyle を BasedOn に指定すると、ボタンが表示されなくなる。指定しなくても標準の見た目になる -->
 	<Style x:Key="CommandBarDropDownButtonStyle" TargetType="DropDownButton" >
 		<Setter Property="Height" Value="32" />
@@ -39,13 +32,6 @@
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
 		<Setter Property="VerticalAlignment" Value="Top" />
-	</Style>
-
-	<!-- 検索欄の側と、お気に入りの切り替え・ツールバーの間の縦の線 -->
-	<Style x:Key="CommandBarSeparatorStyle" TargetType="Border" >
-		<Setter Property="Width" Value="1" />
-		<Setter Property="Height" Value="24" />
-		<Setter Property="Background" Value="{ThemeResource SurfaceLineBrush}" />
 	</Style>
 
 </ResourceDictionary>

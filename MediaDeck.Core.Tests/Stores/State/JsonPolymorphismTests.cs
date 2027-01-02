@@ -37,6 +37,17 @@ public class JsonPolymorphismTests {
 		services.AddTransient<RateFilterItemObject>();
 		services.AddTransient<MediaTypeFilterItemObject>();
 		services.AddTransient<LocationFilterItemObject>();
+		services.AddTransient<FavoriteFilterItemObject>();
+		services.AddTransient<DateTimeFilterItemObject>();
+		services.AddTransient<FileSizeFilterItemObject>();
+		services.AddTransient<ExtensionFilterItemObject>();
+		services.AddTransient<UsageCountFilterItemObject>();
+		services.AddTransient<CameraFilterItemObject>();
+		services.AddTransient<DescriptionFilterItemObject>();
+		services.AddTransient<CustomPropertyFilterItemObject>();
+		services.AddTransient<TagPresenceFilterItemObject>();
+		services.AddTransient<OrientationFilterItemObject>();
+		services.AddTransient<HealthStatusFilterItemObject>();
 		services.AddSingleton(this._tagsManagerMock.Object);
 		services.AddSingleton<MediaDeck.Composition.Interfaces.IStringProvider, StubStringProvider>();
 		this._serviceProvider = services.BuildServiceProvider();
@@ -206,6 +217,47 @@ public class JsonPolymorphismTests {
 		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider).ShouldBeOfType<MediaTypeFilterItemObject>();
 
 		restored.MediaType.ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 後から追加したフィルターが、種類の名前と項目をそのまま保存・復元できることを検証します。
+	/// 保存した JSON は次のバージョンでも読むため、形が変わったときにもこのテストで気付けるようにする。
+	/// </summary>
+	/// <param name="filter">フィルター</param>
+	/// <param name="expectedJson">保存される JSON</param>
+	[Theory]
+	[MemberData(nameof(AddedFilters))]
+	public void AddedFilterItemObjects_RoundTrip_KeepValues(IFilterItemObject filter, string expectedJson) {
+		var json = JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(filter), this.DefaultOptions);
+		var dto = JsonSerializer.Deserialize<IFilterItemObjectForJson>(json, this.DefaultOptions);
+		var restored = IFilterItemObjectForJson.CreateModel(dto!, this._serviceProvider);
+
+		// 保存するときは、この後ろに参照を表す項目が付く
+		json.ShouldStartWith(expectedJson.TrimEnd('}'));
+		restored.ShouldBeOfType(filter.GetType());
+		JsonSerializer.Serialize(IFilterItemObjectForJson.CreateJson(restored), this.DefaultOptions).ShouldBe(json);
+	}
+
+	/// <summary>
+	/// 後から追加したフィルターと、保存される JSON の組。
+	/// </summary>
+	public static TheoryData<IFilterItemObject, string> AddedFilters {
+		get {
+			return new() {
+				{ new FavoriteFilterItemObject { IsFavorite = true }, """{"___Type":"favorite","IsFavorite":true}""" },
+				{ new DateTimeFilterItemObject { Target = DateTimeFilterTarget.ModifiedTime, Mode = DateTimeFilterMode.Range, From = new(2026, 1, 2) }, """{"___Type":"dateTime","Target":2,"Mode":0,"From":"2026-01-02","To":null,"Amount":null,"Unit":0}""" },
+				{ new DateTimeFilterItemObject { Target = DateTimeFilterTarget.TakenTime, Mode = DateTimeFilterMode.Within, Amount = 3, Unit = DateTimeFilterUnit.Month }, """{"___Type":"dateTime","Target":0,"Mode":1,"From":null,"To":null,"Amount":3,"Unit":2}""" },
+				{ new FileSizeFilterItemObject { MinBytes = 1024, MaxBytes = 5_000_000_000 }, """{"___Type":"fileSize","MinBytes":1024,"MaxBytes":5000000000}""" },
+				{ new ExtensionFilterItemObject { Extensions = { "jpg", "png" }, SearchType = SearchTypeInclude.Exclude }, """{"___Type":"extension","Extensions":["jpg","png"],"SearchType":1}""" },
+				{ new UsageCountFilterItemObject { Max = 0 }, """{"___Type":"usageCount","Min":null,"Max":0}""" },
+				{ new CameraFilterItemObject { Target = CameraFilterTarget.Lens, Text = "35mm", SearchType = SearchTypeInclude.Include }, """{"___Type":"camera","Target":1,"Text":"35mm","SearchType":0}""" },
+				{ new DescriptionFilterItemObject { Text = null, SearchType = SearchTypeInclude.Exclude }, """{"___Type":"description","Text":null,"SearchType":1}""" },
+				{ new CustomPropertyFilterItemObject { CustomPropertyId = 7, Operator = CustomPropertySearchOperator.Contains, Value = "abc" }, """{"___Type":"customProperty","CustomPropertyId":7,"Operator":5,"Value":"abc"}""" },
+				{ new TagPresenceFilterItemObject { HasTags = true }, """{"___Type":"tagPresence","HasTags":true}""" },
+				{ new OrientationFilterItemObject { Orientation = MediaOrientation.Square }, """{"___Type":"orientation","Orientation":2}""" },
+				{ new HealthStatusFilterItemObject { Status = FileHealthStatus.ReadError }, """{"___Type":"healthStatus","Status":1}""" },
+			};
+		}
 	}
 
 	/// <summary>

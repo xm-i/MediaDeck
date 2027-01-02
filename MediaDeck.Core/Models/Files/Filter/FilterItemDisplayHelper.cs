@@ -1,9 +1,12 @@
+using System.Globalization;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Primitives;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
+using MediaDeck.Core.Models.Files.SearchConditions;
 
 namespace MediaDeck.Core.Models.Files.Filter;
 
@@ -16,8 +19,9 @@ public static class FilterItemDisplayHelper {
 	/// </summary>
 	/// <param name="filterItem">フィルター項目オブジェクト。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。名前を出すために使う。</param>
 	/// <returns>表示テキスト。</returns>
-	public static string FormatDisplayText(IFilterItemObject filterItem, IStringProvider stringProvider) {
+	public static string FormatDisplayText(IFilterItemObject filterItem, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		switch (filterItem) {
 			case ExistsFilterItemObject ef:
 				return ef.Exists
@@ -112,10 +116,161 @@ public static class FilterItemDisplayHelper {
 					? stringProvider.GetString("FilterItem_Tag_Include", tf.TagName)
 					: stringProvider.GetString("FilterItem_Tag_Exclude", tf.TagName);
 
+			case FavoriteFilterItemObject favorite:
+				return stringProvider.GetString(favorite.IsFavorite ? "FilterItem_Favorite_True" : "FilterItem_Favorite_False");
+
+			case DateTimeFilterItemObject dateTime:
+				return FormatDateTime(dateTime, stringProvider);
+
+			case FileSizeFilterItemObject fileSize:
+				return FormatRange("FilterItem_FileSize", fileSize.MinBytes, fileSize.MaxBytes, FileSizeText.Format, stringProvider);
+
+			case ExtensionFilterItemObject extension:
+				return stringProvider.GetString(
+					extension.SearchType == SearchTypeInclude.Include ? "FilterItem_Extension_Include" : "FilterItem_Extension_Exclude",
+					stringProvider.JoinList(extension.Extensions));
+
+			case UsageCountFilterItemObject usageCount:
+				return FormatUsageCount(usageCount, stringProvider);
+
+			case CameraFilterItemObject camera:
+				return stringProvider.GetString(
+					$"FilterItem_{camera.Target}_{(camera.SearchType == SearchTypeInclude.Include ? "Include" : "Exclude")}",
+					camera.Text);
+
+			case DescriptionFilterItemObject description:
+				return FormatDescription(description, stringProvider);
+
+			case CustomPropertyFilterItemObject customProperty:
+				return FormatCustomProperty(customProperty, stringProvider, customProperties);
+
+			case TagPresenceFilterItemObject tagPresence:
+				return stringProvider.GetString(tagPresence.HasTags ? "FilterItem_TagPresence_True" : "FilterItem_TagPresence_False");
+
+			case OrientationFilterItemObject orientation:
+				return stringProvider.GetString($"FilterItem_Orientation_{orientation.Orientation}");
+
+			case HealthStatusFilterItemObject healthStatus:
+				return stringProvider.GetString($"FilterItem_HealthStatus_{healthStatus.Status}");
+
 			default:
 				// IFilterItemObject.DisplayName はログ用の英語の説明のため、画面には出さない
 				return stringProvider.GetString("FilterItem_Unknown");
 		}
+	}
+
+	/// <summary>
+	/// 日時のフィルターの表示テキストを生成します。
+	/// </summary>
+	/// <param name="filter">日時のフィルター項目。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示テキスト。</returns>
+	private static string FormatDateTime(DateTimeFilterItemObject filter, IStringProvider stringProvider) {
+		var target = stringProvider.GetString($"SearchProperty_{filter.Target}");
+		switch (filter.Mode) {
+			case DateTimeFilterMode.HasValue:
+				return stringProvider.GetString("FilterItem_DateTime_HasValue", target);
+			case DateTimeFilterMode.HasNoValue:
+				return stringProvider.GetString("FilterItem_DateTime_HasNoValue", target);
+			case DateTimeFilterMode.Within when filter.Amount is { } amount:
+				return stringProvider.GetString("FilterItem_DateTime_Within", target, FormatPeriod(amount, filter.Unit, stringProvider));
+			case DateTimeFilterMode.Before when filter.Amount is { } amount:
+				return stringProvider.GetString("FilterItem_DateTime_Before", target, FormatPeriod(amount, filter.Unit, stringProvider));
+			case DateTimeFilterMode.Range when filter.From is { } from && filter.To is { } to:
+				return stringProvider.GetString("FilterItem_DateTime_Range", target, FormatDate(from), FormatDate(to));
+			case DateTimeFilterMode.Range when filter.From is { } from:
+				return stringProvider.GetString("FilterItem_DateTime_From", target, FormatDate(from));
+			case DateTimeFilterMode.Range when filter.To is { } to:
+				return stringProvider.GetString("FilterItem_DateTime_To", target, FormatDate(to));
+			default:
+				return stringProvider.GetString("FilterItem_Invalid");
+		}
+	}
+
+	/// <summary>
+	/// 今日からの長さを「30 日」のような表示テキストにします。
+	/// </summary>
+	/// <param name="amount">長さ。</param>
+	/// <param name="unit">長さの単位。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示テキスト。</returns>
+	private static string FormatPeriod(int amount, DateTimeFilterUnit unit, IStringProvider stringProvider) {
+		return unit switch {
+			DateTimeFilterUnit.Day => stringProvider.GetPluralString("FilterItem_Period_Day", amount),
+			DateTimeFilterUnit.Week => stringProvider.GetPluralString("FilterItem_Period_Week", amount),
+			DateTimeFilterUnit.Month => stringProvider.GetPluralString("FilterItem_Period_Month", amount),
+			DateTimeFilterUnit.Year => stringProvider.GetPluralString("FilterItem_Period_Year", amount),
+			_ => throw new ArgumentOutOfRangeException(nameof(unit), unit, null),
+		};
+	}
+
+	/// <summary>
+	/// 日付を表示テキストにします。
+	/// </summary>
+	/// <param name="date">日付。</param>
+	/// <returns>表示テキスト。</returns>
+	private static string FormatDate(DateOnly date) {
+		return date.ToString("d", CultureInfo.CurrentCulture);
+	}
+
+	/// <summary>
+	/// 値の範囲のフィルターの表示テキストを生成します。
+	/// </summary>
+	/// <typeparam name="T">値の型。</typeparam>
+	/// <param name="baseKey">リソースキーの、<c>_Range</c>・<c>_Min</c>・<c>_Max</c> より前の部分。</param>
+	/// <param name="min">下限。</param>
+	/// <param name="max">上限。</param>
+	/// <param name="format">値を表示テキストにする処理。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示テキスト。</returns>
+	private static string FormatRange<T>(string baseKey, T? min, T? max, Func<T, string> format, IStringProvider stringProvider) where T : struct {
+		return (min, max) switch {
+			(T minValue, T maxValue) => stringProvider.GetString($"{baseKey}_Range", format(minValue), format(maxValue)),
+			(T minValue, null) => stringProvider.GetString($"{baseKey}_Min", format(minValue)),
+			(null, T maxValue) => stringProvider.GetString($"{baseKey}_Max", format(maxValue)),
+			_ => stringProvider.GetString("FilterItem_Invalid"),
+		};
+	}
+
+	/// <summary>
+	/// 使用回数のフィルターの表示テキストを生成します。
+	/// </summary>
+	/// <param name="filter">使用回数のフィルター項目。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示テキスト。</returns>
+	private static string FormatUsageCount(UsageCountFilterItemObject filter, IStringProvider stringProvider) {
+		if (filter.Max == 0) {
+			return stringProvider.GetString("FilterItem_UsageCount_Zero");
+		}
+		return filter.Min is { } count && filter.Max == count
+			? stringProvider.GetString("FilterItem_UsageCount_Equal", count)
+			: FormatRange("FilterItem_UsageCount", filter.Min, filter.Max, x => x.ToString("N0", CultureInfo.CurrentCulture), stringProvider);
+	}
+
+	/// <summary>
+	/// 説明のフィルターの表示テキストを生成します。
+	/// </summary>
+	/// <param name="filter">説明のフィルター項目。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <returns>表示テキスト。</returns>
+	private static string FormatDescription(DescriptionFilterItemObject filter, IStringProvider stringProvider) {
+		var include = filter.SearchType == SearchTypeInclude.Include;
+		return filter.Text is { } text
+			? stringProvider.GetString(include ? "FilterItem_Description_Include" : "FilterItem_Description_Exclude", text)
+			: stringProvider.GetString(include ? "FilterItem_Description_HasValue" : "FilterItem_Description_HasNoValue");
+	}
+
+	/// <summary>
+	/// カスタムプロパティのフィルターの表示テキストを生成します。
+	/// </summary>
+	/// <param name="filter">カスタムプロパティのフィルター項目。</param>
+	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	/// <returns>表示テキスト。プロパティや選択肢が削除されて何も一致しなくなった場合は、その説明。</returns>
+	private static string FormatCustomProperty(CustomPropertyFilterItemObject filter, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
+		return customProperties.Find(filter.CustomPropertyId) is { } definition && CustomPropertySearch.Build(definition, filter.Operator, filter.Value) is not null
+			? $"{definition.Name} {SearchConditionDisplayHelper.FormatCustomPropertyComparison(definition, filter.Operator, filter.Value, stringProvider)}"
+			: stringProvider.GetString("FilterItem_CustomProperty_Unavailable");
 	}
 
 	/// <summary>
@@ -126,15 +281,23 @@ public static class FilterItemDisplayHelper {
 	/// <returns>カテゴリ名。</returns>
 	public static string GetCategoryTitle(IFilterItemObject filterItem, IStringProvider stringProvider) {
 		return filterItem switch {
-			TagFilterItemObject => stringProvider.GetString("FilterCreator_Tag_ShortTitle"),
+			TagFilterItemObject or TagPresenceFilterItemObject => stringProvider.GetString("FilterCreator_Tag_ShortTitle"),
 			FilePathFilterItemObject => stringProvider.GetString("FilterCreator_FilePath_ShortTitle"),
 			MediaTypeFilterItemObject => stringProvider.GetString("FilterCreator_MediaType_ShortTitle"),
 			RateFilterItemObject => stringProvider.GetString("FilterCreator_Rate_ShortTitle"),
-			ResolutionFilterItemObject => stringProvider.GetString("FilterCreator_Resolution_ShortTitle"),
+			ResolutionFilterItemObject or OrientationFilterItemObject => stringProvider.GetString("FilterCreator_Resolution_ShortTitle"),
 			DurationFilterItemObject => stringProvider.GetString("FilterCreator_Duration_ShortTitle"),
 			LocationFilterItemObject => stringProvider.GetString("FilterCreator_Location_ShortTitle"),
 			FolderGroupFilterItemObject => stringProvider.GetString("FilterCreator_FolderGroup_ShortTitle"),
-			ExistsFilterItemObject => stringProvider.GetString("FilterCreator_Exists_ShortTitle"),
+			ExistsFilterItemObject or HealthStatusFilterItemObject => stringProvider.GetString("FilterCreator_Exists_ShortTitle"),
+			FavoriteFilterItemObject => stringProvider.GetString("FilterCreator_Favorite_ShortTitle"),
+			DateTimeFilterItemObject => stringProvider.GetString("FilterCreator_DateTime_ShortTitle"),
+			FileSizeFilterItemObject => stringProvider.GetString("FilterCreator_FileSize_ShortTitle"),
+			ExtensionFilterItemObject => stringProvider.GetString("FilterCreator_Extension_ShortTitle"),
+			UsageCountFilterItemObject => stringProvider.GetString("FilterCreator_UsageCount_ShortTitle"),
+			CameraFilterItemObject => stringProvider.GetString("FilterCreator_Camera_ShortTitle"),
+			DescriptionFilterItemObject => stringProvider.GetString("FilterCreator_Description_ShortTitle"),
+			CustomPropertyFilterItemObject => stringProvider.GetString("FilterCreator_CustomProperty_ShortTitle"),
 			_ => stringProvider.GetString("Filter_Header.Text")
 		};
 	}
@@ -146,15 +309,23 @@ public static class FilterItemDisplayHelper {
 	/// <returns>アイコングリフ文字列。</returns>
 	public static string GetCategoryIconGlyph(IFilterItemObject filterItem) {
 		return filterItem switch {
-			TagFilterItemObject => "\uE8EC",
-			FilePathFilterItemObject => "\uE8A5",
+			TagFilterItemObject or TagPresenceFilterItemObject => "\uE8EC",
+			FilePathFilterItemObject => "\uE71B",
 			MediaTypeFilterItemObject => "\uE8B9",
 			RateFilterItemObject => "\uE734",
-			ResolutionFilterItemObject => "\uE740",
+			ResolutionFilterItemObject or OrientationFilterItemObject => "\uE740",
 			DurationFilterItemObject => "\uE916",
 			LocationFilterItemObject => "\uE707",
 			FolderGroupFilterItemObject => "\uED41",
-			ExistsFilterItemObject => "\uE9D5",
+			ExistsFilterItemObject or HealthStatusFilterItemObject => "\uE9D5",
+			FavoriteFilterItemObject => "\uEB51",
+			DateTimeFilterItemObject => "\uE787",
+			FileSizeFilterItemObject => "\uEDA2",
+			ExtensionFilterItemObject => "\uE8A5",
+			UsageCountFilterItemObject => "\uE9D2",
+			CameraFilterItemObject => "\uE722",
+			DescriptionFilterItemObject => "\uE8E4",
+			CustomPropertyFilterItemObject => "\uE9E9",
 			_ => "\uE71C"
 		};
 	}
@@ -164,13 +335,14 @@ public static class FilterItemDisplayHelper {
 	/// </summary>
 	/// <param name="items">フィルター項目一覧。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。名前を出すために使う。</param>
 	/// <returns>要約テキスト。</returns>
-	public static string FormatSummary(IReadOnlyList<IFilterItemObject> items, IStringProvider stringProvider) {
+	public static string FormatSummary(IReadOnlyList<IFilterItemObject> items, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		if (items.Count == 0) {
 			return stringProvider.GetString("FilterManager_NoFilterItemsSummary");
 		}
 
-		var firstText = FormatDisplayText(items[0], stringProvider);
+		var firstText = FormatDisplayText(items[0], stringProvider, customProperties);
 		if (items.Count == 1) {
 			return firstText;
 		}
@@ -183,12 +355,13 @@ public static class FilterItemDisplayHelper {
 	/// </summary>
 	/// <param name="items">フィルター項目一覧。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。名前を出すために使う。</param>
 	/// <returns>詳細ツールチップテキスト。</returns>
-	public static string FormatDetailTooltip(IReadOnlyList<IFilterItemObject> items, IStringProvider stringProvider) {
+	public static string FormatDetailTooltip(IReadOnlyList<IFilterItemObject> items, IStringProvider stringProvider, CustomPropertiesManager customProperties) {
 		if (items.Count == 0) {
 			return stringProvider.GetString("FilterManager_NoFilterItemsSummary");
 		}
 
-		return string.Join(Environment.NewLine, items.Select(item => $"• {FormatDisplayText(item, stringProvider)}"));
+		return string.Join(Environment.NewLine, items.Select(item => $"• {FormatDisplayText(item, stringProvider, customProperties)}"));
 	}
 }

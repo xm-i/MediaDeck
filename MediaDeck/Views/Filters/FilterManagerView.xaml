@@ -340,6 +340,30 @@
 							<toolkit:Case Value="Exists" >
 								<creatorsViews:ExistsFilter ViewModel="{x:Bind ViewModel.ExistsFilterCreator, Mode=OneWay}" />
 							</toolkit:Case>
+							<toolkit:Case Value="Favorite" >
+								<creatorsViews:FavoriteFilter ViewModel="{x:Bind ViewModel.FavoriteFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
+							<toolkit:Case Value="DateTime" >
+								<creatorsViews:DateTimeFilter ViewModel="{x:Bind ViewModel.DateTimeFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
+							<toolkit:Case Value="FileSize" >
+								<creatorsViews:FileSizeFilter ViewModel="{x:Bind ViewModel.FileSizeFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
+							<toolkit:Case Value="Extension" >
+								<creatorsViews:ExtensionFilter ViewModel="{x:Bind ViewModel.ExtensionFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
+							<toolkit:Case Value="UsageCount" >
+								<creatorsViews:UsageCountFilter ViewModel="{x:Bind ViewModel.UsageCountFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
+							<toolkit:Case Value="Camera" >
+								<creatorsViews:CameraFilter ViewModel="{x:Bind ViewModel.CameraFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
+							<toolkit:Case Value="Description" >
+								<creatorsViews:DescriptionFilter ViewModel="{x:Bind ViewModel.DescriptionFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
+							<toolkit:Case Value="CustomProperty" >
+								<creatorsViews:CustomPropertyFilter ViewModel="{x:Bind ViewModel.CustomPropertyFilterCreator, Mode=OneWay}" />
+							</toolkit:Case>
 						</toolkit:SwitchPresenter>
 					</StackPanel>
 				</Border>
@@ -454,7 +478,7 @@
 											</Border>
 
 											<TextBlock Grid.Column="2"
-												Text="{x:Bind DisplayText}"
+												Text="{x:Bind DisplayText.Value, Mode=OneWay}"
 												VerticalAlignment="Center"
 												TextWrapping="Wrap" />
 

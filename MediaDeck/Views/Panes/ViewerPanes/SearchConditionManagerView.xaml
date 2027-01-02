@@ -18,15 +18,9 @@
 			<KeyboardAccelerator Modifiers="Menu" Key="Left" Invoked="GoBackAccelerator_Invoked" />
 			<KeyboardAccelerator Modifiers="Menu" Key="Right" Invoked="GoForwardAccelerator_Invoked" />
 		</Grid.KeyboardAccelerators>
-		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="*" />
-			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="Auto" />
-		</Grid.ColumnDefinitions>
 
 		<!-- 検索欄: 行の中の条件は AND、行同士は OR で結ぶ。「＋ OR」で行を足す -->
-		<ItemsControl Grid.Column="0"
-			ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+		<ItemsControl ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
 			IsTabStop="False" >
 			<ItemsControl.ItemsPanel>
 				<ItemsPanelTemplate>
@@ -192,20 +186,5 @@
 				</DataTemplate>
 			</ItemsControl.ItemTemplate>
 		</ItemsControl>
-
-		<Border Grid.Column="1"
-			Style="{StaticResource CommandBarSeparatorStyle}"
-			Margin="8,4"
-			VerticalAlignment="Top" />
-
-		<!-- お気に入りだけを表示する切り替え。押すと、すべての行に「お気に入り」の条件が入る -->
-		<ToggleButton Style="{StaticResource CommandBarIconToggleButtonStyle}"
-			Grid.Column="2"
-			x:Uid="Search_FavoritesOnly"
-			VerticalAlignment="Top"
-			IsChecked="{x:Bind ViewModel.IsFavoritesOnly.Value, Mode=TwoWay}" >
-			<FontIcon Glyph="{x:Bind local:SearchConditionManagerView.GetFavoriteGlyph(ViewModel.IsFavoritesOnly.Value), Mode=OneWay}"
-				FontSize="{StaticResource IconSizeSmall}" />
-		</ToggleButton>
 	</Grid>
 </local:SearchConditionManagerViewUserControl>
