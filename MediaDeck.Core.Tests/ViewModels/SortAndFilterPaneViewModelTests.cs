@@ -99,7 +99,6 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
 		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
 
-		vm.UIReadyCommand.Execute(Unit.Default);
 		vm.IsEmpty.Value.ShouldBeTrue();
 		vm.SelectedCount.Value.ShouldBe(0);
 		vm.HasSelectedConditions.Value.ShouldBeFalse();
@@ -129,7 +128,8 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		condVm2.DetailTooltip.Value.ShouldBe($"• FilterItem_MediaType_Image{Environment.NewLine}• FilterItem_Exists_True");
 
 		// 複数選択
-		vm.ChangeFilteringConditionSelectionCommand.Execute([condVm1, condVm2]);
+		condVm1.ToggleCommand.Execute(Unit.Default);
+		condVm2.ToggleCommand.Execute(Unit.Default);
 		vm.SelectedCount.Value.ShouldBe(2);
 		vm.HasSelectedConditions.Value.ShouldBeTrue();
 
@@ -137,7 +137,7 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		vm.ClearSelectionCommand.Execute(Unit.Default);
 		vm.SelectedCount.Value.ShouldBe(0);
 		vm.HasSelectedConditions.Value.ShouldBeFalse();
-		vm.SelectedConditions.Value.ShouldBeEmpty();
+		filteringConditions.ShouldAllBe(x => !x.IsSelected.Value);
 
 		// 条件全削除で空状態へ戻る
 		env.SearchDefinitions.FilteringConditions.Clear();
@@ -174,7 +174,6 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 
 		using var filterSelector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
 		using var filterVm = new FilterSelectorViewModel(filterSelector, env.StringProvider);
-		filterVm.UIReadyCommand.Execute(Unit.Default);
 
 		// ソート条件を移動
 		env.SearchDefinitions.MoveSortCondition(2, 0);
@@ -185,7 +184,204 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		// フィルター条件を移動
 		env.SearchDefinitions.MoveFilteringCondition(0, 2);
 		filterVm.FilteringConditions.Select(x => x.Model.FilterObject).ShouldBe([filter2, filter3, filter1]);
-		filterVm.SelectedConditions.Value.Select(x => x.Model.FilterObject).ShouldBe([filter1, filter3], ignoreOrder: true);
+		filterVm.FilteringConditions.Where(x => x.IsSelected.Value).Select(x => x.Model.FilterObject).ShouldBe([filter3, filter1]);
+	}
+
+	/// <summary>
+	/// フィルターの行を押すと、その行の適用だけが切り替わり、タブの状態と検索に 1 回ずつ反映されることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterRow_Toggle_ChangesOnlyThatFilter() {
+		using var env = new TestEnvironment();
+		var filters = env.AddFilters("Filter 1", "Filter 2", "Filter 3");
+		var dispatcher = new SearchConditionNotificationDispatcher();
+		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
+		var searchCount = 0;
+		using var subscription = dispatcher.FilterChanged.Subscribe(_ => searchCount++);
+
+		rows[2].ToggleCommand.Execute(Unit.Default);
+		rows.Select(x => x.IsSelected.Value).ShouldBe([false, false, true]);
+		searchCount.ShouldBe(1);
+
+		rows[0].ToggleCommand.Execute(Unit.Default);
+		rows.Select(x => x.IsSelected.Value).ShouldBe([true, false, true]);
+		env.TabState.SearchState.CurrentFilteringConditions.Value.ShouldBe([filters[0].Id, filters[2].Id], ignoreOrder: true);
+		searchCount.ShouldBe(2);
+
+		rows[2].ToggleCommand.Execute(Unit.Default);
+		rows.Select(x => x.IsSelected.Value).ShouldBe([true, false, false]);
+		env.TabState.SearchState.CurrentFilteringConditions.Value.ShouldBe([filters[0].Id]);
+		searchCount.ShouldBe(3);
+	}
+
+	/// <summary>
+	/// 何も適用していないときに全解除しても、検索し直さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void ClearSelection_WithoutSelectedFilters_DoesNotSearchAgain() {
+		using var env = new TestEnvironment();
+		env.AddFilters("Filter 1");
+		var dispatcher = new SearchConditionNotificationDispatcher();
+		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
+		rows[0].ToggleCommand.Execute(Unit.Default);
+		var searchCount = 0;
+		using var subscription = dispatcher.FilterChanged.Subscribe(_ => searchCount++);
+
+		vm.ClearSelectionCommand.Execute(Unit.Default);
+		vm.ClearSelectionCommand.Execute(Unit.Default);
+
+		searchCount.ShouldBe(1);
+	}
+
+	/// <summary>
+	/// 適用中のフィルターが 1 件のときだけその名前を出し、2 件以上のときは件数を読み上げることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterSelectorViewModel_ShowsNameOnlyForSingleSelection() {
+		using var env = new TestEnvironment();
+		var filters = env.AddFilters("Favorites", string.Empty);
+		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
+		vm.SelectedConditionName.Value.ShouldBeEmpty();
+		vm.SelectionStatusText.Value.ShouldBeEmpty();
+		vm.HasMultipleSelectedConditions.Value.ShouldBeFalse();
+
+		rows[0].ToggleCommand.Execute(Unit.Default);
+		vm.SelectedConditionName.Value.ShouldBe("Favorites");
+		vm.SelectionStatusText.Value.ShouldBe("Favorites");
+		vm.HasMultipleSelectedConditions.Value.ShouldBeFalse();
+
+		// 名前の変更に追従すること
+		filters[0].DisplayName.Value = "Best";
+		vm.SelectedConditionName.Value.ShouldBe("Best");
+		vm.SelectionStatusText.Value.ShouldBe("Best");
+
+		rows[1].ToggleCommand.Execute(Unit.Default);
+		vm.SelectedConditionName.Value.ShouldBeEmpty();
+		vm.SelectionStatusText.Value.ShouldBe("Details_Summary_SelectedCountFormat:2");
+		vm.HasMultipleSelectedConditions.Value.ShouldBeTrue();
+
+		// 名前のないフィルターは、一覧と同じ文言になること
+		rows[0].ToggleCommand.Execute(Unit.Default);
+		vm.SelectedConditionName.Value.ShouldBe("FilterManager_Untitled");
+		vm.HasMultipleSelectedConditions.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// ツールチップが、適用中のフィルターの名前とルールを一覧の順番で並べ、ルールの変更と並び替えに追従することを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectionToolTip_ListsSelectedFiltersAndFollowsChanges() {
+		using var env = new TestEnvironment();
+		var filters = env.AddFilters("Favorites", "Photos", "Others");
+		filters[0].FilterItemObjects.Add(new RateFilterItemObject { Rate = 4, SearchType = SearchTypeComparison.GreaterThanOrEqual });
+		filters[1].FilterItemObjects.Add(new MediaTypeFilterItemObject { MediaType = MediaType.Image });
+		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
+		vm.SelectionToolTip.Value.ShouldBe("Filter_CompactButton.ToolTipService.ToolTip");
+
+		rows[1].ToggleCommand.Execute(Unit.Default);
+		rows[0].ToggleCommand.Execute(Unit.Default);
+		ToLines(vm).ShouldBe(["Favorites", "• FilterItem_Rate_GreaterThanOrEqual:4", "Photos", "• FilterItem_MediaType_Image"]);
+
+		filters[1].FilterItemObjects.Add(new ExistsFilterItemObject { Exists = true });
+		ToLines(vm).ShouldBe(["Favorites", "• FilterItem_Rate_GreaterThanOrEqual:4", "Photos", "• FilterItem_MediaType_Image", "• FilterItem_Exists_True"]);
+
+		env.SearchDefinitions.MoveFilteringCondition(1, 0);
+		ToLines(vm).ShouldBe(["Photos", "• FilterItem_MediaType_Image", "• FilterItem_Exists_True", "Favorites", "• FilterItem_Rate_GreaterThanOrEqual:4"]);
+
+		vm.ClearSelectionCommand.Execute(Unit.Default);
+		vm.SelectionToolTip.Value.ShouldBe("Filter_CompactButton.ToolTipService.ToolTip");
+
+		static string[] ToLines(FilterSelectorViewModel vm) {
+			return vm.SelectionToolTip.Value.Split(Environment.NewLine);
+		}
+	}
+
+	/// <summary>
+	/// フィルター定義を追加・削除・全削除しても、残っているフィルターの適用状態と件数・名前が合っていることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterSelectorViewModel_FollowsAddedAndRemovedDefinitions() {
+		using var env = new TestEnvironment();
+		var filters = env.AddFilters("Filter 1", "Filter 2");
+		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		var rows = (IList<FilteringConditionViewModel>)vm.FilteringConditions;
+		rows[0].ToggleCommand.Execute(Unit.Default);
+		rows[1].ToggleCommand.Execute(Unit.Default);
+
+		// あとから足した行は適用されておらず、押すと適用されること
+		env.AddFilters("Filter 3");
+		rows.Select(x => x.IsSelected.Value).ShouldBe([true, true, false]);
+		rows[2].ToggleCommand.Execute(Unit.Default);
+		vm.SelectedCount.Value.ShouldBe(3);
+
+		// 適用中の行を削除すると、残りだけが適用されたままになること
+		env.SearchDefinitions.RemoveFilteringCondition(filters[0]);
+		rows.Select(x => x.IsSelected.Value).ShouldBe([true, true]);
+		vm.SelectedCount.Value.ShouldBe(2);
+		env.SearchDefinitions.RemoveFilteringCondition(filters[1]);
+		vm.SelectedConditionName.Value.ShouldBe("Filter 3");
+		vm.SelectionToolTip.Value.ShouldStartWith("Filter 3");
+
+		env.SearchDefinitions.FilteringConditions.Clear();
+		vm.IsEmpty.Value.ShouldBeTrue();
+		vm.SelectedCount.Value.ShouldBe(0);
+		vm.HasSelectedConditions.Value.ShouldBeFalse();
+		vm.SelectedConditionName.Value.ShouldBeEmpty();
+		vm.SelectionToolTip.Value.ShouldBe("Filter_CompactButton.ToolTipService.ToolTip");
+		env.TabState.SearchState.CurrentFilteringConditions.Value.ShouldBeEmpty();
+	}
+
+	/// <summary>
+	/// 一覧への変更の通知があとから届く画面でも、定義の一覧が作り直されたときに、適用中の印と名前が残ることを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterSelectorViewModel_KeepsSelectionWhenDefinitionsAreReset() {
+		var uiContext = new QueuedSynchronizationContext();
+		SynchronizationContext.SetSynchronizationContext(uiContext);
+		using var env = new TestEnvironment();
+		env.AddFilters("Filter 1", "Filter 2");
+		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, new SearchConditionNotificationDispatcher());
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+		vm.FilteringConditions.First().ToggleCommand.Execute(Unit.Default);
+
+		env.SearchDefinitions.FilteringConditions.Reverse();
+
+		vm.SelectedCount.Value.ShouldBe(1);
+		vm.SelectedConditionName.Value.ShouldBe("Filter 1");
+		vm.SelectionToolTip.Value.ShouldStartWith("Filter 1");
+		uiContext.RunAll();
+		vm.FilteringConditions.Select(x => (x.DisplayName.Value, x.IsSelected.Value)).ShouldBe([("Filter 2", false), ("Filter 1", true)]);
+	}
+
+	/// <summary>
+	/// 保存した状態からタブを開き直すと、適用中だったフィルターが最初から適用された状態で並び、検索し直さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void FilterSelectorViewModel_RestoresSelectionFromTabState() {
+		using var env = new TestEnvironment();
+		var filters = env.AddFilters("Filter 1", "Filter 2");
+		env.TabState.SearchState.CurrentFilteringConditions.Value = [filters[1].Id];
+		var dispatcher = new SearchConditionNotificationDispatcher();
+		using var selector = new FilterSelector(env.TabState, env.SearchDefinitions, dispatcher);
+		var searchCount = 0;
+		using var subscription = dispatcher.FilterChanged.Subscribe(_ => searchCount++);
+
+		using var vm = new FilterSelectorViewModel(selector, env.StringProvider);
+
+		vm.FilteringConditions.Select(x => x.IsSelected.Value).ShouldBe([false, true]);
+		vm.SelectedCount.Value.ShouldBe(1);
+		vm.SelectedConditionName.Value.ShouldBe("Filter 2");
+		env.TabState.SearchState.CurrentFilteringConditions.Value.ShouldBe([filters[1].Id]);
+		searchCount.ShouldBe(0);
 	}
 
 	private sealed class TestEnvironment : IDisposable {
@@ -221,6 +417,19 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 			get;
 		}
 
+		/// <summary>
+		/// 指定した名前のフィルター定義を、順に追加します。
+		/// </summary>
+		/// <param name="names">追加するフィルターの名前。</param>
+		/// <returns>追加したフィルター定義。</returns>
+		public FilterObject[] AddFilters(params string[] names) {
+			return [.. names.Select(name => {
+				var filter = this.SearchDefinitions.AddFilteringCondition();
+				filter.DisplayName.Value = name;
+				return filter;
+			})];
+		}
+
 		public void Dispose() {
 			this._serviceProvider.Dispose();
 		}
@@ -238,6 +447,27 @@ public sealed class SortAndFilterPaneViewModelTests : IDisposable {
 		public string GetPluralString(string baseKey, long count, params object?[] args) {
 			var effectiveArgs = args is { Length: > 0 } ? args : [count];
 			return $"{baseKey}:{string.Join(",", effectiveArgs)}";
+		}
+	}
+
+	/// <summary>
+	/// 画面のスレッドと同じように、渡された処理をためておき、あとから順に実行する同期コンテキスト。
+	/// </summary>
+	private sealed class QueuedSynchronizationContext : SynchronizationContext {
+		private readonly Queue<Action> _actions = new();
+
+		/// <inheritdoc />
+		public override void Post(SendOrPostCallback d, object? state) {
+			this._actions.Enqueue(() => d(state));
+		}
+
+		/// <summary>
+		/// ためておいた処理をすべて実行します。
+		/// </summary>
+		public void RunAll() {
+			while (this._actions.TryDequeue(out var action)) {
+				action();
+			}
 		}
 	}
 

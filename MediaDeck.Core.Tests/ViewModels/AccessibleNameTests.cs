@@ -10,6 +10,7 @@ using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.ViewModels.Tools;
 using Microsoft.Extensions.DependencyInjection;
+using R3;
 using Shouldly;
 
 namespace MediaDeck.Core.Tests.ViewModels;
@@ -39,7 +40,7 @@ public class AccessibleNameTests {
 	public void FilteringCondition_ReturnsNameOrUntitled() {
 		var filter = new FilterObject();
 		using var model = new FilteringCondition(filter);
-		using var vm = new FilteringConditionViewModel(model, this._strings);
+		using var vm = new FilteringConditionViewModel(model, Observable.Return(false), () => { }, this._strings);
 
 		vm.ToString().ShouldBe("FilterManager_Untitled");
 

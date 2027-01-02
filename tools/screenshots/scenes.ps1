@@ -29,7 +29,7 @@ $after = @{
 # 自分でタブを選ぶ手順と、起動し直してから撮る手順。ここにない手順は、グリッドのタブでファイルを選んだ画面（main-grid-again）から始める
 $standalone = @(
   'main-grid', 'main-group', 'main-list', 'main-list-group', 'main-detail-*', 'main-tags', 'main-albums', 'main-panes-hidden', 'main-calendar-*', 'main-activity-bar', 'main-left-pane-*', 'main-display-items'
-  'main-context-menu-programs', 'main-history-more', 'custom-property-manager-empty', 'main-thumbnail-folder-*'
+  'main-context-menu-programs', 'main-filters', 'main-history-more', 'custom-property-manager-empty', 'main-thumbnail-folder-*'
 )
 
 $Scenes = @($Scenes -split '[,\s]+' | Where-Object { $_ })

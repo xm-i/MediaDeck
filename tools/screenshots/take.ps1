@@ -1287,6 +1287,56 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-context-menu-thumbnail-page' $main
   }
   Stop-App
+
+  # 登録したフィルターの一覧。検索バーのボタンから開いた一覧と、左ペインの一覧のどちらでも、キーボードだけで選べる
+  $start = {
+    Invoke-Prepare filters $Work $theme
+    Start-App
+  }
+  Step 'main-filters' {
+    Select-Tab 'グリッド'
+    $getFilter = { param([string]$Name, [IntPtr]$Root = [IntPtr]::Zero) Get-Element $Name -Root $Root -Type $types::Button }
+    $waitToggle = { param([System.Windows.Automation.AutomationElement]$Filter, [string]$State)
+      $null = Wait-For "フィルターの切り替え（$State）" { $Filter.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq $State }
+    }
+    Invoke-Element (Get-Element $texts['Filter_CompactButtonLabel.Text'] -Root $main -Type $types::Text)
+    $first = & $getFilter '高評価の画像'
+    $first.SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait(' ')
+    & $waitToggle $first 'On'
+    [System.Windows.Forms.SendKeys]::SendWait('{DOWN}{ENTER}')
+    $second = & $getFilter '一覧やボタンで長い名前がどこで省略されるかを確かめるためのフィルター'
+    & $waitToggle $second 'On'
+    # 一覧を開いている間は、選んでもツールバーが下の行に移らず、一覧がボタンの下に付いたままになる
+    Save-Picture 'main-filters-menu' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{UP} ')
+    & $waitToggle $first 'Off'
+    Save-Picture 'main-filters-menu-long-name' $main
+    [System.Windows.Forms.SendKeys]::SendWait(' ')
+    & $waitToggle $first 'On'
+    # 続けて下の矢印キーを押すと、見えていない行までスクロールする
+    [System.Windows.Forms.SendKeys]::SendWait('{DOWN 11}')
+    $null = & $getFilter '見本のフィルター 09'
+    Save-Picture 'main-filters-menu-end' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    $null = Wait-For '一覧が閉じること' { -not (Find-Element '高評価の画像' -Type $types::Button) }
+
+    # 左ペインで開くと、選んだものがそのまま選ばれている
+    Invoke-Click (Get-LeftPaneIcon 'Filter_Header.Text')
+    $first = & $getFilter '高評価の画像' $main
+    & $waitToggle $first 'On'
+    Save-Picture 'main-filters-multiple' $main
+    # 1 件だけにすると、検索バーのボタンには件数の代わりに名前が出る
+    Invoke-Click $first
+    & $waitToggle $first 'Off'
+    Save-Picture 'main-filters-long-name' $main
+    Invoke-Click (& $getFilter '一覧やボタンで長い名前がどこで省略されるかを確かめるためのフィルター' $main)
+    Invoke-Click $first
+    & $waitToggle $first 'On'
+    $box = (Get-Element "$($texts['Filter_CompactButtonLabel.Text']) 高評価の画像" -Root $main -Type $types::Button).Current.BoundingRectangle
+    Save-ToolTip 'main-filters-tooltip' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
+  }
+  Stop-App
 }
 
 # ほかの画面に写らないように、「履歴」のファイルは最後に足す。下までスクロールすると続きが読み込まれ、最も古い「海.png」まで見える

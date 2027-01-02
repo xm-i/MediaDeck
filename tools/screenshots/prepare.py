@@ -10,6 +10,7 @@
   python prepare.py state <作業フォルダー> <light|dark>  撮影する画面の状態（テーマとタブ）を作る
   python prepare.py history <作業フォルダー>          「履歴」に、一度に読み込む数より多いファイルを足す
   python prepare.py programs <作業フォルダー> <light|dark>  state と同じ状態に、外部プログラムの登録を加える
+  python prepare.py filters <作業フォルダー> <light|dark>  state と同じ状態に、フィルターの登録を加える
   python prepare.py moved <作業フォルダー> <light|dark>  データの保存先が変わり、設定が前の保存先（前の保存先フォルダー）を指したままの状態を作る
 必要なもの: Python 3.12 以降（標準ライブラリのみ）
 """
@@ -104,6 +105,13 @@ INPUT_MEDIA_TYPES = {"作者": 6, "用途": 2}
 # 外部プログラムの登録。メディアの種類（1 = 動画、2 = PDF）, 名前, 既定かどうか, 実行方法（0 = 外部プログラム、1 = MediaDeck 内）。
 # 撮るのは右クリックメニューだけで、起動はしない。既定のものがメニューの先頭に出ることが分かるように、動画では最後に登録する
 PROGRAMS = [(1, "VLC", False, 0), (1, "", False, 1), (1, "mpv", True, 0), (2, "SumatraPDF", True, 0)]
+# フィルターの登録。名前, ルール。2 つ目は長い名前と要約が省略されるもの、3 つ目は名前もルールもないもの。残りは、一覧がスクロールする長さにするためのもの
+FILTERS = [
+    ("高評価の画像", [{"___Type": "rate", "Rate": 4, "SearchType": 1}, {"___Type": "mediaType", "MediaType": 0}]),
+    ("一覧やボタンで長い名前がどこで省略されるかを確かめるためのフィルター", [{"___Type": "filePath", "Text": "途中で省略されるくらい長いフォルダーの名前", "SearchType": 1}]),
+    ("", []),
+    *[(f"見本のフィルター {i:02}", [{"___Type": "rate", "Rate": 0, "SearchType": 1}]) for i in range(1, 10)],
+]
 TABS = {
     "グリッド": {},
     "グループ": {"group": GROUP_BY_MEDIA_TYPE},
@@ -257,6 +265,11 @@ def write_programs(work: pathlib.Path, theme: str) -> None:
     write_state(work, theme, ExecutionConfig={"ExecutionPrograms": programs})
 
 
+def write_filters(work: pathlib.Path, theme: str) -> None:
+    filters = [{"Id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"filter{i}")), "DisplayName": name, "FilterItemObjects": rules} for i, (name, rules) in enumerate(FILTERS)]
+    write_state(work, theme, SearchDefinitions={"FilteringConditions": filters})
+
+
 def write_state(work: pathlib.Path, theme: str, **sections: dict) -> None:
     # メニューや管理の画面を、検索バーのボタンから開けるようにする（既定ではオフ。既定の見た目は、起動し直して撮る main-thumbnail-folder-* に出る）
     write_config(work, scan=False, theme=THEMES[theme], UiConfig={"ShowSortInSearchBar": True, "ShowGroupInSearchBar": True, "ShowFilterInSearchBar": True}, **sections)
@@ -282,7 +295,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     command, work, *rest = sys.argv[1:]
     work = pathlib.Path(work).resolve()
-    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "history": add_view_history, "state": write_state, "programs": write_programs, "moved": write_moved_config}[command](work, *rest)
+    {"media": create_media, "wait": wait_for_scan, "seed": seed_database, "history": add_view_history, "state": write_state, "programs": write_programs, "filters": write_filters, "moved": write_moved_config}[command](work, *rest)
 
 
 if __name__ == "__main__":

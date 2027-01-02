@@ -188,6 +188,7 @@
 							ViewModel="{x:Bind ViewModel.GroupSelectorViewModel, Mode=OneWay}" />
 						<filterPanes:FilterSelector x:Name="ToolbarFilterSelector"
 							IsCompact="True"
+							CompactListClosed="ToolbarFilterSelector_CompactListClosed"
 							x:Load="{x:Bind ViewModel.SearchBar.Value.HasFilter, Mode=OneWay}"
 							ViewModel="{x:Bind ViewModel.FilterSelectorViewModel, Mode=OneWay}" />
 					</toolkit:WrapPanel>

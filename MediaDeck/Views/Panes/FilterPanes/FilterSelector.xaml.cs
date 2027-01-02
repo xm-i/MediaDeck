@@ -1,13 +1,17 @@
-using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.Views.Filters;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 namespace MediaDeck.Views.Panes.FilterPanes;
 
+/// <summary>
+/// 登録したフィルターの一覧から、適用するものを選ぶペインのビュー。
+/// </summary>
 public sealed partial class FilterSelector {
 	/// <summary>
 	/// ツールバー向けのコンパクト表示にするかどうかの依存関係プロパティ。
@@ -29,11 +33,16 @@ public sealed partial class FilterSelector {
 	/// </summary>
 	private const double CompactListMaxHeight = 420;
 
-	private bool _isSyncingSelection;
-	private readonly CompositeDisposable _vmSubscriptions = new();
+	/// <summary>
+	/// <see cref="FilterSelector"/> クラスの新しいインスタンスを初期化します。
+	/// </summary>
+	public FilterSelector() {
+		this.InitializeComponent();
+		this.ApplyListPlacement();
+	}
 
 	/// <summary>
-	/// ツールバー向けのコンパクト表示（ボタンから一覧を開き、適用中をチップで表示）にするかどうかを取得または設定します。
+	/// ツールバー向けのコンパクト表示（見出しなしの 1 つのボタンから一覧を開く）にするかどうかを取得または設定します。
 	/// </summary>
 	public bool IsCompact {
 		get {
@@ -45,89 +54,19 @@ public sealed partial class FilterSelector {
 		}
 	}
 
-	public FilterSelector() {
-		this.InitializeComponent();
-		this.ApplyListPlacement();
-		this.Loaded += this.FilterSelector_Loaded;
-		this.Unloaded += (_, _) => {
-			if (this.IsUnloadedEventStale) {
-				return;
-			}
-			this._vmSubscriptions.Clear();
-		};
-	}
-
-	private void FilterSelector_Loaded(object sender, RoutedEventArgs e) {
-		this.SubscribeViewModel(this.ViewModel);
+	/// <summary>
+	/// コンパクト表示のボタンから一覧を開いているかどうかを取得します。
+	/// </summary>
+	public bool IsCompactListOpen {
+		get {
+			return this.CompactFilterFlyout.IsOpen;
+		}
 	}
 
 	/// <summary>
-	/// ViewModel の選択状態同期および購読を開始します。
+	/// コンパクト表示のボタンから開いた一覧が閉じたときに発生します。
 	/// </summary>
-	/// <param name="vm">購読対象の ViewModel。</param>
-	private void SubscribeViewModel(FilterSelectorViewModel? vm) {
-		this._vmSubscriptions.Clear();
-		if (vm == null) {
-			return;
-		}
-		vm.UIReadyCommand.Execute(Unit.Default);
-		vm.BeforeFilteringConditionsChanged += this.OnBeforeFilteringConditionsChanged;
-		vm.FilteringConditions.CollectionChanged += this.OnFilteringConditionsCollectionChanged;
-		Disposable.Create(() => {
-			vm.BeforeFilteringConditionsChanged -= this.OnBeforeFilteringConditionsChanged;
-			vm.FilteringConditions.CollectionChanged -= this.OnFilteringConditionsCollectionChanged;
-		}).AddTo(this._vmSubscriptions);
-		this.SyncListSelectionFromViewModel(vm.SelectedConditions.Value);
-		vm.SelectedConditions
-			.Subscribe(this.SyncListSelectionFromViewModel)
-			.AddTo(this._vmSubscriptions);
-	}
-
-	private void OnBeforeFilteringConditionsChanged(NotifyCollectionChangedAction action) {
-		this._isSyncingSelection = true;
-	}
-
-	private void OnFilteringConditionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
-		try {
-			this.SyncListSelectionFromViewModel(this.ViewModel?.SelectedConditions.Value);
-		} finally {
-			this._isSyncingSelection = false;
-		}
-		this.DispatcherQueue?.TryEnqueue(() => {
-			if (this.ViewModel is not null) {
-				this.SyncListSelectionFromViewModel(this.ViewModel.SelectedConditions.Value);
-			}
-		});
-	}
-
-	private void SyncListSelectionFromViewModel(FilteringConditionViewModel[]? selected) {
-		var selectedArray = selected ?? [];
-		this._isSyncingSelection = true;
-		try {
-			this.FilteringConditionListBox.SelectedItems.Clear();
-			foreach (var item in selectedArray) {
-				if (this.ViewModel?.FilteringConditions.Contains(item) == true) {
-					this.FilteringConditionListBox.SelectedItems.Add(item);
-				}
-			}
-		} finally {
-			this._isSyncingSelection = false;
-		}
-	}
-
-	private void FilteringConditionListBox_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-		if (this._isSyncingSelection) {
-			return;
-		}
-		if (this.ViewModel == null) {
-			return;
-		}
-		if (sender is not ListView listView) {
-			return;
-		}
-		var selected = listView.SelectedItems.OfType<FilteringConditionViewModel>().ToArray();
-		this.ViewModel.ChangeFilteringConditionSelectionCommand.Execute(selected);
-	}
+	public event EventHandler? CompactListClosed;
 
 	private static void OnIsCompactChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
 		if (d is FilterSelector control) {
@@ -158,13 +97,6 @@ public sealed partial class FilterSelector {
 	}
 
 	/// <summary>
-	/// フライアウトを開いたときに、一覧の選択状態を ViewModel に合わせます。
-	/// </summary>
-	private void CompactFilterFlyout_Opened(object sender, object e) {
-		this.SyncListSelectionFromViewModel(this.ViewModel?.SelectedConditions.Value);
-	}
-
-	/// <summary>
 	/// 左ペイン表示（コンパクトでない）のときだけ表示する要素の表示状態を返します。
 	/// </summary>
 	/// <param name="isCompact">コンパクト表示かどうか。</param>
@@ -182,33 +114,40 @@ public sealed partial class FilterSelector {
 		return isCompact ? Visibility.Visible : Visibility.Collapsed;
 	}
 
+	private void CompactFilterFlyout_Closed(object? sender, object e) {
+		this.CompactListClosed?.Invoke(this, EventArgs.Empty);
+	}
+
 	private void OpenFilterSettingsWindowButton_Click(object sender, RoutedEventArgs e) {
 		Ioc.Default.GetRequiredService<IWindowService>().ActivateCentered<FilterManagerWindow>(this);
 	}
 
-	/// <inheritdoc />
-	protected override void OnViewModelChanged(FilterSelectorViewModel? oldViewModel, FilterSelectorViewModel? newViewModel) {
-		base.OnViewModelChanged(oldViewModel, newViewModel);
-		this._vmSubscriptions.Clear();
-		if (this.IsLoaded && newViewModel != null) {
-			this.SubscribeViewModel(newViewModel);
+	/// <summary>
+	/// 上下の矢印キーで前後の行に、Home / End で先頭と末尾の行に移ります。
+	/// 外側の ScrollViewer に任せると、行を移らずにスクロールだけするため、その前に処理します。
+	/// </summary>
+	private void FilterList_KeyDown(object sender, KeyRoutedEventArgs e) {
+		switch (e.Key) {
+			case VirtualKey.Up:
+				FocusManager.TryMoveFocus(FocusNavigationDirection.Up, new FindNextElementOptions { SearchRoot = this.FilterList });
+				break;
+			case VirtualKey.Down:
+				FocusManager.TryMoveFocus(FocusNavigationDirection.Down, new FindNextElementOptions { SearchRoot = this.FilterList });
+				break;
+			case VirtualKey.Home:
+				(FocusManager.FindFirstFocusableElement(this.FilterList) as Control)?.Focus(FocusState.Keyboard);
+				break;
+			case VirtualKey.End:
+				(FocusManager.FindLastFocusableElement(this.FilterList) as Control)?.Focus(FocusState.Keyboard);
+				break;
+			default:
+				return;
 		}
-	}
-
-	private void FilteringConditionListBox_ItemClick(object sender, ItemClickEventArgs e) {
-		if (this._isSyncingSelection) {
-			return;
-		}
-		if (this.ViewModel == null) {
-			return;
-		}
-		if (sender is not ListView listView) {
-			return;
-		}
-		var selected = listView.SelectedItems.OfType<FilteringConditionViewModel>().ToArray();
-		this.ViewModel.ChangeFilteringConditionSelectionCommand.Execute(selected);
+		e.Handled = true;
 	}
 }
 
-
+/// <summary>
+/// <see cref="FilterSelector"/> の基底クラス。<see cref="UserControlBase{T}"/> を介して <see cref="FilterSelectorViewModel"/> を提供します。
+/// </summary>
 public abstract class FilterSelectorUserControl : UserControlBase<FilterSelectorViewModel>;

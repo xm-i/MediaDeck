@@ -4376,6 +4376,9 @@ Switch display language.</value>
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>Filter</value>
   </data>
+  <data name="Filter_CompactLabel.Text" xml:space="preserve">
+    <value>Filter:</value>
+  </data>
   <data name="Sort_CompactLabel.Text" xml:space="preserve">
     <value>Sortierung:</value>
   </data>

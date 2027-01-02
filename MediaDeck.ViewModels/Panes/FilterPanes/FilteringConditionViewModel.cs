@@ -6,7 +6,7 @@ using MediaDeck.Core.Models.Files.Filter;
 namespace MediaDeck.ViewModels.Panes.FilterPanes;
 
 /// <summary>
-/// サイドペインで表示するフィルター条件の ViewModel クラス。
+/// フィルターの一覧に並べる、フィルター条件 1 件の ViewModel クラス。
 /// </summary>
 public class FilteringConditionViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
@@ -15,13 +15,20 @@ public class FilteringConditionViewModel : ViewModelBase {
 	/// <see cref="FilteringConditionViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="model">フィルター条件モデル。</param>
+	/// <param name="isSelected">このフィルターを適用しているかどうか。</param>
+	/// <param name="toggle">押したときに、適用と解除を切り替える処理。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
-	public FilteringConditionViewModel(FilteringCondition model, IStringProvider stringProvider) {
+	public FilteringConditionViewModel(FilteringCondition model, Observable<bool> isSelected, Action toggle, IStringProvider stringProvider) {
 		this.Model = model;
 		this._stringProvider = stringProvider;
 		this.DisplayName = this.Model.DisplayName
-			.ToBindableReactiveProperty(this.Model.DisplayName.CurrentValue ?? string.Empty)
+			.Select(name => string.IsNullOrEmpty(name) ? stringProvider.GetString("FilterManager_Untitled") : name)
+			.ToBindableReactiveProperty(string.Empty)
 			.AddTo(this.CompositeDisposable);
+
+		this.IsSelected = isSelected.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.ToggleCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.ToggleCommand.Subscribe(_ => toggle()).AddTo(this.CompositeDisposable);
 
 		this.FilterItems = this.Model.FilterItemObjects
 			.ToNotifyCollectionChanged(SynchronizationContextCollectionEventDispatcher.Current)
@@ -48,9 +55,23 @@ public class FilteringConditionViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 表示名を取得します。
+	/// 表示名を取得します。名前を付けていないフィルターでは、「名称未設定」の文言になります。
 	/// </summary>
 	public BindableReactiveProperty<string> DisplayName {
+		get;
+	}
+
+	/// <summary>
+	/// このフィルターを適用しているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsSelected {
+		get;
+	}
+
+	/// <summary>
+	/// このフィルターの適用と解除を切り替えるコマンドを取得します。
+	/// </summary>
+	public ReactiveCommand ToggleCommand {
 		get;
 	}
 
@@ -90,10 +111,10 @@ public class FilteringConditionViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// フィルターの名前を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
+	/// フィルターの表示名を返します。一覧の項目としてスクリーンリーダーに読み上げられます。
 	/// </summary>
-	/// <returns>フィルターの名前。</returns>
+	/// <returns>フィルターの表示名。</returns>
 	public override string ToString() {
-		return string.IsNullOrEmpty(this.DisplayName.Value) ? this._stringProvider.GetString("FilterManager_Untitled") : this.DisplayName.Value;
+		return this.DisplayName.Value;
 	}
 }
