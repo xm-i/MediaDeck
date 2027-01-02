@@ -1042,12 +1042,19 @@ foreach ($theme in $Themes) {
     Clear-SearchCondition
   }
 
-  # 動画に外部プログラムを 1 件足し、既定にしたところまでを撮る。ほかの画面に影響しないように、最後に消す
+  # 動画に「Windows の既定のアプリ」と外部プログラムを 1 件ずつ足し、外部プログラムを既定にしたところまでを撮る。ほかの画面に影響しないように、最後に消す
   Step 'config-execution' {
     $window = Open-ConfigPage 'Config_Execution_Name'
     $video = $texts['Group_MediaType_Video']
-    Invoke-Element (Get-Element ($texts['Execution_AddProgramNameFormat'] -f $video) -Root $window -Type $types::Button)
-    $saveButton = Get-Element $texts['ExecutionProgramDialog.PrimaryButtonText'] -Root $window -Type $types::Button
+    $saveText = $texts['ExecutionProgramDialog.PrimaryButtonText']
+    $addButton = Get-Element ($texts['Execution_AddProgramNameFormat'] -f $video) -Root $window -Type $types::Button
+    Invoke-Element $addButton
+    Invoke-Element (Get-Element $texts['Execution_WindowsDefaultApp'] -Root $window -Type $types::RadioButton)
+    Save-Picture 'config-execution-dialog-windows-default' $window
+    Invoke-Element (Get-Element $saveText -Root $window -Type $types::Button)
+    $null = Wait-For '追加のダイアログが閉じること' { -not (Find-Element $saveText -Root $window -Type $types::Button) }
+    Invoke-Element $addButton
+    $saveButton = Get-Element $saveText -Root $window -Type $types::Button
     foreach ($field in @{ Path = 'C:\Program Files\VideoLAN\VLC\vlc.exe'; Name = 'VLC' }.GetEnumerator()) {
       $box = Get-Element $texts["ExecutionProgramDialog_$($field.Key).Header"] -Root $window -Type $types::Edit
       $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($field.Value)
@@ -1060,7 +1067,11 @@ foreach ($theme in $Themes) {
     Invoke-Element (Get-Element ($texts['Execution_DefaultOpenMethodNameFormat'] -f $video) -Root $window -Type $types::ComboBox)
     Invoke-Element (Get-Element 'VLC' -Type $types::ListItem)
     Save-Picture 'config-execution' $window
-    Invoke-Element (Get-Element $texts['Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $window -Type $types::Button)
+    $removeText = $texts['Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name']
+    foreach ($number in 1..2) {
+      Invoke-Element (Get-Element $removeText -Root $window -Type $types::Button)
+      Start-Sleep -Milliseconds 500
+    }
   }
 
   # UI の設定の「動画の再生」はページの下のほうにあるため、選択欄が見えるところまで送る

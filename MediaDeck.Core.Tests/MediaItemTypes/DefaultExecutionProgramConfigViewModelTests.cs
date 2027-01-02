@@ -73,7 +73,7 @@ public sealed class DefaultExecutionProgramConfigViewModelTests : IDisposable {
 	public void Save_KeepsNullWhenLeftEmpty() {
 		var model = this.Register(CreateModel(MediaType.Image, null, "Tool", null));
 		using var viewModel = this.CreateViewModel(model);
-		(viewModel.Path.Value, viewModel.Args.Value).ShouldBe((string.Empty, string.Empty));
+		(viewModel.Path.Value, viewModel.Args.Value, viewModel.UsesWindowsDefaultApp.Value).ShouldBe((string.Empty, string.Empty, true));
 
 		viewModel.Save();
 
@@ -111,13 +111,12 @@ public sealed class DefaultExecutionProgramConfigViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 新しく追加するときは、実行ファイルのパスを入れるまで保存できないことを検証します。
+	/// 新しく追加するときは、初めは実行ファイルを指定する側が選ばれていて、パスを入れるまで保存できないことを検証します。
 	/// </summary>
 	[Fact]
 	public void CanSave_NewProgram_RequiresPath() {
 		using var viewModel = this.CreateViewModel(CreateModel(MediaType.Video));
-		viewModel.CanSave.Value.ShouldBeFalse();
-		viewModel.ShowsEmptyPathNote.Value.ShouldBeFalse();
+		(viewModel.CanSave.Value, viewModel.UsesWindowsDefaultApp.Value).ShouldBe((false, false));
 
 		viewModel.Path.Value = " \"\" ";
 		viewModel.CanSave.Value.ShouldBeFalse();
@@ -127,19 +126,70 @@ public sealed class DefaultExecutionProgramConfigViewModelTests : IDisposable {
 	}
 
 	/// <summary>
-	/// パスのない以前の設定は、空のままでも保存でき、空のときの動作の説明を出すことを検証します。
-	/// パスのある設定は、空にすると保存できなくなります。
+	/// 登録済みの設定では、パスがあるかどうかに合わせて初めの選択が決まり、実行ファイルを指定する側ではパスを空にできないことを検証します。
+	/// </summary>
+	/// <param name="path">登録済みのパス。</param>
+	/// <param name="usesWindowsDefaultApp">「Windows の既定のアプリ」が選ばれているかどうか。</param>
+	[Theory]
+	[InlineData(null, true)]
+	[InlineData(" ", true)]
+	[InlineData(@"C:\Tools\tool.exe", false)]
+	public void SelectedTarget_RegisteredProgram_FollowsPath(string? path, bool usesWindowsDefaultApp) {
+		using var viewModel = this.CreateViewModel(this.Register(CreateModel(MediaType.Video, path, "Tool")));
+		(viewModel.SelectedTarget.Value!.UsesWindowsDefaultApp, viewModel.UsesWindowsDefaultApp.Value, viewModel.CanSave.Value)
+			.ShouldBe((usesWindowsDefaultApp, usesWindowsDefaultApp, true));
+
+		SelectTarget(viewModel, usesWindowsDefaultApp: false);
+		viewModel.Path.Value = string.Empty;
+
+		viewModel.CanSave.Value.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 「Windows の既定のアプリ」を選ぶと、パスがなくても、隠れた引数に誤りがあっても保存でき、実行ファイルを指定する側に戻すと入力した内容が残っていることを検証します。
 	/// </summary>
 	[Fact]
-	public void CanSave_RegisteredProgram_AllowsEmptyPathOnlyWhenItWasEmpty() {
-		using var withoutPath = this.CreateViewModel(this.Register(CreateModel(MediaType.Video, null, "Associated")));
-		(withoutPath.CanSave.Value, withoutPath.ShowsEmptyPathNote.Value).ShouldBe((true, true));
-		withoutPath.Path.Value = @"C:\Tools\tool.exe";
-		(withoutPath.CanSave.Value, withoutPath.ShowsEmptyPathNote.Value).ShouldBe((true, false));
+	public void SelectedTarget_WindowsDefaultApp_IgnoresPathAndArgs() {
+		using var viewModel = this.CreateViewModel(CreateModel(MediaType.Video));
+		viewModel.Args.Value = "--fullscreen";
+		viewModel.PositionArgs.Value = "--start={seconds}";
+		viewModel.CanSave.Value.ShouldBeFalse();
 
-		using var withPath = this.CreateViewModel(this.Register(CreateModel(MediaType.Video, @"C:\Tools\tool.exe", "Tool")));
-		withPath.Path.Value = string.Empty;
-		(withPath.CanSave.Value, withPath.ShowsEmptyPathNote.Value).ShouldBe((false, false));
+		SelectTarget(viewModel, usesWindowsDefaultApp: true);
+		(viewModel.UsesWindowsDefaultApp.Value, viewModel.CanSave.Value).ShouldBe((true, true));
+
+		SelectTarget(viewModel, usesWindowsDefaultApp: false);
+		(viewModel.UsesWindowsDefaultApp.Value, viewModel.CanSave.Value, viewModel.Args.Value).ShouldBe((false, false, "--fullscreen"));
+	}
+
+	/// <summary>
+	/// 画面が選択を外しただけ（<c>null</c>）のときは、選んでいたものを変えないことを検証します。
+	/// </summary>
+	[Fact]
+	public void SelectedTarget_Null_KeepsSelection() {
+		using var viewModel = this.CreateViewModel(CreateModel(MediaType.Video));
+		SelectTarget(viewModel, usesWindowsDefaultApp: true);
+
+		viewModel.SelectedTarget.Value = null;
+
+		(viewModel.UsesWindowsDefaultApp.Value, viewModel.CanSave.Value).ShouldBe((true, true));
+	}
+
+	/// <summary>
+	/// 「Windows の既定のアプリ」で保存すると、パスを空にして表示名だけを反映し、使わない引数は元の設定のまま残すことを検証します。
+	/// </summary>
+	[Fact]
+	public void Save_WindowsDefaultApp_ClearsPathAndKeepsArgs() {
+		var model = this.Register(CreateModel(MediaType.Video, @"C:\Tools\tool.exe", "Tool", "--old {path}", "--old={ms} {path}"));
+		using var viewModel = this.CreateViewModel(model);
+		viewModel.Name.Value = " Associated ";
+		viewModel.Args.Value = "--new";
+		viewModel.PositionArgs.Value = "--new";
+		SelectTarget(viewModel, usesWindowsDefaultApp: true);
+
+		viewModel.Save();
+
+		GetValues(model).ShouldBe((string.Empty, "Associated", "--old {path}", "--old={ms} {path}"));
 	}
 
 	/// <summary>
@@ -380,6 +430,15 @@ public sealed class DefaultExecutionProgramConfigViewModelTests : IDisposable {
 		model.Args.Value = args!;
 		model.PositionArgs.Value = positionArgs;
 		return model;
+	}
+
+	/// <summary>
+	/// 開くアプリの決め方を選びます。
+	/// </summary>
+	/// <param name="viewModel">ダイアログの ViewModel。</param>
+	/// <param name="usesWindowsDefaultApp">「Windows の既定のアプリ」を選ぶかどうか。</param>
+	private static void SelectTarget(DefaultExecutionProgramConfigViewModel viewModel, bool usesWindowsDefaultApp) {
+		viewModel.SelectedTarget.Value = viewModel.Targets.Single(x => x.UsesWindowsDefaultApp == usesWindowsDefaultApp);
 	}
 
 	/// <summary>

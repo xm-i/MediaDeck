@@ -61,7 +61,7 @@ public abstract class BaseMediaItemTypeProvider : IMediaItemTypeProvider {
 		EnsureTargetExists(filePath);
 		program ??= this._config.ExecutionConfig.GetDefaultProgram(this.MediaType);
 
-		// 追加しただけでパスを入れていないプログラムと、内部ビューアのない画面で開く「MediaDeck 内で開く」設定は、関連付けで開く
+		// 「Windows の既定のアプリ」の設定（パスが空）と、内部ビューアのない画面で開く「MediaDeck 内で開く」設定は、関連付けで開く
 		if (program is not Models.DefaultExecutionProgramObjectModel { IsInternal: false, HasPath: true } defaultProgram) {
 			ShellUtility.ShellExecute(filePath);
 		} else {

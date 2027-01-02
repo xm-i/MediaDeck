@@ -93,9 +93,9 @@ public sealed class ExecutionProgramViewModel : ExecutionOpenMethodViewModel {
 	/// 設定の内容を表示に反映します。
 	/// </summary>
 	public void Refresh() {
-		// 名前もパスもない設定は、右クリックメニューと同じ名前で出す
+		// 名前のない「Windows の既定のアプリ」の設定（パスが空）は、右クリックメニューと同じ名前で出す
 		var name = this.Model.GetDisplayName();
-		this.DisplayName.Value = string.IsNullOrWhiteSpace(name) ? this._stringProvider.GetString("Viewer_ContextExternalProgram") : name;
+		this.DisplayName.Value = string.IsNullOrWhiteSpace(name) ? this._stringProvider.GetString("Execution_WindowsDefaultApp") : name;
 		this.PathText.Value = string.IsNullOrWhiteSpace(this.Model.Path.Value) ? this._stringProvider.GetString("Execution_AssociatedAppPath") : this.Model.Path.Value;
 		this.SupportsStartPosition.Value = this._provider.CanPassStartPosition(this.Model);
 	}

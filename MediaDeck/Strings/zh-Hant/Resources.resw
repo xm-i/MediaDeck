@@ -1324,6 +1324,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_NoPrograms.Text" xml:space="preserve">
     <value>尚未登錄外部程式</value>
   </data>
+  <data name="Execution_WindowsDefaultApp" xml:space="preserve">
+    <value>Windows 預設應用程式</value>
+  </data>
   <data name="Execution_AssociatedAppPath" xml:space="preserve">
     <value>以 Windows 中關聯的應用程式開啟</value>
   </data>
@@ -1346,6 +1349,18 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
     <value>取消</value>
   </data>
+  <data name="ExecutionProgramDialog_Target.Header" xml:space="preserve">
+    <value>用來開啟的應用程式</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFile" xml:space="preserve">
+    <value>指定執行檔</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFileDescription" xml:space="preserve">
+    <value>以所選的應用程式開啟，也可以設定啟動引數。</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetWindowsDefaultAppDescription" xml:space="preserve">
+    <value>以在檔案總管中按兩下時相同的應用程式開啟。</value>
+  </data>
   <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
     <value>執行檔</value>
   </data>
@@ -1358,14 +1373,11 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>選取可執行檔</value>
   </data>
-  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
-    <value>若留空儲存，會以 Windows 中關聯的應用程式開啟。</value>
-  </data>
   <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
     <value>顯示名稱</value>
   </data>
   <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
-    <value>在此頁面與右鍵選單中顯示的名稱。留空時會顯示執行檔的名稱。</value>
+    <value>在此頁面與右鍵選單中顯示的名稱。留空時會顯示執行檔的名稱或「Windows 預設應用程式」。</value>
   </data>
   <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
     <value>進階設定（啟動引數）</value>
@@ -2838,11 +2850,8 @@ Switch display language.</value>
   <data name="Viewer_ContextOpen" xml:space="preserve">
     <value>開啟方式</value>
   </data>
-  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
-    <value>外部程式</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
-    <value>以外部程式開啟</value>
+  <data name="Viewer_ContextOpenWithWindowsDefaultApp" xml:space="preserve">
+    <value>以 Windows 預設應用程式開啟</value>
   </data>
   <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
     <value>在 MediaDeck 中開啟</value>

@@ -106,7 +106,7 @@ INPUT_MEDIA_TYPES = {"作者": 6, "用途": 2}
 UNAVAILABLE_MEDIA_TYPES = {"購入日": 2}
 # 外部プログラムの登録。メディアの種類（1 = 動画、2 = PDF）, 名前, 既定かどうか, 実行方法（0 = 外部プログラム、1 = MediaDeck 内）。
 # 撮るのは右クリックメニューだけで、起動はしない。既定のものがメニューの先頭に出ることが分かるように、動画では最後に登録する
-PROGRAMS = [(1, "VLC", False, 0), (1, "", False, 1), (1, "mpv", True, 0), (2, "SumatraPDF", True, 0)]
+PROGRAMS = [(1, "VLC", False, 0), (1, "", False, 1), (1, "", False, 0), (1, "mpv", True, 0), (2, "SumatraPDF", True, 0)]
 # フィルターの登録。名前, ルール。2 つ目は長い名前と要約が省略されるもの、3 つ目は名前もルールもないもの。残りは、一覧がスクロールする長さにするためのもの
 FILTERS = [
     ("高評価の画像", [{"___Type": "rate", "Rate": 4, "SearchType": 1}, {"___Type": "mediaType", "MediaType": 0}]),
@@ -263,7 +263,7 @@ def write_moved_config(work: pathlib.Path, theme: str) -> None:
 
 def write_programs(work: pathlib.Path, theme: str) -> None:
     keys = ("MediaType", "Name", "IsDefault", "ExecutionType")
-    programs = [{"___Type": "default", **dict(zip(keys, program)), "Path": f"C:\\Tools\\{program[1]}.exe", "Args": "", "PositionArgs": "{path}"} for program in PROGRAMS]
+    programs = [{"___Type": "default", **dict(zip(keys, program)), "Path": f"C:\\Tools\\{program[1]}.exe" if program[1] else "", "Args": "", "PositionArgs": "{path}"} for program in PROGRAMS]
     write_state(work, theme, ExecutionConfig={"ExecutionPrograms": programs})
 
 

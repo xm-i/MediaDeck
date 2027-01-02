@@ -1324,6 +1324,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_NoPrograms.Text" xml:space="preserve">
     <value>등록된 외부 프로그램이 없습니다</value>
   </data>
+  <data name="Execution_WindowsDefaultApp" xml:space="preserve">
+    <value>Windows 기본 앱</value>
+  </data>
   <data name="Execution_AssociatedAppPath" xml:space="preserve">
     <value>Windows에 연결된 앱으로 열기</value>
   </data>
@@ -1346,6 +1349,18 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
     <value>취소</value>
   </data>
+  <data name="ExecutionProgramDialog_Target.Header" xml:space="preserve">
+    <value>여는 데 사용할 앱</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFile" xml:space="preserve">
+    <value>실행 파일 지정</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFileDescription" xml:space="preserve">
+    <value>선택한 앱으로 엽니다. 시작 인수도 설정할 수 있습니다.</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetWindowsDefaultAppDescription" xml:space="preserve">
+    <value>탐색기에서 두 번 클릭할 때와 같은 앱으로 엽니다.</value>
+  </data>
   <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
     <value>실행 파일</value>
   </data>
@@ -1358,14 +1373,11 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>실행 파일 선택</value>
   </data>
-  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
-    <value>비워 둔 채로 저장하면 Windows에 연결된 앱으로 엽니다.</value>
-  </data>
   <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
     <value>표시 이름</value>
   </data>
   <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
-    <value>이 화면과 오른쪽 클릭 메뉴에 표시되는 이름입니다. 비워 두면 실행 파일 이름이 표시됩니다.</value>
+    <value>이 화면과 오른쪽 클릭 메뉴에 표시되는 이름입니다. 비워 두면 실행 파일 이름 또는 'Windows 기본 앱'이 표시됩니다.</value>
   </data>
   <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
     <value>고급 설정(시작 인수)</value>
@@ -2838,11 +2850,8 @@ Switch display language.</value>
   <data name="Viewer_ContextOpen" xml:space="preserve">
     <value>연결 프로그램</value>
   </data>
-  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
-    <value>외부 프로그램</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
-    <value>외부 프로그램으로 열기</value>
+  <data name="Viewer_ContextOpenWithWindowsDefaultApp" xml:space="preserve">
+    <value>Windows 기본 앱으로 열기</value>
   </data>
   <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
     <value>MediaDeck에서 열기</value>

@@ -1354,6 +1354,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_NoPrograms.Text" xml:space="preserve">
     <value>No hay programas externos registrados</value>
   </data>
+  <data name="Execution_WindowsDefaultApp" xml:space="preserve">
+    <value>Aplicación predeterminada de Windows</value>
+  </data>
   <data name="Execution_AssociatedAppPath" xml:space="preserve">
     <value>Se abre con la aplicación asociada en Windows</value>
   </data>
@@ -1376,6 +1379,18 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
     <value>Cancelar</value>
   </data>
+  <data name="ExecutionProgramDialog_Target.Header" xml:space="preserve">
+    <value>Aplicación para abrir</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFile" xml:space="preserve">
+    <value>Indicar un archivo ejecutable</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFileDescription" xml:space="preserve">
+    <value>Se abre con la aplicación que elija. También puede configurar argumentos de inicio.</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetWindowsDefaultAppDescription" xml:space="preserve">
+    <value>Se abre con la misma aplicación que al hacer doble clic en el Explorador.</value>
+  </data>
   <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
     <value>Archivo ejecutable</value>
   </data>
@@ -1388,14 +1403,11 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Seleccionar archivo ejecutable</value>
   </data>
-  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
-    <value>Si guarda con este campo vacío, se abre con la aplicación asociada en Windows.</value>
-  </data>
   <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
     <value>Nombre para mostrar</value>
   </data>
   <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Nombre que se muestra en esta página y en el menú contextual. Si se deja vacío, se muestra el nombre del archivo ejecutable.</value>
+    <value>Nombre que se muestra en esta página y en el menú contextual. Si se deja vacío, se muestra el nombre del archivo ejecutable o «Aplicación predeterminada de Windows».</value>
   </data>
   <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
     <value>Opciones avanzadas (argumentos de inicio)</value>
@@ -2892,11 +2904,8 @@ Switch display language.</value>
   <data name="Viewer_ContextOpen" xml:space="preserve">
     <value>Abrir con</value>
   </data>
-  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
-    <value>Programa externo</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
-    <value>Abrir con un programa externo</value>
+  <data name="Viewer_ContextOpenWithWindowsDefaultApp" xml:space="preserve">
+    <value>Abrir con la aplicación predeterminada de Windows</value>
   </data>
   <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
     <value>Abrir en MediaDeck</value>

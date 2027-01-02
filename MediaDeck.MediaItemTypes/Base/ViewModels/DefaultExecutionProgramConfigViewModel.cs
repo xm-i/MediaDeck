@@ -43,6 +43,14 @@ public class DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executi
 	} = string.Empty;
 
 	/// <summary>
+	/// 開くアプリの決め方の選択肢（実行ファイルを指定するか、Windows の既定のアプリで開くか）。
+	/// </summary>
+	public IReadOnlyList<ExecutionTargetOption> Targets {
+		get;
+		private set;
+	} = [];
+
+	/// <summary>
 	/// 位置を指定して開くときの引数を設定できるメディア種別かどうか。
 	/// </summary>
 	public bool SupportsPositionArgs {
@@ -88,6 +96,26 @@ public class DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executi
 	public bool HasPresets {
 		get {
 			return this.Presets.Count > 0;
+		}
+	}
+
+	private BindableReactiveProperty<ExecutionTargetOption?>? _selectedTarget;
+	/// <summary>
+	/// 選択中の、開くアプリの決め方。画面が選択を外したときは一時的に <c>null</c> になる。
+	/// </summary>
+	public BindableReactiveProperty<ExecutionTargetOption?> SelectedTarget {
+		get {
+			return this._selectedTarget ?? throw this.CreateNotInitializedException();
+		}
+	}
+
+	private BindableReactiveProperty<bool>? _usesWindowsDefaultApp;
+	/// <summary>
+	/// Windows の既定のアプリで開くかどうか。この場合、実行ファイルと起動引数の欄は使わないため、画面に出さない。
+	/// </summary>
+	public BindableReactiveProperty<bool> UsesWindowsDefaultApp {
+		get {
+			return this._usesWindowsDefaultApp ?? throw this.CreateNotInitializedException();
 		}
 	}
 
@@ -138,16 +166,6 @@ public class DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executi
 	public BindableReactiveProperty<bool> IsDetailsExpanded {
 		get {
 			return this._isDetailsExpanded ?? throw this.CreateNotInitializedException();
-		}
-	}
-
-	private BindableReactiveProperty<bool>? _showsEmptyPathNote;
-	/// <summary>
-	/// パスを空のまま保存できる設定で、空のときの動作（Windows の関連付けで開く）の説明を出すかどうか。
-	/// </summary>
-	public BindableReactiveProperty<bool> ShowsEmptyPathNote {
-		get {
-			return this._showsEmptyPathNote ?? throw this.CreateNotInitializedException();
 		}
 	}
 
@@ -249,8 +267,9 @@ public class DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executi
 		this._isDetailsExpanded = new BindableReactiveProperty<bool>(
 			!string.IsNullOrWhiteSpace(model.Args.Value) || (this.SupportsPositionArgs && model.HasPositionArgs)).AddTo(this.CompositeDisposable);
 
-		// 以前の画面で追加したまま、パスを入れていない設定は、Windows の関連付けで開く設定として使えている。直せるように、空のままでも保存できるようにする
-		this.InitializeValidation(allowsEmptyPath: !isNew && !model.HasPath);
+		// Windows の既定のアプリで開く設定は、パスを空にして保存している
+		this.InitializeTargets(usesWindowsDefaultApp: !isNew && !model.HasPath);
+		this.InitializeValidation();
 		this.InitializePreviews();
 		this.InitializeBrowseFileCommand();
 	}
@@ -271,8 +290,13 @@ public class DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executi
 	/// <inheritdoc />
 	public void Save() {
 		var model = this._model ?? throw this.CreateNotInitializedException();
-		SetIfChanged(model.Path, NormalizePath(this.Path.Value));
 		SetIfChanged(model.Name, this.Name.Value.Trim());
+		if (this.UsesWindowsDefaultApp.Value) {
+			// 起動引数は使われず、画面にも出していないため、元の設定のまま変えない
+			SetIfChanged(model.Path, string.Empty);
+			return;
+		}
+		SetIfChanged(model.Path, NormalizePath(this.Path.Value));
 		SetIfChanged(model.Args, this.Args.Value.Trim());
 		if (this.SupportsPositionArgs) {
 			SetIfChanged(model.PositionArgs, this.PositionArgs.Value.Trim());
@@ -304,14 +328,27 @@ public class DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executi
 	}
 
 	/// <summary>
+	/// 開くアプリの決め方の選択肢を用意します。
+	/// </summary>
+	/// <param name="usesWindowsDefaultApp">初めに「Windows の既定のアプリ」を選んでおくかどうか。</param>
+	private void InitializeTargets(bool usesWindowsDefaultApp) {
+		this.Targets = [
+			new(false, stringProvider.GetString("ExecutionProgramDialog_TargetFile"), stringProvider.GetString("ExecutionProgramDialog_TargetFileDescription")),
+			new(true, stringProvider.GetString("Execution_WindowsDefaultApp"), stringProvider.GetString("ExecutionProgramDialog_TargetWindowsDefaultAppDescription")),
+		];
+		this._selectedTarget = new BindableReactiveProperty<ExecutionTargetOption?>(this.Targets.First(x => x.UsesWindowsDefaultApp == usesWindowsDefaultApp)).AddTo(this.CompositeDisposable);
+		// 画面側の選択が外れて null が届いても、選んでいたものを変えない
+		this._usesWindowsDefaultApp = this._selectedTarget
+			.Where(x => x is not null)
+			.Select(x => x!.UsesWindowsDefaultApp)
+			.ToBindableReactiveProperty(usesWindowsDefaultApp)
+			.AddTo(this.CompositeDisposable);
+	}
+
+	/// <summary>
 	/// 保存できるかどうかの判定と、できない理由の表示を、入力に合わせて更新するようにします。
 	/// </summary>
-	/// <param name="allowsEmptyPath">パスを空のまま保存できるかどうか。</param>
-	private void InitializeValidation(bool allowsEmptyPath) {
-		this._showsEmptyPathNote = this.Path
-			.Select(x => allowsEmptyPath && NormalizePath(x).Length == 0)
-			.ToBindableReactiveProperty(allowsEmptyPath)
-			.AddTo(this.CompositeDisposable);
+	private void InitializeValidation() {
 		this._isArgsMissingPath = this.Args
 			.Select(ArgumentPlaceholderResolver.IsMissingPathPlaceholder)
 			.ToBindableReactiveProperty(ArgumentPlaceholderResolver.IsMissingPathPlaceholder(this.Args.Value))
@@ -329,7 +366,8 @@ public class DefaultExecutionProgramConfigViewModel(ExecutionConfigModel executi
 			.CombineLatest(
 				this._isArgsMissingPath,
 				this._isPositionArgsMissingPath,
-				(path, isArgsInvalid, isPositionArgsInvalid) => (allowsEmptyPath || NormalizePath(path).Length > 0) && !isArgsInvalid && !isPositionArgsInvalid)
+				this.UsesWindowsDefaultApp,
+				(path, isArgsInvalid, isPositionArgsInvalid, usesWindowsDefaultApp) => usesWindowsDefaultApp || (NormalizePath(path).Length > 0 && !isArgsInvalid && !isPositionArgsInvalid))
 			.ToBindableReactiveProperty(false)
 			.AddTo(this.CompositeDisposable);
 	}

@@ -1324,6 +1324,9 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_NoPrograms.Text" xml:space="preserve">
     <value>外部プログラムは登録されていません</value>
   </data>
+  <data name="Execution_WindowsDefaultApp" xml:space="preserve">
+    <value>Windows の既定のアプリ</value>
+  </data>
   <data name="Execution_AssociatedAppPath" xml:space="preserve">
     <value>Windows で関連付けられたアプリで開く</value>
   </data>
@@ -1346,6 +1349,18 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
     <value>キャンセル</value>
   </data>
+  <data name="ExecutionProgramDialog_Target.Header" xml:space="preserve">
+    <value>開くアプリ</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFile" xml:space="preserve">
+    <value>実行ファイルを指定</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFileDescription" xml:space="preserve">
+    <value>選んだアプリで開きます。起動引数も設定できます。</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetWindowsDefaultAppDescription" xml:space="preserve">
+    <value>エクスプローラーでダブルクリックしたときと同じアプリで開きます。</value>
+  </data>
   <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
     <value>実行ファイル</value>
   </data>
@@ -1358,14 +1373,11 @@ Restart the app for the change to take effect.</value>
   <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>実行ファイルを選択</value>
   </data>
-  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
-    <value>空欄のまま保存すると、Windows で関連付けられたアプリで開きます。</value>
-  </data>
   <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
     <value>表示名</value>
   </data>
   <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
-    <value>この画面と右クリックメニューに表示する名前です。空欄の場合は、実行ファイルの名前を表示します。</value>
+    <value>この画面と右クリックメニューに表示する名前です。空欄の場合は、実行ファイルの名前か「Windows の既定のアプリ」を表示します。</value>
   </data>
   <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
     <value>詳細設定（起動引数）</value>
@@ -2838,11 +2850,8 @@ Switch display language.</value>
   <data name="Viewer_ContextOpen" xml:space="preserve">
     <value>開く</value>
   </data>
-  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
-    <value>外部プログラム</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
-    <value>外部プログラムで開く</value>
+  <data name="Viewer_ContextOpenWithWindowsDefaultApp" xml:space="preserve">
+    <value>Windows の既定のアプリで開く</value>
   </data>
   <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
     <value>MediaDeck 内で開く</value>

@@ -1353,6 +1353,9 @@
   <data name="Execution_NoPrograms.Text" xml:space="preserve">
     <value>No external programs registered</value>
   </data>
+  <data name="Execution_WindowsDefaultApp" xml:space="preserve">
+    <value>Windows default app</value>
+  </data>
   <data name="Execution_AssociatedAppPath" xml:space="preserve">
     <value>Opens with the app associated in Windows</value>
   </data>
@@ -1375,6 +1378,18 @@
   <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
     <value>Cancel</value>
   </data>
+  <data name="ExecutionProgramDialog_Target.Header" xml:space="preserve">
+    <value>App to open with</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFile" xml:space="preserve">
+    <value>Choose a program file</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetFileDescription" xml:space="preserve">
+    <value>Opens with the app you choose. You can also set startup arguments.</value>
+  </data>
+  <data name="ExecutionProgramDialog_TargetWindowsDefaultAppDescription" xml:space="preserve">
+    <value>Opens with the same app as double-clicking in File Explorer.</value>
+  </data>
   <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
     <value>Program file</value>
   </data>
@@ -1387,14 +1402,11 @@
   <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Select executable file</value>
   </data>
-  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
-    <value>If you save with this left empty, files open with the app associated in Windows.</value>
-  </data>
   <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
     <value>Display name</value>
   </data>
   <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
-    <value>The name shown on this page and in the context menu. If left empty, the program's file name is shown.</value>
+    <value>The name shown on this page and in the context menu. If left empty, the program's file name or "Windows default app" is shown.</value>
   </data>
   <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
     <value>Advanced (startup arguments)</value>
@@ -2890,11 +2902,8 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="Viewer_ContextOpen" xml:space="preserve">
     <value>Open with</value>
   </data>
-  <data name="Viewer_ContextExternalProgram" xml:space="preserve">
-    <value>External program</value>
-  </data>
-  <data name="Viewer_ContextOpenWithExternal" xml:space="preserve">
-    <value>Open with external program</value>
+  <data name="Viewer_ContextOpenWithWindowsDefaultApp" xml:space="preserve">
+    <value>Open with Windows default app</value>
   </data>
   <data name="Viewer_ContextOpenInMediaDeck" xml:space="preserve">
     <value>Open in MediaDeck</value>
