@@ -28,15 +28,22 @@ public sealed partial class CalendarViewer {
 		this.InitializeComponent();
 		// アイテムが先に処理したキーも受け取る
 		this.List.AddHandler(KeyDownEvent, new KeyEventHandler(this.List_KeyDown), handledEventsToo: true);
+		// 作り直した一覧は、先頭の最も古い年から表示されるため、表示中の年月の近くまで動かす
+		this.IndexList.RegisterPropertyChangedCallback(ItemsControl.ItemsSourceProperty, (_, _) => this.ScrollIndexToDisplayedPeriod());
 	}
 
 	/// <summary>
-	/// 幅に合わせて、画面の部品の並べ方を切り替えます。
+	/// 幅に合わせて、画面の部品の並べ方を切り替えます。年月の一覧が現れたときは、表示中の年月の行が見えるようにします。
 	/// </summary>
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void RootGrid_SizeChanged(object sender, SizeChangedEventArgs e) {
-		VisualStateManager.GoToState(this, e.NewSize.Width >= MinWideWidth ? "Wide" : "Narrow", false);
+		var isWide = e.NewSize.Width >= MinWideWidth;
+		VisualStateManager.GoToState(this, isWide ? "Wide" : "Narrow", false);
+		if (isWide && e.PreviousSize.Width < MinWideWidth) {
+			// 隠れている間はスクロールできないため、配置が終わってから動かす
+			this.DispatcherQueue.TryEnqueue(this.ScrollIndexToDisplayedPeriod);
+		}
 	}
 
 	/// <summary>
@@ -183,6 +190,28 @@ public sealed partial class CalendarViewer {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void IndexList_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+		if (this.IndexList.SelectedItem is { } item) {
+			this.IndexList.ScrollIntoView(item);
+		}
+	}
+
+	/// <summary>
+	/// 年月の一覧を、表示中の年とその下に並ぶ月が見えるようにスクロールします。
+	/// </summary>
+	/// <remarks>
+	/// 表示中の年月の行だけを見えるようにすると、その行が下端に来て、下に続く新しい月が隠れるため、年の行を上端に合わせます。
+	/// 表示中の年にファイルがなく、月が並ばないときは、新しいほうの端を表示します。
+	/// </remarks>
+	private void ScrollIndexToDisplayedPeriod() {
+		var items = this.IndexList.Items.OfType<CalendarIndexItem>().ToArray();
+		if (items.Length == 0) {
+			return;
+		}
+		// 月が並ぶのは表示中の年だけなので、最初の月の 1 つ前が、表示中の年の行になる
+		var monthIndex = Array.FindIndex(items, x => x.IsMonth);
+		this.IndexList.ScrollIntoView(monthIndex > 0 ? items[monthIndex - 1] : items[^1], ScrollIntoViewAlignment.Leading);
+		// 年の行まで動いてから、表示中の年月の行がまだ見えていないかどうかを求める
+		this.IndexList.UpdateLayout();
 		if (this.IndexList.SelectedItem is { } item) {
 			this.IndexList.ScrollIntoView(item);
 		}

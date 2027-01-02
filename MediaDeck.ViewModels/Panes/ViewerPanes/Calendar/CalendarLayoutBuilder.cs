@@ -77,7 +77,7 @@ public sealed class CalendarLayoutBuilder(IStringProvider stringProvider, DayOfW
 	}
 
 	/// <summary>
-	/// 年月の一覧を作ります。年を新しい順に並べ、表示中の年だけ、その下に月を並べます。
+	/// 年月の一覧を作ります。カレンダーのマスと同じく下へ行くほど新しくなるように年を古い順に並べ、表示中の年だけ、その下に月を並べます。
 	/// </summary>
 	/// <param name="calendar">日ごとの集計結果。</param>
 	/// <param name="expandedYear">月も並べる年。</param>

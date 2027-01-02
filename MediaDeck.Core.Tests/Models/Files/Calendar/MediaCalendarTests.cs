@@ -29,12 +29,12 @@ public class MediaCalendarTests {
 	}
 
 	/// <summary>
-	/// ファイルのある年と月だけを、新しい順に返すことを検証します。
+	/// ファイルのある年と月だけを、古い順に返すことを検証します。
 	/// </summary>
 	[Fact]
-	public void YearsAndMonths_AreNewestFirst() {
-		this._calendar.Years.ShouldBe([new CalendarPeriodCount(new CalendarPeriod(2026), 12), new CalendarPeriodCount(new CalendarPeriod(2024), 6)]);
-		this._calendar.GetMonths(2026).ShouldBe([new CalendarPeriodCount(new CalendarPeriod(2026, 11), 7), new CalendarPeriodCount(new CalendarPeriod(2026, 1), 5)]);
+	public void YearsAndMonths_AreOldestFirst() {
+		this._calendar.Years.ShouldBe([new CalendarPeriodCount(new CalendarPeriod(2024), 6), new CalendarPeriodCount(new CalendarPeriod(2026), 12)]);
+		this._calendar.GetMonths(2026).ShouldBe([new CalendarPeriodCount(new CalendarPeriod(2026, 1), 5), new CalendarPeriodCount(new CalendarPeriod(2026, 11), 7)]);
 		this._calendar.GetMonths(2025).ShouldBeEmpty();
 	}
 

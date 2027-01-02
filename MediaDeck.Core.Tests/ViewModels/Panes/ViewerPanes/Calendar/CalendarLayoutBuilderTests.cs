@@ -136,15 +136,17 @@ public class CalendarLayoutBuilderTests {
 	}
 
 	/// <summary>
-	/// 年月の一覧で、表示中の年だけ月を並べることを検証します。
+	/// 年月の一覧で、年と月を古い順に並べ、月は表示中の年だけに並べることを検証します。
 	/// </summary>
 	[Fact]
 	public void BuildIndex_ExpandsOnlyDisplayedYear() {
 		var builder = CreateBuilder(DayOfWeek.Sunday);
 
 		builder.BuildIndex(this._calendar, 2026).Select(x => x.Period).ShouldBe([
-			new CalendarPeriod(2026), new CalendarPeriod(2026, 11), new CalendarPeriod(2026, 3), new CalendarPeriod(2025)]);
-		builder.BuildIndex(this._calendar, 2024).Select(x => x.Period).ShouldBe([new CalendarPeriod(2026), new CalendarPeriod(2025)]);
+			new CalendarPeriod(2025), new CalendarPeriod(2026), new CalendarPeriod(2026, 3), new CalendarPeriod(2026, 11)]);
+		builder.BuildIndex(this._calendar, 2025).Select(x => x.Period).ShouldBe([
+			new CalendarPeriod(2025), new CalendarPeriod(2025, 12), new CalendarPeriod(2026)]);
+		builder.BuildIndex(this._calendar, 2024).Select(x => x.Period).ShouldBe([new CalendarPeriod(2025), new CalendarPeriod(2026)]);
 	}
 
 	/// <summary>
