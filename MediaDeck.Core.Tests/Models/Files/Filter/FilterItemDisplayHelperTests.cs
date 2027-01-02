@@ -69,7 +69,7 @@ public class FilterItemDisplayHelperTests {
 	/// 範囲・期間・有無などの条件が、指定した内容に合う文言になることを検証します。
 	/// </summary>
 	[Theory]
-	[MemberData(nameof(DisplayTexts))]
+	[MemberData(nameof(DisplayTexts), DisableDiscoveryEnumeration = true)]
 	public void FormatDisplayText_UsesTextForCondition(IFilterItemObject filter, string expected) {
 		using var _ = new TestCultureScope("en-US");
 
