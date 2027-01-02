@@ -16,6 +16,15 @@ public sealed class AsyncLock {
 	}
 
 	/// <summary>
+	/// ロックを取得できるまで、呼び出したスレッドを止めて待ちます。非同期で待てない場合にだけ使ってください。
+	/// </summary>
+	/// <returns>ロックを解放するための <see cref="IDisposable"/>。</returns>
+	public IDisposable Lock() {
+		this._semaphore.Wait();
+		return this._releaser.Result;
+	}
+
+	/// <summary>
 	/// 非同期ロックを取得します。
 	/// </summary>
 	/// <param name="cancellationToken">キャンセル トークン。</param>
