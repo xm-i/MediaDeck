@@ -26,12 +26,13 @@ public sealed class SortQueryTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 並び替えに使えるすべてのキー（ランダムを除く）
+	/// 値の大小で並ぶすべてのキー
 	/// </summary>
 	public static TheoryData<SortItemKey> SortKeys {
 		get {
-			// カスタムプロパティは、どのプロパティで並べるかも指定するため、CustomPropertySortTests で確かめる
-			return [.. Enum.GetValues<SortItemKey>().Where(x => x is not (SortItemKey.Random or SortItemKey.CustomProperty))];
+			// カスタムプロパティは、どのプロパティで並べるかも指定するため、CustomPropertySortTests で確かめる。
+			// お気に入りは値が 2 つしかないため、Favorite_Descending_PutsFavoritesFirst で確かめる
+			return [.. Enum.GetValues<SortItemKey>().Where(x => x is not (SortItemKey.Random or SortItemKey.CustomProperty or SortItemKey.Favorite))];
 		}
 	}
 
@@ -79,17 +80,89 @@ public sealed class SortQueryTests : IDisposable {
 	}
 
 	/// <summary>
-	/// 値がないファイルが昇順では先頭にまとまり、値があるファイルの順序を崩さないことを検証します。
+	/// 値がないことのあるキーで、値のないファイルが昇順でも降順でも、全体を逆順にしても最後になることを検証します。
+	/// </summary>
+	[Theory]
+	[InlineData(SortItemKey.TakenTime)]
+	[InlineData(SortItemKey.LastViewedTime)]
+	[InlineData(SortItemKey.Duration)]
+	[InlineData(SortItemKey.Location)]
+	[InlineData(SortItemKey.Extension)]
+	public async Task NullableKey_PutsMissingValuesLast(SortItemKey key) {
+		await TestMediaItems.SeedAsync(this._dbFactory, CreateFor(key, 1, 2), TestMediaItems.Create(2, "/media.dir/none"), CreateFor(key, 3, 1));
+
+		(await this.SortAsync(false, Sort(key))).ShouldBe([3, 1, 2]);
+		(await this.SortAsync(true, Sort(key))).ShouldBe([1, 3, 2]);
+		(await this.SortAsync(false, Sort(key, ListSortDirection.Descending))).ShouldBe([1, 3, 2]);
+		// 2 番目以降のキーにしても変わらない
+		(await this.SortAsync(false, Sort(SortItemKey.Rate), Sort(key))).ShouldBe([3, 1, 2]);
+		(await this.SortAsync(true, Sort(SortItemKey.Rate), Sort(key))).ShouldBe([1, 3, 2]);
+	}
+
+	/// <summary>
+	/// 長さを読み取れなかった動画も、動画でないファイルと同じく最後に並ぶことを検証します。
 	/// </summary>
 	[Fact]
-	public async Task NullableKey_PutsMissingValuesFirstInAscending() {
+	public async Task Duration_PutsVideoWithoutDurationLast() {
 		await TestMediaItems.SeedAsync(this._dbFactory,
-			TestMediaItems.Create(1, configure: x => x.TakenTime = new DateTime(2026, 2, 1)),
-			TestMediaItems.Create(2),
-			TestMediaItems.Create(3, configure: x => x.TakenTime = new DateTime(2026, 1, 1)));
+			TestMediaItems.Create(1, mediaType: MediaType.Video, configure: x => x.VideoFile = new VideoFile { Duration = null }),
+			TestMediaItems.Create(2, mediaType: MediaType.Video, configure: x => x.VideoFile = new VideoFile { Duration = 10 }));
 
-		(await this.SortAsync(false, Sort(SortItemKey.TakenTime))).ShouldBe([2, 3, 1]);
-		(await this.SortAsync(true, Sort(SortItemKey.TakenTime))).ShouldBe([1, 3, 2]);
+		(await this.SortAsync(false, Sort(SortItemKey.Duration))).ShouldBe([2, 1]);
+		(await this.SortAsync(true, Sort(SortItemKey.Duration))).ShouldBe([2, 1]);
+	}
+
+	/// <summary>
+	/// 降順にするとお気に入りが先にまとまり、その中を次のキーで並べられることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Favorite_Descending_PutsFavoritesFirst() {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			Create(1, false, 5),
+			Create(2, true, 3),
+			Create(3, true, 4));
+
+		(await this.SortAsync(false, Sort(SortItemKey.Favorite, ListSortDirection.Descending), Sort(SortItemKey.Rate, ListSortDirection.Descending))).ShouldBe([3, 2, 1]);
+		(await this.SortAsync(false, Sort(SortItemKey.Favorite), Sort(SortItemKey.Rate))).ShouldBe([1, 2, 3]);
+
+		static MediaItem Create(long id, bool isFavorite, int rate) {
+			return TestMediaItems.Create(id, configure: x => (x.IsFavorite, x.Rate) = (isFavorite, rate));
+		}
+	}
+
+	/// <summary>
+	/// ファイル名では、ドライブの直下も含めてフォルダを無視し、英字の大文字と小文字を区別せずに並べることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task FileName_IgnoresFolderAndCase() {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			Create(1, @"C:\a", @"C:\a\delta.jpg"),
+			Create(2, @"C:\", @"C:\Charlie.jpg"),
+			Create(3, @"C:\z\sub", @"C:\z\sub\Alpha.jpg"),
+			Create(4, @"\\server\share", @"\\server\share\bravo.jpg"));
+
+		(await this.SortAsync(false, Sort(SortItemKey.FileName))).ShouldBe([3, 4, 2, 1]);
+		(await this.SortAsync(true, Sort(SortItemKey.FileName))).ShouldBe([1, 2, 4, 3]);
+
+		// テストを動かす OS によらず、Windows のパスで確かめる
+		static MediaItem Create(long id, string directoryPath, string filePath) {
+			return TestMediaItems.Create(id, filePath, configure: x => x.DirectoryPath = directoryPath);
+		}
+	}
+
+	/// <summary>
+	/// 拡張子では、英字の大文字と小文字を区別せず、名前にドットのあるフォルダグループも拡張子なしとして最後に並べることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task Extension_IgnoresCaseAndPutsFolderGroupLast() {
+		await TestMediaItems.SeedAsync(this._dbFactory,
+			TestMediaItems.Create(1, "/media/a.PNG"),
+			TestMediaItems.Create(2, "/media/album.avi", MediaType.FolderGroup),
+			TestMediaItems.Create(3, "/media/b.jpg"),
+			TestMediaItems.Create(4, "/media/c.png"));
+
+		(await this.SortAsync(false, Sort(SortItemKey.Extension), Sort(SortItemKey.FileName))).ShouldBe([3, 1, 4, 2]);
+		(await this.SortAsync(true, Sort(SortItemKey.Extension), Sort(SortItemKey.FileName))).ShouldBe([4, 1, 3, 2]);
 	}
 
 	/// <summary>
@@ -165,9 +238,24 @@ public sealed class SortQueryTests : IDisposable {
 	/// <returns>メディアのレコード</returns>
 	private static MediaItem CreateFor(SortItemKey key, long id, int value) {
 		var time = new DateTime(2026, 1, value);
-		return TestMediaItems.Create(id, key == SortItemKey.FilePath ? $"/media/{value}.jpg" : $"/media/{(char)('a' + id)}.jpg", MediaType.Video, x => {
+		// パスから決まる項目では、ほかの部分が ID の順になるようにして、対象の部分だけで並ぶことを確かめる
+		var idName = (char)('a' + id);
+		var path = key switch {
+			SortItemKey.FilePath => $"/media/{value}.jpg",
+			SortItemKey.FileName => $"/media/{idName}/{value}.jpg",
+			SortItemKey.Folder => $"/media/{value}/{idName}.jpg",
+			SortItemKey.Extension => $"/media/{idName}.{value}",
+			_ => $"/media/{idName}.jpg",
+		};
+		return TestMediaItems.Create(id, path, MediaType.Video, x => {
 			switch (key) {
 				case SortItemKey.FilePath:
+				case SortItemKey.FileName:
+				case SortItemKey.Folder:
+				case SortItemKey.Extension:
+					break;
+				case SortItemKey.MediaType:
+					x.MediaType = (MediaType)value;
 					break;
 				case SortItemKey.CreationTime:
 					x.CreationTime = time;

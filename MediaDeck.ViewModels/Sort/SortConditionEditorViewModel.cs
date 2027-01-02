@@ -344,10 +344,7 @@ public class SortConditionEditorViewModel : ViewModelBase {
 	/// <returns>ソートキー選択候補一覧。</returns>
 	public static IReadOnlyList<SortKeyOption> CreateCandidateSortKeys(IStringProvider stringProvider, IReadOnlyList<CustomPropertyDefinition> customProperties) {
 		return [
-			// ランダムは、作り付けの項目の最後に並べる（列挙値は保存済みの設定のため末尾追加している）
-			.. Enum.GetValues<SortItemKey>()
-				.Where(k => k != SortItemKey.CustomProperty)
-				.OrderBy(k => k == SortItemKey.Random)
+			.. SortDisplayHelper.KeyDisplayOrder
 				.Select(k => new SortKeyOption(
 					k,
 					SortDisplayHelper.GetKeyDisplayName(k, stringProvider),

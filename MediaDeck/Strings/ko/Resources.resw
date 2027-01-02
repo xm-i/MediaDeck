@@ -2297,6 +2297,21 @@ Switch display language.</value>
   <data name="SortItemKey_TakenTime" xml:space="preserve">
     <value>찍은 날짜</value>
   </data>
+  <data name="SortItemKey_FileName" xml:space="preserve">
+    <value>파일 이름</value>
+  </data>
+  <data name="SortItemKey_Favorite" xml:space="preserve">
+    <value>즐겨찾기</value>
+  </data>
+  <data name="SortItemKey_MediaType" xml:space="preserve">
+    <value>미디어 유형</value>
+  </data>
+  <data name="SortItemKey_Extension" xml:space="preserve">
+    <value>확장자</value>
+  </data>
+  <data name="SortItemKey_Folder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
 
   <data name="FileChangeFilter_All" xml:space="preserve">
     <value>모두</value>
