@@ -6504,4 +6504,22 @@ Switch display language.</value>
   <data name="MetadataValueDialog_LineBreakFormat" xml:space="preserve">
     <value>較長的行以每 {0} 個字元換行顯示。</value>
   </data>
+  <data name="MediaPreview_PageInfo.ToolTipService.ToolTip" xml:space="preserve">
+    <value>頁面資訊</value>
+  </data>
+  <data name="MediaPreview_PageInfo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>頁面資訊</value>
+  </data>
+  <data name="PreviewPageInfo_Header.Text" xml:space="preserve">
+    <value>頁面資訊</value>
+  </data>
+  <data name="PreviewPageInfo_Metadata.Text" xml:space="preserve">
+    <value>中繼資料</value>
+  </data>
+  <data name="PreviewPageInfo_NoMetadata.Text" xml:space="preserve">
+    <value>沒有中繼資料</value>
+  </data>
+  <data name="PreviewPageInfo_ReadError.Text" xml:space="preserve">
+    <value>無法讀取此頁的資訊</value>
+  </data>
 </root>

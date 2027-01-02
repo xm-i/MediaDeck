@@ -6504,4 +6504,22 @@ Switch display language.</value>
   <data name="MetadataValueDialog_LineBreakFormat" xml:space="preserve">
     <value>長い行は、{0} 文字ごとに改行して表示しています。</value>
   </data>
+  <data name="MediaPreview_PageInfo.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ページの情報</value>
+  </data>
+  <data name="MediaPreview_PageInfo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>ページの情報</value>
+  </data>
+  <data name="PreviewPageInfo_Header.Text" xml:space="preserve">
+    <value>ページの情報</value>
+  </data>
+  <data name="PreviewPageInfo_Metadata.Text" xml:space="preserve">
+    <value>メタデータ</value>
+  </data>
+  <data name="PreviewPageInfo_NoMetadata.Text" xml:space="preserve">
+    <value>メタデータはありません</value>
+  </data>
+  <data name="PreviewPageInfo_ReadError.Text" xml:space="preserve">
+    <value>このページの情報を読み取れませんでした</value>
+  </data>
 </root>

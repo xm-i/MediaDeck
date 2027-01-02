@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using MediaDeck.Composition.Objects;
 using MediaDeck.MediaItemTypes.Base.Models;
 
 namespace MediaDeck.MediaItemTypes.Archive.Models;
@@ -190,12 +191,31 @@ public sealed class ArchivePageSession : IDisposable {
 		try {
 			var jpeg = await Task.Run(() => DisplayableJpegConverter.Convert(bytes, entryName), cancellationToken).ConfigureAwait(false);
 			if (Volatile.Read(ref this._disposed) == 0) {
-				this._cache.Set(pageIndex, jpeg);
+				this._cache.Set(pageIndex, jpeg, isConverted: true);
 			}
 			return jpeg;
 		} finally {
 			this._conversionGate.Release();
 		}
+	}
+
+	/// <summary>
+	/// 指定されたページの情報（ファイル名・大きさ・メタデータ）を読み取ります。表示用に JPEG へ変換したページでも、アーカイブに入っている元の画像から読み取ります。
+	/// </summary>
+	/// <param name="pageIndex">ページ番号（0 始まり）。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>ページの情報。</returns>
+	public Task<PreviewPageInfo> ReadPageInfoAsync(int pageIndex, CancellationToken cancellationToken = default) {
+		ObjectDisposedException.ThrowIf(Volatile.Read(ref this._disposed) != 0, this);
+
+		return Task.Run(async () => {
+			var pages = await this.GetPagesAsync(cancellationToken).ConfigureAwait(false);
+			ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
+			ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, pages.Count);
+			var content = await this.ReadOriginalPageAsync(pageIndex, pages[pageIndex], cancellationToken).ConfigureAwait(false);
+			cancellationToken.ThrowIfCancellationRequested();
+			return ArchivePageInfoReader.Read(pages[pageIndex], content);
+		}, cancellationToken);
 	}
 
 	/// <summary>
@@ -289,6 +309,49 @@ public sealed class ArchivePageSession : IDisposable {
 			} finally {
 				this._gate.Release();
 			}
+		}
+	}
+
+	/// <summary>
+	/// アーカイブに入っているままのページの内容を取得します。キャッシュにない場合と、表示用に変換した内容だけがある場合は、アーカイブから読みます。
+	/// </summary>
+	/// <param name="pageIndex">ページ番号（0 始まり）。</param>
+	/// <param name="entryName">ページのエントリ名。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>ページの内容。</returns>
+	private async Task<byte[]> ReadOriginalPageAsync(int pageIndex, string entryName, CancellationToken cancellationToken) {
+		if (this._cache.TryGetOriginal(pageIndex, out var fastCached)) {
+			return fastCached;
+		}
+
+		await this._gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try {
+			ObjectDisposedException.ThrowIf(Volatile.Read(ref this._disposed) != 0, this);
+
+			if (this._cache.TryGetOriginal(pageIndex, out var cached)) {
+				return cached;
+			}
+
+			var wasReaderOpen = this.IsReaderOpen;
+			try {
+				var bytes = await ReadEntryBytesAsync(this.EnsureReaderOpen(), entryName, cancellationToken).ConfigureAwait(false);
+				// 変換した内容を元の内容に戻すと、表示するたびに変換し直すことになるため、ないときだけ入れる
+				if (!this._cache.Contains(pageIndex)) {
+					this._cache.Set(pageIndex, bytes);
+				}
+				return bytes;
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				this.CloseReaderCore();
+				throw;
+			} finally {
+				// 閉じてあったリーダーを開いたままにすると、ファイルの名前の変更や移動ができなくなる
+				if (!wasReaderOpen) {
+					this.CloseReaderCore();
+				}
+			}
+		} finally {
+			this.CleanupIfDisposedCore();
+			this._gate.Release();
 		}
 	}
 

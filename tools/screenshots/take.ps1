@@ -819,6 +819,41 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-paged-end-no-next' $main
   }
 
+  # アーカイブの「ページの情報」。画像の右に並べて表示中のページの情報を出し、ページをめくるとそのページのものに替わる
+  Step 'main-page-info' {
+    $item = Get-Element '画像セット.zip' -Root $main -Type $types::ListItem
+    Invoke-Click $item; Invoke-Click $item
+    $page = Get-Element '1 / 4' -Root $main
+    $toggle = (Get-Element $texts['MediaPreview_PageInfo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $main -Type $types::Button).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    try {
+      $toggle.Toggle()
+      $null = Get-Element '1.jpg' -Root $main
+      Save-Picture 'main-page-info' $main
+      Invoke-Wheel $page -2
+      $fileName = Get-Element '3.png' -Root $main
+      Save-Picture 'main-page-info-png' $main
+      # 情報の上で回したホイールは、情報をスクロールするだけで、端まで来てもページやファイルは変わらない
+      Invoke-Wheel $fileName -30
+      Start-Sleep -Milliseconds 500
+      Save-Picture 'main-page-info-scrolled' $main
+      $null = Get-Element '3 / 4' -Root $main
+      Invoke-Element (Get-Element $texts['Details_Metadata_ShowFullText.Content'] -Root $main -Type $types::Hyperlink)
+      $close = Get-Element $texts['MetadataValueDialog.CloseButtonText'] -Root $main -Type $types::Button
+      Save-Picture 'main-page-info-text' $main
+      Invoke-Element $close
+      $null = Wait-For 'ダイアログが閉じること' { -not (Find-Element $texts['MetadataValueDialog.PrimaryButtonText'] -Root $main) }
+      # 全画面表示では情報を出さない。終えると、情報を出したまま 1 ページ目から表示する
+      [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+      $null = Wait-For '全画面表示で情報が消えること' { -not (Find-Element '3.png' -Root $main) }
+      Save-Picture 'main-page-info-full-screen' $main
+      [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+      $null = Get-Element '1.jpg' -Root $main
+    } finally {
+      if ($toggle.Current.ToggleState -eq 'On') { $toggle.Toggle() }
+    }
+    $null = Wait-For '情報が閉じること' { -not (Find-Element '1.jpg' -Root $main) }
+  }
+
   # カードのハートでお気に入りに加える。次のテーマでも同じ画面になるように、最後に元へ戻す
   Step 'main-favorites' {
     $getHeart = {
@@ -1422,6 +1457,37 @@ foreach ($theme in $Themes) {
     & $waitSelected 'ロゴ（背景が透明）.png'
     [System.Windows.Forms.SendKeys]::SendWait('{LEFT}')
     & $waitSelected $image
+  }
+
+  # 詳細で、アーカイブの「ページの情報」を出す。狭いウィンドウでも画像が見え、ほかの種類のファイルでは情報もボタンも出さず、アーカイブに戻るとまた出す
+  Step 'main-detail-page-info' {
+    $name = $texts['MediaPreview_PageInfo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name']
+    Select-Tab '詳細'
+    Invoke-Click (Get-Element $image -Root $main -Type $types::ListItem)
+    # 一覧の先頭のアーカイブまで戻る
+    $null = Wait-For 'アーカイブ' {
+      [System.Windows.Forms.SendKeys]::SendWait('{LEFT}')
+      Start-Sleep -Milliseconds 700
+      Find-Element $name -Root $main -Type $types::Button
+    }
+    $toggle = (Get-Element $name -Root $main -Type $types::Button).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    try {
+      $toggle.Toggle()
+      $null = Get-Element '1.jpg' -Root $main
+      Save-Picture 'main-detail-page-info' $main
+      $null = [Native]::MoveWindow($main, 200, 60, 900, 700, $true)
+      Save-Picture 'main-detail-page-info-narrow' $main
+      $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)
+      [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+      $null = Wait-For 'PDF では情報もボタンも出ないこと' { -not (Find-Element '1.jpg' -Root $main) -and -not (Find-Element $name -Root $main -Type $types::Button) }
+      $null = Get-Element '1 / 3' -Root $main
+      Save-Picture 'main-detail-page-info-pdf' $main
+      [System.Windows.Forms.SendKeys]::SendWait('{LEFT}')
+      $null = Get-Element '1.jpg' -Root $main
+    } finally {
+      $null = [Native]::MoveWindow($main, 200, 60, 1440, 900, $true)
+      if ($toggle.Current.ToggleState -eq 'On') { $toggle.Toggle() }
+    }
   }
 
   Stop-App

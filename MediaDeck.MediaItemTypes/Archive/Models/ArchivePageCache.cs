@@ -23,7 +23,13 @@ public sealed class ArchivePageCache {
 	private readonly Dictionary<int, LinkedListNode<CacheEntry>> _map = [];
 	private readonly LinkedList<CacheEntry> _lruList = [];
 
-	private sealed record CacheEntry(int PageIndex, byte[] Bytes);
+	/// <summary>
+	/// キャッシュの 1 件。
+	/// </summary>
+	/// <param name="PageIndex">ページ番号（0 始まり）。</param>
+	/// <param name="Bytes">ページ画像のバイト列。</param>
+	/// <param name="IsConverted">表示用に変換した後の内容かどうか。</param>
+	private sealed record CacheEntry(int PageIndex, byte[] Bytes, bool IsConverted);
 
 	/// <summary>
 	/// <see cref="ArchivePageCache"/> クラスの新しいインスタンスを初期化します。
@@ -77,6 +83,22 @@ public sealed class ArchivePageCache {
 	}
 
 	/// <summary>
+	/// 指定されたページ番号の、アーカイブに入っているままのバイト列を取得します。ヒットした場合は LRU の先頭へ移動します。
+	/// </summary>
+	/// <param name="pageIndex">ページ番号（0 始まり）。</param>
+	/// <param name="bytes">取得されたバイト列。</param>
+	/// <returns>キャッシュに存在した場合は <c>true</c>。表示用に変換した後の内容だけがある場合は <c>false</c>。</returns>
+	public bool TryGetOriginal(int pageIndex, [NotNullWhen(true)] out byte[]? bytes) {
+		lock (this._syncRoot) {
+			if (!this._map.TryGetValue(pageIndex, out var node) || node.Value.IsConverted) {
+				bytes = null;
+				return false;
+			}
+			return this.TryGet(pageIndex, out bytes);
+		}
+	}
+
+	/// <summary>
 	/// 指定されたページ番号がキャッシュに含まれているかどうかを、LRU 順序を変更せずに確認します。
 	/// </summary>
 	/// <param name="pageIndex">ページ番号（0 始まり）。</param>
@@ -93,7 +115,8 @@ public sealed class ArchivePageCache {
 	/// </summary>
 	/// <param name="pageIndex">ページ番号（0 始まり）。</param>
 	/// <param name="bytes">ページ画像のバイト列。</param>
-	public void Set(int pageIndex, byte[] bytes) {
+	/// <param name="isConverted">アーカイブに入っている内容ではなく、表示用に変換した後の内容かどうか。</param>
+	public void Set(int pageIndex, byte[] bytes, bool isConverted = false) {
 		ArgumentNullException.ThrowIfNull(bytes);
 
 		lock (this._syncRoot) {
@@ -107,7 +130,7 @@ public sealed class ArchivePageCache {
 				return;
 			}
 
-			var entry = new CacheEntry(pageIndex, bytes);
+			var entry = new CacheEntry(pageIndex, bytes, isConverted);
 			var newNode = new LinkedListNode<CacheEntry>(entry);
 			this._lruList.AddFirst(newNode);
 			this._map[pageIndex] = newNode;

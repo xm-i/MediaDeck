@@ -6687,4 +6687,22 @@ Switch display language.</value>
   <data name="MetadataValueDialog_LineBreakFormat" xml:space="preserve">
     <value>Per la visualizzazione, le righe lunghe vengono spezzate ogni {0} caratteri.</value>
   </data>
+  <data name="MediaPreview_PageInfo.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Informazioni sulla pagina</value>
+  </data>
+  <data name="MediaPreview_PageInfo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Informazioni sulla pagina</value>
+  </data>
+  <data name="PreviewPageInfo_Header.Text" xml:space="preserve">
+    <value>Informazioni sulla pagina</value>
+  </data>
+  <data name="PreviewPageInfo_Metadata.Text" xml:space="preserve">
+    <value>Metadati</value>
+  </data>
+  <data name="PreviewPageInfo_NoMetadata.Text" xml:space="preserve">
+    <value>Nessun metadato</value>
+  </data>
+  <data name="PreviewPageInfo_ReadError.Text" xml:space="preserve">
+    <value>Impossibile leggere le informazioni di questa pagina</value>
+  </data>
 </root>

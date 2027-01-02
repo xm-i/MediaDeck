@@ -6687,4 +6687,22 @@ Switch display language.</value>
   <data name="MetadataValueDialog_LineBreakFormat" xml:space="preserve">
     <value>Les longues lignes sont coupées tous les {0} caractères à l’affichage.</value>
   </data>
+  <data name="MediaPreview_PageInfo.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Informations sur la page</value>
+  </data>
+  <data name="MediaPreview_PageInfo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Informations sur la page</value>
+  </data>
+  <data name="PreviewPageInfo_Header.Text" xml:space="preserve">
+    <value>Informations sur la page</value>
+  </data>
+  <data name="PreviewPageInfo_Metadata.Text" xml:space="preserve">
+    <value>Métadonnées</value>
+  </data>
+  <data name="PreviewPageInfo_NoMetadata.Text" xml:space="preserve">
+    <value>Aucune métadonnée</value>
+  </data>
+  <data name="PreviewPageInfo_ReadError.Text" xml:space="preserve">
+    <value>Impossible de lire les informations de cette page</value>
+  </data>
 </root>

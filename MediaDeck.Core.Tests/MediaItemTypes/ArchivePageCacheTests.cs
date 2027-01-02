@@ -70,6 +70,25 @@ public sealed class ArchivePageCacheTests {
 	}
 
 	/// <summary>
+	/// 表示用に変換した内容だけがある場合は、元の内容として返さないことを検証します。
+	/// </summary>
+	[Fact]
+	public void TryGetOriginal_ConvertedEntry_ReturnsFalse() {
+		var cache = new ArchivePageCache();
+		byte[] original = [1, 2];
+		cache.Set(0, original);
+
+		cache.TryGetOriginal(0, out var bytes).ShouldBeTrue();
+		bytes.ShouldBeSameAs(original);
+		cache.TryGetOriginal(1, out _).ShouldBeFalse();
+
+		cache.Set(0, [3], isConverted: true);
+
+		cache.TryGetOriginal(0, out _).ShouldBeFalse();
+		cache.TryGet(0, out _).ShouldBeTrue();
+	}
+
+	/// <summary>
 	/// 同一ページ番号の上書き更新と <see cref="ArchivePageCache.Clear"/> で <see cref="ArchivePageCache.TotalBytes"/> が正しく保たれることを検証します。
 	/// </summary>
 	[Fact]

@@ -32,15 +32,20 @@ public class MediaPreviewViewModel : ViewModelBase {
 	/// <param name="rateShortcut">数字キーで評価を付ける操作の ViewModel。</param>
 	/// <param name="viewHistoryRecorder">表示したファイルを履歴に記録するクラス。</param>
 	/// <param name="uiConfig">UI 設定。動画の再生が終わったあとの動きに使います。</param>
-	public MediaPreviewViewModel(MediaContentLibraryViewModel library, SlideshowViewModel slideshow, RateShortcutViewModel rateShortcut, DetailViewHistoryRecorder viewHistoryRecorder, UiConfigModel uiConfig) {
+	/// <param name="pageInfo">表示中のページの情報の ViewModel。</param>
+	public MediaPreviewViewModel(MediaContentLibraryViewModel library, SlideshowViewModel slideshow, RateShortcutViewModel rateShortcut, DetailViewHistoryRecorder viewHistoryRecorder, UiConfigModel uiConfig, PreviewPageInfoViewModel pageInfo) {
 		this.Library = library;
 		this._rateShortcut = rateShortcut;
 		this._viewHistoryRecorder = viewHistoryRecorder;
 		this._uiConfig = uiConfig;
 		this.Slideshow = slideshow.AddTo(this.CompositeDisposable);
+		this.PageInfo = pageInfo.AddTo(this.CompositeDisposable);
 		this.SelectedFile = new BindableReactiveProperty<IMediaItemViewModel?>(null).AddTo(this.CompositeDisposable);
 		this.IsActive = new BindableReactiveProperty<bool>(false).AddTo(this.CompositeDisposable);
 		this._source.AddTo(this.CompositeDisposable);
+		this.SelectedFile
+			.Subscribe(file => this.PageInfo.IsAvailable.Value = file?.MediaType == MediaType.Archive)
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -54,6 +59,13 @@ public class MediaPreviewViewModel : ViewModelBase {
 	/// スライドショーの ViewModel を取得します。
 	/// </summary>
 	public SlideshowViewModel Slideshow {
+		get;
+	}
+
+	/// <summary>
+	/// 表示中のページ（アーカイブ内のファイル）の情報の ViewModel を取得します。
+	/// </summary>
+	public PreviewPageInfoViewModel PageInfo {
 		get;
 	}
 

@@ -27,13 +27,17 @@ namespace MediaDeck.Views.Panes.ViewerPanes;
 
 /// <summary>
 /// 1 件のファイルを大きく表示するプレビュー。詳細ビューアと内部ビューアで共通です。
-/// 種類に合ったプレビューの表示、全画面表示、スライドショー、動画の再生が終わったあとの動き、PDF・アーカイブを最後まで見たあとの選択と、表示中のファイルへのキー操作を受け持ちます。
+/// 種類に合ったプレビューの表示、表示中のページの情報、全画面表示、スライドショー、動画の再生が終わったあとの動き、PDF・アーカイブを最後まで見たあとの選択と、表示中のファイルへのキー操作を受け持ちます。
 /// </summary>
 public sealed partial class MediaPreviewView {
 	/// <summary>
 	/// 全画面表示で、付けた評価を出す位置の下端からの距離。スライドショーの操作バー（下端から約 82px まで）と重ならない高さにする。
 	/// </summary>
 	private const double FullScreenRateFeedbackBottomMargin = 96.0;
+	/// <summary>
+	/// ページの情報を出す幅。狭いウィンドウでも画像が見えるよう、全体の半分までにする。
+	/// </summary>
+	private const double MaxPageInfoWidth = 280.0;
 	private static readonly TimeSpan PreviewSkipStep = TimeSpan.FromSeconds(5);
 	private readonly IStringProvider _stringProvider;
 	private readonly SerialDisposable _viewModelDisposable = new();
@@ -221,7 +225,27 @@ public sealed partial class MediaPreviewView {
 			.Subscribe(_ => this.TryLeavePastEnd())
 			.AddTo(cd);
 
+		// 別の ViewModel に替わったあとも、前の ViewModel が読み込み済みのアーカイブを持ち続けないようにする
+		Disposable.Create(() => viewModel.PageInfo.SetPage(null)).AddTo(cd);
+
 		this._viewModelDisposable.Disposable = cd;
+		this.UpdatePageInfo();
+	}
+
+	/// <summary>
+	/// 表示中のページを、ページの情報の ViewModel に伝えます。全画面表示では情報を出さないため、通常の表示だけを対象にします。
+	/// </summary>
+	private void UpdatePageInfo() {
+		this.ViewModel?.PageInfo.SetPage((this._normalPreviewPool.ActiveView as IPageInfoPreview)?.CurrentPage);
+	}
+
+	/// <summary>
+	/// ページの情報の幅を、全体の幅に合わせて変えます。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void Root_SizeChanged(object sender, SizeChangedEventArgs e) {
+		this.PageInfoView.Width = Math.Min(MaxPageInfoWidth, Math.Floor(e.NewSize.Width / 2));
 	}
 
 	/// <summary>
@@ -449,7 +473,7 @@ public sealed partial class MediaPreviewView {
 
 	/// <summary>
 	/// ファイルの種類に合ったプレビュー要素を作ります。再生できるプレビューでは、再生が終わったことと開けなかったことを受け取ります。
-	/// ページをめくれるプレビューでは、最後のページからさらに進もうとしたことを受け取ります。
+	/// ページをめくれるプレビューでは、最後のページからさらに進もうとしたことを受け取ります。ページの情報を読み取れるプレビューでは、表示中のページが変わったことを受け取ります。
 	/// </summary>
 	/// <param name="file">表示するファイル。</param>
 	/// <param name="host">表示先の Grid ホスト。</param>
@@ -463,6 +487,9 @@ public sealed partial class MediaPreviewView {
 		if (element is IPagedPreview paged) {
 			paged.PastEnd.IsEnabled = true;
 			paged.PastEnd.IsPastEndChanged += (_, _) => this.UpdatePagedEndOverlay(paged);
+		}
+		if (element is IPageInfoPreview pageInfo && ReferenceEquals(host, this.PreviewHost)) {
+			pageInfo.CurrentPageChanged += (_, _) => this.UpdatePageInfo();
 		}
 		return element;
 	}

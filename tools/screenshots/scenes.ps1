@@ -20,6 +20,7 @@ $after = @{
   'main-detail-image' = 'main-detail-pdf'
   'main-detail-transparent' = 'main-detail-image'
   'main-detail-strip-wheel' = 'main-detail-image'
+  'main-detail-page-info' = 'main-detail-image'
   # 「詳細」で開いたファイルは、履歴の先頭と、カレンダーの「閲覧日時」に出る
   'main-history' = 'main-detail-image'
   'main-narrow-calendar' = 'main-detail-image'

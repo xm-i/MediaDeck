@@ -7,107 +7,131 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Grid x:Name="PreviewArea"
-		KeyboardAcceleratorPlacementMode="Hidden"
-		Background="{ThemeResource ViewerCanvasBrush}"
-		PointerWheelChanged="PreviewArea_PointerWheelChanged"
-		DoubleTapped="PreviewArea_DoubleTapped" >
-		<!-- 表示中はどのペインにフォーカスがあっても F11 で全画面、F5 でスライドショーを開始できるようにする -->
-		<Grid.KeyboardAccelerators>
-			<KeyboardAccelerator Key="F11" Invoked="FullScreenAccelerator_Invoked" />
-			<KeyboardAccelerator Key="F5" Invoked="SlideshowAccelerator_Invoked" />
-			<!-- Shift + ← / → の動画スキップも、フォーカスがビューアの外にあるときに効くようにする（中にあるときはトンネルイベントで先に処理する） -->
-			<KeyboardAccelerator Key="Left" Modifiers="Shift" Invoked="SkipAccelerator_Invoked" />
-			<KeyboardAccelerator Key="Right" Modifiers="Shift" Invoked="SkipAccelerator_Invoked" />
-		</Grid.KeyboardAccelerators>
-		<!-- 外側の要素は、透明な部分の下に模様を敷くためのもの -->
-		<Border HorizontalAlignment="Center"
-			VerticalAlignment="Center"
-			IsHitTestVisible="False">
-			<Image x:Name="QuickThumbnailImage"
-				Stretch="Uniform"
-				HorizontalAlignment="Center"
-				VerticalAlignment="Center"
-				Visibility="Collapsed" />
-		</Border>
-		<Grid x:Name="PreviewHost"
-			HorizontalAlignment="Stretch"
-			VerticalAlignment="Stretch" />
-		<!-- 未選択時: 中央が空白のままにならないよう、選択を促す案内を出す -->
-		<Grid IsHitTestVisible="False"
-			Visibility="{x:Bind ShowsSelectionHint}" >
-			<StackPanel HorizontalAlignment="Center"
-				VerticalAlignment="Center"
-				MaxWidth="480"
-				Spacing="8"
-				Padding="16"
-				IsHitTestVisible="False"
-				Visibility="{x:Bind ViewModel.SelectedFile.Value, Mode=OneWay, Converter={StaticResource NullToVisibleConverter}}" >
-				<FontIcon Glyph="&#xE8B9;"
-					FontSize="{StaticResource IconSizeHero}"
-					Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-					HorizontalAlignment="Center" />
-				<TextBlock x:Uid="Details_NoSelection"
-					HorizontalAlignment="Center"
-					TextAlignment="Center"
-					TextWrapping="Wrap"
-					Style="{ThemeResource BodyTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-				<TextBlock x:Uid="DetailViewer_NoSelectionHint"
-					HorizontalAlignment="Center"
-					TextAlignment="Center"
-					TextWrapping="Wrap"
-					Style="{ThemeResource CaptionTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-			</StackPanel>
-		</Grid>
-		<Border x:Name="ReadErrorPreviewOverlay"
-			Visibility="Collapsed"
+	<Grid SizeChanged="Root_SizeChanged" >
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="Auto" />
+		</Grid.ColumnDefinitions>
+		<Grid x:Name="PreviewArea"
+			Grid.Column="0"
+			KeyboardAcceleratorPlacementMode="Hidden"
 			Background="{ThemeResource ViewerCanvasBrush}"
-			Padding="24" >
-			<StackPanel HorizontalAlignment="Center"
+			PointerWheelChanged="PreviewArea_PointerWheelChanged"
+			DoubleTapped="PreviewArea_DoubleTapped" >
+			<!-- 表示中はどのペインにフォーカスがあっても F11 で全画面、F5 でスライドショーを開始できるようにする -->
+			<Grid.KeyboardAccelerators>
+				<KeyboardAccelerator Key="F11" Invoked="FullScreenAccelerator_Invoked" />
+				<KeyboardAccelerator Key="F5" Invoked="SlideshowAccelerator_Invoked" />
+				<!-- Shift + ← / → の動画スキップも、フォーカスがビューアの外にあるときに効くようにする（中にあるときはトンネルイベントで先に処理する） -->
+				<KeyboardAccelerator Key="Left" Modifiers="Shift" Invoked="SkipAccelerator_Invoked" />
+				<KeyboardAccelerator Key="Right" Modifiers="Shift" Invoked="SkipAccelerator_Invoked" />
+			</Grid.KeyboardAccelerators>
+			<!-- 外側の要素は、透明な部分の下に模様を敷くためのもの -->
+			<Border HorizontalAlignment="Center"
 				VerticalAlignment="Center"
-				Spacing="12"
-				MaxWidth="480" >
-				<FontIcon Glyph="&#xEA39;"
-					FontSize="{StaticResource IconSizeHero}"
-					Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-					HorizontalAlignment="Center" />
-				<TextBlock x:Uid="DetailViewer_ReadError_Title"
-					Style="{ThemeResource SubtitleTextBlockStyle}"
+				IsHitTestVisible="False">
+				<Image x:Name="QuickThumbnailImage"
+					Stretch="Uniform"
 					HorizontalAlignment="Center"
-					TextAlignment="Center"
-					TextWrapping="Wrap" />
-				<TextBlock x:Name="ReadErrorPreviewMessage"
-					Style="{ThemeResource BodyTextBlockStyle}"
-					Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-					HorizontalAlignment="Center"
-					TextAlignment="Center"
-					TextWrapping="Wrap"
-					IsTextSelectionEnabled="True" />
-			</StackPanel>
-		</Border>
-		<!-- 画像に重なってもアイコンが見えるよう、下に面を敷く -->
-		<Border HorizontalAlignment="Right"
-			VerticalAlignment="Top"
-			Margin="8"
-			CornerRadius="{StaticResource ControlCornerRadius}"
-			Background="{ThemeResource ThumbnailBadgeBackgroundBrush}" >
-			<Button Style="{StaticResource IconButtonStyle}"
-				x:Uid="DetailViewer_StartSlideshow"
-				Click="StartSlideshowButton_Click" >
-				<FontIcon Glyph="&#xE786;"
-					FontSize="{StaticResource IconSizeSmall}" />
-			</Button>
-		</Border>
-		<!-- 覆っている間も数字キーで評価を付けられるよう、付けた評価の表示より下に重ねる -->
-		<controls:PagedEndOverlay x:Name="PagedEndView"
-			NextRequested="PagedEndView_NextRequested"
-			CloseRequested="PagedEndView_CloseRequested"
-			BackRequested="PagedEndView_BackRequested"
-			PointerWheelChanged="PagedEndView_PointerWheelChanged" />
-		<!-- 動画の操作バーと重ならない高さに出す -->
-		<controls:RateFeedbackOverlay x:Name="RateFeedbackView"
-			Margin="0,0,0,64" />
+					VerticalAlignment="Center"
+					Visibility="Collapsed" />
+			</Border>
+			<Grid x:Name="PreviewHost"
+				HorizontalAlignment="Stretch"
+				VerticalAlignment="Stretch" />
+			<!-- 未選択時: 中央が空白のままにならないよう、選択を促す案内を出す -->
+			<Grid IsHitTestVisible="False"
+				Visibility="{x:Bind ShowsSelectionHint}" >
+				<StackPanel HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					MaxWidth="480"
+					Spacing="8"
+					Padding="16"
+					IsHitTestVisible="False"
+					Visibility="{x:Bind ViewModel.SelectedFile.Value, Mode=OneWay, Converter={StaticResource NullToVisibleConverter}}" >
+					<FontIcon Glyph="&#xE8B9;"
+						FontSize="{StaticResource IconSizeHero}"
+						Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+						HorizontalAlignment="Center" />
+					<TextBlock x:Uid="Details_NoSelection"
+						HorizontalAlignment="Center"
+						TextAlignment="Center"
+						TextWrapping="Wrap"
+						Style="{ThemeResource BodyTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+					<TextBlock x:Uid="DetailViewer_NoSelectionHint"
+						HorizontalAlignment="Center"
+						TextAlignment="Center"
+						TextWrapping="Wrap"
+						Style="{ThemeResource CaptionTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+				</StackPanel>
+			</Grid>
+			<Border x:Name="ReadErrorPreviewOverlay"
+				Visibility="Collapsed"
+				Background="{ThemeResource ViewerCanvasBrush}"
+				Padding="24" >
+				<StackPanel HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Spacing="12"
+					MaxWidth="480" >
+					<FontIcon Glyph="&#xEA39;"
+						FontSize="{StaticResource IconSizeHero}"
+						Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+						HorizontalAlignment="Center" />
+					<TextBlock x:Uid="DetailViewer_ReadError_Title"
+						Style="{ThemeResource SubtitleTextBlockStyle}"
+						HorizontalAlignment="Center"
+						TextAlignment="Center"
+						TextWrapping="Wrap" />
+					<TextBlock x:Name="ReadErrorPreviewMessage"
+						Style="{ThemeResource BodyTextBlockStyle}"
+						Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+						HorizontalAlignment="Center"
+						TextAlignment="Center"
+						TextWrapping="Wrap"
+						IsTextSelectionEnabled="True" />
+				</StackPanel>
+			</Border>
+			<!-- 画像に重なってもアイコンが見えるよう、下に面を敷く -->
+			<Border HorizontalAlignment="Right"
+				VerticalAlignment="Top"
+				Margin="8"
+				CornerRadius="{StaticResource ControlCornerRadius}"
+				Background="{ThemeResource ThumbnailBadgeBackgroundBrush}" >
+				<!-- 角を丸めた面からはみ出す部分は切り取られるため、キーボードのフォーカスの枠はボタンの内側に出す -->
+				<StackPanel Orientation="Horizontal" >
+					<!-- アーカイブを表示している間だけ、ページの情報を右に出せるようにする -->
+					<ToggleButton Style="{StaticResource IconToggleButtonStyle}"
+						x:Uid="MediaPreview_PageInfo"
+						FocusVisualMargin="0"
+						Visibility="{x:Bind ViewModel.PageInfo.IsAvailable.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, FallbackValue=Collapsed}"
+						IsChecked="{x:Bind ViewModel.PageInfo.IsOpen.Value, Mode=TwoWay}" >
+						<FontIcon Glyph="&#xE946;"
+							FontSize="{StaticResource IconSizeSmall}" />
+					</ToggleButton>
+					<Button Style="{StaticResource IconButtonStyle}"
+						x:Uid="DetailViewer_StartSlideshow"
+						FocusVisualMargin="0"
+						Click="StartSlideshowButton_Click" >
+						<FontIcon Glyph="&#xE786;"
+							FontSize="{StaticResource IconSizeSmall}" />
+					</Button>
+				</StackPanel>
+			</Border>
+			<!-- 覆っている間も数字キーで評価を付けられるよう、付けた評価の表示より下に重ねる -->
+			<controls:PagedEndOverlay x:Name="PagedEndView"
+				NextRequested="PagedEndView_NextRequested"
+				CloseRequested="PagedEndView_CloseRequested"
+				BackRequested="PagedEndView_BackRequested"
+				PointerWheelChanged="PagedEndView_PointerWheelChanged" />
+			<!-- 動画の操作バーと重ならない高さに出す -->
+			<controls:RateFeedbackOverlay x:Name="RateFeedbackView"
+				Margin="0,0,0,64" />
+		</Grid>
+		<local:PreviewPageInfoView x:Name="PageInfoView"
+			Grid.Column="1"
+			ViewModel="{x:Bind ViewModel.PageInfo, Mode=OneWay}"
+			Visibility="{x:Bind ViewModel.PageInfo.IsVisible.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, FallbackValue=Collapsed}" />
 	</Grid>
 </local:MediaPreviewViewUserControl>
