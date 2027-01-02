@@ -34,7 +34,7 @@ public sealed class CalendarViewerViewModelTests {
 		thumbnail.MediaType.ShouldBe(MediaType.Image);
 		(thumbnail.SourceWidth, thumbnail.SourceHeight).ShouldBe((32, 16));
 		env.GetCell(4).HasItems.ShouldBeFalse();
-		env.Calendar.IndexItems.Value.Select(x => x.Period).ShouldBe([new CalendarPeriod(2026), new CalendarPeriod(2026, 9), new CalendarPeriod(2025)]);
+		env.Calendar.IndexItems.Value.Select(x => x.Period).ShouldBe([new CalendarPeriod(2025), new CalendarPeriod(2026), new CalendarPeriod(2026, 9)]);
 		env.Calendar.SelectedIndexItem.Value.ShouldNotBeNull().Period.ShouldBe(new CalendarPeriod(2026, 9));
 		env.Calendar.HasUndatedItems.Value.ShouldBeTrue();
 		env.Calendar.ShowInListText.Value.ShouldBe("Calendar_ShowInListFormat[2026年9月]");

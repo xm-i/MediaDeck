@@ -148,8 +148,8 @@ public sealed class MediaCalendarQueryTests : IDisposable {
 		calendar.GetDay(new DateOnly(2026, 11, 15)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 15), 2, 1));
 		calendar.GetDay(new DateOnly(2026, 11, 20)).ShouldBe(new CalendarDayCount(new DateOnly(2026, 11, 20), 2, 3));
 		calendar.GetDay(new DateOnly(2026, 12, 1))!.Count.ShouldBe(1);
-		calendar.GetMonths(2026).ShouldBe([new(new CalendarPeriod(2026, 12), 1), new(new CalendarPeriod(2026, 11), 3)]);
-		calendar.Years.ShouldBe([new(new CalendarPeriod(2026), 3), new(new CalendarPeriod(2025), 1)]);
+		calendar.GetMonths(2026).ShouldBe([new(new CalendarPeriod(2026, 11), 3), new(new CalendarPeriod(2026, 12), 1)]);
+		calendar.Years.ShouldBe([new(new CalendarPeriod(2025), 1), new(new CalendarPeriod(2026), 3)]);
 		calendar.DatedCount.ShouldBe(3);
 		calendar.UndatedCount.ShouldBe(1);
 

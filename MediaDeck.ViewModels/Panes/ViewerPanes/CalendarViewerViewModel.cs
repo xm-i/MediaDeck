@@ -386,7 +386,7 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 			this.OpenMonth(new DateOnly(item.Period.Year, month, 1));
 			return;
 		}
-		var latestMonth = this._calendar.GetMonths(item.Period.Year).FirstOrDefault().Period.Month ?? 1;
+		var latestMonth = this._calendar.GetMonths(item.Period.Year).LastOrDefault().Period.Month ?? 1;
 		this.MoveTo(new DateOnly(item.Period.Year, latestMonth, 1));
 	}
 
@@ -628,6 +628,9 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 	/// </summary>
 	/// <param name="period">表示中の期間。</param>
 	private void UpdateIndex(CalendarPeriod period) {
+		// 日付のないファイルのボタンが出ると一覧が低くなり、下端の行が隠れるため、一覧をスクロールする前に更新する
+		this.HasUndatedItems.Value = this._calendar.UndatedCount > 0;
+		this.UndatedCountText.Value = this._layoutBuilder.FormatCount(this._calendar.UndatedCount);
 		// 移る先が前と同じ行のときも選択し直されるよう、いったん選択を外す
 		this.SelectedIndexItem.Value = null;
 		// 作り直すと一覧のスクロール位置が先頭に戻るため、内容が変わったときだけ差し替える
@@ -636,8 +639,6 @@ public class CalendarViewerViewModel : ViewerPaneViewModelBase {
 			this.IndexItems.Value = items;
 		}
 		this.SelectedIndexItem.Value = this.IndexItems.Value.FirstOrDefault(x => x.Period == period);
-		this.HasUndatedItems.Value = this._calendar.UndatedCount > 0;
-		this.UndatedCountText.Value = this._layoutBuilder.FormatCount(this._calendar.UndatedCount);
 	}
 
 	/// <summary>

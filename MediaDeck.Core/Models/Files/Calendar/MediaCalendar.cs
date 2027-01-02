@@ -33,7 +33,7 @@ public sealed class MediaCalendar {
 		this.UndatedCount = undatedCount;
 		this.Years = this._periodCounts
 			.Where(x => x.Key.Month is null)
-			.OrderByDescending(x => x.Key.Year)
+			.OrderBy(x => x.Key.Year)
 			.Select(x => new CalendarPeriodCount(x.Key, x.Value))
 			.ToArray();
 		this._months = this._periodCounts
@@ -41,7 +41,7 @@ public sealed class MediaCalendar {
 			.GroupBy(x => x.Key.Year)
 			.ToDictionary(
 				g => g.Key,
-				g => g.OrderByDescending(x => x.Key.Month).Select(x => new CalendarPeriodCount(x.Key, x.Value)).ToArray());
+				g => g.OrderBy(x => x.Key.Month).Select(x => new CalendarPeriodCount(x.Key, x.Value)).ToArray());
 	}
 
 	/// <summary>
@@ -66,14 +66,14 @@ public sealed class MediaCalendar {
 	}
 
 	/// <summary>
-	/// ファイルのある年と件数を、新しい順に取得します。
+	/// ファイルのある年と件数を、古い順に取得します。
 	/// </summary>
 	public IReadOnlyList<CalendarPeriodCount> Years {
 		get;
 	}
 
 	/// <summary>
-	/// 指定した年の、ファイルのある月と件数を、新しい順に取得します。
+	/// 指定した年の、ファイルのある月と件数を、古い順に取得します。
 	/// </summary>
 	/// <param name="year">年。</param>
 	/// <returns>月と件数。</returns>
