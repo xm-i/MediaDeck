@@ -1147,7 +1147,7 @@ foreach ($theme in $Themes) {
   }
 
   # 表示メニューから「表示する項目」の設定を開き、場所ごとに項目を変えて、画面にすぐ反映されることを確かめる。設定は、次に起動する前に書き直される
-  # 動画のカードに乗せると、サムネイルと同じ角丸の中で再生される。境目に乗せると、線が太くなる
+  # 動画のサムネイルに乗せると、サムネイルと同じ角丸の中で再生される。境目に乗せると、線が太くなる
   Step 'main-hover' {
     $item = Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem
     # 部品の操作だけで進めてきたウィンドウは、マウスの動きを受け取らないことがあるため、先に別のカードを 1 回クリックする
@@ -1156,6 +1156,10 @@ foreach ($theme in $Themes) {
     [Native]::Hover($box.X + $box.Width / 2, $box.Y + $box.Height / 3)
     Start-Sleep -Seconds 2
     Save-Picture 'main-hover-video' $main -KeepCursor
+    # 再生したまま、サムネイルの下の項目へ動かす。動画は止まり、ツールチップだけが出る
+    [Native]::Hover($box.X + $box.Width / 2, $box.Bottom - 16)
+    Start-Sleep -Seconds 2
+    Save-Picture 'main-hover-info' $main -KeepCursor
     $box = (Get-Element 'RepositoryOptionsButton' -Root $main).Current.BoundingRectangle
     $splitter = $automation::FromHandle($main).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::ClassNameProperty, 'GridSplitter')) |
       Where-Object { $_.Current.BoundingRectangle.X -ge $box.Right } | Sort-Object { $_.Current.BoundingRectangle.X } | Select-Object -First 1

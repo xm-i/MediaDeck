@@ -18,7 +18,8 @@ using Windows.Foundation;
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
 /// <summary>
-/// <see cref="WrapViewer"/> で、マウスカーソルを載せた動画のカードに音なしのプレビューを重ねて再生するコントローラー。
+/// <see cref="WrapViewer"/> で、動画のサムネイルにマウスカーソルを載せたときに、音なしのプレビューを重ねて再生するコントローラー。
+/// ツールチップを出す、サムネイルの下の項目に載せている間は再生しません。
 /// 再生中にカーソルを左右に動かすと、その位置に合わせて再生位置を移します。
 /// プレイヤーは最初のプレビューまで作らず、グリッドごとに 1 つだけを使い回します。
 /// </summary>
@@ -138,7 +139,7 @@ internal sealed class VideoHoverPreviewController {
 	}
 
 	/// <summary>
-	/// カーソルの下のカードが変わったらプレビューの対象を切り替え、同じカードの中で左右に動いたら再生位置を移します。
+	/// カーソルの下のサムネイルが変わったらプレビューの対象を切り替え、同じサムネイルの中で左右に動いたら再生位置を移します。
 	/// </summary>
 	private void List_PointerMoved(object sender, PointerRoutedEventArgs e) {
 		if (!this._isEnabled()) {
@@ -151,7 +152,8 @@ internal sealed class VideoHoverPreviewController {
 			return;
 		}
 
-		var container = this.FindContainer(e.OriginalSource as DependencyObject);
+		var position = e.GetCurrentPoint(this._overlay).Position;
+		var container = this.FindContainer(e.OriginalSource as DependencyObject, position);
 		if (!ReferenceEquals(container, this._suppressedContainer)) {
 			this._suppressedContainer = null;
 		}
@@ -159,7 +161,7 @@ internal sealed class VideoHoverPreviewController {
 			this.Stop();
 			return;
 		}
-		this._pointerX = e.GetCurrentPoint(this._overlay).Position.X;
+		this._pointerX = position.X;
 		if (!ReferenceEquals(container, this._container)) {
 			this.Stop();
 			this.Schedule(container);
@@ -208,10 +210,10 @@ internal sealed class VideoHoverPreviewController {
 	}
 
 	/// <summary>
-	/// カードを操作し始めたらプレビューを止めます。カーソルが別のカードへ移るまで再開しません。
+	/// カードを操作し始めたらプレビューを止めます。サムネイルを押した場合は、カーソルがそのサムネイルから出るまで再開しません。
 	/// </summary>
 	private void List_PointerPressed(object sender, PointerRoutedEventArgs e) {
-		this._suppressedContainer = this.FindContainer(e.OriginalSource as DependencyObject);
+		this._suppressedContainer = this.FindContainer(e.OriginalSource as DependencyObject, e.GetCurrentPoint(this._overlay).Position);
 		this.Stop();
 	}
 
@@ -246,14 +248,15 @@ internal sealed class VideoHoverPreviewController {
 	}
 
 	/// <summary>
-	/// 指定した要素を含むカードを探します。
+	/// カーソルがサムネイルの上にあるカードを探します。縦長・横長の画像の周りにできる余白も、サムネイルに含めます。
 	/// </summary>
 	/// <param name="element">カーソルの下の要素。</param>
-	/// <returns>カード。カードの上でない場合は null。</returns>
-	private SelectorItem? FindContainer(DependencyObject? element) {
+	/// <param name="position">プレビューの表示先を基準にしたカーソルの位置。</param>
+	/// <returns>カード。カードの上でない場合と、サムネイルの下の項目など、サムネイルの外の場合は null。</returns>
+	private SelectorItem? FindContainer(DependencyObject? element, Point position) {
 		while (element is not null && !ReferenceEquals(element, this._listControl)) {
 			if (element is SelectorItem container) {
-				return container;
+				return this.TryGetBounds(container, out var bounds) && bounds.Contains(position) ? container : null;
 			}
 			element = VisualTreeHelper.GetParent(element);
 		}

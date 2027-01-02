@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Serilog;
 
 namespace MediaDeck.Views.Helpers;
 
@@ -123,10 +124,39 @@ public static class QuickToolTip {
 			return;
 		}
 		HideOuterToolTips(element);
-		toolTip.IsOpen = true;
+		if (!TryOpen(element, toolTip)) {
+			return;
+		}
 		_openedToolTip = toolTip;
 		_openedElement = element;
 		StartCloseTimer();
+	}
+
+	/// <summary>
+	/// ツールチップを開きます。部品に付けたツールチップでも、まれに WinUI が例外を返すことがあるため、アプリは落とさずに記録だけを残します。
+	/// </summary>
+	/// <param name="element">対象の部品。</param>
+	/// <param name="toolTip">部品に付けたツールチップ。</param>
+	/// <returns>開けた場合は <c>true</c>。</returns>
+	private static bool TryOpen(FrameworkElement element, ToolTip toolTip) {
+		try {
+			toolTip.IsOpen = true;
+			return true;
+		} catch (Exception ex) {
+			Log.Warning(
+				ex,
+				"アイコンの名称のツールチップを開けませんでした。Element={Element}, Name={Name}, ToolTip={ToolTip}, IsLoaded={IsLoaded}, HasXamlRoot={HasXamlRoot}",
+				element.GetType().Name,
+				element.Name,
+				toolTip.Content,
+				element.IsLoaded,
+				element.XamlRoot is not null);
+			// 開けなかったツールチップは使い回さず、文字に戻して、次にカーソルが乗ったときに作り直す
+			if (toolTip.Content is string text) {
+				ToolTipService.SetToolTip(element, text);
+			}
+			return false;
+		}
 	}
 
 	/// <summary>

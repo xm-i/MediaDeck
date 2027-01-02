@@ -153,7 +153,7 @@
   - ループ再生がオンの動画と A-B リピート中は `PlaybackEnded` が発生せず、スライドショー中は何もしません。シークバーを押している間は、離すまで待ちます。
   - 「検索結果をループ」は、読み込み済みの一覧（`Library.Files`）の次の動画へ移ります。一覧にないファイル（閲覧履歴から開いたものなど）では何もしません。移った先を続けて 3 本開けなければ止めます（`MaxConsecutiveOpenFailures`）。
   - メニューやダイアログを開いている間と、詳細ペインに入力している間は、操作や入力の続きが次のファイルに効かないよう、何もしません（`MediaPreviewView.IsOperatingOnFile`）。
-- **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、カーソル静止 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。
+- **ホバープレビュー（`VideoHoverPreviewController` / `VideoHoverPreviewPolicy`）**: グリッドごとにプレビュー専用 `VideoPlayerControl` を 1 つ使い回し、サムネイルの枠（画像の周りの余白を含む）にカーソルを載せて 500ms でミュート・ループ再生を開始し、左右移動でスクラブ（4 DIP 閾値・150ms 間隔）します。映像はサムネイルと同じ合わせ方（`ThumbnailConfigModel.FitMode` と `DisableEnlargement`）で重ね、引き伸ばすかどうかが変わったときだけプレイヤーを作り直します。サムネイルの下の項目（`MediaCardInfo`）はツールチップを出す場所のため、載せても再生しません。
 - 一括再生成は「秒指定」「% 指定」（既定 20%）「ファイルごとにランダム」。ランダムは動画の全体から選び、最初と最後も外しません（カメラで撮った動画を想定し、真っ黒な場面は避けません）。
 - サムネイル選択のプレイヤーは、入力欄の時刻やランダムに選んだ位置に正確に合わせます（`VideoPlayerControl.IsSeekAccurate`）。シークバーの操作とほかの画面では、すぐに表示できる手前のキーフレームに合わせます。
 
