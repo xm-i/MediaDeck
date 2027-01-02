@@ -51,6 +51,13 @@ public class PropertiesDetailModel : ModelBase {
 	} = new(string.Empty);
 
 	/// <summary>
+	/// 代表ファイルのフォルダパス（複数選択時は空文字）
+	/// </summary>
+	public ReactiveProperty<string> RepresentativeDirectoryPath {
+		get;
+	} = new(string.Empty);
+
+	/// <summary>
 	/// 説明
 	/// </summary>
 	public ReactiveProperty<string> Description {
@@ -102,6 +109,7 @@ public class PropertiesDetailModel : ModelBase {
 		this.RateSummary.AddTo(this.CompositeDisposable);
 		this.FavoriteSummary.AddTo(this.CompositeDisposable);
 		this.RepresentativeFilePath.AddTo(this.CompositeDisposable);
+		this.RepresentativeDirectoryPath.AddTo(this.CompositeDisposable);
 		this.Description.AddTo(this.CompositeDisposable);
 		this.Metadata.AddTo(this.CompositeDisposable);
 		this.HasReadError.AddTo(this.CompositeDisposable);
@@ -155,12 +163,14 @@ public class PropertiesDetailModel : ModelBase {
 
 		if (files.Length == 1) {
 			this.RepresentativeFilePath.Value = files[0].FilePath;
+			this.RepresentativeDirectoryPath.Value = files[0].DirectoryPath ?? string.Empty;
 			this.Description.Value = files[0].Description;
 			this.ErrorMessage.Value = files[0].HealthStatus == FileHealthStatus.ReadError
 				? (files[0].ErrorMessage ?? string.Empty)
 				: string.Empty;
 		} else {
 			this.RepresentativeFilePath.Value = string.Empty;
+			this.RepresentativeDirectoryPath.Value = string.Empty;
 			this.Description.Value = string.Empty;
 			this.ErrorMessage.Value = string.Empty;
 		}

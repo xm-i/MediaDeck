@@ -3,20 +3,24 @@ using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
 using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
+using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Services.Database;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using ObservableCollections;
 using R3;
 using Shouldly;
 
@@ -427,7 +431,116 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 		sut.IsPreviewActive.Value.ShouldBeFalse();
 	}
 
-	private PropertiesDetailViewModel CreateViewModel(MediaItemRateEditor? rateEditor = null, DisplayItemsConfigModel? displayItemsConfig = null) {
+	/// <summary>
+	/// フォルダ・評価・説明・組み込みプロパティ・内訳行・メタデータから既存の検索条件を置き換えて検索できることを検証します。
+	/// </summary>
+	[Fact]
+	public async Task DetailSearchCommandsAndMethods_ReplaceSearchConditions() {
+		var dir = Path.Combine("photos", "2026");
+		var filePath = Path.Combine(dir, "a.jpg");
+		var conditions = new ObservableList<ISearchCondition>();
+		var updateRequest = new Subject<Action<ObservableList<ISearchCondition>>>();
+		using var sub = updateRequest.Subscribe(action => action(conditions));
+		var dispatcher = new Mock<ISearchConditionNotificationDispatcher>();
+		dispatcher.SetupGet(x => x.UpdateRequest).Returns(updateRequest);
+		var searchConfig = new SearchConfigModel();
+
+		using var sut = this.CreateViewModel(dispatcher: dispatcher.Object, searchConfig: searchConfig);
+
+		var file = CreateFile(4, description: "Saved");
+		Mock.Get(file).SetupGet(x => x.FilePath).Returns(filePath);
+		Mock.Get(file).SetupGet(x => x.DirectoryPath).Returns(dir);
+		Mock.Get(file).SetupGet(x => x.TakenTime).Returns(new DateTime(2026, 5, 1, 10, 20, 30));
+		Mock.Get(file).SetupGet(x => x.LensModel).Returns("RF 50mm");
+		await TestMediaItems.SeedAsync(
+			this._dbFactory,
+			TestMediaItems.Create(file.Id, filePath, configure: x => x.Metadata = new MediaMetadata {
+				Entries = [
+					new() { Key = "Exif IFD0/Make", Value = "Canon" },
+					new() { Key = "Exif SubIFD/ISO Speed Ratings", Value = "Auto" },
+				],
+			}));
+
+		sut.TargetFiles.Value = [file];
+		SpinWait.SpinUntil(() => sut.MetadataItems.Value.Count == 2, TestTimeouts.Wait).ShouldBeTrue();
+
+		// フォルダで検索
+		SeedDummy();
+		sut.CanSearchByFolder.Value.ShouldBeTrue();
+		sut.SearchByFolderCommand.Execute(Unit.Default);
+		var folder = conditions.ShouldHaveSingleItem().ShouldBeOfType<FolderSearchCondition>();
+		(folder.FolderPath, folder.IncludeSubDirectories).ShouldBe((dir, false));
+
+		// 評価で検索
+		SeedDummy();
+		sut.CanSearchByRate.Value.ShouldBeTrue();
+		sut.SearchByRateCommand.Execute(Unit.Default);
+		var rate = conditions.ShouldHaveSingleItem().ShouldBeOfType<PropertySearchCondition>();
+		(rate.PropertyName, rate.Value).ShouldBe(("Rate", "4"));
+
+		// 未保存の説明文は確定してから検索
+		SeedDummy();
+		sut.Description.Value = "Edited";
+		sut.SearchByDescriptionCommand.Execute(Unit.Default);
+		Mock.Get(file).Verify(x => x.UpdateDescriptionAsync("Edited"), Times.Once);
+		var description = conditions.ShouldHaveSingleItem().ShouldBeOfType<PropertySearchCondition>();
+		(description.PropertyName, description.Value).ShouldBe(("Description", "Edited"));
+
+		// 組み込みプロパティ（設定の粒度変更をすぐ反映）
+		searchConfig.DetailDateSearchPrecision.Value = DetailDateSearchPrecision.Second;
+		var takenProperty = sut.Sections.Value
+			.SelectMany(x => x.Properties.Value)
+			.Single(x => x.Id == DisplayItemIds.TakenTime);
+		SeedDummy();
+		sut.SearchByProperty(takenProperty);
+		conditions.Count.ShouldBe(2);
+		conditions.OfType<PropertySearchCondition>().Select(x => (x.Operator, x.Value)).ShouldBe([
+			(SearchTypeComparison.GreaterThanOrEqual, "2026-05-01 10:20:30"),
+			(SearchTypeComparison.LessThan, "2026-05-01 10:20:31"),
+		]);
+
+		// メタデータ（検索可の項目のみ反応）
+		var makeItem = sut.MetadataItems.Value.Single(x => x.Key == "Exif IFD0/Make");
+		var autoIsoItem = sut.MetadataItems.Value.Single(x => x.Key == "Exif SubIFD/ISO Speed Ratings");
+		makeItem.CanSearch.ShouldBeTrue();
+		autoIsoItem.CanSearch.ShouldBeFalse();
+
+		SeedDummy();
+		sut.SearchByMetadata(makeItem);
+		var metadata = conditions.ShouldHaveSingleItem().ShouldBeOfType<MetadataSearchCondition>();
+		(metadata.Key, metadata.Operator, metadata.Value).ShouldBe(("Exif IFD0/Make", SearchTypeComparison.Equal, "Canon"));
+
+		SeedDummy();
+		sut.SearchByMetadata(autoIsoItem);
+		conditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
+
+		// 複数選択時の内訳行検索と評価混在ガード
+		var other = CreateFile(2);
+		Mock.Get(other).SetupGet(x => x.LensModel).Returns("RF 35mm");
+		sut.TargetFiles.Value = [file, other];
+		sut.CanSearchByFolder.Value.ShouldBeFalse();
+		sut.CanSearchByRate.Value.ShouldBeFalse();
+
+		var lensBreakdown = sut.Sections.Value
+			.SelectMany(x => x.Properties.Value)
+			.Single(x => x.Id == DisplayItemIds.Lens)
+			.Breakdown;
+		SeedDummy();
+		sut.SearchByBreakdownItem(lensBreakdown[0]);
+		var lens = conditions.ShouldHaveSingleItem().ShouldBeOfType<PropertySearchCondition>();
+		(lens.PropertyName, lens.Value).ShouldBe(("LensModel", "RF 50mm"));
+
+		void SeedDummy() {
+			conditions.Clear();
+			conditions.Add(new WordSearchCondition { Word = "dummy" });
+		}
+	}
+
+	private PropertiesDetailViewModel CreateViewModel(
+		MediaItemRateEditor? rateEditor = null,
+		DisplayItemsConfigModel? displayItemsConfig = null,
+		ISearchConditionNotificationDispatcher? dispatcher = null,
+		SearchConfigModel? searchConfig = null) {
 		var stringProvider = new Mock<IStringProvider>();
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>())).Returns((string key) => key);
 		stringProvider.Setup(x => x.GetString(It.IsAny<string>(), It.IsAny<object?[]>()))
@@ -444,7 +557,16 @@ public sealed class PropertiesDetailViewModelTests : IDisposable {
 			Mock.Of<IAppNotificationService>(),
 			stringProvider.Object,
 			NullLogger<FavoriteToggleViewModel>.Instance);
-		var viewModel = new PropertiesDetailViewModel(model, Mock.Of<IClipboardService>(), null!, stringProvider.Object, favoriteToggle, displayItemsConfig ?? new DisplayItemsConfigModel(), this.CreateCustomProperties(stringProvider.Object));
+		var viewModel = new PropertiesDetailViewModel(
+			model,
+			Mock.Of<IClipboardService>(),
+			null!,
+			dispatcher ?? Mock.Of<ISearchConditionNotificationDispatcher>(),
+			searchConfig ?? new SearchConfigModel(),
+			stringProvider.Object,
+			favoriteToggle,
+			displayItemsConfig ?? new DisplayItemsConfigModel(),
+			this.CreateCustomProperties(stringProvider.Object));
 		// アプリではタブの DI スコープが破棄する。破棄しないと、保存待ちの処理が残ってテストが終わらない
 		viewModel.OnDisposed.Subscribe(_ => favoriteToggle.Dispose());
 		return viewModel;

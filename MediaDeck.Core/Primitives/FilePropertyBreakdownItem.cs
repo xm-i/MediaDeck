@@ -1,3 +1,5 @@
+using MediaDeck.Composition.Interfaces.Files;
+
 namespace MediaDeck.Core.Primitives;
 
 /// <summary>
@@ -19,4 +21,21 @@ public class FilePropertyBreakdownItem(string label, string countText) {
 	public string CountText {
 		get;
 	} = countText;
+
+	/// <summary>
+	/// この行の値で検索するための条件を生成する関数。検索できない行（「ほか N 種類」「記録なし」「値なし」など）では <see langword="null"/>。
+	/// </summary>
+	public Func<IReadOnlyList<ISearchCondition>>? CreateSearchConditions {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// この行の値で検索できるかどうか。
+	/// </summary>
+	public bool CanSearch {
+		get {
+			return this.CreateSearchConditions is not null;
+		}
+	}
 }

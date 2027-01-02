@@ -73,10 +73,20 @@
 
 | 値 | 扱い |
 | --- | --- |
-| 時刻のない日付（条件の入力画面が作る `yyyy-MM-dd`） | その日の始まりから終わりまで（`SearchDateRange`、`SearchTypeConverters.BuildRangeComparisonBody`）。`= 2024-05-01` はその日のすべて、`> 2024-05-01` は翌日から。`meta.` の日付も同じ |
+| 時刻のない日付（条件の入力画面が作る `yyyy-MM-dd`） | その日の始まりから終わりまで（`SearchDateRange`、`SearchTypeConverters.BuildRangeComparisonBody`）。`= 2024-05-01` はその日のすべて、`> 2024-05-01` は翌日から。`meta.` の日付も同じ。トークン表示は時刻なしなら日付のみ（`d`）、時刻ありなら日時（`G`） |
 | 秒までの再生時間 | 表示は 1 秒未満を切り捨てるため、`1:30` は 90 秒以上 91 秒未満。フィルターの上限も同じ |
 | 単位付きのファイルサイズの `=` | 表示は小数 2 桁のため、単位の ±0.005（`FileSizeText.TryParseDisplayedRange`）。大小の比較は入力した値ちょうど |
 | 縦横比の `=` | ±0.005（16:9 は `1.78` で一致） |
+
+### 2.1.1 詳細ペインからの値検索（`DetailSearchConditionFactory`）
+
+詳細ペインの各項目の名前や値のすぐ右に出る検索ボタン（`InlineIconButtonStyle`）から、現在の検索条件を置き換えて一致検索できます。検索できない値には、ボタンを出しません。
+
+- **見出し**: ファイルパス（`FolderSearchCondition`・サブフォルダを含まない）、評価（未評価は `0`）。
+- **組み込みプロパティ（`FilePropertyListBuilder`）**: 撮影・作成・更新・最終アクセス・最終閲覧・登録の各日時（設定の粒度に従う）、カメラ（機種優先、無ければメーカー）、レンズ、解像度（幅・高さ）、ファイルサイズ（表示と同じ丸め幅）、再生時間（秒切り捨ての 1 秒幅）、ページ数/ファイル数（`MediaType` と `meta.PageCount`）、使用回数。複数選択時は、全件同一の日時・カメラ・レンズ・解像度の本体と、混在時の内訳行（値行のみ。「ほか N 種類」「記録なし」は対象外）から検索できます。
+- **カスタムプロパティ**: 単一共通値・複数値チップに加え、単一混在値の内訳行（値行のみ）から検索できます。
+- **メタデータ**: 単一選択時のテキスト型・解釈できる数値型・解釈できる日時型（値自体に時刻が無い日付のみの項目は `Hour` 以下でも `Day` に丸める）。
+- **説明**: 単一選択かつ空白以外の説明文があるとき、未保存の入力を確定してから完全一致検索します。
 
 ### 2.2 入力パーサー（`MediaDeck.Common/Utilities/`）
 
@@ -139,10 +149,11 @@ flowchart LR
   2. グルーピング無効時: `SortSelector.SetSortConditions`（全体方向と項目方向の XOR で昇降決定）。条件を選んでいないときは、登録した順（`MediaItemId`）に全体方向で並べ、画面には「登録日時」と表示します。選択中の条件を削除したときも、この状態に戻します。`RandomSortItem` はシード値に基づく SQL 変換可能な二乗剰余ハッシュ式で、追加読み込みの間も順序が変わりません。
   3. 末尾タイブレーカー: 同値行の順序不定による重複・取りこぼしを防ぐため、必ず `.ThenBy(x => x.MediaItemId)` を付与します。
 - **軽量投影と遅延読み込み（`MediaItemListQuery`）**: 一覧では重い `Metadata` JSON・`AdditionalInfo`・ハッシュ列を読まず、`Pdf`/`Archive` の `PageCount` のみ相関サブクエリで取得します。タグは `TagBatchSize = 500` 件単位の別クエリ（`ReadTagsAsync`）で紐付けます。全メタデータは詳細表示時に `MediaItemMetadataReader.ReadAsync` で 1 件ずつ読み込みます。
-- **段階的読み込み（`SearchConfigModel`）**:
+- **段階的読み込み・詳細ペイン検索設定（`SearchConfigModel`）**:
   - `InitialLoadCount`（既定 `500`）: 初回の UI フラッシュ件数
   - `IncrementalLoadCount`（既定 `1000`）: 2 回目以降のフラッシュ単位
   - `MaxLoadCount`（既定 `3000`）: 1 回のロード操作の最大取得件数
+  - `DetailDateSearchPrecision`（既定 `Day`）: 詳細ペインの日時項目から検索するときの粒度（`Year` / `Month` / `Day` / `Hour` / `Minute` / `Second`）
   - 追加読み込みは、件数（`OFFSET`）ではなく読み込み済みの ID（`_loadedIds`）で続きを決めます。並び順の ID だけを先頭から読み、読み込み済みでないものを `MaxLoadCount` 件集めてから、行を ID で読みます（`FilesLoader.GetFilesStreamAsync` の `loadedIds`）。件数で読み飛ばすと、表示中のファイルの評価やタグを変えて検索結果から外れた分だけ、続きのファイルが抜けるためです。
   - 総件数は、初回で `MaxLoadCount` に達したときだけ問い合わせます。
 - **カレンダーの集計（`MediaCalendarQuery`）**: `BuildFilteredQuery` の結果の全体を、件数と代表のファイルの ID だけ日ごとに 1 回でまとめます（段階的読み込みの件数には左右されません）。日時は文字列で保存されているため、日付の関数を使わず先頭の 10 文字でまとめます。月や年を切り替えても数え直さず、代表のサムネイルだけを月ごとに読み込みます。

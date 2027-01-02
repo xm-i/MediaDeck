@@ -3,6 +3,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files;
@@ -19,6 +20,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
 	private readonly Action<int, bool> _setKeepsVisible;
 	private readonly Action<CustomPropertyValue> _search;
+	private readonly Func<CustomPropertyValue, ISearchCondition?> _createSearchCondition;
 	private readonly Action<string> _copy;
 	private CustomPropertyDetail _detail;
 	private IReadOnlyList<long> _mediaItemIds;
@@ -44,6 +46,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="setKeepsVisible">値がなくなっても入力欄を残すかどうかを、カスタムプロパティID とともに伝える処理</param>
 	/// <param name="search">指定した値で検索する処理</param>
+	/// <param name="createSearchCondition">指定した値から検索条件を作る処理</param>
 	/// <param name="copy">指定した値をクリップボードにコピーする処理</param>
 	public CustomPropertyDetailItemViewModel(
 		CustomPropertyDetail detail,
@@ -52,9 +55,11 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		IStringProvider stringProvider,
 		Action<int, bool> setKeepsVisible,
 		Action<CustomPropertyValue> search,
+		Func<CustomPropertyValue, ISearchCondition?> createSearchCondition,
 		Action<string> copy) {
 		ArgumentNullException.ThrowIfNull(detail);
 		ArgumentNullException.ThrowIfNull(search);
+		ArgumentNullException.ThrowIfNull(createSearchCondition);
 		ArgumentNullException.ThrowIfNull(copy);
 		this._detail = detail;
 		this._mediaItemIds = mediaItemIds;
@@ -62,6 +67,7 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 		this._stringProvider = stringProvider;
 		this._setKeepsVisible = setKeepsVisible;
 		this._search = search;
+		this._createSearchCondition = createSearchCondition;
 		this._copy = copy;
 		this.Id = detail.Definition.Id;
 		this.ValueType = detail.Definition.ValueType;
@@ -720,7 +726,10 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 			? values
 			: [.. values.OrderByDescending(x => x.Count).Take(FilePropertyListBuilder.MaxBreakdownKinds)];
 		var rows = shownValues
-			.Select(x => this.CreateBreakdownItem(CustomPropertyValueText.Format(this._detail.Definition, x.Value, this._stringProvider), x.Count))
+			.Select(x => this.CreateBreakdownItem(
+				CustomPropertyValueText.Format(this._detail.Definition, x.Value, this._stringProvider),
+				x.Count,
+				() => this._createSearchCondition(x.Value) is { } condition ? [condition] : []))
 			.ToList();
 		if (shownValues.Count < values.Count) {
 			rows.Add(this.CreateBreakdownItem(
@@ -738,9 +747,15 @@ public class CustomPropertyDetailItemViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="label">値または見出し</param>
 	/// <param name="count">件数</param>
+	/// <param name="createSearchConditions">この行の値で検索条件を作る関数</param>
 	/// <returns>1 行分の表示</returns>
-	private FilePropertyBreakdownItem CreateBreakdownItem(string label, int count) {
-		return new(label, this._stringProvider.GetPluralString("Common_ItemCountFormat", count, count.ToString("N0", CultureInfo.CurrentCulture)));
+	private FilePropertyBreakdownItem CreateBreakdownItem(
+		string label,
+		int count,
+		Func<IReadOnlyList<ISearchCondition>>? createSearchConditions = null) {
+		return new(label, this._stringProvider.GetPluralString("Common_ItemCountFormat", count, count.ToString("N0", CultureInfo.CurrentCulture))) {
+			CreateSearchConditions = createSearchConditions,
+		};
 	}
 
 	/// <summary>

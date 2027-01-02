@@ -3,8 +3,11 @@ using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
+using MediaDeck.Composition.Tables;
 using MediaDeck.Core.Models.DisplayItems;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
 
 namespace MediaDeck.Core.Models.Files;
@@ -51,19 +54,45 @@ public class FilePropertyListBuilder {
 	private FileProperty[] BuildSingle(IMediaItemModel file) {
 		var culture = CultureInfo.CurrentCulture;
 		FileProperty[] properties = [
-			this.CreateProperty(DisplayItemIds.TakenTime, file.TakenTime?.ToString(culture)),
-			this.CreateProperty(DisplayItemIds.Camera, CameraNameUtility.ToDisplayText(file.CameraMake, file.CameraModel)),
-			this.CreateProperty(DisplayItemIds.Lens, file.LensModel),
-			this.CreateProperty(DisplayItemIds.CreationTime, file.CreationTime.ToString(culture)),
-			this.CreateProperty(DisplayItemIds.ModifiedTime, file.ModifiedTime.ToString(culture)),
-			this.CreateProperty(DisplayItemIds.LastAccessTime, file.LastAccessTime.ToString(culture)),
-			this.CreateProperty(DisplayItemIds.LastViewedTime, file.LastViewedTime?.ToString(culture)),
-			this.CreateProperty(DisplayItemIds.RegisteredTime, file.RegisteredTime.ToString(culture)),
-			this.CreateProperty(DisplayItemIds.FileSize, FileSizeText.Format(file.FileSize)),
-			this.CreateProperty(DisplayItemIds.Resolution, file.Resolution?.ToString()),
-			this.CreateProperty(DisplayItemIds.Duration, file.Duration is { } duration ? FormatDuration(duration) : null),
-			new(DisplayItemIds.FileCount, this.GetFileCountTitle(file.MediaType), file.FileCount is { } count ? FormatNumber(count) : null),
-			this.CreateUsageCount(file.UsageCount.ToString(culture), null),
+			this.CreateDateProperty(DisplayItemIds.TakenTime, nameof(MediaItem.TakenTime), file.TakenTime, culture),
+			this.CreateProperty(
+				DisplayItemIds.Camera,
+				CameraNameUtility.ToDisplayText(file.CameraMake, file.CameraModel),
+				CreateSingleCameraSearchFactory(file.CameraMake, file.CameraModel)),
+			this.CreateProperty(
+				DisplayItemIds.Lens,
+				file.LensModel,
+				CreateLensSearchFactory(file.LensModel)),
+			this.CreateDateProperty(DisplayItemIds.CreationTime, nameof(MediaItem.CreationTime), file.CreationTime, culture),
+			this.CreateDateProperty(DisplayItemIds.ModifiedTime, nameof(MediaItem.ModifiedTime), file.ModifiedTime, culture),
+			this.CreateDateProperty(DisplayItemIds.LastAccessTime, nameof(MediaItem.LastAccessTime), file.LastAccessTime, culture),
+			this.CreateDateProperty(DisplayItemIds.LastViewedTime, nameof(MediaItem.LastViewedTime), file.LastViewedTime, culture),
+			this.CreateDateProperty(DisplayItemIds.RegisteredTime, nameof(MediaItem.RegisteredTime), file.RegisteredTime, culture),
+			this.CreateProperty(
+				DisplayItemIds.FileSize,
+				FileSizeText.Format(file.FileSize),
+				_ => DetailSearchConditionFactory.CreateFileSizeConditions(file.FileSize)),
+			this.CreateProperty(
+				DisplayItemIds.Resolution,
+				file.Resolution?.ToString(),
+				file.Resolution is { Width: > 0, Height: > 0 } resolution
+					? _ => DetailSearchConditionFactory.CreateResolutionConditions(resolution)
+					: null),
+			this.CreateProperty(
+				DisplayItemIds.Duration,
+				file.Duration is { } duration ? FormatDuration(duration) : null,
+				file.Duration is { } validDuration && double.IsFinite(validDuration) && validDuration >= 0
+					? _ => DetailSearchConditionFactory.CreateDurationConditions(validDuration)
+					: null),
+			new(DisplayItemIds.FileCount, this.GetFileCountTitle(file.MediaType), file.FileCount is { } count ? FormatNumber(count) : null) {
+				CreateSearchConditions = file.FileCount is { } fileCount && file.MediaType is MediaType.Pdf or MediaType.Archive
+					? _ => DetailSearchConditionFactory.CreateFileCountConditions(file.MediaType, fileCount)
+					: null,
+			},
+			this.CreateUsageCount(
+				file.UsageCount.ToString(culture),
+				null,
+				_ => DetailSearchConditionFactory.CreateUsageCountConditions(file.UsageCount)),
 		];
 		return [.. properties.Where(x => !string.IsNullOrEmpty(x.Text))];
 	}
@@ -77,20 +106,32 @@ public class FilePropertyListBuilder {
 		FileProperty?[] properties = [
 			this.SummarizeFileSize(files),
 			this.SummarizeUsageCount(files),
-			this.SummarizeKinds(DisplayItemIds.Resolution, files.Select(x => x.Resolution?.ToString())),
+			this.SummarizeKinds(
+				DisplayItemIds.Resolution,
+				files,
+				x => x.Resolution?.ToString(),
+				CreateGroupResolutionSearchFactory),
 			this.SummarizeDuration(files),
 			.. files
 				.Where(x => x.FileCount is not null)
 				.GroupBy(x => this.GetFileCountTitle(x.MediaType))
 				.Select(this.SummarizeFileCount),
-			this.SummarizeKinds(DisplayItemIds.Camera, files.Select(x => CameraNameUtility.ToDisplayText(x.CameraMake, x.CameraModel))),
-			this.SummarizeKinds(DisplayItemIds.Lens, files.Select(x => x.LensModel)),
-			this.SummarizeDates(DisplayItemIds.TakenTime, files.Select(x => x.TakenTime)),
-			this.SummarizeDates(DisplayItemIds.CreationTime, files.Select(x => (DateTime?)x.CreationTime)),
-			this.SummarizeDates(DisplayItemIds.ModifiedTime, files.Select(x => (DateTime?)x.ModifiedTime)),
-			this.SummarizeDates(DisplayItemIds.LastAccessTime, files.Select(x => (DateTime?)x.LastAccessTime)),
-			this.SummarizeDates(DisplayItemIds.LastViewedTime, files.Select(x => x.LastViewedTime)),
-			this.SummarizeDates(DisplayItemIds.RegisteredTime, files.Select(x => (DateTime?)x.RegisteredTime)),
+			this.SummarizeKinds(
+				DisplayItemIds.Camera,
+				files,
+				x => CameraNameUtility.ToDisplayText(x.CameraMake, x.CameraModel),
+				CreateGroupCameraSearchFactory),
+			this.SummarizeKinds(
+				DisplayItemIds.Lens,
+				files,
+				x => x.LensModel,
+				CreateGroupLensSearchFactory),
+			this.SummarizeDates(DisplayItemIds.TakenTime, nameof(MediaItem.TakenTime), files.Select(x => x.TakenTime)),
+			this.SummarizeDates(DisplayItemIds.CreationTime, nameof(MediaItem.CreationTime), files.Select(x => (DateTime?)x.CreationTime)),
+			this.SummarizeDates(DisplayItemIds.ModifiedTime, nameof(MediaItem.ModifiedTime), files.Select(x => (DateTime?)x.ModifiedTime)),
+			this.SummarizeDates(DisplayItemIds.LastAccessTime, nameof(MediaItem.LastAccessTime), files.Select(x => (DateTime?)x.LastAccessTime)),
+			this.SummarizeDates(DisplayItemIds.LastViewedTime, nameof(MediaItem.LastViewedTime), files.Select(x => x.LastViewedTime)),
+			this.SummarizeDates(DisplayItemIds.RegisteredTime, nameof(MediaItem.RegisteredTime), files.Select(x => (DateTime?)x.RegisteredTime)),
 		];
 		return [.. properties.OfType<FileProperty>()];
 	}
@@ -100,9 +141,32 @@ public class FilePropertyListBuilder {
 	/// </summary>
 	/// <param name="itemId">項目の ID</param>
 	/// <param name="text">値（値がない場合は null または空文字列）</param>
+	/// <param name="createSearchConditions">この項目の値で検索条件を作る関数</param>
 	/// <returns>項目</returns>
-	private FileProperty CreateProperty(string itemId, string? text) {
-		return new FileProperty(itemId, DisplayItemCatalog.GetName(itemId, this._stringProvider), text);
+	private FileProperty CreateProperty(
+		string itemId,
+		string? text,
+		Func<DetailDateSearchPrecision, IReadOnlyList<ISearchCondition>>? createSearchConditions = null) {
+		return new FileProperty(itemId, DisplayItemCatalog.GetName(itemId, this._stringProvider), text) {
+			CreateSearchConditions = createSearchConditions,
+		};
+	}
+
+	/// <summary>
+	/// 1 件分の日時項目を作ります。
+	/// </summary>
+	/// <param name="itemId">項目の ID</param>
+	/// <param name="propertyName"><see cref="MediaItem"/> 上のプロパティ名</param>
+	/// <param name="value">日時（記録がない場合は null）</param>
+	/// <param name="culture">表示に使うカルチャ</param>
+	/// <returns>日時項目</returns>
+	private FileProperty CreateDateProperty(string itemId, string propertyName, DateTime? value, CultureInfo culture) {
+		return this.CreateProperty(
+			itemId,
+			value?.ToString(culture),
+			value is { } dateTime
+				? precision => DetailSearchConditionFactory.CreateDatePropertyConditions(propertyName, dateTime, precision)
+				: null);
 	}
 
 	/// <summary>
@@ -120,10 +184,14 @@ public class FilePropertyListBuilder {
 	/// <param name="text">値</param>
 	/// <param name="subText">補足</param>
 	/// <returns>使用回数の項目</returns>
-	private FileProperty CreateUsageCount(string text, string? subText) {
+	private FileProperty CreateUsageCount(
+		string text,
+		string? subText,
+		Func<DetailDateSearchPrecision, IReadOnlyList<ISearchCondition>>? createSearchConditions = null) {
 		return new FileProperty(DisplayItemIds.UsageCount, DisplayItemCatalog.GetName(DisplayItemIds.UsageCount, this._stringProvider), text) {
 			SubText = subText,
 			Description = this._stringProvider.GetString("Details_Property_UsageCount_ToolTip"),
+			CreateSearchConditions = createSearchConditions,
 		};
 	}
 
@@ -203,11 +271,13 @@ public class FilePropertyListBuilder {
 
 	/// <summary>
 	/// 日時を、最も古い日時〜最も新しい日時に要約します。
+	/// 欠損がなく全件が同一日時の場合のみ、その日時での検索条件を付けます。
 	/// </summary>
 	/// <param name="itemId">項目の ID</param>
+	/// <param name="propertyName"><see cref="MediaItem"/> 上のプロパティ名</param>
 	/// <param name="values">ファイルごとの日時（記録がない場合は null）</param>
 	/// <returns>日時の項目。どのファイルにも記録がない場合は null</returns>
-	private FileProperty? SummarizeDates(string itemId, IEnumerable<DateTime?> values) {
+	private FileProperty? SummarizeDates(string itemId, string propertyName, IEnumerable<DateTime?> values) {
 		DateTime? min = null;
 		DateTime? max = null;
 		var missingCount = 0;
@@ -226,6 +296,9 @@ public class FilePropertyListBuilder {
 			SubText = missingCount == 0
 				? null
 				: this._stringProvider.GetString("Details_Summary_NotRecordedCountFormat", FormatNumber(missingCount)),
+			CreateSearchConditions = missingCount == 0 && oldest == newest
+				? precision => DetailSearchConditionFactory.CreateDatePropertyConditions(propertyName, oldest, precision)
+				: null,
 		};
 	}
 
@@ -251,30 +324,40 @@ public class FilePropertyListBuilder {
 	/// <summary>
 	/// 値の種類ごとの件数に要約します。全ファイルが同じ値の場合は、その値だけを表示します。
 	/// </summary>
+	/// <typeparam name="TItem">元の要素の型</typeparam>
 	/// <param name="itemId">項目の ID</param>
-	/// <param name="values">ファイルごとの値（記録がない場合は null または空文字列）</param>
+	/// <param name="items">対象ファイル群</param>
+	/// <param name="getLabel">表示用の値を取得する関数（記録がない場合は null または空文字列）</param>
+	/// <param name="createSearchFactory">同じ値にまとめられた要素群から検索条件生成関数を作る関数</param>
 	/// <returns>内訳の項目。どのファイルにも記録がない場合は null</returns>
-	private FileProperty? SummarizeKinds(string itemId, IEnumerable<string?> values) {
-		var groups = values.GroupBy(x => x ?? string.Empty).Select(x => (Value: x.Key, Count: x.Count())).ToArray();
+	private FileProperty? SummarizeKinds<TItem>(
+		string itemId,
+		IEnumerable<TItem> items,
+		Func<TItem, string?> getLabel,
+		Func<IReadOnlyList<TItem>, Func<IReadOnlyList<ISearchCondition>>?> createSearchFactory) {
+		var groups = items.GroupBy(x => getLabel(x) ?? string.Empty).Select(x => (Value: x.Key, Items: x.ToArray())).ToArray();
 		// OrderByDescending は安定ソートのため、同じ件数の値は選択中のファイルの並び順になる
-		var kinds = groups.Where(x => x.Value.Length > 0).OrderByDescending(x => x.Count).ToArray();
+		var kinds = groups.Where(x => x.Value.Length > 0).OrderByDescending(x => x.Items.Length).ToArray();
 		if (kinds.Length == 0) {
 			return null;
 		}
 		var title = DisplayItemCatalog.GetName(itemId, this._stringProvider);
 		if (groups.Length == 1) {
-			return new FileProperty(itemId, title, kinds[0].Value);
+			var searchFactory = createSearchFactory(kinds[0].Items);
+			return new FileProperty(itemId, title, kinds[0].Value) {
+				CreateSearchConditions = searchFactory is null ? null : _ => searchFactory(),
+			};
 		}
 
 		// 残りが 1 種類だけなら、まとめても行数が変わらないためそのまま表示する
 		var shownCount = kinds.Length <= MaxBreakdownKinds + 1 ? kinds.Length : MaxBreakdownKinds;
-		var rows = kinds.Take(shownCount).Select(x => this.CreateBreakdownItem(x.Value, x.Count)).ToList();
+		var rows = kinds.Take(shownCount).Select(x => this.CreateBreakdownItem(x.Value, x.Items.Length, createSearchFactory(x.Items))).ToList();
 		if (shownCount < kinds.Length) {
 			rows.Add(this.CreateBreakdownItem(
 				this._stringProvider.GetString("Details_Summary_OtherKindsFormat", FormatNumber(kinds.Length - shownCount)),
-				kinds.Skip(shownCount).Sum(x => x.Count)));
+				kinds.Skip(shownCount).Sum(x => x.Items.Length)));
 		}
-		var missingCount = groups.Where(x => x.Value.Length == 0).Sum(x => x.Count);
+		var missingCount = groups.Where(x => x.Value.Length == 0).Sum(x => x.Items.Length);
 		if (missingCount > 0) {
 			rows.Add(this.CreateBreakdownItem(this._stringProvider.GetString("Details_Summary_NotRecorded"), missingCount));
 		}
@@ -286,9 +369,76 @@ public class FilePropertyListBuilder {
 	/// </summary>
 	/// <param name="label">値または見出し</param>
 	/// <param name="count">件数</param>
+	/// <param name="createSearchConditions">この行の値で検索条件を作る関数</param>
 	/// <returns>内訳の 1 行</returns>
-	private FilePropertyBreakdownItem CreateBreakdownItem(string label, int count) {
-		return new FilePropertyBreakdownItem(label, this._stringProvider.GetPluralString("Common_ItemCountFormat", count, FormatNumber(count)));
+	private FilePropertyBreakdownItem CreateBreakdownItem(
+		string label,
+		int count,
+		Func<IReadOnlyList<ISearchCondition>>? createSearchConditions = null) {
+		return new FilePropertyBreakdownItem(label, this._stringProvider.GetPluralString("Common_ItemCountFormat", count, FormatNumber(count))) {
+			CreateSearchConditions = createSearchConditions,
+		};
+	}
+
+	/// <summary>
+	/// 単一ファイルのカメラ検索条件生成関数を作ります。
+	/// </summary>
+	private static Func<DetailDateSearchPrecision, IReadOnlyList<ISearchCondition>>? CreateSingleCameraSearchFactory(string? cameraMake, string? cameraModel) {
+		return string.IsNullOrWhiteSpace(cameraModel) && string.IsNullOrWhiteSpace(cameraMake)
+			? null
+			: _ => DetailSearchConditionFactory.CreateCameraConditions(cameraMake, cameraModel);
+	}
+
+	/// <summary>
+	/// 単一ファイルのレンズ検索条件生成関数を作ります。
+	/// </summary>
+	private static Func<DetailDateSearchPrecision, IReadOnlyList<ISearchCondition>>? CreateLensSearchFactory(string? lensModel) {
+		return string.IsNullOrWhiteSpace(lensModel)
+			? null
+			: _ => DetailSearchConditionFactory.CreateLensConditions(lensModel);
+	}
+
+	/// <summary>
+	/// 同じカメラ表示名にまとめられたファイル群から、一意に特定できる場合のみ検索条件生成関数を作ります。
+	/// </summary>
+	private static Func<IReadOnlyList<ISearchCondition>>? CreateGroupCameraSearchFactory(IReadOnlyList<IMediaItemModel> files) {
+		var models = files
+			.Select(x => x.CameraModel?.Trim() ?? string.Empty)
+			.Distinct(StringComparer.OrdinalIgnoreCase)
+			.ToArray();
+		if (models is [var singleModel] && singleModel.Length > 0) {
+			return () => DetailSearchConditionFactory.CreateCameraConditions(null, singleModel);
+		}
+		if (models is [""]) {
+			var makes = files
+				.Select(x => x.CameraMake?.Trim() ?? string.Empty)
+				.Distinct(StringComparer.OrdinalIgnoreCase)
+				.ToArray();
+			if (makes is [var singleMake] && singleMake.Length > 0) {
+				return () => DetailSearchConditionFactory.CreateCameraConditions(singleMake, null);
+			}
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// 同じレンズ名にまとめられたファイル群から検索条件生成関数を作ります。
+	/// </summary>
+	private static Func<IReadOnlyList<ISearchCondition>>? CreateGroupLensSearchFactory(IReadOnlyList<IMediaItemModel> files) {
+		var lensModel = files[0].LensModel;
+		return string.IsNullOrWhiteSpace(lensModel)
+			? null
+			: () => DetailSearchConditionFactory.CreateLensConditions(lensModel);
+	}
+
+	/// <summary>
+	/// 同じ解像度にまとめられたファイル群から検索条件生成関数を作ります。
+	/// </summary>
+	private static Func<IReadOnlyList<ISearchCondition>>? CreateGroupResolutionSearchFactory(IReadOnlyList<IMediaItemModel> files) {
+		var resolution = files[0].Resolution;
+		return resolution is { Width: > 0, Height: > 0 } size
+			? () => DetailSearchConditionFactory.CreateResolutionConditions(size)
+			: null;
 	}
 
 	/// <summary>

@@ -5,6 +5,7 @@ using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
 using MediaDeck.Core.Primitives;
 using Moq;
 using Shouldly;
@@ -219,6 +220,112 @@ public sealed class FilePropertyListBuilderTests : IDisposable {
 		var files = Enumerable.Range(0, kinds).Select(i => CreateFile(lens: $"L{i}")).ToArray();
 
 		Rows(Find(this.Build(files), "Lens")).Select(x => x.Label).ShouldBe(expected);
+	}
+
+	/// <summary>
+	/// 単一選択時の全項目から、期待される検索条件を生成できることを検証します。
+	/// </summary>
+	[Fact]
+	public void Build_SingleFile_PopulatesSearchConditionsForAllItems() {
+		var file = CreateFile(fileSize: 2048, usageCount: 7, takenTime: BaseTime, lens: "Lens A", resolution: new ComparableSize(640, 480));
+		file.SetupGet(x => x.CameraMake).Returns("Canon");
+		file.SetupGet(x => x.CameraModel).Returns("EOS R6");
+		var video = CreateFile(mediaType: MediaType.Video, duration: 83.9);
+		var pdf = CreateFile(mediaType: MediaType.Pdf, fileCount: 15);
+
+		var properties = this.Build(file);
+		properties.ShouldAllBe(x => x.CanSearch);
+
+		var taken = properties.Single(x => x.Id == DisplayItemIds.TakenTime)
+			.CreateSearchConditions!(DetailDateSearchPrecision.Month);
+		taken.Count.ShouldBe(2);
+
+		var camera = properties.Single(x => x.Id == DisplayItemIds.Camera)
+			.CreateSearchConditions!(DetailDateSearchPrecision.Day)
+			.ShouldHaveSingleItem()
+			.ShouldBeOfType<PropertySearchCondition>();
+		(camera.PropertyName, camera.Value).ShouldBe(("CameraModel", "EOS R6"));
+
+		var resolution = properties.Single(x => x.Id == DisplayItemIds.Resolution)
+			.CreateSearchConditions!(DetailDateSearchPrecision.Day);
+		resolution.OfType<PropertySearchCondition>().Select(x => (x.PropertyName, x.Value)).ShouldBe([("Width", "640"), ("Height", "480")]);
+
+		var duration = this.Build(video).Single(x => x.Id == DisplayItemIds.Duration);
+		duration.CanSearch.ShouldBeTrue();
+		duration.CreateSearchConditions!(DetailDateSearchPrecision.Day)
+			.ShouldHaveSingleItem()
+			.ShouldBeOfType<PropertySearchCondition>()
+			.Value.ShouldBe("1:23");
+
+		var fileCount = this.Build(pdf).Single(x => x.Id == DisplayItemIds.FileCount);
+		fileCount.CanSearch.ShouldBeTrue();
+		fileCount.CreateSearchConditions!(DetailDateSearchPrecision.Day).Count.ShouldBe(2);
+	}
+
+	/// <summary>
+	/// 複数選択時に、合計系と範囲のある日時は検索不可になり、同一日時・同一カメラ/レンズ/解像度と内訳の値行だけ検索できることを検証します。
+	/// </summary>
+	[Fact]
+	public void Build_MultipleFiles_PopulatesSearchConditionsOnlyWhereUnambiguous() {
+		var files = Enumerable.Range(0, 5)
+			.Select(i => CreateFile(
+				fileSize: 1024,
+				usageCount: i + 1,
+				creationTime: BaseTime,
+				takenTime: i == 0 ? BaseTime : null,
+				lens: $"L{i}",
+				resolution: new ComparableSize(100, 100),
+				mediaType: MediaType.Video,
+				duration: 60))
+			.ToArray();
+
+		var properties = this.Build(files);
+
+		// 合計系と欠損・範囲のある日時は本体から検索不可
+		properties.Single(x => x.Id == DisplayItemIds.FileSize).CanSearch.ShouldBeFalse();
+		properties.Single(x => x.Id == DisplayItemIds.UsageCount).CanSearch.ShouldBeFalse();
+		properties.Single(x => x.Id == DisplayItemIds.Duration).CanSearch.ShouldBeFalse();
+		properties.Single(x => x.Id == DisplayItemIds.TakenTime).CanSearch.ShouldBeFalse();
+
+		// 全件同一日時と全件同一解像度は本体から検索可
+		properties.Single(x => x.Id == DisplayItemIds.CreationTime).CanSearch.ShouldBeTrue();
+		properties.Single(x => x.Id == DisplayItemIds.Resolution).CanSearch.ShouldBeTrue();
+
+		// 内訳行は値行のみ検索可、「ほか N 種類」行は検索不可
+		var lensBreakdown = Find(properties, "Lens").Breakdown;
+		lensBreakdown.Take(3).ShouldAllBe(x => x.CanSearch);
+		lensBreakdown[^1].CanSearch.ShouldBeFalse();
+
+		// 記録なし行も検索不可
+		var partialMissing = this.Build(CreateFile(lens: "A"), CreateFile());
+		var partialBreakdown = Find(partialMissing, "Lens").Breakdown;
+		partialBreakdown[0].CanSearch.ShouldBeTrue();
+		partialBreakdown[1].CanSearch.ShouldBeFalse();
+	}
+
+	/// <summary>
+	/// 複数選択のカメラで同じ機種名に統合される場合は機種名で検索でき、機種有無が混在する場合は検索不可になることを検証します。
+	/// </summary>
+	[Fact]
+	public void Build_MultipleFiles_CameraSearchHandlesNormalizationAndAmbiguity() {
+		var nikonWithMake = CreateFile();
+		nikonWithMake.SetupGet(x => x.CameraMake).Returns("NIKON CORPORATION");
+		nikonWithMake.SetupGet(x => x.CameraModel).Returns("NIKON D50");
+		var nikonModelOnly = CreateFile();
+		nikonModelOnly.SetupGet(x => x.CameraModel).Returns("NIKON D50");
+
+		var sameModel = Find(this.Build(nikonWithMake, nikonModelOnly), "Camera");
+		sameModel.CanSearch.ShouldBeTrue();
+		sameModel.CreateSearchConditions!(DetailDateSearchPrecision.Day)
+			.ShouldHaveSingleItem()
+			.ShouldBeOfType<PropertySearchCondition>()
+			.PropertyName.ShouldBe("CameraModel");
+
+		// 機種名ありとメーカー名のみが同じ表示名になった場合は検索不可
+		var makeOnly = CreateFile();
+		makeOnly.SetupGet(x => x.CameraMake).Returns("NIKON D50");
+		var ambiguous = Find(this.Build(nikonModelOnly, makeOnly), "Camera");
+		ambiguous.CanSearch.ShouldBeFalse();
 	}
 
 	private FileProperty[] Build(params Mock<IMediaItemModel>[] files) {

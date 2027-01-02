@@ -5751,4 +5751,52 @@ Switch display language.</value>
   <data name="Shortcuts_History" xml:space="preserve">
     <value>검색 기록에서 뒤로 / 앞으로 이동</value>
   </data>
+  <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 값으로 검색</value>
+  </data>
+  <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>이 값으로 검색</value>
+  </data>
+  <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 폴더에서 검색</value>
+  </data>
+  <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>이 폴더에서 검색</value>
+  </data>
+  <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
+    <value>이 등급으로 검색</value>
+  </data>
+  <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>이 등급으로 검색</value>
+  </data>
+  <data name="SearchConfigPage_DetailSearchSectionHeader.Text" xml:space="preserve">
+    <value>세부 정보 창에서 검색</value>
+  </data>
+  <data name="SearchConfigPage_DetailSearchSectionDescription.Text" xml:space="preserve">
+    <value>세부 정보 창의 항목 값으로 검색할 때의 동작을 설정합니다.</value>
+  </data>
+  <data name="SearchConfigPage_DetailDateSearchPrecisionLabel.Text" xml:space="preserve">
+    <value>날짜 및 시간 항목 검색 범위</value>
+  </data>
+  <data name="SearchConfigPage_DetailDateSearchPrecisionDescription.Text" xml:space="preserve">
+    <value>세부 정보 창의 찍은 날짜나 만든 날짜 등으로 검색할 때 사용할 범위의 크기를 선택합니다.</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Year" xml:space="preserve">
+    <value>같은 연도</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Month" xml:space="preserve">
+    <value>같은 연월</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Day" xml:space="preserve">
+    <value>같은 날</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Hour" xml:space="preserve">
+    <value>같은 시간대 (1시간)</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Minute" xml:space="preserve">
+    <value>같은 분 (1분)</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
+    <value>같은 초 (1초)</value>
+  </data>
 </root>

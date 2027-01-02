@@ -265,4 +265,44 @@ public class SearchConditionDisplayHelperTests {
 		SearchConditionDisplayHelper.Format(condition, this._strings).Value.ShouldBe("= ReadError");
 		SearchConditionDisplayHelper.GetEnumValueDisplayName(typeof(FileHealthStatus), nameof(FileHealthStatus.ReadError), this._strings).ShouldBe("ReadError");
 	}
+
+	/// <summary>
+	/// 時刻を含む日時検索条件は時刻まで（<c>G</c>）、日付のみの条件は日付だけ（<c>d</c>）で表示されることを検証します。
+	/// </summary>
+	[Fact]
+	public void DateTime_WithTime_IncludesTimeInDisplay() {
+		var dateOnly = new DateTime(2024, 5, 1);
+		var withTime = new DateTime(2024, 5, 1, 12, 34, 56);
+		var culture = System.Globalization.CultureInfo.CurrentCulture;
+
+		var propertyDateOnly = new PropertySearchCondition {
+			PropertyName = "CreationTime",
+			Operator = SearchTypeComparison.Equal,
+			Value = "2024-05-01",
+			IsConfigured = true,
+		};
+		var propertyWithTime = new PropertySearchCondition {
+			PropertyName = "CreationTime",
+			Operator = SearchTypeComparison.GreaterThanOrEqual,
+			Value = "2024-05-01 12:34:56",
+			IsConfigured = true,
+		};
+		var metadataWithTime = new MetadataSearchCondition {
+			Key = "Exif SubIFD/Date/Time Original",
+			Operator = SearchTypeComparison.LessThan,
+			Value = "2024-05-01 12:34:56",
+			IsConfigured = true,
+		};
+		var metadataExifDateOnly = new MetadataSearchCondition {
+			Key = "GPS/GPS Date Stamp",
+			Operator = SearchTypeComparison.Equal,
+			Value = "2024:05:01",
+			IsConfigured = true,
+		};
+
+		SearchConditionDisplayHelper.Format(propertyDateOnly, this._strings).Value.ShouldBe($"= {dateOnly.ToString("d", culture)}");
+		SearchConditionDisplayHelper.Format(propertyWithTime, this._strings).Value.ShouldBe($"≥ {withTime.ToString("G", culture)}");
+		SearchConditionDisplayHelper.Format(metadataWithTime, this._strings).Value.ShouldBe($"< {withTime.ToString("G", culture)}");
+		SearchConditionDisplayHelper.Format(metadataExifDateOnly, this._strings).Value.ShouldBe($"= {dateOnly.ToString("d", culture)}");
+	}
 }

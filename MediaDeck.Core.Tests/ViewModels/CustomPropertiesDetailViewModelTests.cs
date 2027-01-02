@@ -877,6 +877,44 @@ public sealed class CustomPropertiesDetailViewModelTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 単一混在値の内訳行から一致検索でき、「ほか N 種類」行と「値なし」行は検索できないことを検証します。
+	/// </summary>
+	[Fact]
+	public async Task MixedSingleValue_Breakdown_SearchesValueRowsAndSkipsSummaryRows() {
+		await this._uiThread;
+		await this.SeedFilesAsync(1, 2, 3, 4, 5, 6);
+		var author = await TestCustomProperties.AddPropertyAsync(this._manager, "作者", CustomPropertyValueType.Text);
+		for (var i = 1; i <= 5; i++) {
+			await this._editor.SetAsync([i], author.Id, CustomPropertyValue.FromText($"作者{i}"));
+		}
+		await this.SelectAsync(1, 2, 3, 4, 5, 6);
+
+		var breakdown = this.Items.ShouldHaveSingleItem().Breakdown.Value;
+		// 値 3 行 + 「ほか 2 種類」 + 「値なし」
+		breakdown.Count.ShouldBe(5);
+		breakdown.Take(3).ShouldAllBe(x => x.CanSearch);
+		breakdown[3].CanSearch.ShouldBeFalse();
+		breakdown[4].CanSearch.ShouldBeFalse();
+
+		this.SeedExistingSearchCondition();
+		var updated = this.ExpectNextSearchUpdate();
+		this._sut.SearchByBreakdownItem(breakdown[0]);
+		await updated;
+
+		var condition = this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<CustomPropertySearchCondition>();
+		condition.CustomPropertyId.ShouldBe(author.Id);
+		condition.Operator.ShouldBe(CustomPropertySearchOperator.Equal);
+		condition.Value.ShouldBe(breakdown[0].Label);
+		condition.IsConfigured.ShouldBeTrue();
+
+		// 検索不可の行では条件を変更しない
+		this.SeedExistingSearchCondition();
+		this._sut.SearchByBreakdownItem(breakdown[3]);
+		this._sut.SearchByBreakdownItem(breakdown[4]);
+		this._searchConditions.ShouldHaveSingleItem().ShouldBeOfType<WordSearchCondition>();
+	}
+
+	/// <summary>
 	/// 既存の検索条件としてダミーの単語条件を 1 件設定します。
 	/// </summary>
 	private void SeedExistingSearchCondition() {
