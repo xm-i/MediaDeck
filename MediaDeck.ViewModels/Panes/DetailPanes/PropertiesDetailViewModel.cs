@@ -4,13 +4,17 @@ using MediaDeck.Common.Extensions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.Models;
 using MediaDeck.Composition.Interfaces.MediaItemTypes.ViewModels;
+using MediaDeck.Composition.Interfaces.Notifications;
 using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables.Metadata;
 using MediaDeck.Core.Models.DisplayItems;
 using MediaDeck.Core.Models.Files;
+using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Primitives;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
@@ -22,6 +26,8 @@ namespace MediaDeck.ViewModels.Panes.DetailPanes;
 public class PropertiesDetailViewModel : ViewModelBase {
 	private readonly PropertiesDetailModel _model;
 	private readonly FileReanalyzer _fileReanalyzer;
+	private readonly ISearchConditionNotificationDispatcher _searchConditionNotificationDispatcher;
+	private readonly SearchConfigModel _searchConfig;
 	private readonly IStringProvider _stringProvider;
 
 	/// <summary>
@@ -202,6 +208,27 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// メタデータの各項目（検索可否フラグ付き）
+	/// </summary>
+	public BindableReactiveProperty<IReadOnlyList<MetadataDetailItem>> MetadataItems {
+		get;
+	}
+
+	/// <summary>
+	/// フォルダで検索できるかどうか（単一選択かつフォルダパスあり）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanSearchByFolder {
+		get;
+	}
+
+	/// <summary>
+	/// 評価で検索できるかどうか（1 件以上選択中かつ評価がそろっているとき）
+	/// </summary>
+	public BindableReactiveProperty<bool> CanSearchByRate {
+		get;
+	}
+
+	/// <summary>
 	/// 読み込みエラー状態のファイルが含まれるかどうか
 	/// </summary>
 	public BindableReactiveProperty<bool> HasReadError {
@@ -265,11 +292,34 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 代表ファイルと同じフォルダ直下を検索するコマンド
+	/// </summary>
+	public ReactiveCommand SearchByFolderCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 選択中のファイルの評価で検索するコマンド
+	/// </summary>
+	public ReactiveCommand SearchByRateCommand {
+		get;
+	}
+
+	/// <summary>
+	/// 説明文で一致検索するコマンド
+	/// </summary>
+	public ReactiveCommand SearchByDescriptionCommand {
+		get;
+	}
+
+	/// <summary>
 	/// <see cref="PropertiesDetailViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="model">プロパティ詳細モデル</param>
 	/// <param name="clipboardService">クリップボード操作サービス</param>
 	/// <param name="fileReanalyzer">ファイル再解析サービス</param>
+	/// <param name="searchConditionNotificationDispatcher">検索条件通知ディスパッチャー</param>
+	/// <param name="searchConfig">検索設定モデル</param>
 	/// <param name="stringProvider">文字列プロバイダー</param>
 	/// <param name="favoriteToggle">お気に入りを切り替える操作の ViewModel</param>
 	/// <param name="displayItemsConfig">表示する項目の設定モデル</param>
@@ -278,6 +328,8 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		PropertiesDetailModel model,
 		IClipboardService clipboardService,
 		FileReanalyzer fileReanalyzer,
+		ISearchConditionNotificationDispatcher searchConditionNotificationDispatcher,
+		SearchConfigModel searchConfig,
 		IStringProvider stringProvider,
 		FavoriteToggleViewModel favoriteToggle,
 		DisplayItemsConfigModel displayItemsConfig,
@@ -285,6 +337,8 @@ public class PropertiesDetailViewModel : ViewModelBase {
 		this._model = model.AddTo(this.CompositeDisposable);
 		this.CustomProperties = customProperties.AddTo(this.CompositeDisposable);
 		this._fileReanalyzer = fileReanalyzer;
+		this._searchConditionNotificationDispatcher = searchConditionNotificationDispatcher;
+		this._searchConfig = searchConfig;
 		this._stringProvider = stringProvider;
 		this.TargetFiles.AddTo(this.CompositeDisposable);
 		this.PreviewItems.AddTo(this.CompositeDisposable);
@@ -364,6 +418,20 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			.AddTo(this.CompositeDisposable);
 		model.Description.Subscribe(_ => this.ShowDescription()).AddTo(this.CompositeDisposable);
 		this.Metadata = model.Metadata.ToBindableReactiveProperty().AddTo(this.CompositeDisposable);
+		this.MetadataItems = model.Metadata
+			.Select(metadata => metadata is null
+				? (IReadOnlyList<MetadataDetailItem>)[]
+				: [.. metadata.Entries.Select(e => new MetadataDetailItem(e.Key, e.Value, DetailSearchConditionFactory.CanSearchMetadata(e.Key, e.Value)))])
+			.ToBindableReactiveProperty<IReadOnlyList<MetadataDetailItem>>([])
+			.AddTo(this.CompositeDisposable);
+		this.CanSearchByFolder = model.RepresentativeDirectoryPath
+			.Select(path => !string.IsNullOrWhiteSpace(path))
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.CanSearchByRate = this.TargetFiles
+			.CombineLatest(model.RateSummary, (files, summary) => files is { Length: > 0 } && !summary.IsMixed)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
 		this.HasReadError = model.HasReadError.ToBindableReactiveProperty(false).AddTo(this.CompositeDisposable);
 		this.ReadErrorMessage = model.ReadErrorCount
 			.CombineLatest(model.ErrorMessage, (count, msg) => {
@@ -399,6 +467,36 @@ public class PropertiesDetailViewModel : ViewModelBase {
 			if (!string.IsNullOrWhiteSpace(path) && (File.Exists(path) || Directory.Exists(path))) {
 				ShellUtility.ShowInExplorer(path);
 			}
+		}).AddTo(this.CompositeDisposable);
+
+		this.SearchByFolderCommand = this.CanSearchByFolder
+			.ToReactiveCommand(false)
+			.AddTo(this.CompositeDisposable);
+		this.SearchByFolderCommand
+			.Subscribe(_ => this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateFolderConditions(model.RepresentativeDirectoryPath.Value)))
+			.AddTo(this.CompositeDisposable);
+
+		this.SearchByRateCommand = this.CanSearchByRate
+			.ToReactiveCommand(false)
+			.AddTo(this.CompositeDisposable);
+		this.SearchByRateCommand.Subscribe(_ => {
+			var summary = model.RateSummary.Value;
+			if (this.TargetFileModels.Length == 0 || summary.IsMixed) {
+				return;
+			}
+			var rate = double.IsNaN(summary.Average) || summary.Average < 1 ? 0 : (int)Math.Round(summary.Average);
+			this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateRateConditions(rate));
+		}).AddTo(this.CompositeDisposable);
+
+		this.SearchByDescriptionCommand = this.ShowsDescriptionText
+			.ToReactiveCommand(false)
+			.AddTo(this.CompositeDisposable);
+		this.SearchByDescriptionCommand.Subscribe(_ => {
+			if (this.TargetFileModels.Length != 1) {
+				return;
+			}
+			this.CommitDescriptionEdit();
+			this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateDescriptionConditions(this.Description.Value));
 		}).AddTo(this.CompositeDisposable);
 
 		this.CopyFilePathCommand.Subscribe(_ => {
@@ -539,6 +637,50 @@ public class PropertiesDetailViewModel : ViewModelBase {
 	private bool HasUnsavedDescription() {
 		return this._descriptionTarget is not null
 			&& (this.Description.Value ?? string.Empty).ReplaceLineEndings() != this._savedDescription.ReplaceLineEndings();
+	}
+
+	/// <summary>
+	/// 指定した組み込みプロパティの値で検索します。現在の検索条件は置き換えます。
+	/// </summary>
+	/// <param name="property">対象のプロパティ。</param>
+	public void SearchByProperty(FileProperty property) {
+		ArgumentNullException.ThrowIfNull(property);
+		this.ReplaceSearchConditions(property.CreateSearchConditions?.Invoke(this._searchConfig.DetailDateSearchPrecision.Value));
+	}
+
+	/// <summary>
+	/// 指定した内訳行の値で検索します。現在の検索条件は置き換えます。
+	/// </summary>
+	/// <param name="item">対象の内訳行。</param>
+	public void SearchByBreakdownItem(FilePropertyBreakdownItem item) {
+		ArgumentNullException.ThrowIfNull(item);
+		this.ReplaceSearchConditions(item.CreateSearchConditions?.Invoke());
+	}
+
+	/// <summary>
+	/// 指定したメタデータ項目の値で検索します。現在の検索条件は置き換えます。
+	/// </summary>
+	/// <param name="item">対象のメタデータ項目。</param>
+	public void SearchByMetadata(MetadataDetailItem item) {
+		ArgumentNullException.ThrowIfNull(item);
+		this.ReplaceSearchConditions(DetailSearchConditionFactory.CreateMetadataConditions(
+			item.Key,
+			item.Value,
+			this._searchConfig.DetailDateSearchPrecision.Value));
+	}
+
+	/// <summary>
+	/// 現在の検索条件を、指定した条件一覧で置き換えます。空の場合は何もしません。
+	/// </summary>
+	/// <param name="nextConditions">新しい検索条件一覧。</param>
+	private void ReplaceSearchConditions(IReadOnlyList<ISearchCondition>? nextConditions) {
+		if (nextConditions is not { Count: > 0 }) {
+			return;
+		}
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
+			conditions.Clear();
+			conditions.AddRange(nextConditions);
+		});
 	}
 
 	/// <summary>

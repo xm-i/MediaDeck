@@ -289,10 +289,26 @@
 																			<ColumnDefinition Width="*" />
 																			<ColumnDefinition Width="Auto" />
 																		</Grid.ColumnDefinitions>
-																		<TextBlock Grid.Column="0"
-																			Text="{x:Bind Label}"
-																			Style="{ThemeResource CaptionTextBlockStyle}"
-																			TextWrapping="Wrap" />
+																		<Grid Grid.Column="0"
+																			ColumnSpacing="4"
+																			HorizontalAlignment="Left" >
+																			<Grid.ColumnDefinitions>
+																				<ColumnDefinition Width="*" />
+																				<ColumnDefinition Width="Auto" />
+																			</Grid.ColumnDefinitions>
+																			<TextBlock Grid.Column="0"
+																				Text="{x:Bind Label}"
+																				Style="{ThemeResource CaptionTextBlockStyle}"
+																				TextWrapping="Wrap" />
+																			<Button Grid.Column="1"
+																				x:Uid="Details_Property_Search"
+																				Style="{StaticResource InlineIconButtonStyle}"
+																				Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
+																				Tag="{x:Bind}"
+																				Click="SearchBreakdownButton_Click" >
+																				<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
+																			</Button>
+																		</Grid>
 																		<TextBlock Grid.Column="1"
 																			Text="{x:Bind CountText}"
 																			Style="{ThemeResource CaptionTextBlockStyle}"
@@ -386,7 +402,8 @@
 							<!-- 単一共通値: 他の項目とそろえて項目名を上・値を下に置く -->
 							<StackPanel Spacing="2"
 								Visibility="{x:Bind IsSingleValue.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
-								<Grid ColumnSpacing="4" >
+								<Grid ColumnSpacing="4"
+									HorizontalAlignment="Left" >
 									<Grid.ColumnDefinitions>
 										<ColumnDefinition Width="*" />
 										<ColumnDefinition Width="Auto" />
@@ -395,16 +412,12 @@
 										Text="{x:Bind Name.Value, Mode=OneWay}"
 										Style="{ThemeResource CaptionTextBlockStyle}"
 										Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-										TextWrapping="Wrap"
-										VerticalAlignment="Center" />
+										TextWrapping="Wrap" />
 									<Button Grid.Column="1"
 										x:Uid="Details_CustomProperty_Search"
-										Style="{StaticResource SubtleButtonStyle}"
-										Padding="4"
-										VerticalAlignment="Center"
+										Style="{StaticResource InlineIconButtonStyle}"
 										Visibility="{x:Bind CanSearch.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-										Command="{x:Bind SearchCommand}"
-										helpers:QuickToolTip.IsEnabled="True" >
+										Command="{x:Bind SearchCommand}" >
 										<FontIcon Glyph="&#xE721;"
 											FontSize="{StaticResource IconSizeXSmall}" />
 									</Button>
@@ -430,11 +443,27 @@
 													<ColumnDefinition Width="*" />
 													<ColumnDefinition Width="Auto" />
 												</Grid.ColumnDefinitions>
-												<TextBlock Grid.Column="0"
-													Text="{x:Bind Label}"
-													Style="{ThemeResource CaptionTextBlockStyle}"
-													IsTextSelectionEnabled="True"
-													TextWrapping="Wrap" />
+												<Grid Grid.Column="0"
+													ColumnSpacing="4"
+													HorizontalAlignment="Left" >
+													<Grid.ColumnDefinitions>
+														<ColumnDefinition Width="*" />
+														<ColumnDefinition Width="Auto" />
+													</Grid.ColumnDefinitions>
+													<TextBlock Grid.Column="0"
+														Text="{x:Bind Label}"
+														Style="{ThemeResource CaptionTextBlockStyle}"
+														IsTextSelectionEnabled="True"
+														TextWrapping="Wrap" />
+													<Button Grid.Column="1"
+														x:Uid="Details_Property_Search"
+														Style="{StaticResource InlineIconButtonStyle}"
+														Visibility="{x:Bind CanSearch, Converter={StaticResource BoolToVisibilityConverter}}"
+														Tag="{x:Bind}"
+														Click="SearchBreakdownButton_Click" >
+														<FontIcon Glyph="&#xE721;" FontSize="{StaticResource IconSizeXSmall}" />
+													</Button>
+												</Grid>
 												<TextBlock Grid.Column="1"
 													Text="{x:Bind CountText}"
 													Style="{ThemeResource CaptionTextBlockStyle}"

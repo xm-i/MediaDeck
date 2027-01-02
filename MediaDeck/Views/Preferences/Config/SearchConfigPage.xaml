@@ -78,6 +78,30 @@
 					Maximum="500000" />
 			</toolkit:SettingsCard>
 
+			<!-- 詳細ペインからの検索 -->
+			<StackPanel Spacing="2" Margin="0,24,0,8" >
+				<TextBlock x:Uid="SearchConfigPage_DetailSearchSectionHeader" Style="{StaticResource ConfigSectionHeaderStyle}" />
+				<TextBlock x:Uid="SearchConfigPage_DetailSearchSectionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+			</StackPanel>
+
+			<toolkit:SettingsCard Style="{StaticResource ConfigSettingsCardStyle}" >
+				<toolkit:SettingsCard.HeaderIcon>
+					<FontIcon Glyph="&#xE787;" />
+				</toolkit:SettingsCard.HeaderIcon>
+				<toolkit:SettingsCard.Header>
+					<TextBlock x:Name="DetailDateSearchPrecisionLabelText" x:Uid="SearchConfigPage_DetailDateSearchPrecisionLabel" TextWrapping="Wrap" />
+				</toolkit:SettingsCard.Header>
+				<toolkit:SettingsCard.Description>
+					<TextBlock x:Uid="SearchConfigPage_DetailDateSearchPrecisionDescription" Style="{StaticResource ConfigSectionDescriptionStyle}" />
+				</toolkit:SettingsCard.Description>
+				<ComboBox AutomationProperties.LabeledBy="{x:Bind DetailDateSearchPrecisionLabelText}"
+					Style="{StaticResource ConfigComboBoxStyle}"
+					MinWidth="240"
+					ItemsSource="{x:Bind ViewModel.DetailDateSearchPrecisionOptions}"
+					SelectedItem="{x:Bind ViewModel.SelectedDetailDateSearchPrecision.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayString" />
+			</toolkit:SettingsCard>
+
 			</StackPanel>
 		</Grid>
 	</ScrollViewer>

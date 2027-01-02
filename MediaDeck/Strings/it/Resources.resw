@@ -5907,4 +5907,52 @@ Switch display language.</value>
   <data name="Shortcuts_History" xml:space="preserve">
     <value>Indietro / avanti nella cronologia delle ricerche</value>
   </data>
+  <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cerca questo valore</value>
+  </data>
+  <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cerca questo valore</value>
+  </data>
+  <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cerca in questa cartella</value>
+  </data>
+  <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cerca in questa cartella</value>
+  </data>
+  <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Cerca per questa classificazione</value>
+  </data>
+  <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Cerca per questa classificazione</value>
+  </data>
+  <data name="SearchConfigPage_DetailSearchSectionHeader.Text" xml:space="preserve">
+    <value>Ricerca dal riquadro dei dettagli</value>
+  </data>
+  <data name="SearchConfigPage_DetailSearchSectionDescription.Text" xml:space="preserve">
+    <value>Configura il comportamento delle ricerche avviate dai valori nel riquadro dei dettagli.</value>
+  </data>
+  <data name="SearchConfigPage_DetailDateSearchPrecisionLabel.Text" xml:space="preserve">
+    <value>Intervallo di ricerca data/ora</value>
+  </data>
+  <data name="SearchConfigPage_DetailDateSearchPrecisionDescription.Text" xml:space="preserve">
+    <value>Scegli l’intervallo utilizzato quando si cerca da valori come Data acquisizione o Data creazione nel riquadro dei dettagli.</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Year" xml:space="preserve">
+    <value>Stesso anno</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Month" xml:space="preserve">
+    <value>Stesso mese</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Day" xml:space="preserve">
+    <value>Stesso giorno</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Hour" xml:space="preserve">
+    <value>Stessa ora</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Minute" xml:space="preserve">
+    <value>Stesso minuto</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
+    <value>Stesso secondo</value>
+  </data>
 </root>

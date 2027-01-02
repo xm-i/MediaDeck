@@ -304,7 +304,7 @@ public static class SearchConditionDisplayHelper {
 		var descriptor = MetadataKeyCatalog.GetDescriptor(metadata.Key);
 		var displayValue = descriptor.ValueKind == MetadataValueKind.DateTime
 			&& MetadataValueParser.TryParseDate(metadata.Value) is { } date
-			? date.ToString("d", CultureInfo.CurrentCulture)
+			? FormatDateValue(metadata.Value, date)
 			: metadata.Value;
 		var comparison = metadata.Operator == SearchTypeComparison.Contains
 			? stringProvider.GetString("SearchToken_ContainsFormat", displayValue)
@@ -323,7 +323,7 @@ public static class SearchConditionDisplayHelper {
 		var raw = property.Value;
 		switch (descriptor?.InputKind) {
 			case MediaItemPropertyInputKind.DateTime when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date):
-				return date.ToString("d", CultureInfo.CurrentCulture);
+				return FormatDateValue(raw, date);
 			case MediaItemPropertyInputKind.FileSize when FileSizeText.TryParse(raw, out var size):
 				return StringUtility.LongToFileSize(size);
 			case MediaItemPropertyInputKind.Duration when DurationText.TryParse(raw, out var seconds):
@@ -335,6 +335,18 @@ public static class SearchConditionDisplayHelper {
 			return GetEnumValueDisplayName(descriptor.ValueType, raw, stringProvider);
 		}
 		return raw;
+	}
+
+	/// <summary>
+	/// 日時文字列に時刻が含まれている場合は日時（<c>G</c>）、日付のみの場合は日付（<c>d</c>）の書式で整形します。
+	/// </summary>
+	/// <param name="raw">元の条件文字列。</param>
+	/// <param name="date">解析済みの日時。</param>
+	/// <returns>表示用の文字列。</returns>
+	private static string FormatDateValue(string raw, DateTime date) {
+		return SearchDateRange.TryGetDay(raw, date, out _, out _) || DetailSearchConditionFactory.IsDateOnlyText(raw)
+			? date.ToString("d", CultureInfo.CurrentCulture)
+			: date.ToString("G", CultureInfo.CurrentCulture);
 	}
 
 	/// <summary>

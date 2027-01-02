@@ -80,6 +80,7 @@
 											VerticalAlignment="Center" />
 										<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
 											MaxWidth="200"
+											MaxLines="1"
 											TextTrimming="CharacterEllipsis"
 											VerticalAlignment="Center" />
 										<!-- サブフォルダ・サブアルバムも含む条件の印 -->
@@ -119,6 +120,7 @@
 										<StackPanel Grid.Column="1"
 											VerticalAlignment="Center" >
 											<TextBlock Text="{x:Bind Value.Value, Mode=OneWay}"
+												MaxLines="1"
 												TextTrimming="CharacterEllipsis" />
 											<TextBlock Text="{x:Bind Detail.Value, Mode=OneWay}"
 												Style="{ThemeResource CaptionTextBlockStyle}"

@@ -1,3 +1,6 @@
+using MediaDeck.Composition.Enum;
+using MediaDeck.Composition.Interfaces.Files;
+
 namespace MediaDeck.Core.Primitives;
 
 /// <summary>
@@ -58,6 +61,23 @@ public class FileProperty(string id, string title, string? text) {
 	public bool HasBreakdown {
 		get {
 			return this.Breakdown.Count > 0;
+		}
+	}
+
+	/// <summary>
+	/// この項目の値で検索するための条件を生成する関数。検索できない項目では <see langword="null"/>。
+	/// </summary>
+	public Func<DetailDateSearchPrecision, IReadOnlyList<ISearchCondition>>? CreateSearchConditions {
+		get;
+		init;
+	}
+
+	/// <summary>
+	/// この項目の値で検索できるかどうか。
+	/// </summary>
+	public bool CanSearch {
+		get {
+			return this.CreateSearchConditions is not null;
 		}
 	}
 }

@@ -5751,4 +5751,52 @@ Switch display language.</value>
   <data name="Shortcuts_History" xml:space="preserve">
     <value>検索条件の履歴を戻る / 進む</value>
   </data>
+  <data name="Details_Property_Search.ToolTipService.ToolTip" xml:space="preserve">
+    <value>この値で検索</value>
+  </data>
+  <data name="Details_Property_Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>この値で検索</value>
+  </data>
+  <data name="Details_SearchByFolder.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このフォルダで検索</value>
+  </data>
+  <data name="Details_SearchByFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>このフォルダで検索</value>
+  </data>
+  <data name="Details_SearchByRate.ToolTipService.ToolTip" xml:space="preserve">
+    <value>この評価で検索</value>
+  </data>
+  <data name="Details_SearchByRate.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>この評価で検索</value>
+  </data>
+  <data name="SearchConfigPage_DetailSearchSectionHeader.Text" xml:space="preserve">
+    <value>詳細ペインからの検索</value>
+  </data>
+  <data name="SearchConfigPage_DetailSearchSectionDescription.Text" xml:space="preserve">
+    <value>詳細ペインの項目から値を検索するときの動作を設定します。</value>
+  </data>
+  <data name="SearchConfigPage_DetailDateSearchPrecisionLabel.Text" xml:space="preserve">
+    <value>日時項目の検索範囲</value>
+  </data>
+  <data name="SearchConfigPage_DetailDateSearchPrecisionDescription.Text" xml:space="preserve">
+    <value>詳細ペインの撮影日時や作成日時などから検索するときの範囲の広さを選びます。</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Year" xml:space="preserve">
+    <value>同じ年</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Month" xml:space="preserve">
+    <value>同じ年月</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Day" xml:space="preserve">
+    <value>同じ日</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Hour" xml:space="preserve">
+    <value>同じ時間帯（1時間）</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Minute" xml:space="preserve">
+    <value>同じ分（1分）</value>
+  </data>
+  <data name="Config_Search_DetailDateSearchPrecision_Second" xml:space="preserve">
+    <value>同じ秒（1秒）</value>
+  </data>
 </root>

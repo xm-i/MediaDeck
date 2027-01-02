@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using MediaDeck.Composition.Constants;
 using MediaDeck.Core.Models.DisplayItems;
+using MediaDeck.Core.Primitives;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.Views.Controls;
 using MediaDeck.Views.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 
 namespace MediaDeck.Views.Panes.DetailPanes;
 
@@ -202,6 +204,8 @@ public sealed partial class PropertiesDetail {
 				ColumnSpacing = 8,
 				RowSpacing = 8,
 			},
+			// 既定では並び全体で 1 か所にしか止まらず、ほかの項目の検索ボタンへキーボードで移れない
+			TabFocusNavigation = KeyboardNavigationMode.Local,
 		};
 	}
 
@@ -224,6 +228,39 @@ public sealed partial class PropertiesDetail {
 			sender.Value = rate;
 		}
 		vm.UpdateRateCommand.Execute(rate);
+	}
+
+	/// <summary>
+	/// 組み込みプロパティの検索ボタンが押されたときに、その値で検索します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchPropertyButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: FileProperty property }) {
+			this.ViewModel?.SearchByProperty(property);
+		}
+	}
+
+	/// <summary>
+	/// 複数選択時の内訳行の検索ボタンが押されたときに、その値で検索します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchBreakdownButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: FilePropertyBreakdownItem item }) {
+			this.ViewModel?.SearchByBreakdownItem(item);
+		}
+	}
+
+	/// <summary>
+	/// メタデータ項目の検索ボタンが押されたときに、その値で検索します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchMetadataButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: MetadataDetailItem item }) {
+			this.ViewModel?.SearchByMetadata(item);
+		}
 	}
 
 	/// <summary>

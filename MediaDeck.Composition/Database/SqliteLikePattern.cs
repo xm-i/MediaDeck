@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace MediaDeck.Composition.Database;
 
 /// <summary>
@@ -12,6 +14,11 @@ public static class SqliteLikePattern {
 	/// ワイルドカードをそのままの文字として扱うためのエスケープ文字
 	/// </summary>
 	public const string EscapeCharacter = "\\";
+
+	/// <summary>
+	/// SQLite の既定の <c>LIKE</c> パターン長上限（<c>SQLITE_MAX_LIKE_PATTERN_LENGTH</c>、UTF-8 バイト数）。
+	/// </summary>
+	public const int MaxPatternUtf8ByteLength = 50_000;
 
 	/// <summary>
 	/// ワイルドカード（<c>%</c>、<c>_</c>）とエスケープ文字を、そのままの文字として扱うようにエスケープします。
@@ -32,5 +39,14 @@ public static class SqliteLikePattern {
 	/// <returns>パターン</returns>
 	public static string Contains(string text) {
 		return $"%{Escape(text)}%";
+	}
+
+	/// <summary>
+	/// エスケープ済みパターンが SQLite の <c>LIKE</c> パターン長上限（UTF-8 バイト数）に収まるかどうかを判定します。
+	/// </summary>
+	/// <param name="pattern">エスケープ済みのパターン文字列。</param>
+	/// <returns>上限以内の場合は <see langword="true"/>。</returns>
+	public static bool IsWithinPatternLimit(string pattern) {
+		return Encoding.UTF8.GetByteCount(pattern) <= MaxPatternUtf8ByteLength;
 	}
 }

@@ -7,6 +7,7 @@
 		WinUI の標準コントロールが参照するリソースを上書きし、枠線のないボタンと、四辺が同じ細さの枠の入力欄にする。
 		- 文字のあるボタン: 何も指定しなければ、薄い塗りだけになる
 		- アイコンだけのボタン: IconButtonStyle / IconToggleButtonStyle を指定する（乗せたときだけ背景が出る）
+		- 文字のすぐ右に添える、小さいアイコンだけのボタン: InlineIconButtonStyle を指定する
 		- 主な操作のボタン: PrimaryButtonStyle を指定する
 		ハイコントラストの辞書は、空のまま残すこと。なくすとダーク用の色が使われ、システムの配色にならない。
 	-->
@@ -136,6 +137,17 @@
 		<Setter Property="MinHeight" Value="28" />
 		<Setter Property="HorizontalContentAlignment" Value="Center" />
 		<Setter Property="VerticalContentAlignment" Value="Center" />
+	</Style>
+	<!-- 文字のすぐ右に添える、小さいアイコンだけのボタン。余白を負にして、押せる範囲を残したまま、行の高さを文字だけのときと同じにする -->
+	<Style x:Key="InlineIconButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}" >
+		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="Padding" Value="4" />
+		<Setter Property="Margin" Value="0,-2,-4,-2" />
+		<Setter Property="MinWidth" Value="0" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
 	</Style>
 	<Style x:Key="IconToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}" >
 		<Setter Property="helpers:QuickToolTip.IsEnabled" Value="True" />

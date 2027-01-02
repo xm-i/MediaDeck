@@ -1,4 +1,5 @@
 using GenJsonConfig.Attributes;
+using MediaDeck.Composition.Enum;
 
 namespace MediaDeck.Composition.Stores.Config.Model;
 
@@ -19,4 +20,11 @@ public class SearchConfigModel {
 	/// 最大ロード件数
 	/// </summary>
 	public ReactiveProperty<int> MaxLoadCount { get; } = new(3000);
+
+	/// <summary>
+	/// 詳細ペインの日時項目から検索するときの粒度（定義にない番号は、同じ日として扱う）
+	/// </summary>
+	public ReactiveProperty<DetailDateSearchPrecision> DetailDateSearchPrecision {
+		get;
+	} = new(Enum.DetailDateSearchPrecision.Day);
 }

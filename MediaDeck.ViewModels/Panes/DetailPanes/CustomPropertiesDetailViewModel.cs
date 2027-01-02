@@ -8,6 +8,7 @@ using MediaDeck.Composition.Interfaces.Services;
 using MediaDeck.Composition.Objects;
 using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.SearchConditions;
+using MediaDeck.Core.Primitives;
 
 namespace MediaDeck.ViewModels.Panes.DetailPanes;
 
@@ -220,6 +221,7 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 				this._stringProvider,
 				this.SetKeepsVisible,
 				value => this.SearchByValue(x.Definition.Id, value),
+				value => this.CreateSearchCondition(x.Definition.Id, value),
 				this.CopyValue) {
 				IsNew = x.Definition.Id == this._addingId,
 			},
@@ -249,24 +251,49 @@ public class CustomPropertiesDetailViewModel : ViewModelBase {
 	}
 
 	/// <summary>
+	/// 指定した内訳行の値で検索します。現在の検索条件は置き換えます。
+	/// </summary>
+	/// <param name="item">対象の内訳行。</param>
+	public void SearchByBreakdownItem(FilePropertyBreakdownItem item) {
+		ArgumentNullException.ThrowIfNull(item);
+		if (item.CreateSearchConditions?.Invoke() is not { Count: > 0 } nextConditions) {
+			return;
+		}
+		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
+			conditions.Clear();
+			conditions.AddRange(nextConditions);
+		});
+	}
+
+	/// <summary>
 	/// 指定したカスタムプロパティの値と一致するファイルを検索します。現在の検索条件は置き換えます。
 	/// </summary>
 	/// <param name="customPropertyId">カスタムプロパティID</param>
 	/// <param name="value">検索する値</param>
 	private void SearchByValue(int customPropertyId, CustomPropertyValue value) {
-		var condition = new CustomPropertySearchCondition(this._manager) {
-			CustomPropertyId = customPropertyId,
-			Operator = CustomPropertySearchOperator.Equal,
-			Value = CustomPropertySearch.Serialize(value),
-			IsConfigured = true,
-		};
-		if (!condition.IsAvailable()) {
+		if (this.CreateSearchCondition(customPropertyId, value) is not { } condition) {
 			return;
 		}
 		this._searchConditionNotificationDispatcher.UpdateRequest.OnNext(conditions => {
 			conditions.Clear();
 			conditions.Add(condition);
 		});
+	}
+
+	/// <summary>
+	/// 指定したカスタムプロパティの値に対する一致検索条件を作ります。削除済みなどで利用できない場合は <see langword="null"/> を返します。
+	/// </summary>
+	/// <param name="customPropertyId">カスタムプロパティID</param>
+	/// <param name="value">検索する値</param>
+	/// <returns>利用可能な検索条件。利用できない場合は <see langword="null"/>。</returns>
+	private CustomPropertySearchCondition? CreateSearchCondition(int customPropertyId, CustomPropertyValue value) {
+		var condition = new CustomPropertySearchCondition(this._manager) {
+			CustomPropertyId = customPropertyId,
+			Operator = CustomPropertySearchOperator.Equal,
+			Value = CustomPropertySearch.Serialize(value),
+			IsConfigured = true,
+		};
+		return condition.IsAvailable() ? condition : null;
 	}
 
 	/// <summary>

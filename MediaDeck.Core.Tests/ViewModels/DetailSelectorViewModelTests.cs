@@ -112,6 +112,8 @@ public sealed class DetailSelectorViewModelTests : IDisposable {
 			propertiesModel,
 			Mock.Of<IClipboardService>(),
 			null!,
+			Mock.Of<ISearchConditionNotificationDispatcher>(),
+			new SearchConfigModel(),
 			stringProvider,
 			favoriteToggle,
 			new DisplayItemsConfigModel(),

@@ -345,6 +345,34 @@ public sealed class ConfigStoreTests : IDisposable {
 	}
 
 	/// <summary>
+	/// 旧設定JSON（DetailDateSearchPrecision なし）を読み込んだ際に既定値 Day が保たれ、変更が保存・再読み込みで永続化されることを確認します。
+	/// </summary>
+	[Fact]
+	public void Load_WhenDetailDateSearchPrecisionIsMissing_PreservesDefaultDayAndPersistsChanges() {
+		File.WriteAllText(this._testConfigFilePath, """
+			{
+			  "Version": 1,
+			  "SearchConfig": {
+			    "InitialLoadCount": 300
+			  }
+			}
+			""");
+
+		using (var provider = CreateConfigStoreTestServices().BuildServiceProvider())
+		using (var store = new TestableConfigStore(provider, provider.GetRequiredService<IAppPathProvider>())) {
+			store.Config.SearchConfig.InitialLoadCount.Value.ShouldBe(300);
+			store.Config.SearchConfig.DetailDateSearchPrecision.Value.ShouldBe(DetailDateSearchPrecision.Day);
+
+			store.Config.SearchConfig.DetailDateSearchPrecision.Value = DetailDateSearchPrecision.Hour;
+			store.Save().ShouldBeTrue();
+		}
+
+		using var reloadedProvider = CreateConfigStoreTestServices().BuildServiceProvider();
+		using var reloadedStore = new TestableConfigStore(reloadedProvider, reloadedProvider.GetRequiredService<IAppPathProvider>());
+		reloadedStore.Config.SearchConfig.DetailDateSearchPrecision.Value.ShouldBe(DetailDateSearchPrecision.Hour);
+	}
+
+	/// <summary>
 	/// 日付の形式と週の始まりのない旧設定JSONでは「自動」になり、変更した値と「自動」に戻した値がどちらも保存・復元できることを検証します。
 	/// </summary>
 	[Fact]

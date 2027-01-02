@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.WinUI;
+using MediaDeck.Core.Primitives;
 using MediaDeck.Services;
 using MediaDeck.ViewModels.Panes.DetailPanes;
 using MediaDeck.Views.CustomProperties;
@@ -306,6 +307,17 @@ public sealed partial class CustomPropertiesDetail {
 		}
 
 		args.Handled = true;
+	}
+
+	/// <summary>
+	/// 複数選択時の内訳行の検索ボタンが押されたときに、その値で検索します。
+	/// </summary>
+	/// <param name="sender">イベント発生元のボタン。</param>
+	/// <param name="e">イベント引数。</param>
+	private void SearchBreakdownButton_Click(object sender, RoutedEventArgs e) {
+		if (sender is FrameworkElement { Tag: FilePropertyBreakdownItem item }) {
+			this.ViewModel?.SearchByBreakdownItem(item);
+		}
 	}
 
 	/// <summary>
