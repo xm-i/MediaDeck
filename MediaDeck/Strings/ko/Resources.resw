@@ -974,12 +974,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>OR 조건 행 추가</value>
   </data>
-  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>즐겨찾기만 표시</value>
-  </data>
-  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>즐겨찾기만 표시</value>
-  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>이 행 삭제</value>
   </data>
@@ -3520,7 +3514,7 @@ Switch display language.</value>
     <value>존재 여부</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
-    <value>지정한 태그가 있는(또는 없는) 파일로 필터링합니다.</value>
+    <value>지정한 태그가 있는(또는 없는) 파일이나 태그 유무로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_FilePath_Description" xml:space="preserve">
     <value>파일 경로나 폴더 이름에 포함된 문자열로 필터링합니다.</value>
@@ -3532,7 +3526,7 @@ Switch display language.</value>
     <value>별 등급(0~5) 비교 조건으로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_Resolution_Description" xml:space="preserve">
-    <value>이미지 너비나 높이(픽셀) 조건으로 필터링합니다.</value>
+    <value>이미지 너비나 높이(픽셀) 조건 또는 방향(가로형·세로형·정사각형)으로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_Duration_Description" xml:space="preserve">
     <value>동영상 재생 시간 범위(최소/최대)로 필터링합니다.</value>
@@ -3544,7 +3538,7 @@ Switch display language.</value>
     <value>등록된 폴더 그룹의 하위인지 여부로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>실제 파일이 디스크에 있는지 여부(링크 끊김 등)로 필터링합니다.</value>
+    <value>실제 파일이 디스크에 있는지 여부(링크 끊김 등)나 정상적으로 읽었는지 여부로 필터링합니다.</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>추가</value>
@@ -4326,7 +4320,7 @@ Switch display language.</value>
     <value>즐겨찾기에서 제거</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
-    <value>즐겨찾기에 추가합니다. 검색창 옆의 하트를 클릭하면 즐겨찾기만 표시할 수 있습니다.</value>
+    <value>즐겨찾기에 추가합니다. '필터'에 '즐겨찾기' 조건을 등록해 두면 즐겨찾기만 표시할 수 있습니다.</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>즐겨찾기를 저장할 수 없습니다. 자세한 내용은 로그를 확인하세요.</value>
@@ -4363,6 +4357,336 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
     <value>유지 관리 열기</value>
+  </data>
+  <data name="FilterCreator_Favorite_ShortTitle" xml:space="preserve">
+    <value>즐겨찾기</value>
+  </data>
+  <data name="FilterCreator_Favorite_Title" xml:space="preserve">
+    <value>즐겨찾기 필터</value>
+  </data>
+  <data name="FilterCreator_Favorite_Description" xml:space="preserve">
+    <value>즐겨찾기에 추가한 파일인지 여부로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_DateTime_ShortTitle" xml:space="preserve">
+    <value>날짜</value>
+  </data>
+  <data name="FilterCreator_DateTime_Title" xml:space="preserve">
+    <value>날짜 필터</value>
+  </data>
+  <data name="FilterCreator_DateTime_Description" xml:space="preserve">
+    <value>찍은 날짜, 수정한 날짜, 등록 날짜 등으로 필터링합니다. 오늘부터 거슬러 센 기간으로도 지정할 수 있습니다.</value>
+  </data>
+  <data name="FilterCreator_FileSize_ShortTitle" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+  <data name="FilterCreator_FileSize_Title" xml:space="preserve">
+    <value>파일 크기 필터</value>
+  </data>
+  <data name="FilterCreator_FileSize_Description" xml:space="preserve">
+    <value>파일 크기 범위(최소/최대)로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Extension_ShortTitle" xml:space="preserve">
+    <value>확장자</value>
+  </data>
+  <data name="FilterCreator_Extension_Title" xml:space="preserve">
+    <value>확장자 필터</value>
+  </data>
+  <data name="FilterCreator_Extension_Description" xml:space="preserve">
+    <value>파일 확장자로 필터링합니다. 여러 확장자를 한꺼번에 지정할 수 있습니다.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_ShortTitle" xml:space="preserve">
+    <value>사용 횟수</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Title" xml:space="preserve">
+    <value>사용 횟수 필터</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Description" xml:space="preserve">
+    <value>파일을 연 횟수로 필터링합니다. 한 번도 열지 않은 파일도 찾을 수 있습니다.</value>
+  </data>
+  <data name="FilterCreator_Camera_ShortTitle" xml:space="preserve">
+    <value>카메라/렌즈</value>
+  </data>
+  <data name="FilterCreator_Camera_Title" xml:space="preserve">
+    <value>카메라/렌즈 필터</value>
+  </data>
+  <data name="FilterCreator_Camera_Description" xml:space="preserve">
+    <value>촬영에 사용한 카메라나 렌즈의 이름으로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Description_ShortTitle" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="FilterCreator_Description_Title" xml:space="preserve">
+    <value>설명 필터</value>
+  </data>
+  <data name="FilterCreator_Description_Description" xml:space="preserve">
+    <value>설명에 포함된 문자열이나 설명 유무로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_ShortTitle" xml:space="preserve">
+    <value>사용자 지정 속성</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Title" xml:space="preserve">
+    <value>사용자 지정 속성 필터</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Description" xml:space="preserve">
+    <value>사용자 지정 속성에 입력한 값으로 필터링합니다.</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Tag" xml:space="preserve">
+    <value>태그 지정</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Presence" xml:space="preserve">
+    <value>태그 유무</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Size" xml:space="preserve">
+    <value>너비와 높이</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Orientation" xml:space="preserve">
+    <value>방향</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_Existence" xml:space="preserve">
+    <value>존재 여부</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_HealthStatus" xml:space="preserve">
+    <value>읽기 상태</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Text" xml:space="preserve">
+    <value>텍스트 지정</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Presence" xml:space="preserve">
+    <value>설명 유무</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Camera" xml:space="preserve">
+    <value>카메라</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Lens" xml:space="preserve">
+    <value>렌즈</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Within" xml:space="preserve">
+    <value>오늘까지의 일정 기간 이내</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Before" xml:space="preserve">
+    <value>오늘까지의 일정 기간보다 이전</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Range" xml:space="preserve">
+    <value>날짜 범위</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasValue" xml:space="preserve">
+    <value>값 있음</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasNoValue" xml:space="preserve">
+    <value>값 없음</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Day" xml:space="preserve">
+    <value>일</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Week" xml:space="preserve">
+    <value>주</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Month" xml:space="preserve">
+    <value>개월</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Year" xml:space="preserve">
+    <value>년</value>
+  </data>
+  <data name="FilterCreator_DateTime_Amount.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>기간 길이</value>
+  </data>
+  <data name="FilterCreator_DateTime_From.PlaceholderText" xml:space="preserve">
+    <value>시작 날짜</value>
+  </data>
+  <data name="FilterCreator_DateTime_To.PlaceholderText" xml:space="preserve">
+    <value>종료 날짜</value>
+  </data>
+  <data name="FilterCreator_DateTime_RelativeHint.Text" xml:space="preserve">
+    <value>검색할 때마다 그날을 기준으로 다시 계산합니다</value>
+  </data>
+  <data name="FilterCreator_DateTime_RangeHint.Text" xml:space="preserve">
+    <value>시작 날짜만 또는 종료 날짜만 지정할 수도 있습니다. 시작 날짜와 종료 날짜도 포함됩니다.</value>
+  </data>
+  <data name="FilterCreator_FileSize_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>최소(예: 500KB)</value>
+  </data>
+  <data name="FilterCreator_FileSize_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>최대(예: 20MB)</value>
+  </data>
+  <data name="FilterCreator_FileSize_PresetUnder1MB.Content" xml:space="preserve">
+    <value>1MB 이하</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1MBTo10MB.Content" xml:space="preserve">
+    <value>1~10MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset10MBTo100MB.Content" xml:space="preserve">
+    <value>10~100MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset100MBTo1GB.Content" xml:space="preserve">
+    <value>100MB~1GB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1GBPlus.Content" xml:space="preserve">
+    <value>1GB 이상</value>
+  </data>
+  <data name="FilterCreator_FileSize_Hint.Text" xml:space="preserve">
+    <value>최소만 또는 최대만 지정할 수도 있습니다. 단위가 없는 숫자는 바이트로 처리합니다.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>최소(회)</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>최대(회)</value>
+  </data>
+  <data name="FilterCreator_UsageCount_PresetZero.Content" xml:space="preserve">
+    <value>0회</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset1Plus.Content" xml:space="preserve">
+    <value>1회 이상</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset10Plus.Content" xml:space="preserve">
+    <value>10회 이상</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Hint.Text" xml:space="preserve">
+    <value>최소만 또는 최대만 지정할 수도 있습니다</value>
+  </data>
+  <data name="FilterCreator_Extension_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>예: jpg, png, webp</value>
+  </data>
+  <data name="FilterCreator_Extension_Hint.Text" xml:space="preserve">
+    <value>여러 확장자는 쉼표나 공백으로 구분하여 입력합니다. 그중 하나라도 해당하는 파일이 대상입니다.</value>
+  </data>
+  <data name="FilterCreator_Camera_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>카메라나 렌즈 이름의 일부 입력</value>
+  </data>
+  <data name="FilterCreator_Description_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>설명에 포함된 텍스트 입력</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Value.PlaceholderText" xml:space="preserve">
+    <value>비교할 값 입력</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Date.PlaceholderText" xml:space="preserve">
+    <value>날짜 선택</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Operator.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>연산자</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Property.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>사용자 지정 속성</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Empty.Text" xml:space="preserve">
+    <value>아직 사용자 지정 속성이 없습니다. '사용자 지정 속성 관리'에서 추가하면 여기서 조건으로 사용할 수 있습니다.</value>
+  </data>
+  <data name="FilterItem_Favorite_True" xml:space="preserve">
+    <value>즐겨찾기</value>
+  </data>
+  <data name="FilterItem_Favorite_False" xml:space="preserve">
+    <value>즐겨찾기 아님</value>
+  </data>
+  <data name="FilterItem_DateTime_HasValue" xml:space="preserve">
+    <value>{0}: 값 있음</value>
+  </data>
+  <data name="FilterItem_DateTime_HasNoValue" xml:space="preserve">
+    <value>{0}: 값 없음</value>
+  </data>
+  <data name="FilterItem_DateTime_Within" xml:space="preserve">
+    <value>{0}: 최근 {1} 이내</value>
+  </data>
+  <data name="FilterItem_DateTime_Before" xml:space="preserve">
+    <value>{0}: {1} 전보다 이전</value>
+  </data>
+  <data name="FilterItem_DateTime_Range" xml:space="preserve">
+    <value>{0}: {1} ~ {2}</value>
+  </data>
+  <data name="FilterItem_DateTime_From" xml:space="preserve">
+    <value>{0}: {1} 이후</value>
+  </data>
+  <data name="FilterItem_DateTime_To" xml:space="preserve">
+    <value>{0}: {1} 이전</value>
+  </data>
+  <data name="FilterItem_Period_Day_Other" xml:space="preserve">
+    <value>{0}일</value>
+  </data>
+  <data name="FilterItem_Period_Week_Other" xml:space="preserve">
+    <value>{0}주</value>
+  </data>
+  <data name="FilterItem_Period_Month_Other" xml:space="preserve">
+    <value>{0}개월</value>
+  </data>
+  <data name="FilterItem_Period_Year_Other" xml:space="preserve">
+    <value>{0}년</value>
+  </data>
+  <data name="FilterItem_FileSize_Range" xml:space="preserve">
+    <value>파일 크기가 {0} ~ {1}</value>
+  </data>
+  <data name="FilterItem_FileSize_Min" xml:space="preserve">
+    <value>파일 크기가 {0} 이상</value>
+  </data>
+  <data name="FilterItem_FileSize_Max" xml:space="preserve">
+    <value>파일 크기가 {0} 이하</value>
+  </data>
+  <data name="FilterItem_Extension_Include" xml:space="preserve">
+    <value>확장자가 {0}</value>
+  </data>
+  <data name="FilterItem_Extension_Exclude" xml:space="preserve">
+    <value>확장자가 {0} 외</value>
+  </data>
+  <data name="FilterItem_UsageCount_Zero" xml:space="preserve">
+    <value>한 번도 열지 않음</value>
+  </data>
+  <data name="FilterItem_UsageCount_Equal" xml:space="preserve">
+    <value>사용 횟수가 {0}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Range" xml:space="preserve">
+    <value>사용 횟수가 {0} ~ {1}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Min" xml:space="preserve">
+    <value>사용 횟수가 {0} 이상</value>
+  </data>
+  <data name="FilterItem_UsageCount_Max" xml:space="preserve">
+    <value>사용 횟수가 {0} 이하</value>
+  </data>
+  <data name="FilterItem_Camera_Include" xml:space="preserve">
+    <value>카메라에 '{0}' 포함</value>
+  </data>
+  <data name="FilterItem_Camera_Exclude" xml:space="preserve">
+    <value>카메라에 '{0}' 포함하지 않음</value>
+  </data>
+  <data name="FilterItem_Lens_Include" xml:space="preserve">
+    <value>렌즈에 '{0}' 포함</value>
+  </data>
+  <data name="FilterItem_Lens_Exclude" xml:space="preserve">
+    <value>렌즈에 '{0}' 포함하지 않음</value>
+  </data>
+  <data name="FilterItem_Description_Include" xml:space="preserve">
+    <value>설명에 '{0}' 포함</value>
+  </data>
+  <data name="FilterItem_Description_Exclude" xml:space="preserve">
+    <value>설명에 '{0}' 포함하지 않음</value>
+  </data>
+  <data name="FilterItem_Description_HasValue" xml:space="preserve">
+    <value>설명 있음</value>
+  </data>
+  <data name="FilterItem_Description_HasNoValue" xml:space="preserve">
+    <value>설명 없음</value>
+  </data>
+  <data name="FilterItem_CustomProperty_Unavailable" xml:space="preserve">
+    <value>더 이상 사용할 수 없는 사용자 지정 속성 조건(일치하는 파일 없음)</value>
+  </data>
+  <data name="FilterItem_TagPresence_True" xml:space="preserve">
+    <value>태그 있음</value>
+  </data>
+  <data name="FilterItem_TagPresence_False" xml:space="preserve">
+    <value>태그 없음</value>
+  </data>
+  <data name="FilterItem_Orientation_Landscape" xml:space="preserve">
+    <value>가로형</value>
+  </data>
+  <data name="FilterItem_Orientation_Portrait" xml:space="preserve">
+    <value>세로형</value>
+  </data>
+  <data name="FilterItem_Orientation_Square" xml:space="preserve">
+    <value>정사각형</value>
+  </data>
+  <data name="FilterItem_HealthStatus_Normal" xml:space="preserve">
+    <value>정상적으로 읽음</value>
+  </data>
+  <data name="FilterItem_HealthStatus_ReadError" xml:space="preserve">
+    <value>읽기 오류 있음</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>저장해 둔 조건으로 검색 결과를 더 좁힙니다. 여러 개를 선택하면 모두 일치하는 파일만 표시합니다.</value>

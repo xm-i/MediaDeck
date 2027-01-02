@@ -1,0 +1,66 @@
+<local:DescriptionFilterControlBase x:Class="MediaDeck.Views.Filters.FilterItemCreators.DescriptionFilter"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.Filters.FilterItemCreators"
+	xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+	<StackPanel Spacing="8" >
+		<!-- 絞り込みの種類（文字列・説明の有無） -->
+		<Grid ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+
+			<toolkit:Segmented Grid.Column="0"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.ModeList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.Mode.Value, Mode=TwoWay}"
+				DisplayMemberPath="DisplayString" />
+
+			<Button Grid.Column="2"
+				Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
+				Style="{StaticResource ManagerPrimaryButtonStyle}" >
+				<StackPanel Orientation="Horizontal"
+					Spacing="8" >
+					<FontIcon Glyph="&#xE710;"
+						FontSize="{StaticResource IconSizeXSmall}" />
+					<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
+				</StackPanel>
+			</Button>
+		</Grid>
+
+		<!-- 説明に含まれる文字列 -->
+		<Grid ColumnSpacing="8"
+			Visibility="{x:Bind ViewModel.IsTextMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+
+			<TextBox Grid.Column="0"
+				MinWidth="200"
+				HorizontalAlignment="Stretch"
+				x:Uid="FilterCreator_Description_Placeholder"
+				Text="{x:Bind ViewModel.Text.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+				KeyDown="DescriptionTextBox_KeyDown" />
+
+			<toolkit:Segmented Grid.Column="1"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.SearchTypeList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.SearchType.Value, Mode=TwoWay}"
+				DisplayMemberPath="DisplayString" />
+		</Grid>
+
+		<!-- 説明の有無 -->
+		<toolkit:Segmented HorizontalAlignment="Left"
+			Visibility="{x:Bind ViewModel.IsPresenceMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+			SelectionMode="Single"
+			ItemsSource="{x:Bind ViewModel.PresenceList, Mode=OneWay}"
+			SelectedItem="{x:Bind ViewModel.Presence.Value, Mode=TwoWay}"
+			DisplayMemberPath="DisplayString" />
+	</StackPanel>
+</local:DescriptionFilterControlBase>

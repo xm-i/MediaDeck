@@ -998,12 +998,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Aggiungi una riga OR</value>
   </data>
-  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Mostra solo i preferiti</value>
-  </data>
-  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Mostra solo i preferiti</value>
-  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>Rimuovi questa riga</value>
   </data>
@@ -3580,7 +3574,7 @@ Switch display language.</value>
     <value>Esistenza</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
-    <value>Filtra i file che hanno (o non hanno) il tag specificato.</value>
+    <value>Filtra i file che hanno (o non hanno) il tag specificato oppure in base alla presenza di tag.</value>
   </data>
   <data name="FilterCreator_FilePath_Description" xml:space="preserve">
     <value>Filtra in base al testo contenuto nel percorso del file o nel nome della cartella.</value>
@@ -3592,7 +3586,7 @@ Switch display language.</value>
     <value>Filtra confrontando la classificazione a stelle (da 0 a 5).</value>
   </data>
   <data name="FilterCreator_Resolution_Description" xml:space="preserve">
-    <value>Filtra in base alla larghezza o all'altezza dell'immagine (in pixel).</value>
+    <value>Filtra in base alla larghezza o all'altezza dell'immagine (in pixel) o all'orientamento.</value>
   </data>
   <data name="FilterCreator_Duration_Description" xml:space="preserve">
     <value>Filtra i video in base a un intervallo di durata (minima e massima).</value>
@@ -3604,7 +3598,7 @@ Switch display language.</value>
     <value>Filtra in base all'appartenenza a un gruppo di cartelle aggiunto.</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>Filtra in base all'effettiva presenza del file su disco (ad esempio, per trovare i collegamenti interrotti).</value>
+    <value>Filtra in base all'effettiva presenza del file su disco (ad esempio, per trovare i collegamenti interrotti) o alla possibilità di leggerlo.</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>Aggiungi</value>
@@ -4437,7 +4431,7 @@ Switch display language.</value>
     <value>Rimuovi dai preferiti</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
-    <value>Aggiungi ai preferiti. Il cuore accanto alla casella di ricerca mostra solo i preferiti.</value>
+    <value>Aggiungi ai preferiti. Un filtro con la regola “Preferiti” mostra solo i preferiti.</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>Impossibile salvare la modifica ai preferiti. Per i dettagli, vedere il log.</value>
@@ -4474,6 +4468,348 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
     <value>Apri Manutenzione</value>
+  </data>
+  <data name="FilterCreator_Favorite_ShortTitle" xml:space="preserve">
+    <value>Preferiti</value>
+  </data>
+  <data name="FilterCreator_Favorite_Title" xml:space="preserve">
+    <value>Filtro preferiti</value>
+  </data>
+  <data name="FilterCreator_Favorite_Description" xml:space="preserve">
+    <value>Filtra in base alla presenza del file nei preferiti.</value>
+  </data>
+  <data name="FilterCreator_DateTime_ShortTitle" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="FilterCreator_DateTime_Title" xml:space="preserve">
+    <value>Filtro data</value>
+  </data>
+  <data name="FilterCreator_DateTime_Description" xml:space="preserve">
+    <value>Filtra in base alla data di acquisizione, modifica, aggiunta e così via. È possibile anche contare a ritroso da oggi.</value>
+  </data>
+  <data name="FilterCreator_FileSize_ShortTitle" xml:space="preserve">
+    <value>Dimensioni file</value>
+  </data>
+  <data name="FilterCreator_FileSize_Title" xml:space="preserve">
+    <value>Filtro dimensioni file</value>
+  </data>
+  <data name="FilterCreator_FileSize_Description" xml:space="preserve">
+    <value>Filtra in base a un intervallo di dimensioni del file (minimo e/o massimo).</value>
+  </data>
+  <data name="FilterCreator_Extension_ShortTitle" xml:space="preserve">
+    <value>Estensione</value>
+  </data>
+  <data name="FilterCreator_Extension_Title" xml:space="preserve">
+    <value>Filtro estensione</value>
+  </data>
+  <data name="FilterCreator_Extension_Description" xml:space="preserve">
+    <value>Filtra in base all'estensione del file. È possibile specificare più estensioni contemporaneamente.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_ShortTitle" xml:space="preserve">
+    <value>Numero di utilizzi</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Title" xml:space="preserve">
+    <value>Filtro numero di utilizzi</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Description" xml:space="preserve">
+    <value>Filtra in base al numero di volte in cui il file è stato aperto. È possibile trovare anche i file mai aperti.</value>
+  </data>
+  <data name="FilterCreator_Camera_ShortTitle" xml:space="preserve">
+    <value>Fotocamera/obiettivo</value>
+  </data>
+  <data name="FilterCreator_Camera_Title" xml:space="preserve">
+    <value>Filtro fotocamera/obiettivo</value>
+  </data>
+  <data name="FilterCreator_Camera_Description" xml:space="preserve">
+    <value>Filtra in base al nome della fotocamera o dell'obiettivo usati per lo scatto.</value>
+  </data>
+  <data name="FilterCreator_Description_ShortTitle" xml:space="preserve">
+    <value>Descrizione</value>
+  </data>
+  <data name="FilterCreator_Description_Title" xml:space="preserve">
+    <value>Filtro descrizione</value>
+  </data>
+  <data name="FilterCreator_Description_Description" xml:space="preserve">
+    <value>Filtra in base al testo della descrizione o alla sua presenza.</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_ShortTitle" xml:space="preserve">
+    <value>Proprietà personalizzata</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Title" xml:space="preserve">
+    <value>Filtro proprietà personalizzata</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Description" xml:space="preserve">
+    <value>Filtra in base ai valori inseriti nelle proprietà personalizzate.</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Tag" xml:space="preserve">
+    <value>Tag specifico</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Presence" xml:space="preserve">
+    <value>Presenza tag</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Size" xml:space="preserve">
+    <value>Larghezza e altezza</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Orientation" xml:space="preserve">
+    <value>Orientamento</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_Existence" xml:space="preserve">
+    <value>Esistenza</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_HealthStatus" xml:space="preserve">
+    <value>Stato di lettura</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Text" xml:space="preserve">
+    <value>Testo specifico</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Presence" xml:space="preserve">
+    <value>Presenza descrizione</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Camera" xml:space="preserve">
+    <value>Fotocamera</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Lens" xml:space="preserve">
+    <value>Obiettivo</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Within" xml:space="preserve">
+    <value>Entro un periodo fino a oggi</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Before" xml:space="preserve">
+    <value>Prima di un periodo fino a oggi</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Range" xml:space="preserve">
+    <value>Intervallo di date</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasValue" xml:space="preserve">
+    <value>Con valore</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasNoValue" xml:space="preserve">
+    <value>Senza valore</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Day" xml:space="preserve">
+    <value>Giorni</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Week" xml:space="preserve">
+    <value>Settimane</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Month" xml:space="preserve">
+    <value>Mesi</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Year" xml:space="preserve">
+    <value>Anni</value>
+  </data>
+  <data name="FilterCreator_DateTime_Amount.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Durata del periodo</value>
+  </data>
+  <data name="FilterCreator_DateTime_From.PlaceholderText" xml:space="preserve">
+    <value>Data di inizio</value>
+  </data>
+  <data name="FilterCreator_DateTime_To.PlaceholderText" xml:space="preserve">
+    <value>Data di fine</value>
+  </data>
+  <data name="FilterCreator_DateTime_RelativeHint.Text" xml:space="preserve">
+    <value>Il periodo viene ricalcolato a partire dal giorno corrente a ogni ricerca</value>
+  </data>
+  <data name="FilterCreator_DateTime_RangeHint.Text" xml:space="preserve">
+    <value>È possibile specificare solo la data di inizio o solo quella di fine. Entrambe le date sono incluse.</value>
+  </data>
+  <data name="FilterCreator_FileSize_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Min (es.: 500KB)</value>
+  </data>
+  <data name="FilterCreator_FileSize_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Max (es.: 20MB)</value>
+  </data>
+  <data name="FilterCreator_FileSize_PresetUnder1MB.Content" xml:space="preserve">
+    <value>Fino a 1 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1MBTo10MB.Content" xml:space="preserve">
+    <value>1-10 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset10MBTo100MB.Content" xml:space="preserve">
+    <value>10-100 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset100MBTo1GB.Content" xml:space="preserve">
+    <value>100 MB - 1 GB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1GBPlus.Content" xml:space="preserve">
+    <value>1 GB e oltre</value>
+  </data>
+  <data name="FilterCreator_FileSize_Hint.Text" xml:space="preserve">
+    <value>È possibile specificare solo il minimo o solo il massimo. I numeri senza unità sono considerati byte.</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="FilterCreator_UsageCount_PresetZero.Content" xml:space="preserve">
+    <value>Mai aperto</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset1Plus.Content" xml:space="preserve">
+    <value>1 o più</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset10Plus.Content" xml:space="preserve">
+    <value>10 o più</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Hint.Text" xml:space="preserve">
+    <value>È possibile specificare solo il minimo o solo il massimo</value>
+  </data>
+  <data name="FilterCreator_Extension_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Es.: jpg, png, webp</value>
+  </data>
+  <data name="FilterCreator_Extension_Hint.Text" xml:space="preserve">
+    <value>Separare più estensioni con virgole o spazi. Vengono considerati i file con una qualsiasi di esse.</value>
+  </data>
+  <data name="FilterCreator_Camera_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Immettere parte del nome della fotocamera o dell'obiettivo</value>
+  </data>
+  <data name="FilterCreator_Description_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>Immettere un testo della descrizione</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Value.PlaceholderText" xml:space="preserve">
+    <value>Immettere un valore da confrontare</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Date.PlaceholderText" xml:space="preserve">
+    <value>Selezionare una data</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Operator.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Operatore</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Property.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Proprietà personalizzata</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Empty.Text" xml:space="preserve">
+    <value>Non ci sono ancora proprietà personalizzate. Aggiungerne una in “Gestione proprietà personalizzate” per usarla qui.</value>
+  </data>
+  <data name="FilterItem_Favorite_True" xml:space="preserve">
+    <value>Preferiti</value>
+  </data>
+  <data name="FilterItem_Favorite_False" xml:space="preserve">
+    <value>Non preferiti</value>
+  </data>
+  <data name="FilterItem_DateTime_HasValue" xml:space="preserve">
+    <value>{0}: con valore</value>
+  </data>
+  <data name="FilterItem_DateTime_HasNoValue" xml:space="preserve">
+    <value>{0}: senza valore</value>
+  </data>
+  <data name="FilterItem_DateTime_Within" xml:space="preserve">
+    <value>{0}: al massimo {1} fa</value>
+  </data>
+  <data name="FilterItem_DateTime_Before" xml:space="preserve">
+    <value>{0}: più di {1} fa</value>
+  </data>
+  <data name="FilterItem_DateTime_Range" xml:space="preserve">
+    <value>{0}: dal {1} al {2}</value>
+  </data>
+  <data name="FilterItem_DateTime_From" xml:space="preserve">
+    <value>{0}: dal {1}</value>
+  </data>
+  <data name="FilterItem_DateTime_To" xml:space="preserve">
+    <value>{0}: fino al {1}</value>
+  </data>
+  <data name="FilterItem_Period_Day_One" xml:space="preserve">
+    <value>{0} giorno</value>
+  </data>
+  <data name="FilterItem_Period_Day_Other" xml:space="preserve">
+    <value>{0} giorni</value>
+  </data>
+  <data name="FilterItem_Period_Week_One" xml:space="preserve">
+    <value>{0} settimana</value>
+  </data>
+  <data name="FilterItem_Period_Week_Other" xml:space="preserve">
+    <value>{0} settimane</value>
+  </data>
+  <data name="FilterItem_Period_Month_One" xml:space="preserve">
+    <value>{0} mese</value>
+  </data>
+  <data name="FilterItem_Period_Month_Other" xml:space="preserve">
+    <value>{0} mesi</value>
+  </data>
+  <data name="FilterItem_Period_Year_One" xml:space="preserve">
+    <value>{0} anno</value>
+  </data>
+  <data name="FilterItem_Period_Year_Other" xml:space="preserve">
+    <value>{0} anni</value>
+  </data>
+  <data name="FilterItem_FileSize_Range" xml:space="preserve">
+    <value>Dimensioni file comprese tra {0} e {1}</value>
+  </data>
+  <data name="FilterItem_FileSize_Min" xml:space="preserve">
+    <value>Dimensioni file pari o superiori a {0}</value>
+  </data>
+  <data name="FilterItem_FileSize_Max" xml:space="preserve">
+    <value>Dimensioni file pari o inferiori a {0}</value>
+  </data>
+  <data name="FilterItem_Extension_Include" xml:space="preserve">
+    <value>Estensione: {0}</value>
+  </data>
+  <data name="FilterItem_Extension_Exclude" xml:space="preserve">
+    <value>Estensione diversa da {0}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Zero" xml:space="preserve">
+    <value>Mai aperto</value>
+  </data>
+  <data name="FilterItem_UsageCount_Equal" xml:space="preserve">
+    <value>Numero di utilizzi uguale a {0}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Range" xml:space="preserve">
+    <value>Numero di utilizzi compreso tra {0} e {1}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Min" xml:space="preserve">
+    <value>Numero di utilizzi maggiore o uguale a {0}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Max" xml:space="preserve">
+    <value>Numero di utilizzi minore o uguale a {0}</value>
+  </data>
+  <data name="FilterItem_Camera_Include" xml:space="preserve">
+    <value>La fotocamera contiene “{0}”</value>
+  </data>
+  <data name="FilterItem_Camera_Exclude" xml:space="preserve">
+    <value>La fotocamera non contiene “{0}”</value>
+  </data>
+  <data name="FilterItem_Lens_Include" xml:space="preserve">
+    <value>L'obiettivo contiene “{0}”</value>
+  </data>
+  <data name="FilterItem_Lens_Exclude" xml:space="preserve">
+    <value>L'obiettivo non contiene “{0}”</value>
+  </data>
+  <data name="FilterItem_Description_Include" xml:space="preserve">
+    <value>La descrizione contiene “{0}”</value>
+  </data>
+  <data name="FilterItem_Description_Exclude" xml:space="preserve">
+    <value>La descrizione non contiene “{0}”</value>
+  </data>
+  <data name="FilterItem_Description_HasValue" xml:space="preserve">
+    <value>Con descrizione</value>
+  </data>
+  <data name="FilterItem_Description_HasNoValue" xml:space="preserve">
+    <value>Senza descrizione</value>
+  </data>
+  <data name="FilterItem_CustomProperty_Unavailable" xml:space="preserve">
+    <value>Condizione su una proprietà personalizzata non più disponibile (nessun file corrispondente)</value>
+  </data>
+  <data name="FilterItem_TagPresence_True" xml:space="preserve">
+    <value>Con tag</value>
+  </data>
+  <data name="FilterItem_TagPresence_False" xml:space="preserve">
+    <value>Senza tag</value>
+  </data>
+  <data name="FilterItem_Orientation_Landscape" xml:space="preserve">
+    <value>Orizzontale</value>
+  </data>
+  <data name="FilterItem_Orientation_Portrait" xml:space="preserve">
+    <value>Verticale</value>
+  </data>
+  <data name="FilterItem_Orientation_Square" xml:space="preserve">
+    <value>Quadrato</value>
+  </data>
+  <data name="FilterItem_HealthStatus_Normal" xml:space="preserve">
+    <value>Letto correttamente</value>
+  </data>
+  <data name="FilterItem_HealthStatus_ReadError" xml:space="preserve">
+    <value>Con errore di lettura</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Restringe i risultati della ricerca usando le condizioni salvate. Se se ne selezionano più di una, vengono mostrati solo i file che le soddisfano tutte.</value>

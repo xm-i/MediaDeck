@@ -1,9 +1,11 @@
+using System.Linq.Expressions;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Database;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 
 namespace MediaDeck.Core.Models.Files.Filter;
@@ -23,8 +25,9 @@ public static class FilterItemFactory {
 	/// </summary>
 	/// <param name="filterItemObject">フィルターアイテムオブジェクト</param>
 	/// <param name="tagsManager">タグフィルターで子孫タグも含めるためのタグマネージャー。null の場合は指定したタグだけを対象にします</param>
+	/// <param name="customProperties">カスタムプロパティの設定。null の場合、カスタムプロパティのフィルターには何も一致しません</param>
 	/// <returns>フィルター条件</returns>
-	public static FilterItem Create(IFilterItemObject filterItemObject, ITagsManager? tagsManager) {
+	public static FilterItem Create(IFilterItemObject filterItemObject, ITagsManager? tagsManager, CustomPropertiesManager? customProperties = null) {
 		switch (filterItemObject) {
 			case ExistsFilterItemObject ef:
 				return new FilterItem(x => x.IsExists == ef.Exists);
@@ -52,6 +55,30 @@ public static class FilterItemFactory {
 				return CreateTagFilter(tf, tagsManager);
 			case FolderGroupFilterItemObject fgf:
 				return new FilterItem(x => x.IsUnderFolderGroup == (fgf.SearchType == SearchTypeInclude.Include));
+			case FavoriteFilterItemObject favorite:
+				return new FilterItem(x => x.IsFavorite == favorite.IsFavorite);
+			case DateTimeFilterItemObject dateTime:
+				// 「過去 30 日以内」などは日付が変わると範囲も変わるため、クエリのたびに今日の日付から求め直す
+				return new FilterItem(() => DateTimeFilterExpressions.Build(dateTime, DateOnly.FromDateTime(DateTime.Today)));
+			case FileSizeFilterItemObject fileSize:
+				return CreateRangeFilter(x => x.FileSize, fileSize.MinBytes, fileSize.MaxBytes);
+			case UsageCountFilterItemObject usageCount:
+				return CreateRangeFilter(x => x.UsageCount, usageCount.Min, usageCount.Max);
+			case ExtensionFilterItemObject extension:
+				return CreateExtensionFilter(extension);
+			case CameraFilterItemObject camera:
+				return CreateCameraFilter(camera);
+			case DescriptionFilterItemObject description:
+				return CreateDescriptionFilter(description);
+			case CustomPropertyFilterItemObject customProperty:
+				return CreateCustomPropertyFilter(customProperty, customProperties);
+			case TagPresenceFilterItemObject tagPresence:
+				return new FilterItem(x => x.MediaItemTags.Any() == tagPresence.HasTags);
+			case OrientationFilterItemObject orientation:
+				return CreateOrientationFilter(orientation);
+			case HealthStatusFilterItemObject healthStatus:
+				var status = healthStatus.Status;
+				return new FilterItem(x => x.HealthStatus == status);
 			default:
 				throw new ArgumentException("undefined filter", nameof(filterItemObject));
 		}
@@ -67,6 +94,97 @@ public static class FilterItemFactory {
 		return fpf.SearchType == SearchTypeInclude.Include
 			? new FilterItem(x => EF.Functions.Like(x.FilePath, pattern, SqliteLikePattern.EscapeCharacter))
 			: new FilterItem(x => !EF.Functions.Like(x.FilePath, pattern, SqliteLikePattern.EscapeCharacter));
+	}
+
+	/// <summary>
+	/// 値の範囲（両端を含む）のフィルター条件を作ります。
+	/// </summary>
+	/// <typeparam name="T">値の型</typeparam>
+	/// <param name="selector">値を取り出す式</param>
+	/// <param name="min">下限。<c>null</c> の場合は下限なし</param>
+	/// <param name="max">上限。<c>null</c> の場合は上限なし</param>
+	/// <returns>フィルター条件。下限も上限もない場合は、何も一致しない条件</returns>
+	private static FilterItem CreateRangeFilter<T>(Expression<Func<MediaItem, T>> selector, T? min, T? max) where T : struct {
+		var lower = min is { } minValue ? Expression.GreaterThanOrEqual(selector.Body, Expression.Constant(minValue)) : null;
+		var upper = max is { } maxValue ? Expression.LessThanOrEqual(selector.Body, Expression.Constant(maxValue)) : null;
+		var body = lower is not null && upper is not null ? Expression.AndAlso(lower, upper) : lower ?? upper;
+		return body is null
+			? new FilterItem(x => false)
+			: new FilterItem(Expression.Lambda<Func<MediaItem, bool>>(body, selector.Parameters));
+	}
+
+	/// <summary>
+	/// 拡張子のフィルター条件を作ります。英字の大文字と小文字は区別しません。
+	/// </summary>
+	/// <param name="filter">拡張子のフィルターアイテムオブジェクト</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateExtensionFilter(ExtensionFilterItemObject filter) {
+		Expression<Func<MediaItem, string>> filePath = x => x.FilePath;
+		var matchesAny = filter.Extensions
+			.Select(x => (Expression)SearchTypeConverters.BuildLikeBody(filePath.Body, $"%.{SqliteLikePattern.Escape(x)}"))
+			.DefaultIfEmpty(Expression.Constant(false))
+			.Aggregate(Expression.OrElse);
+		var body = filter.SearchType == SearchTypeInclude.Include ? matchesAny : Expression.Not(matchesAny);
+		return new FilterItem(Expression.Lambda<Func<MediaItem, bool>>(body, filePath.Parameters));
+	}
+
+	/// <summary>
+	/// 撮影したカメラやレンズのフィルター条件を作ります。英字の大文字と小文字は区別しません。
+	/// </summary>
+	/// <remarks>
+	/// 「SONY ILCE-7M4」のようにメーカーと機種を続けて入力しても見つかるよう、2 つをつないだ文字列から探す。
+	/// 含まない条件では、機材が記録されていないファイルも残す。
+	/// </remarks>
+	/// <param name="filter">撮影したカメラやレンズのフィルターアイテムオブジェクト</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateCameraFilter(CameraFilterItemObject filter) {
+		var pattern = SqliteLikePattern.Contains(filter.Text);
+		var include = filter.SearchType == SearchTypeInclude.Include;
+		return filter.Target == CameraFilterTarget.Camera
+			? new FilterItem(x => EF.Functions.Like((x.CameraMake ?? string.Empty) + " " + (x.CameraModel ?? string.Empty), pattern, SqliteLikePattern.EscapeCharacter) == include)
+			: new FilterItem(x => EF.Functions.Like(x.LensModel ?? string.Empty, pattern, SqliteLikePattern.EscapeCharacter) == include);
+	}
+
+	/// <summary>
+	/// 説明のフィルター条件を作ります。英字の大文字と小文字は区別しません。
+	/// </summary>
+	/// <param name="filter">説明のフィルターアイテムオブジェクト</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateDescriptionFilter(DescriptionFilterItemObject filter) {
+		var include = filter.SearchType == SearchTypeInclude.Include;
+		if (filter.Text is not { } text) {
+			return new FilterItem(x => (x.Description != string.Empty) == include);
+		}
+		var pattern = SqliteLikePattern.Contains(text);
+		return new FilterItem(x => EF.Functions.Like(x.Description, pattern, SqliteLikePattern.EscapeCharacter) == include);
+	}
+
+	/// <summary>
+	/// カスタムプロパティの値のフィルター条件を作ります。
+	/// </summary>
+	/// <param name="filter">カスタムプロパティの値のフィルターアイテムオブジェクト</param>
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateCustomPropertyFilter(CustomPropertyFilterItemObject filter, CustomPropertiesManager? customProperties) {
+		// 設定は後から変わるため、クエリのたびに求め直す。
+		// プロパティや選択肢が削除されたときは、知らないうちに一致するファイルが増えないよう、何も一致しない条件にする
+		return new FilterItem(() => customProperties?.Find(filter.CustomPropertyId) is { } definition
+			? CustomPropertySearch.Build(definition, filter.Operator, filter.Value) ?? (x => false)
+			: x => false);
+	}
+
+	/// <summary>
+	/// 画像や動画の向きのフィルター条件を作ります。幅と高さが分からないファイルは、どの向きにも一致しません。
+	/// </summary>
+	/// <param name="filter">画像や動画の向きのフィルターアイテムオブジェクト</param>
+	/// <returns>フィルター条件</returns>
+	private static FilterItem CreateOrientationFilter(OrientationFilterItemObject filter) {
+		return filter.Orientation switch {
+			MediaOrientation.Landscape => new FilterItem(x => x.Height > 0 && x.Width > x.Height),
+			MediaOrientation.Portrait => new FilterItem(x => x.Width > 0 && x.Height > x.Width),
+			MediaOrientation.Square => new FilterItem(x => x.Width > 0 && x.Width == x.Height),
+			_ => throw new ArgumentOutOfRangeException(nameof(filter), filter.Orientation, null),
+		};
 	}
 
 	/// <summary>

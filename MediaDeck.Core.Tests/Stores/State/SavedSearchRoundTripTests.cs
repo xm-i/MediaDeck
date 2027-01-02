@@ -194,8 +194,14 @@ public sealed class SavedSearchRoundTripTests : IDisposable {
 		if (type == typeof(int)) {
 			return 3;
 		}
+		if (type == typeof(long)) {
+			return 5_000_000_000L;
+		}
 		if (type == typeof(double)) {
 			return 12.5;
+		}
+		if (type == typeof(DateOnly)) {
+			return new DateOnly(2026, 2, 28);
 		}
 		if (type == typeof(ComparableSize)) {
 			return new ComparableSize(640, 480);

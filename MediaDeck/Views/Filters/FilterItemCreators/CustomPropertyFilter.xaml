@@ -1,0 +1,96 @@
+<local:CustomPropertyFilterControlBase x:Class="MediaDeck.Views.Filters.FilterItemCreators.CustomPropertyFilter"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:MediaDeck.Views.Filters.FilterItemCreators"
+	xmlns:helpers="using:MediaDeck.Views.Helpers"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d" >
+	<Grid>
+		<!-- カスタムプロパティがまだない場合の案内 -->
+		<TextBlock x:Uid="FilterCreator_CustomProperty_Empty"
+			Style="{StaticResource CaptionTextBlockStyle}"
+			Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+			TextWrapping="Wrap"
+			Visibility="{x:Bind ViewModel.HasProperties.Value, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}" />
+
+		<StackPanel Spacing="8"
+			Visibility="{x:Bind ViewModel.HasProperties.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<!-- プロパティと演算子 -->
+			<Grid ColumnSpacing="8" >
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<ComboBox Grid.Column="0"
+					MinWidth="120"
+					MaxWidth="240"
+					ItemsSource="{x:Bind ViewModel.Properties.Value, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.SelectedProperty.Value, Mode=TwoWay}"
+					ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}"
+					x:Uid="FilterCreator_CustomProperty_Property" />
+
+				<ComboBox Grid.Column="1"
+					MinWidth="120"
+					ItemsSource="{x:Bind ViewModel.Input.Value.OperatorItems, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.Input.Value.SelectedOperator.Value, Mode=TwoWay}"
+					ItemTemplate="{StaticResource DisplayObjectComboBoxItemTemplate}"
+					x:Uid="FilterCreator_CustomProperty_Operator" />
+
+				<Button Grid.Column="3"
+					Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
+					Style="{StaticResource ManagerPrimaryButtonStyle}" >
+					<StackPanel Orientation="Horizontal"
+						Spacing="8" >
+						<FontIcon Glyph="&#xE710;"
+							FontSize="{StaticResource IconSizeXSmall}" />
+						<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
+					</StackPanel>
+				</Button>
+			</Grid>
+
+			<!-- 比べる値。「値が入っている」などの演算子では使わないため隠す -->
+			<Grid Visibility="{x:Bind ViewModel.Input.Value.NeedsValue.Value, Mode=OneWay, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}" >
+				<AutoSuggestBox x:Name="ValueSuggestBox"
+					HorizontalAlignment="Stretch"
+					x:Uid="FilterCreator_CustomProperty_Value"
+					helpers:ScrollEdgeShadow.IsEnabled="True"
+					ItemsSource="{x:Bind ViewModel.Input.Value.ValueSuggestions.Value, Mode=OneWay}"
+					Text="{x:Bind ViewModel.Input.Value.InputText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					Visibility="{x:Bind ViewModel.Input.Value.IsTextInput, Mode=OneWay, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}"
+					TextChanged="AutoSuggestBox_TextChanged"
+					QuerySubmitted="AutoSuggestBox_QuerySubmitted" >
+					<AutoSuggestBox.ItemTemplate>
+						<DataTemplate x:DataType="x:String" >
+							<TextBlock Text="{x:Bind}"
+								MaxLines="1"
+								TextTrimming="CharacterEllipsis" />
+						</DataTemplate>
+					</AutoSuggestBox.ItemTemplate>
+				</AutoSuggestBox>
+				<TextBox x:Uid="FilterCreator_CustomProperty_Value"
+					IsSpellCheckEnabled="False"
+					MaxWidth="240"
+					MinWidth="160"
+					HorizontalAlignment="Left"
+					Text="{x:Bind ViewModel.Input.Value.InputText.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+					Visibility="{x:Bind ViewModel.Input.Value.IsNumberInput, Mode=OneWay, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}"
+					KeyDown="NumberTextBox_KeyDown" />
+				<CalendarDatePicker x:Uid="FilterCreator_CustomProperty_Date"
+					Visibility="{x:Bind ViewModel.Input.Value.IsDateInput, Mode=OneWay, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}"
+					Date="{x:Bind ViewModel.Input.Value.SelectedDate.Value, Mode=TwoWay}"
+					DateFormat="{x:Bind helpers:CalendarDatePickerHelper.DateFormat}"
+					FirstDayOfWeek="{x:Bind helpers:CalendarDatePickerHelper.FirstDayOfWeek}" />
+				<ComboBox x:Uid="FilterCreator_CustomProperty_Value"
+					MinWidth="160"
+					Visibility="{x:Bind ViewModel.Input.Value.IsChoiceInput, Mode=OneWay, FallbackValue=Collapsed, Converter={StaticResource BoolToVisibilityConverter}}"
+					ItemsSource="{x:Bind ViewModel.Input.Value.ChoiceItems, Mode=OneWay}"
+					SelectedItem="{x:Bind ViewModel.Input.Value.SelectedChoice.Value, Mode=TwoWay}"
+					DisplayMemberPath="DisplayString" />
+			</Grid>
+		</StackPanel>
+	</Grid>
+</local:CustomPropertyFilterControlBase>

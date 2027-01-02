@@ -41,7 +41,7 @@ public class AccessibleNameTests {
 	public void FilteringCondition_ReturnsNameOrUntitled() {
 		var filter = new FilterObject();
 		using var model = new FilteringCondition(filter);
-		using var vm = new FilteringConditionViewModel(model, Observable.Return(false), () => { }, this._strings);
+		using var vm = new FilteringConditionViewModel(model, Observable.Return(false), () => { }, this._strings, TestCustomProperties.CreateManager());
 
 		vm.ToString().ShouldBe("FilterManager_Untitled");
 

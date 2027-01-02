@@ -3,8 +3,12 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
+using MediaDeck.Core.Services.PropertyValues;
+using MediaDeck.ViewModels.Dialogs;
 using MediaDeck.ViewModels.Filters.FilterItemCreators;
+using Microsoft.Extensions.Logging;
 
 namespace MediaDeck.ViewModels.Filters;
 
@@ -22,7 +26,16 @@ public class FilterManagerViewModel : ViewModelBase {
 	/// <param name="filterManager">フィルターマネージャー。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	/// <param name="tagsManager">タグマネージャー。</param>
-	public FilterManagerViewModel(FilterManager filterManager, IStringProvider stringProvider, ITagsManager tagsManager) {
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
+	/// <param name="valueSuggestions">登録されている値を候補に出すためのプロバイダー。</param>
+	/// <param name="loggerFactory">ロガーファクトリー。</param>
+	public FilterManagerViewModel(
+		FilterManager filterManager,
+		IStringProvider stringProvider,
+		ITagsManager tagsManager,
+		CustomPropertiesManager customProperties,
+		IPropertyValueSuggestionProvider valueSuggestions,
+		ILoggerFactory loggerFactory) {
 		this._filterManager = filterManager;
 
 		this.CurrentCondition = new BindableReactiveProperty<FilteringConditionEditorViewModel?>().AddTo(this.CompositeDisposable);
@@ -31,7 +44,7 @@ public class FilterManagerViewModel : ViewModelBase {
 		this.SelectFilterCreatorCommand = new ReactiveCommand<IFilterCreatorViewModel>().AddTo(this.CompositeDisposable);
 
 		this._filteringConditionsView = filterManager.FilteringConditions
-			.CreateViewWithDisposal(x => new FilteringConditionEditorViewModel(x, stringProvider, this.MoveConditionUp, this.MoveConditionDown))
+			.CreateViewWithDisposal(x => new FilteringConditionEditorViewModel(x, stringProvider, customProperties, this.MoveConditionUp, this.MoveConditionDown))
 			.AddTo(this.CompositeDisposable);
 
 		this.FilteringConditions = this._filteringConditionsView
@@ -79,15 +92,41 @@ public class FilterManagerViewModel : ViewModelBase {
 		this.LocationFilterCreator = new LocationFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 		this.FolderGroupFilterCreator = new FolderGroupFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
 		this.ExistsFilterCreator = new ExistsFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.FavoriteFilterCreator = new FavoriteFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.DateTimeFilterCreator = new DateTimeFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.FileSizeFilterCreator = new FileSizeFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.ExtensionFilterCreator = new ExtensionFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.UsageCountFilterCreator = new UsageCountFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.CameraFilterCreator = new CameraFilterCreatorViewModel(
+			this.CurrentCondition,
+			stringProvider,
+			valueSuggestions,
+			loggerFactory.CreateLogger<CameraFilterCreatorViewModel>()).AddTo(this.CompositeDisposable);
+		this.DescriptionFilterCreator = new DescriptionFilterCreatorViewModel(this.CurrentCondition, stringProvider).AddTo(this.CompositeDisposable);
+		this.CustomPropertyFilterCreator = new CustomPropertyFilterCreatorViewModel(
+			this.CurrentCondition,
+			stringProvider,
+			customProperties,
+			valueSuggestions,
+			loggerFactory.CreateLogger<CustomPropertyComparisonDialogViewModel>()).AddTo(this.CompositeDisposable);
 
+		// 種類が多いため、近いものを並べる（付けた情報、ファイル、中身、日時と使い方、撮影、その他）
 		this.FilterCreatorViewModels = [
 			this.TagFilterCreator,
-			this.FilePathFilterCreator,
-			this.MediaTypeFilterCreator,
+			this.FavoriteFilterCreator,
 			this.RateFilterCreator,
+			this.DescriptionFilterCreator,
+			this.CustomPropertyFilterCreator,
+			this.FilePathFilterCreator,
+			this.ExtensionFilterCreator,
+			this.MediaTypeFilterCreator,
+			this.FileSizeFilterCreator,
 			this.ResolutionFilterCreator,
 			this.DurationFilterCreator,
+			this.DateTimeFilterCreator,
+			this.UsageCountFilterCreator,
 			this.LocationFilterCreator,
+			this.CameraFilterCreator,
 			this.FolderGroupFilterCreator,
 			this.ExistsFilterCreator
 		];
@@ -269,6 +308,62 @@ public class FilterManagerViewModel : ViewModelBase {
 	/// ファイル存在フィルター作成VMを取得します。
 	/// </summary>
 	public ExistsFilterCreatorViewModel ExistsFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// お気に入りフィルター作成VMを取得します。
+	/// </summary>
+	public FavoriteFilterCreatorViewModel FavoriteFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// 日時フィルター作成VMを取得します。
+	/// </summary>
+	public DateTimeFilterCreatorViewModel DateTimeFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// ファイルサイズフィルター作成VMを取得します。
+	/// </summary>
+	public FileSizeFilterCreatorViewModel FileSizeFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// 拡張子フィルター作成VMを取得します。
+	/// </summary>
+	public ExtensionFilterCreatorViewModel ExtensionFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// 使用回数フィルター作成VMを取得します。
+	/// </summary>
+	public UsageCountFilterCreatorViewModel UsageCountFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// 撮影機材フィルター作成VMを取得します。
+	/// </summary>
+	public CameraFilterCreatorViewModel CameraFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// 説明フィルター作成VMを取得します。
+	/// </summary>
+	public DescriptionFilterCreatorViewModel DescriptionFilterCreator {
+		get;
+	}
+
+	/// <summary>
+	/// カスタムプロパティフィルター作成VMを取得します。
+	/// </summary>
+	public CustomPropertyFilterCreatorViewModel CustomPropertyFilterCreator {
 		get;
 	}
 

@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.DependencyInjection;
 
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
 
 using Microsoft.UI.Xaml.Data;
@@ -29,7 +30,7 @@ public class FilterItemToDisplayNameConverter : IValueConverter {
 			return null;
 		}
 
-		return FilterItemDisplayHelper.FormatDisplayText(filterItem, this.StringProvider);
+		return FilterItemDisplayHelper.FormatDisplayText(filterItem, this.StringProvider, Ioc.Default.GetRequiredService<CustomPropertiesManager>());
 	}
 
 	/// <inheritdoc/>

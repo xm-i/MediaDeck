@@ -763,7 +763,7 @@ foreach ($theme in $Themes) {
     Save-Picture 'main-paged-end-no-next' $main
   }
 
-  # カードのハートでお気に入りに加え、検索欄の横のハートで絞り込む。次のテーマでも同じ画面になるように、最後に元へ戻す
+  # カードのハートでお気に入りに加える。次のテーマでも同じ画面になるように、最後に元へ戻す
   Step 'main-favorites' {
     $getHeart = {
       param([string]$Key)
@@ -784,12 +784,6 @@ foreach ($theme in $Themes) {
     Invoke-Element (Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem)
     (Get-Element '三角形.png' -Root $main -Type $types::ListItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
     Save-Picture 'main-favorites-mixed' $main
-    $toggle = (Get-Element $texts['Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $main -Type $types::Button).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
-    $toggle.Toggle()
-    $null = Wait-For 'お気に入りだけの一覧' { (Find-Element '三角形.png' -Root $main -Type $types::ListItem) -and -not (Find-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem) }
-    Save-Picture 'main-favorites-only' $main
-    $toggle.Toggle()
-    $null = Get-Element 'テスト映像.mp4' -Root $main -Type $types::ListItem
     Invoke-Click (& $getHeart 'Favorite_Remove')
     $null = & $getHeart 'Favorite_Add'
     Set-FileFocus
@@ -986,6 +980,29 @@ foreach ($theme in $Themes) {
       if ($windows[$scene].Prepare) { & $windows[$scene].Prepare }
       Save-Picture $scene $window
     }
+  }
+
+  # フィルター条件の管理で、カテゴリごとの入力欄を撮る。そのまま追加できるものは追加して、一覧の表示も確かめる。作った条件は最後に削除する
+  Step 'filter-categories' {
+    $window = Open-Window $openFilterManager
+    # 同じ「追加」が右側にもあるため、先に見つかる左の一覧の上のものを押す
+    Invoke-Element (Get-Owner (Get-Element $texts['FilterManager_AddConditionButton_Text.Text'] -Root $window -Type $types::Text) $types::Button)
+    $null = Get-Element $texts['FilterManager_ConditionSettingsHeader.Text'] -Root $window -Type $types::Text
+    $modes = @{ Tag = 'FilterCreator_Tag_Mode_Presence'; Resolution = 'FilterCreator_Resolution_Mode_Orientation'; Exists = 'FilterCreator_Exists_Mode_HealthStatus' }
+    $kinds = 'Tag', 'Favorite', 'Description', 'CustomProperty', 'Extension', 'FileSize', 'Resolution', 'DateTime', 'UsageCount', 'Camera', 'Exists'
+    foreach ($number in 1..$kinds.Count) {
+      $kind = $kinds[$number - 1]
+      Write-Host "フィルターのカテゴリ ${number}: $kind"
+      Invoke-Click (Get-Element $texts["FilterCreator_${kind}_ShortTitle"] -Root $window -Type $types::Text)
+      $null = Get-Element $texts["FilterCreator_${kind}_Description"] -Root $window -Type $types::Text
+      if ($modes[$kind]) { Invoke-Click (Get-Element $texts[$modes[$kind]] -Root $window -Type $types::Text) }
+      Start-Sleep -Milliseconds 500
+      $addText = $automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['FilterCreator_AddFilter_Text.Text'])) | Where-Object { $_.Current.ControlType -eq $types::Text -and -not $_.Current.IsOffscreen } | Select-Object -Last 1
+      $addButton = Get-Owner $addText $types::Button
+      if ($addButton.Current.IsEnabled) { Invoke-Element $addButton }
+      Save-Picture "filter-categories-$number" $window
+    }
+    Invoke-Element (Get-Owner (Get-Element $texts['FilterManager_DeleteConditionButton_Text.Text'] -Root $window -Type $types::Text) $types::Button)
   }
 
   # カスタムプロパティの追加・名前の重複・削除。次のテーマでも同じ画面になるように、足したものは最後に削除する

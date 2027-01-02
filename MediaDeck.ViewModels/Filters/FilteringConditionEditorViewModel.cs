@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
 
 namespace MediaDeck.ViewModels.Filters;
@@ -11,27 +12,31 @@ namespace MediaDeck.ViewModels.Filters;
 /// </summary>
 public class FilteringConditionEditorViewModel : ViewModelBase {
 	private readonly IStringProvider _stringProvider;
+	private readonly CustomPropertiesManager _customProperties;
 
 	/// <summary>
 	/// <see cref="FilteringConditionEditorViewModel"/> クラスの新しいインスタンスを初期化します。
 	/// </summary>
 	/// <param name="model">フィルター条件編集モデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
 	/// <param name="moveUp">上へ移動コールバック。</param>
 	/// <param name="moveDown">下へ移動コールバック。</param>
 	public FilteringConditionEditorViewModel(
 		FilteringConditionEditor model,
 		IStringProvider stringProvider,
+		CustomPropertiesManager customProperties,
 		Action<FilteringConditionEditorViewModel>? moveUp = null,
 		Action<FilteringConditionEditorViewModel>? moveDown = null) {
 		this.Model = model;
 		this._stringProvider = stringProvider;
+		this._customProperties = customProperties;
 
 		this.DisplayName = this.Model.DisplayName
 			.ToTwoWayBindableReactiveProperty(this.Model.DisplayName.Value ?? string.Empty, this.CompositeDisposable);
 
 		this.FilterItems = this.Model.FilterItemObjects
-			.CreateViewWithDisposal(x => new FilterItemDisplayViewModel(x, this._stringProvider, this.RemoveFilter))
+			.CreateViewWithDisposal(x => new FilterItemDisplayViewModel(x, this._stringProvider, this._customProperties, this.RemoveFilter))
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
 
@@ -59,6 +64,11 @@ public class FilteringConditionEditorViewModel : ViewModelBase {
 			.Subscribe(_ => {
 				this.UpdateFilterItemStates();
 			})
+			.AddTo(this.CompositeDisposable);
+		// カスタムプロパティの名前を変えたときに、概要の名前も合わせる
+		customProperties.Definitions
+			.Skip(1)
+			.Subscribe(_ => this.UpdateFilterItemStates())
 			.AddTo(this.CompositeDisposable);
 
 		this.UpdateFilterItemStates();
@@ -179,6 +189,6 @@ public class FilteringConditionEditorViewModel : ViewModelBase {
 		this.FilterItemCount.Value = count;
 		this.HasFilterItems.Value = count > 0;
 		this.IsEmpty.Value = count == 0;
-		this.SummaryText.Value = FilterItemDisplayHelper.FormatSummary(this.Model.FilterItemObjects, this._stringProvider);
+		this.SummaryText.Value = FilterItemDisplayHelper.FormatSummary(this.Model.FilterItemObjects, this._stringProvider, this._customProperties);
 	}
 }

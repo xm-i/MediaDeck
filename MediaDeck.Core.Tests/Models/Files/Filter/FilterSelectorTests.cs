@@ -1,9 +1,11 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Notifications;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model;
 using MediaDeck.Composition.Stores.State.Model.Objects;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,12 +37,13 @@ public sealed class FilterSelectorTests : IDisposable {
 	/// <summary>
 	/// 同じフィルター定義を共有する、別のタブの <see cref="FilterSelector"/> を作成します。
 	/// </summary>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
 	/// <returns>作成した <see cref="FilterSelector"/>。</returns>
-	private FilterSelector CreateSelectorForAnotherTab() {
+	private FilterSelector CreateSelectorForAnotherTab(CustomPropertiesManager? customProperties = null) {
 		var services = new ServiceCollection();
 		MediaDeck.Composition.DIRegistration.AddGeneratedServices(services);
 		var tabState = services.BuildServiceProvider().GetRequiredService<TabStateModel>();
-		return new FilterSelector(tabState, this._searchDefinitions, this._dispatcherMock.Object);
+		return new FilterSelector(tabState, this._searchDefinitions, this._dispatcherMock.Object, customProperties: customProperties);
 	}
 
 	public void Dispose() {
@@ -130,5 +133,34 @@ public sealed class FilterSelectorTests : IDisposable {
 
 		namesInOpenTab.ShouldBe(["変更前", "変更後"]);
 		namesInNewTab.ShouldBe(["変更前", "変更後"]);
+	}
+
+	/// <summary>
+	/// 最初からあるフィルターと後から追加したフィルターのどちらでも、カスタムプロパティの条件が使えることを検証します。
+	/// </summary>
+	/// <returns>完了を表すタスク。</returns>
+	[Fact]
+	public async Task SetFilterConditions_AppliesCustomPropertyFilters() {
+		using var dbFactory = new SqliteTestDbFactory();
+		await TestMediaItems.SeedAsync(dbFactory, TestMediaItems.Create(1), TestMediaItems.Create(2));
+		var manager = TestCustomProperties.CreateManager(dbFactory);
+		var author = await TestCustomProperties.AddPropertyAsync(manager, "作者", CustomPropertyValueType.Text);
+		await TestCustomProperties.CreateEditor(dbFactory).SetAsync([2], author.Id, CustomPropertyValue.FromText("mika"));
+		AddFilter();
+		using var selector = this.CreateSelectorForAnotherTab(manager);
+		AddFilter();
+		await using var db = await dbFactory.CreateDbContextAsync();
+
+		foreach (var condition in selector.FilteringConditions) {
+			selector.CurrentFilteringConditions.Value = [condition];
+
+			selector.SetFilterConditions(db.MediaItems).Select(x => x.MediaItemId).ToArray().ShouldBe([2]);
+		}
+		selector.FilteringConditions.Count.ShouldBe(2);
+
+		void AddFilter() {
+			this._searchDefinitions.AddFilteringCondition().FilterItemObjects
+				.Add(new CustomPropertyFilterItemObject { CustomPropertyId = author.Id, Operator = CustomPropertySearchOperator.Contains, Value = "MIK" });
+		}
 	}
 }

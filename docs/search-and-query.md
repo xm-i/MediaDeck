@@ -66,7 +66,7 @@
 - **足したときに重なる条件**: フォルダとアルバムは行の中でどちらか 1 つ、場所も行の中で 1 つだけとし、選び直すと入れ替えます。ほかの値は、同じ条件（`GetIdentity`）が足す行にあれば足しません。
 - **ダブルクリックで検索する場所**: 詳細ペインのタグとカスタムプロパティの値（チップ）。クリックは選択や編集の操作と重なるためです。足すときは `Ctrl` を押しながらダブルクリックします。
 - **スマートアルバム**: 保存した条件を開くものなので、`Ctrl` を押しても今の条件には足さず、いつも保存した条件に切り替えます。右クリックにも「検索条件に追加」は出しません。
-- **この決まりの対象外**: 地図の「この範囲を一覧表示」、カレンダーの「一覧表示」、フォルダグループを開く操作、お気に入りの条件は、見ている結果をさらに絞り込む操作なので、今の条件を残します。
+- **この決まりの対象外**: 地図の「この範囲を一覧表示」、カレンダーの「一覧表示」、フォルダグループを開く操作は、見ている結果をさらに絞り込む操作なので、今の条件を残します。
 - **画面側の共通処理（`ValueSearchHelper`）**: `Ctrl` の判定と行を選ぶメニュー（`Apply`）、右クリックの 2 項目（`SetMenuItems`）、ツールチップの説明（`FormatToolTip`）をまとめています。`Enter` と `Ctrl+Enter` は `KeyboardInputHelper.HandleValueSearchKey` で判定します。新しい場所から値で検索できるようにするときも、これらを使います。
 
 ---
@@ -139,7 +139,7 @@
 - **検索（`CustomPropertySearch`）**: 相関サブクエリの `EXISTS` に変換します。複数の値のうち 1 つでも一致すれば一致です。比較方法は、文字が「含む」「等しい」、数値と日付が大小の比較、はい・いいえと選択肢が「等しい」で、どの種類でも「値がある」「値がない」を選べます。「値がない」は、入れ忘れたファイルを探せるよう、使えない種類のファイルを除きます。「値がない」を除外する条件は「値がある」と同じ意味になります。索引は（`CustomPropertyId`, `MediaItemId`）と（`CustomPropertyChoiceId`, `MediaItemId`）です。
 - **並べ替え（`CustomPropertySortItem`）**: 複数の値は最初の値、選択肢は設定した並び順で並べます。値のないファイルは、昇順でも降順でも最後になります。
 - **一覧での読み込み**: カード・ツールチップ・ステータスバーに出す設定（`DisplayItemCatalog.UsesCustomProperties`）のときだけ、タグと同じく 500 件ごとに 1 回の別クエリで読みます。出す設定に変えたときは、`MediaContentLibrary` が読み込み済みのファイルの分を読み足します。閲覧履歴やカレンダーで選んだ、一覧にないファイルの値の変更は `LibraryFileSelector` が反映します。詳細ペインは選択のたびに `CustomPropertiesDetailModel` が読みます。
-- **まだ対応していない場所**: フィルター、グループ化、統計、LAN 内 Web ビューア。
+- **まだ対応していない場所**: グループ化、統計、LAN 内 Web ビューア。
 
 ---
 
@@ -208,7 +208,11 @@ flowchart LR
 
 アプリ全体のプリセット・表示順定義は `SearchDefinitionsConfigModel`（`MediaDeck.Composition/Stores/Config/Model/SearchDefinitionsConfigModel.cs`）に統合され、読み込み件数設定は `SearchConfigModel` に置かれます。
 
-- **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 9 種の `IFilterItemObject`（`exists`, `filePath`, `location`, `mediaType`, `rate`, `resolution`, `duration`, `tagFilter`, `folderGroupFilter`）。`TagFilterItemObject` はタグを ID（`TagId`）で持ち、実行時に子孫タグを再展開します。名前（`TagName`）は表示用で、起動時とタグの作成・変更時に `TagsManager` が今のタグの名前に合わせます。タグを統合したときは、統合先のタグの ID と名前に変えます。
+- **フィルター（`FilteringConditions`: `ObservableList<FilterObject>`）**: 初期値は空。全 20 種の `IFilterItemObject`（`exists`, `healthStatus`, `filePath`, `extension`, `location`, `mediaType`, `rate`, `favorite`, `resolution`, `orientation`, `duration`, `fileSize`, `dateTime`, `usageCount`, `camera`, `description`, `customProperty`, `tagFilter`, `tagPresence`, `folderGroupFilter`）。`TagFilterItemObject` はタグを ID（`TagId`）で持ち、実行時に子孫タグを再展開します。名前（`TagName`）は表示用で、起動時とタグの作成・変更時に `TagsManager` が今のタグの名前に合わせます。タグを統合したときは、統合先のタグの ID と名前に変えます。
+  - **管理画面のカテゴリ**: 保存する種類とカテゴリは 1 対 1 ではありません。`tagPresence`（タグの有無）は「タグ」、`orientation`（向き）は「解像度」、`healthStatus`（読み込み状態）は「ファイルの有無」のカテゴリの中で切り替えて登録します。
+  - **日時（`dateTime`）**: 比べる日時（`Target`）と絞り込み方（`Mode`）を持ちます。期間の指定（`Range`）は日付（`From` / `To`、両端を含む）、今日からさかのぼる指定（`Within` / `Before`）は長さ（`Amount` と `Unit`）のまま保存し、クエリのたびに今日の日付から範囲を求めます（`DateTimeFilterExpressions`）。「過去 30 日以内」は 30 日前の日の始まりから今日の終わりまで、「30 日前より古い」はその前日までです。
+  - **カスタムプロパティ（`customProperty`）**: ID・比較方法・値を持ち、条件式は検索と同じ `CustomPropertySearch` で作ります。プロパティや選択肢を削除してもフィルターは消さず、その条件には何も一致しなくなります。条件を外して一致するファイルを増やすと、気付かないうちに違う結果を見せることになるためです。
+  - **撮影した機材（`camera`）**: メーカーと機種を続けて入力しても見つかるよう、2 つをつないだ文字列から探します。含まない条件では、機材が記録されていないファイルも残します。
   - **名前だけの設定からの移行（移行期間中）**: v2.0.0 以前はタグを名前だけで保存していたため、`TagId` の無いフィルターには、`TagsManager` が名前からタグを探して ID を付けます。同じ名前のタグが無いものは `TagId` が無いまま残り、`FilterItemFactory` が名前で絞り込みます。名前で読む処理は、移行期間のあとに削除します（[#608](https://github.com/xm-i/MediaDeck/issues/608)）。
 - **ソート（`SortConditions`: `ObservableList<SortObject>`）**: 既定 6 件（`FilePath`, `ModifiedTime`, `Rate`, `UsageCount`, `FileSize`, `Random`）。作り付けの 19 種の `SortItemKey`（`FilePath`, `FileName`, `Folder`, `Extension`, `MediaType`, `CreationTime`, `ModifiedTime`, `LastAccessTime`, `RegisteredTime`, `TakenTime`, `LastViewedTime`, `FileSize`, `Resolution`, `Duration`, `Rate`, `Favorite`, `UsageCount`, `Location`, `Random`）。保存済みの設定の値を変えないよう、列挙値は末尾に追加し、画面に並べる順は `SortDisplayHelper.KeyDisplayOrder` で決めます。カスタムプロパティで並べる項目は `CustomProperty` と `CustomPropertyId` の組で持ちます。
 - **グルーピング（`GroupKeyOrder`: `ObservableList<GroupKey>`）**: 全 12 種（`None`, `CreationTime`, `ModifiedTime`, `RegisteredTime`, `Folder`, `MediaType`, `Rate`, `FileSize`, `Resolution`, `Extension`, `Duration`, `TakenTime`）。`GroupKeyHelper` が SQL の `ApplyGroupOrder` とメモリ上グループ見出し構築のバケット規則を共有します（日付は `CurrentCulture.DateTimeFormat.FirstDayOfWeek` 準拠で今週/先週を分類、ファイルサイズは 100KB～50GB+ の 14 段階、解像度は ～8K+ の 7 段階、再生時間は 1m～24h+ の 13 段階）。

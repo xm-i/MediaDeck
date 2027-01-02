@@ -1,8 +1,10 @@
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Tags;
+using MediaDeck.Composition.Objects;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.WebViewer.Media;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +22,7 @@ public sealed class WebViewerLibraryRepositoryTests : IDisposable {
 	private readonly SqliteTestDbFactory _dbFactory = new();
 	private readonly ObservableList<ITagModel> _tags = [];
 	private readonly SearchDefinitionsConfigModel _searchDefinitions = TestConfigModelFactory.Create().SearchDefinitions;
+	private readonly CustomPropertiesManager _customProperties;
 	private readonly WebViewerLibraryRepository _sut;
 
 	/// <summary>
@@ -28,11 +31,13 @@ public sealed class WebViewerLibraryRepositoryTests : IDisposable {
 	public WebViewerLibraryRepositoryTests() {
 		var tagsManager = new Mock<ITagsManager>();
 		tagsManager.SetupGet(x => x.Tags).Returns(this._tags);
-		this._sut = new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions);
+		this._customProperties = TestCustomProperties.CreateManager(this._dbFactory);
+		this._sut = new WebViewerLibraryRepository(this._dbFactory, tagsManager.Object, this._searchDefinitions, this._customProperties);
 	}
 
 	/// <inheritdoc />
 	public void Dispose() {
+		this._customProperties.Dispose();
 		this._dbFactory.Dispose();
 	}
 
@@ -70,6 +75,27 @@ public sealed class WebViewerLibraryRepositoryTests : IDisposable {
 		conditions.ShouldAllBe(x => x(item));
 		item.Rate = 3;
 		conditions.Count(x => x(item)).ShouldBe(1);
+	}
+
+	/// <summary>
+	/// カスタムプロパティのフィルターが、アプリ本体と同じファイルに一致することを検証します。
+	/// </summary>
+	[Fact]
+	public async Task CreateFilterConditions_AppliesCustomPropertyFilters() {
+		await using var db = await this._dbFactory.CreateDbContextAsync();
+		db.MediaItems.AddRange(
+			WebViewerMediaRepositoryTests.CreateItem(1, "/a.jpg", MediaType.Image),
+			WebViewerMediaRepositoryTests.CreateItem(2, "/b.jpg", MediaType.Image));
+		await db.SaveChangesAsync();
+		var author = await TestCustomProperties.AddPropertyAsync(this._customProperties, "作者", CustomPropertyValueType.Text);
+		await TestCustomProperties.CreateEditor(this._dbFactory).SetAsync([2], author.Id, CustomPropertyValue.FromText("mika"));
+		var filter = new FilterObject();
+		filter.FilterItemObjects.Add(new CustomPropertyFilterItemObject { CustomPropertyId = author.Id, Operator = CustomPropertySearchOperator.Contains, Value = "MIK" });
+		this._searchDefinitions.FilteringConditions.Add(filter);
+
+		var condition = this._sut.CreateFilterConditions([filter.Id]).ShouldHaveSingleItem();
+
+		(await db.MediaItems.Where(condition).Select(x => x.MediaItemId).ToListAsync()).ShouldBe([2]);
 	}
 
 	/// <summary>

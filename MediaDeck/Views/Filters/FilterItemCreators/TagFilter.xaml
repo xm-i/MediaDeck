@@ -8,72 +8,98 @@
 	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 	mc:Ignorable="d" >
-	<Grid ColumnSpacing="8" >
-		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="*" />
-			<ColumnDefinition Width="Auto" />
-			<ColumnDefinition Width="Auto" />
-		</Grid.ColumnDefinitions>
+	<StackPanel Spacing="8" >
+		<!-- 絞り込みの種類（指定したタグ・タグの有無） -->
+		<Grid ColumnSpacing="8" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
 
-		<AutoSuggestBox x:Name="TagSuggestBox"
-			Grid.Column="0"
-			MinWidth="200"
-			HorizontalAlignment="Stretch"
-			x:Uid="FilterCreator_Tag_Placeholder"
-			helpers:ScrollEdgeShadow.IsEnabled="True"
-			ItemsSource="{x:Bind ViewModel.TagSuggestions.Value, Mode=OneWay}"
-			Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-			TextMemberPath="TagName"
-			TextChanged="AutoSuggestBox_TextChanged"
-			SuggestionChosen="AutoSuggestBox_SuggestionChosen"
-			QuerySubmitted="AutoSuggestBox_QuerySubmitted" >
-			<AutoSuggestBox.QueryIcon>
-				<FontIcon Glyph="&#xE8EC;"
-					FontSize="{StaticResource IconSizeXSmall}" />
-			</AutoSuggestBox.QueryIcon>
-			<AutoSuggestBox.ItemTemplate>
-				<DataTemplate x:DataType="creators:TagSuggestionItem" >
-					<Grid Padding="2,4"
-						ColumnSpacing="8" >
-						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="*" />
-							<ColumnDefinition Width="Auto" />
-						</Grid.ColumnDefinitions>
-						<StackPanel Grid.Column="0"
-							Spacing="1" >
-							<TextBlock Text="{x:Bind TagName}"
-								TextTrimming="CharacterEllipsis" />
-							<TextBlock Text="{x:Bind AliasText}"
-								Visibility="{x:Bind HasAliasText, Converter={StaticResource BoolToVisibilityConverter}}"
+			<toolkit:Segmented Grid.Column="0"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.ModeList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.Mode.Value, Mode=TwoWay}"
+				DisplayMemberPath="DisplayString" />
+
+			<Button Grid.Column="2"
+				Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
+				Style="{StaticResource ManagerPrimaryButtonStyle}" >
+				<StackPanel Orientation="Horizontal"
+					Spacing="8" >
+					<FontIcon Glyph="&#xE710;"
+						FontSize="{StaticResource IconSizeXSmall}" />
+					<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
+				</StackPanel>
+			</Button>
+		</Grid>
+
+		<!-- 指定したタグ -->
+		<Grid ColumnSpacing="8"
+			Visibility="{x:Bind ViewModel.IsTagMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" >
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="*" />
+				<ColumnDefinition Width="Auto" />
+			</Grid.ColumnDefinitions>
+
+			<AutoSuggestBox x:Name="TagSuggestBox"
+				Grid.Column="0"
+				MinWidth="200"
+				HorizontalAlignment="Stretch"
+				x:Uid="FilterCreator_Tag_Placeholder"
+				helpers:ScrollEdgeShadow.IsEnabled="True"
+				ItemsSource="{x:Bind ViewModel.TagSuggestions.Value, Mode=OneWay}"
+				Text="{x:Bind ViewModel.TagName.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+				TextMemberPath="TagName"
+				TextChanged="AutoSuggestBox_TextChanged"
+				SuggestionChosen="AutoSuggestBox_SuggestionChosen"
+				QuerySubmitted="AutoSuggestBox_QuerySubmitted" >
+				<AutoSuggestBox.QueryIcon>
+					<FontIcon Glyph="&#xE8EC;"
+						FontSize="{StaticResource IconSizeXSmall}" />
+				</AutoSuggestBox.QueryIcon>
+				<AutoSuggestBox.ItemTemplate>
+					<DataTemplate x:DataType="creators:TagSuggestionItem" >
+						<Grid Padding="2,4"
+							ColumnSpacing="8" >
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="*" />
+								<ColumnDefinition Width="Auto" />
+							</Grid.ColumnDefinitions>
+							<StackPanel Grid.Column="0"
+								Spacing="1" >
+								<TextBlock Text="{x:Bind TagName}"
+									TextTrimming="CharacterEllipsis" />
+								<TextBlock Text="{x:Bind AliasText}"
+									Visibility="{x:Bind HasAliasText, Converter={StaticResource BoolToVisibilityConverter}}"
+									Style="{StaticResource CaptionTextBlockStyle}"
+									Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+									TextTrimming="CharacterEllipsis" />
+							</StackPanel>
+							<TextBlock Grid.Column="1"
+								VerticalAlignment="Center"
 								Style="{StaticResource CaptionTextBlockStyle}"
 								Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-								TextTrimming="CharacterEllipsis" />
-						</StackPanel>
-						<TextBlock Grid.Column="1"
-							VerticalAlignment="Center"
-							Style="{StaticResource CaptionTextBlockStyle}"
-							Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-							Text="{x:Bind UsageCount, Converter={StaticResource ParenthesizedCountConverter}}" />
-					</Grid>
-				</DataTemplate>
-			</AutoSuggestBox.ItemTemplate>
-		</AutoSuggestBox>
+								Text="{x:Bind UsageCount, Converter={StaticResource ParenthesizedCountConverter}}" />
+						</Grid>
+					</DataTemplate>
+				</AutoSuggestBox.ItemTemplate>
+			</AutoSuggestBox>
 
-		<toolkit:Segmented Grid.Column="1"
+			<toolkit:Segmented Grid.Column="1"
+				SelectionMode="Single"
+				ItemsSource="{x:Bind ViewModel.SearchTypeList, Mode=OneWay}"
+				SelectedItem="{x:Bind ViewModel.SearchType.Value, Mode=TwoWay}"
+				DisplayMemberPath="DisplayString" />
+		</Grid>
+
+		<!-- タグの有無 -->
+		<toolkit:Segmented HorizontalAlignment="Left"
+			Visibility="{x:Bind ViewModel.IsPresenceMode.Value, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
 			SelectionMode="Single"
-			ItemsSource="{x:Bind ViewModel.SearchTypeList, Mode=OneWay}"
-			SelectedItem="{x:Bind ViewModel.SearchType.Value, Mode=TwoWay}"
+			ItemsSource="{x:Bind ViewModel.HasTagsList, Mode=OneWay}"
+			SelectedItem="{x:Bind ViewModel.HasTags.Value, Mode=TwoWay}"
 			DisplayMemberPath="DisplayString" />
-
-		<Button Grid.Column="2"
-			Command="{x:Bind ViewModel.AddFilterCommand, Mode=OneWay}"
-			Style="{StaticResource ManagerPrimaryButtonStyle}" >
-			<StackPanel Orientation="Horizontal"
-				Spacing="8" >
-				<FontIcon Glyph="&#xE710;"
-					FontSize="{StaticResource IconSizeXSmall}" />
-				<TextBlock x:Uid="FilterCreator_AddFilter_Text" />
-			</StackPanel>
-		</Button>
-	</Grid>
+	</StackPanel>
 </local:TagFilterControlBase>

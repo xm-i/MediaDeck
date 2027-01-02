@@ -4,6 +4,7 @@ using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
 
 namespace MediaDeck.WebViewer.Media;
@@ -16,6 +17,7 @@ internal sealed class WebViewerLibraryRepository {
 	private readonly IDbContextFactory<MediaDeckDbContext> _dbFactory;
 	private readonly ITagsManager _tagsManager;
 	private readonly SearchDefinitionsConfigModel _searchDefinitions;
+	private readonly CustomPropertiesManager _customProperties;
 
 	/// <summary>
 	/// <see cref="WebViewerLibraryRepository"/> クラスの新しいインスタンスを初期化します。
@@ -23,10 +25,16 @@ internal sealed class WebViewerLibraryRepository {
 	/// <param name="dbFactory">DB コンテキストのファクトリー</param>
 	/// <param name="tagsManager">タグマネージャー</param>
 	/// <param name="searchDefinitions">フィルター・ソート条件の定義</param>
-	public WebViewerLibraryRepository(IDbContextFactory<MediaDeckDbContext> dbFactory, ITagsManager tagsManager, SearchDefinitionsConfigModel searchDefinitions) {
+	/// <param name="customProperties">カスタムプロパティの設定</param>
+	public WebViewerLibraryRepository(
+		IDbContextFactory<MediaDeckDbContext> dbFactory,
+		ITagsManager tagsManager,
+		SearchDefinitionsConfigModel searchDefinitions,
+		CustomPropertiesManager customProperties) {
 		this._dbFactory = dbFactory;
 		this._tagsManager = tagsManager;
 		this._searchDefinitions = searchDefinitions;
+		this._customProperties = customProperties;
 	}
 
 	/// <summary>
@@ -63,7 +71,7 @@ internal sealed class WebViewerLibraryRepository {
 		return [.. this._searchDefinitions.FilteringConditions.ToArray()
 			.Where(x => ids.Contains(x.Id))
 			.SelectMany(x => x.FilterItemObjects.ToArray())
-			.Select(x => FilterItemFactory.Create(x, this._tagsManager).Condition)];
+			.Select(x => FilterItemFactory.Create(x, this._tagsManager, this._customProperties).Condition)];
 	}
 
 	/// <summary>

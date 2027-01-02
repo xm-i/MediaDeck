@@ -1,6 +1,7 @@
 using MediaDeck.Common.Base;
 using MediaDeck.Composition.Interfaces;
 using MediaDeck.Composition.Interfaces.Files;
+using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.Files.Filter;
 
 namespace MediaDeck.ViewModels.Filters;
@@ -14,15 +15,21 @@ public class FilterItemDisplayViewModel : ViewModelBase {
 	/// </summary>
 	/// <param name="model">フィルター項目モデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
+	/// <param name="customProperties">カスタムプロパティの設定。</param>
 	/// <param name="remove">削除コールバック。</param>
 	public FilterItemDisplayViewModel(
 		IFilterItemObject model,
 		IStringProvider stringProvider,
+		CustomPropertiesManager customProperties,
 		Action<IFilterItemObject> remove) {
 		this.Model = model;
 		this.CategoryName = FilterItemDisplayHelper.GetCategoryTitle(model, stringProvider);
 		this.CategoryIconGlyph = FilterItemDisplayHelper.GetCategoryIconGlyph(model);
-		this.DisplayText = FilterItemDisplayHelper.FormatDisplayText(model, stringProvider);
+		// カスタムプロパティの名前を変えたときに、表示も合わせる
+		this.DisplayText = customProperties.Definitions
+			.Select(_ => FilterItemDisplayHelper.FormatDisplayText(model, stringProvider, customProperties))
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
 
 		this.RemoveCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
 		this.RemoveCommand.Subscribe(_ => {
@@ -54,7 +61,7 @@ public class FilterItemDisplayViewModel : ViewModelBase {
 	/// <summary>
 	/// 表示用テキストを取得します。
 	/// </summary>
-	public string DisplayText {
+	public BindableReactiveProperty<string> DisplayText {
 		get;
 	}
 

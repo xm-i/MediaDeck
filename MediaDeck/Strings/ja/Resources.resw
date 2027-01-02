@@ -974,12 +974,6 @@ Restart the app for the change to take effect.</value>
   <data name="Search_AddOrRow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>OR 条件の行を追加</value>
   </data>
-  <data name="Search_FavoritesOnly.ToolTipService.ToolTip" xml:space="preserve">
-    <value>お気に入りだけを表示</value>
-  </data>
-  <data name="Search_FavoritesOnly.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>お気に入りだけを表示</value>
-  </data>
   <data name="Search_RemoveOrRow.ToolTipService.ToolTip" xml:space="preserve">
     <value>この行を削除</value>
   </data>
@@ -3520,7 +3514,7 @@ Switch display language.</value>
     <value>ファイルの有無</value>
   </data>
   <data name="FilterCreator_Tag_Description" xml:space="preserve">
-    <value>指定したタグが付いている（または付いていない）ファイルで絞り込みます。</value>
+    <value>指定したタグが付いている（または付いていない）ファイルや、タグの有無で絞り込みます。</value>
   </data>
   <data name="FilterCreator_FilePath_Description" xml:space="preserve">
     <value>ファイルパスやフォルダ名に含まれる文字列で絞り込みます。</value>
@@ -3532,7 +3526,7 @@ Switch display language.</value>
     <value>星評価（0～5）の比較条件で絞り込みます。</value>
   </data>
   <data name="FilterCreator_Resolution_Description" xml:space="preserve">
-    <value>画像の幅や高さ（ピクセル）の条件で絞り込みます。</value>
+    <value>画像の幅や高さ（ピクセル）の条件や、向き（横長・縦長・正方形）で絞り込みます。</value>
   </data>
   <data name="FilterCreator_Duration_Description" xml:space="preserve">
     <value>動画の再生時間の範囲（下限・上限）で絞り込みます。</value>
@@ -3544,7 +3538,7 @@ Switch display language.</value>
     <value>フォルダグループ内のファイルかどうかで絞り込みます。</value>
   </data>
   <data name="FilterCreator_Exists_Description" xml:space="preserve">
-    <value>実ファイルがディスク上に存在するか（リンク切れなど）で絞り込みます。</value>
+    <value>実ファイルがディスク上に存在するか（リンク切れなど）や、正常に読み込めたかどうかで絞り込みます。</value>
   </data>
   <data name="FilterCreator_AddFilter_Text.Text" xml:space="preserve">
     <value>追加</value>
@@ -4326,7 +4320,7 @@ Switch display language.</value>
     <value>お気に入りから外す</value>
   </data>
   <data name="Favorite_Add_ToolTip" xml:space="preserve">
-    <value>お気に入りに追加します。検索欄の横のハートを押すと、お気に入りだけを表示できます。</value>
+    <value>お気に入りに追加します。「フィルター」に「お気に入り」の条件を登録しておくと、お気に入りだけを表示できます。</value>
   </data>
   <data name="Favorite_SaveFailed_Message" xml:space="preserve">
     <value>お気に入りを保存できませんでした。詳しくはログを確認してください。</value>
@@ -4363,6 +4357,336 @@ Switch display language.</value>
   </data>
   <data name="UiConfigPage_OpenMaintenanceButton.Content" xml:space="preserve">
     <value>メンテナンスを開く</value>
+  </data>
+  <data name="FilterCreator_Favorite_ShortTitle" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="FilterCreator_Favorite_Title" xml:space="preserve">
+    <value>お気に入りフィルター</value>
+  </data>
+  <data name="FilterCreator_Favorite_Description" xml:space="preserve">
+    <value>お気に入りに追加したファイルかどうかで絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_DateTime_ShortTitle" xml:space="preserve">
+    <value>日時</value>
+  </data>
+  <data name="FilterCreator_DateTime_Title" xml:space="preserve">
+    <value>日時フィルター</value>
+  </data>
+  <data name="FilterCreator_DateTime_Description" xml:space="preserve">
+    <value>撮影日時・更新日時・登録日時などで絞り込みます。今日から数えた日数や月数でも指定できます。</value>
+  </data>
+  <data name="FilterCreator_FileSize_ShortTitle" xml:space="preserve">
+    <value>ファイルサイズ</value>
+  </data>
+  <data name="FilterCreator_FileSize_Title" xml:space="preserve">
+    <value>ファイルサイズフィルター</value>
+  </data>
+  <data name="FilterCreator_FileSize_Description" xml:space="preserve">
+    <value>ファイルサイズの範囲（下限・上限）で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Extension_ShortTitle" xml:space="preserve">
+    <value>拡張子</value>
+  </data>
+  <data name="FilterCreator_Extension_Title" xml:space="preserve">
+    <value>拡張子フィルター</value>
+  </data>
+  <data name="FilterCreator_Extension_Description" xml:space="preserve">
+    <value>ファイルの拡張子で絞り込みます。複数の拡張子をまとめて指定できます。</value>
+  </data>
+  <data name="FilterCreator_UsageCount_ShortTitle" xml:space="preserve">
+    <value>使用回数</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Title" xml:space="preserve">
+    <value>使用回数フィルター</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Description" xml:space="preserve">
+    <value>ファイルを開いた回数で絞り込みます。一度も開いていないファイルも探せます。</value>
+  </data>
+  <data name="FilterCreator_Camera_ShortTitle" xml:space="preserve">
+    <value>カメラ・レンズ</value>
+  </data>
+  <data name="FilterCreator_Camera_Title" xml:space="preserve">
+    <value>カメラ・レンズフィルター</value>
+  </data>
+  <data name="FilterCreator_Camera_Description" xml:space="preserve">
+    <value>撮影に使ったカメラやレンズの名前で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Description_ShortTitle" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="FilterCreator_Description_Title" xml:space="preserve">
+    <value>説明フィルター</value>
+  </data>
+  <data name="FilterCreator_Description_Description" xml:space="preserve">
+    <value>説明に含まれる文字列や、説明が入っているかどうかで絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_ShortTitle" xml:space="preserve">
+    <value>カスタムプロパティ</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Title" xml:space="preserve">
+    <value>カスタムプロパティフィルター</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Description" xml:space="preserve">
+    <value>カスタムプロパティに入力した値で絞り込みます。</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Tag" xml:space="preserve">
+    <value>タグを指定</value>
+  </data>
+  <data name="FilterCreator_Tag_Mode_Presence" xml:space="preserve">
+    <value>タグの有無</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Size" xml:space="preserve">
+    <value>幅と高さ</value>
+  </data>
+  <data name="FilterCreator_Resolution_Mode_Orientation" xml:space="preserve">
+    <value>向き</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_Existence" xml:space="preserve">
+    <value>ファイルの有無</value>
+  </data>
+  <data name="FilterCreator_Exists_Mode_HealthStatus" xml:space="preserve">
+    <value>読み込み状態</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Text" xml:space="preserve">
+    <value>文字を指定</value>
+  </data>
+  <data name="FilterCreator_Description_Mode_Presence" xml:space="preserve">
+    <value>説明の有無</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Camera" xml:space="preserve">
+    <value>カメラ</value>
+  </data>
+  <data name="FilterCreator_Camera_Target_Lens" xml:space="preserve">
+    <value>レンズ</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Within" xml:space="preserve">
+    <value>今日からさかのぼった期間内</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Before" xml:space="preserve">
+    <value>今日からさかのぼった期間より前</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_Range" xml:space="preserve">
+    <value>日付の範囲</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasValue" xml:space="preserve">
+    <value>記録されている</value>
+  </data>
+  <data name="FilterCreator_DateTime_Mode_HasNoValue" xml:space="preserve">
+    <value>記録されていない</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Day" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Week" xml:space="preserve">
+    <value>週間</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Month" xml:space="preserve">
+    <value>か月</value>
+  </data>
+  <data name="FilterCreator_DateTime_Unit_Year" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="FilterCreator_DateTime_Amount.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>期間の長さ</value>
+  </data>
+  <data name="FilterCreator_DateTime_From.PlaceholderText" xml:space="preserve">
+    <value>開始日</value>
+  </data>
+  <data name="FilterCreator_DateTime_To.PlaceholderText" xml:space="preserve">
+    <value>終了日</value>
+  </data>
+  <data name="FilterCreator_DateTime_RelativeHint.Text" xml:space="preserve">
+    <value>検索するたびに、その日から数え直します</value>
+  </data>
+  <data name="FilterCreator_DateTime_RangeHint.Text" xml:space="preserve">
+    <value>開始日のみ・終了日のみの指定も可能です。開始日と終了日も含みます。</value>
+  </data>
+  <data name="FilterCreator_FileSize_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>最小（例: 500KB）</value>
+  </data>
+  <data name="FilterCreator_FileSize_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>最大（例: 20MB）</value>
+  </data>
+  <data name="FilterCreator_FileSize_PresetUnder1MB.Content" xml:space="preserve">
+    <value>～1 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1MBTo10MB.Content" xml:space="preserve">
+    <value>1～10 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset10MBTo100MB.Content" xml:space="preserve">
+    <value>10～100 MB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset100MBTo1GB.Content" xml:space="preserve">
+    <value>100 MB～1 GB</value>
+  </data>
+  <data name="FilterCreator_FileSize_Preset1GBPlus.Content" xml:space="preserve">
+    <value>1 GB～</value>
+  </data>
+  <data name="FilterCreator_FileSize_Hint.Text" xml:space="preserve">
+    <value>下限のみ・上限のみの指定も可能です。単位を付けない数字はバイトとして扱います。</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MinPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>最小（回）</value>
+  </data>
+  <data name="FilterCreator_UsageCount_MaxPlaceholder.PlaceholderText" xml:space="preserve">
+    <value>最大（回）</value>
+  </data>
+  <data name="FilterCreator_UsageCount_PresetZero.Content" xml:space="preserve">
+    <value>0 回</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset1Plus.Content" xml:space="preserve">
+    <value>1 回以上</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Preset10Plus.Content" xml:space="preserve">
+    <value>10 回以上</value>
+  </data>
+  <data name="FilterCreator_UsageCount_Hint.Text" xml:space="preserve">
+    <value>下限のみ・上限のみの指定も可能です</value>
+  </data>
+  <data name="FilterCreator_Extension_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>例: jpg、png、webp</value>
+  </data>
+  <data name="FilterCreator_Extension_Hint.Text" xml:space="preserve">
+    <value>複数の拡張子は、コンマや空白で区切って入力します。どれか 1 つに当てはまるファイルが対象です。</value>
+  </data>
+  <data name="FilterCreator_Camera_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>カメラやレンズの名前の一部を入力</value>
+  </data>
+  <data name="FilterCreator_Description_Placeholder.PlaceholderText" xml:space="preserve">
+    <value>説明に含まれる文字を入力</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Value.PlaceholderText" xml:space="preserve">
+    <value>比較する値を入力</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Date.PlaceholderText" xml:space="preserve">
+    <value>日付を選択</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Operator.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>演算子</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Property.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>カスタムプロパティ</value>
+  </data>
+  <data name="FilterCreator_CustomProperty_Empty.Text" xml:space="preserve">
+    <value>カスタムプロパティがまだありません。「カスタムプロパティ管理」で追加すると、ここで条件に使えます。</value>
+  </data>
+  <data name="FilterItem_Favorite_True" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="FilterItem_Favorite_False" xml:space="preserve">
+    <value>お気に入り以外</value>
+  </data>
+  <data name="FilterItem_DateTime_HasValue" xml:space="preserve">
+    <value>{0}が記録されている</value>
+  </data>
+  <data name="FilterItem_DateTime_HasNoValue" xml:space="preserve">
+    <value>{0}が記録されていない</value>
+  </data>
+  <data name="FilterItem_DateTime_Within" xml:space="preserve">
+    <value>{0}が過去 {1}以内</value>
+  </data>
+  <data name="FilterItem_DateTime_Before" xml:space="preserve">
+    <value>{0}が {1}前より古い</value>
+  </data>
+  <data name="FilterItem_DateTime_Range" xml:space="preserve">
+    <value>{0}が {1} ～ {2}</value>
+  </data>
+  <data name="FilterItem_DateTime_From" xml:space="preserve">
+    <value>{0}が {1} 以降</value>
+  </data>
+  <data name="FilterItem_DateTime_To" xml:space="preserve">
+    <value>{0}が {1} 以前</value>
+  </data>
+  <data name="FilterItem_Period_Day_Other" xml:space="preserve">
+    <value>{0} 日</value>
+  </data>
+  <data name="FilterItem_Period_Week_Other" xml:space="preserve">
+    <value>{0} 週間</value>
+  </data>
+  <data name="FilterItem_Period_Month_Other" xml:space="preserve">
+    <value>{0} か月</value>
+  </data>
+  <data name="FilterItem_Period_Year_Other" xml:space="preserve">
+    <value>{0} 年</value>
+  </data>
+  <data name="FilterItem_FileSize_Range" xml:space="preserve">
+    <value>ファイルサイズが {0} ～ {1}</value>
+  </data>
+  <data name="FilterItem_FileSize_Min" xml:space="preserve">
+    <value>ファイルサイズが {0} 以上</value>
+  </data>
+  <data name="FilterItem_FileSize_Max" xml:space="preserve">
+    <value>ファイルサイズが {0} 以下</value>
+  </data>
+  <data name="FilterItem_Extension_Include" xml:space="preserve">
+    <value>拡張子が {0}</value>
+  </data>
+  <data name="FilterItem_Extension_Exclude" xml:space="preserve">
+    <value>拡張子が {0} 以外</value>
+  </data>
+  <data name="FilterItem_UsageCount_Zero" xml:space="preserve">
+    <value>一度も開いていない</value>
+  </data>
+  <data name="FilterItem_UsageCount_Equal" xml:space="preserve">
+    <value>使用回数が {0} と等しい</value>
+  </data>
+  <data name="FilterItem_UsageCount_Range" xml:space="preserve">
+    <value>使用回数が {0} ～ {1}</value>
+  </data>
+  <data name="FilterItem_UsageCount_Min" xml:space="preserve">
+    <value>使用回数が {0} 以上</value>
+  </data>
+  <data name="FilterItem_UsageCount_Max" xml:space="preserve">
+    <value>使用回数が {0} 以下</value>
+  </data>
+  <data name="FilterItem_Camera_Include" xml:space="preserve">
+    <value>カメラに「{0}」を含む</value>
+  </data>
+  <data name="FilterItem_Camera_Exclude" xml:space="preserve">
+    <value>カメラに「{0}」を含まない</value>
+  </data>
+  <data name="FilterItem_Lens_Include" xml:space="preserve">
+    <value>レンズに「{0}」を含む</value>
+  </data>
+  <data name="FilterItem_Lens_Exclude" xml:space="preserve">
+    <value>レンズに「{0}」を含まない</value>
+  </data>
+  <data name="FilterItem_Description_Include" xml:space="preserve">
+    <value>説明に「{0}」を含む</value>
+  </data>
+  <data name="FilterItem_Description_Exclude" xml:space="preserve">
+    <value>説明に「{0}」を含まない</value>
+  </data>
+  <data name="FilterItem_Description_HasValue" xml:space="preserve">
+    <value>説明が入っている</value>
+  </data>
+  <data name="FilterItem_Description_HasNoValue" xml:space="preserve">
+    <value>説明が入っていない</value>
+  </data>
+  <data name="FilterItem_CustomProperty_Unavailable" xml:space="preserve">
+    <value>使えなくなったカスタムプロパティの条件（どのファイルにも一致しません）</value>
+  </data>
+  <data name="FilterItem_TagPresence_True" xml:space="preserve">
+    <value>タグが付いている</value>
+  </data>
+  <data name="FilterItem_TagPresence_False" xml:space="preserve">
+    <value>タグが付いていない</value>
+  </data>
+  <data name="FilterItem_Orientation_Landscape" xml:space="preserve">
+    <value>横長</value>
+  </data>
+  <data name="FilterItem_Orientation_Portrait" xml:space="preserve">
+    <value>縦長</value>
+  </data>
+  <data name="FilterItem_Orientation_Square" xml:space="preserve">
+    <value>正方形</value>
+  </data>
+  <data name="FilterItem_HealthStatus_Normal" xml:space="preserve">
+    <value>正常に読み込めた</value>
+  </data>
+  <data name="FilterItem_HealthStatus_ReadError" xml:space="preserve">
+    <value>読み込みエラーがある</value>
   </data>
   <data name="Filter_CompactButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>登録しておいた条件で、検索結果をさらに絞り込みます。複数選ぶと、すべてに一致するファイルだけを表示します。</value>

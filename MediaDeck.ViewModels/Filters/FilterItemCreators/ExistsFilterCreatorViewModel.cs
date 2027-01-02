@@ -1,5 +1,7 @@
 using MediaDeck.Common.Base;
+using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.Core.Primitives;
 
@@ -27,18 +29,34 @@ public class ExistsFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewMod
 		];
 		this.Exists.Value = this.ExistsList.First();
 
-		this.AddFilterCommand = this.Exists
-			.Select(x => x is not null)
+		this.ModeList = [
+			new DisplayObject<ExistsFilterMode>(this._stringProvider.GetString("FilterCreator_Exists_Mode_Existence"), ExistsFilterMode.Existence),
+			new DisplayObject<ExistsFilterMode>(this._stringProvider.GetString("FilterCreator_Exists_Mode_HealthStatus"), ExistsFilterMode.HealthStatus)
+		];
+		this.Mode = new BindableReactiveProperty<DisplayObject<ExistsFilterMode>?>(this.ModeList[0]).AddTo(this.CompositeDisposable);
+		this.HealthStatusList = [
+			new DisplayObject<FileHealthStatus>(this._stringProvider.GetString("SearchEnum_FileHealthStatus_ReadError"), FileHealthStatus.ReadError),
+			new DisplayObject<FileHealthStatus>(this._stringProvider.GetString("SearchEnum_FileHealthStatus_Normal"), FileHealthStatus.Normal)
+		];
+		this.HealthStatus = new BindableReactiveProperty<DisplayObject<FileHealthStatus>?>(this.HealthStatusList[0]).AddTo(this.CompositeDisposable);
+
+		this.IsExistenceMode = this.Mode
+			.Select(x => x?.Value == ExistsFilterMode.Existence)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.IsHealthStatusMode = this.Mode
+			.Select(x => x?.Value == ExistsFilterMode.HealthStatus)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+
+		this.AddFilterCommand = this.Mode
+			.CombineLatest(this.Exists, this.HealthStatus, (_, _, _) => this.CreateFilter() is not null)
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 		this.AddFilterCommand.Subscribe(_ => {
-			if (this.Exists.Value is not { } exists) {
-				return;
+			if (this.CreateFilter() is { } filter) {
+				target.Value?.AddFilter(filter);
 			}
-			var filter = new ExistsFilterItemObject {
-				Exists = exists.Value
-			};
-			target.Value?.AddFilter(filter);
 		}).AddTo(this.CompositeDisposable);
 	}
 
@@ -83,6 +101,48 @@ public class ExistsFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewMod
 	}
 
 	/// <summary>
+	/// 絞り込みの種類（ファイルの有無・読み込み状態）の選択状態を取得します。
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<ExistsFilterMode>?> Mode {
+		get;
+	}
+
+	/// <summary>
+	/// 絞り込みの種類の選択候補一覧を取得します。
+	/// </summary>
+	public IReadOnlyList<DisplayObject<ExistsFilterMode>> ModeList {
+		get;
+	}
+
+	/// <summary>
+	/// ファイルの有無で絞り込む種類が選ばれているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsExistenceMode {
+		get;
+	}
+
+	/// <summary>
+	/// 読み込み状態で絞り込む種類が選ばれているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsHealthStatusMode {
+		get;
+	}
+
+	/// <summary>
+	/// 読み込み状態の選択状態を取得します。
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<FileHealthStatus>?> HealthStatus {
+		get;
+	}
+
+	/// <summary>
+	/// 読み込み状態の選択候補一覧を取得します。
+	/// </summary>
+	public IReadOnlyList<DisplayObject<FileHealthStatus>> HealthStatusList {
+		get;
+	}
+
+	/// <summary>
 	/// ファイルが存在するか否かの選択状態を取得します。
 	/// </summary>
 	public BindableReactiveProperty<DisplayObject<bool>?> Exists {
@@ -99,5 +159,17 @@ public class ExistsFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewMod
 	/// <inheritdoc />
 	public ReactiveCommand AddFilterCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 現在の入力から、追加するフィルター項目を作成します。
+	/// </summary>
+	/// <returns>フィルター項目。選ばれていない場合は <see langword="null"/>。</returns>
+	private IFilterItemObject? CreateFilter() {
+		return this.Mode.Value?.Value switch {
+			ExistsFilterMode.Existence when this.Exists.Value is { } exists => new ExistsFilterItemObject { Exists = exists.Value },
+			ExistsFilterMode.HealthStatus when this.HealthStatus.Value is { } status => new HealthStatusFilterItemObject { Status = status.Value },
+			_ => null,
+		};
 	}
 }

@@ -2,6 +2,7 @@ using MediaDeck.Common.Base;
 using MediaDeck.Common.Utilities;
 using MediaDeck.Composition.Enum;
 using MediaDeck.Composition.Interfaces;
+using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Core.Models.Files.Filter.FilterItemObjects;
 using MediaDeck.Core.Models.Tags;
@@ -47,24 +48,40 @@ public class TagFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewModel 
 			})
 			.AddTo(this.CompositeDisposable);
 
+		this.ModeList = [
+			new DisplayObject<TagFilterMode>(this._stringProvider.GetString("FilterCreator_Tag_Mode_Tag"), TagFilterMode.Tag),
+			new DisplayObject<TagFilterMode>(this._stringProvider.GetString("FilterCreator_Tag_Mode_Presence"), TagFilterMode.Presence)
+		];
+		this.Mode = new BindableReactiveProperty<DisplayObject<TagFilterMode>?>(this.ModeList[0]).AddTo(this.CompositeDisposable);
+		this.HasTagsList = [
+			new DisplayObject<bool>(this._stringProvider.GetString("FilterItem_TagPresence_True"), true),
+			new DisplayObject<bool>(this._stringProvider.GetString("FilterItem_TagPresence_False"), false)
+		];
+		this.HasTags = new BindableReactiveProperty<DisplayObject<bool>?>(this.HasTagsList[0]).AddTo(this.CompositeDisposable);
+
+		this.IsTagMode = this.Mode
+			.Select(x => x?.Value == TagFilterMode.Tag)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+		this.IsPresenceMode = this.Mode
+			.Select(x => x?.Value == TagFilterMode.Presence)
+			.ToBindableReactiveProperty(false)
+			.AddTo(this.CompositeDisposable);
+
 		this.AddFilterCommand = this.TagName
 			.CombineLatest(
 				this.SearchType,
+				this.Mode,
+				this.HasTags,
 				this._tagsManager.Tags.ObserveChanged().Select(_ => Unit.Default).Prepend(Unit.Default),
-				(name, st, _) => st is not null && this.FindTag(name) is not null)
+				(_, _, _, _, _) => this.CreateFilter() is not null)
 			.ToReactiveCommand()
 			.AddTo(this.CompositeDisposable);
 
 		this.AddFilterCommand.Subscribe(_ => {
-			var tag = this.FindTag(this.TagName.Value);
-			if (this.SearchType.Value is not { } searchType || tag is null) {
+			if (this.CreateFilter() is not { } filter) {
 				return;
 			}
-			var filter = new TagFilterItemObject {
-				TagId = tag.TagId,
-				TagName = tag.TagName,
-				SearchType = searchType.Value
-			};
 			target.Value?.AddFilter(filter);
 			this.TagName.Value = string.Empty;
 			this.RefreshTagSuggestions(string.Empty);
@@ -114,6 +131,48 @@ public class TagFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewModel 
 	}
 
 	/// <summary>
+	/// 絞り込みの種類（指定したタグ・タグの有無）の選択状態を取得します。
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<TagFilterMode>?> Mode {
+		get;
+	}
+
+	/// <summary>
+	/// 絞り込みの種類の選択候補一覧を取得します。
+	/// </summary>
+	public IReadOnlyList<DisplayObject<TagFilterMode>> ModeList {
+		get;
+	}
+
+	/// <summary>
+	/// 指定したタグで絞り込む種類が選ばれているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsTagMode {
+		get;
+	}
+
+	/// <summary>
+	/// タグの有無で絞り込む種類が選ばれているかどうかを取得します。
+	/// </summary>
+	public BindableReactiveProperty<bool> IsPresenceMode {
+		get;
+	}
+
+	/// <summary>
+	/// タグが付いているか否かの選択状態を取得します。
+	/// </summary>
+	public BindableReactiveProperty<DisplayObject<bool>?> HasTags {
+		get;
+	}
+
+	/// <summary>
+	/// タグが付いているか否かの選択候補一覧を取得します。
+	/// </summary>
+	public IReadOnlyList<DisplayObject<bool>> HasTagsList {
+		get;
+	}
+
+	/// <summary>
 	/// タグ名を取得します。
 	/// </summary>
 	public BindableReactiveProperty<string> TagName {
@@ -144,6 +203,25 @@ public class TagFilterCreatorViewModel : ViewModelBase, IFilterCreatorViewModel 
 	/// <inheritdoc />
 	public ReactiveCommand AddFilterCommand {
 		get;
+	}
+
+	/// <summary>
+	/// 現在の入力から、追加するフィルター項目を作成します。
+	/// </summary>
+	/// <returns>フィルター項目。入力が足りない場合や、入力した名前のタグが無い場合は <see langword="null"/>。</returns>
+	private IFilterItemObject? CreateFilter() {
+		if (this.Mode.Value?.Value == TagFilterMode.Presence) {
+			return this.HasTags.Value is { } hasTags ? new TagPresenceFilterItemObject { HasTags = hasTags.Value } : null;
+		}
+		var tag = this.FindTag(this.TagName.Value);
+		if (this.SearchType.Value is not { } searchType || tag is null) {
+			return null;
+		}
+		return new TagFilterItemObject {
+			TagId = tag.TagId,
+			TagName = tag.TagName,
+			SearchType = searchType.Value
+		};
 	}
 
 	/// <summary>

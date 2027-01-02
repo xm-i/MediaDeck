@@ -47,5 +47,45 @@ public enum FilterCreatorKind {
 	/// <summary>
 	/// ファイル存在フィルター
 	/// </summary>
-	Exists
+	Exists,
+
+	/// <summary>
+	/// お気に入りフィルター
+	/// </summary>
+	Favorite,
+
+	/// <summary>
+	/// 日時フィルター
+	/// </summary>
+	DateTime,
+
+	/// <summary>
+	/// ファイルサイズフィルター
+	/// </summary>
+	FileSize,
+
+	/// <summary>
+	/// 拡張子フィルター
+	/// </summary>
+	Extension,
+
+	/// <summary>
+	/// 使用回数フィルター
+	/// </summary>
+	UsageCount,
+
+	/// <summary>
+	/// 撮影機材フィルター
+	/// </summary>
+	Camera,
+
+	/// <summary>
+	/// 説明フィルター
+	/// </summary>
+	Description,
+
+	/// <summary>
+	/// カスタムプロパティフィルター
+	/// </summary>
+	CustomProperty
 }

@@ -3,6 +3,7 @@ using MediaDeck.Composition.Interfaces.Files;
 using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.State.Model.Objects;
 using MediaDeck.Composition.Tables;
+using MediaDeck.Core.Models.CustomProperties;
 
 namespace MediaDeck.Core.Models.Files.Filter;
 
@@ -19,14 +20,15 @@ public class FilteringCondition : ModelBase {
 	/// </summary>
 	/// <param name="filterObject">復元用フィルターオブジェクト</param>
 	/// <param name="tagsManager">タグフィルターで子孫タグも含めるためのタグマネージャー。null の場合は指定したタグだけを対象にします</param>
-	public FilteringCondition(FilterObject filterObject, ITagsManager? tagsManager = null) {
+	/// <param name="customProperties">カスタムプロパティの設定。null の場合、カスタムプロパティのフィルターには何も一致しません</param>
+	public FilteringCondition(FilterObject filterObject, ITagsManager? tagsManager = null, CustomPropertiesManager? customProperties = null) {
 		this.FilterObject = filterObject;
 		// 名前は全タブで共有する FilterObject が持つため、ここでは破棄しない
 		// （ToReadOnlyReactiveProperty() は元と同じインスタンスを返すため、AddTo すると共有の名前まで破棄される）
 		this.DisplayName = filterObject.DisplayName;
 		this.FilterItemObjects = this.FilterObject.FilterItemObjects;
 
-		this._filterItems = this.FilterItemObjects.CreateView(x => FilterItemFactory.Create(x, tagsManager)).AddTo(this.CompositeDisposable);
+		this._filterItems = this.FilterItemObjects.CreateView(x => FilterItemFactory.Create(x, tagsManager, customProperties)).AddTo(this.CompositeDisposable);
 
 		this.FilterItemObjects.ObserveChanged()
 			.Subscribe(_ => {
