@@ -20,6 +20,7 @@ using MediaDeck.Composition.Stores;
 using MediaDeck.Composition.Utils;
 using MediaDeck.Core.Models.CustomProperties;
 using MediaDeck.Core.Models.FolderManager;
+using MediaDeck.Core.Models.Maps;
 using MediaDeck.Core.Models.Tools;
 using MediaDeck.Core.Services.AutoSave;
 using MediaDeck.Core.Services.Database;
@@ -899,7 +900,7 @@ public partial class App {
 					ExpirationScanFrequency = TimeSpan.FromHours(1),
 				},
 				Ioc.Default.GetService<ILoggerFactory>());
-			TileImageLoader.Cache = cache;
+			TileImageLoader.Cache = new KeyLockedTileCache(cache);
 			this._mapTileCache = cache;
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
 			this._logger.LogWarning(ex, "地図タイルのディスクキャッシュを作成できないため、メモリキャッシュを使用します: {Path}", tileCachePath);

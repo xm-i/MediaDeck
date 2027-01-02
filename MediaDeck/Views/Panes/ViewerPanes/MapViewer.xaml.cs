@@ -123,16 +123,13 @@ public sealed partial class MapViewer {
 				this.OnTileLoadingProgressChanged);
 		}
 
-		this.UpdateMapTileStyle();
-
+		// ViewModel がまだない場合は、設定されたときに OnViewModelChanged が同じ処理を行う
 		if (this.ViewModel is not { } vm) {
 			return;
 		}
 
 		this.SubscribeViewModel(vm);
-		vm.FitToItemsIfPending(this.Map.ActualWidth, this.Map.ActualHeight);
-		this.ApplyCenterFromViewModel(vm);
-		this.ApplyZoomFromViewModel(vm);
+		this.ApplyViewportAndTileStyle(vm);
 		this.SubscribeFiles(vm);
 		// 表示していない間にファイルが変わっていても、地図の位置が同じだと ViewportChanged は届かない
 		this._immediatePinUpdateRequest.OnNext(Unit.Default);
@@ -174,14 +171,26 @@ public sealed partial class MapViewer {
 		if (this.Map.IsLoaded) {
 			this.SubscribeViewModel(newViewModel);
 			this.SubscribeFiles(newViewModel);
-			this.UpdateMapTileStyle();
 			if (newViewModel is not null) {
-				newViewModel.FitToItemsIfPending(this.Map.ActualWidth, this.Map.ActualHeight);
-				this.ApplyCenterFromViewModel(newViewModel);
-				this.ApplyZoomFromViewModel(newViewModel);
+				this.ApplyViewportAndTileStyle(newViewModel);
 			}
 			this._immediatePinUpdateRequest.OnNext(Unit.Default);
 		}
+	}
+
+	/// <summary>
+	/// ViewModel の表示位置とズームレベルを地図へ反映してから、タイルのスタイルを設定します。
+	/// </summary>
+	/// <remarks>
+	/// タイルの読み込みは、タイルソースを設定した時点の表示範囲で始まります。
+	/// 先に設定すると、初期のズームレベルで世界全体のタイルを読み込んでしまうため、この順番を変えないでください。
+	/// </remarks>
+	/// <param name="vm">ViewModel。</param>
+	private void ApplyViewportAndTileStyle(MapViewerViewModel vm) {
+		vm.FitToItemsIfPending(this.Map.ActualWidth, this.Map.ActualHeight);
+		this.ApplyCenterFromViewModel(vm);
+		this.ApplyZoomFromViewModel(vm);
+		this.UpdateMapTileStyle();
 	}
 
 	/// <summary>
