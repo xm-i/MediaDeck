@@ -8,6 +8,7 @@ using MediaDeck.ViewModels.Panes.FilterPanes;
 using MediaDeck.ViewModels.Panes.GroupPanes;
 using MediaDeck.ViewModels.Panes.SortPanes;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
+using MediaDeck.ViewModels.Preferences.Config;
 using MediaDeck.ViewModels.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using R3;
@@ -88,6 +89,16 @@ public class AccessibleNameTests {
 		typeOptions[0].ToString().ShouldBe(typeOptions[0].DisplayName);
 		vm.ToString().ShouldBe("用途");
 		vm.Choices.Select(x => x.ToString()).ShouldBe(["壁紙"]);
+	}
+
+	/// <summary>
+	/// 既定の開き方の選択肢は、表示している名前になることを検証します。
+	/// </summary>
+	[Fact]
+	public void ExecutionOpenMethod_ReturnsDisplayedName() {
+		using var vm = new ExecutionOpenMethodViewModel("VLC");
+
+		vm.ToString().ShouldBe("VLC");
 	}
 
 	/// <summary>

@@ -134,17 +134,7 @@
 		</Setter>
 	</Style>
 
-	<!-- ===== プレースホルダー・拡張子チップ・既定バッジ ===== -->
-	<Style x:Key="ConfigPlaceholderBadgeStyle" TargetType="Border" >
-		<Setter Property="Background" Value="{ThemeResource ManagerCountPillBackgroundBrush}" />
-		<Setter Property="BorderBrush" Value="{ThemeResource SurfaceLineBrush}" />
-		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
-		<Setter Property="Padding" Value="8,2" />
-		<Setter Property="HorizontalAlignment" Value="Left" />
-		<Setter Property="VerticalAlignment" Value="Center" />
-	</Style>
-
+	<!-- ===== 拡張子チップ・バッジ ===== -->
 	<Style x:Key="ConfigExtensionChipStyle" TargetType="Border" >
 		<Setter Property="Background" Value="{ThemeResource TagChipBackground0}" />
 		<Setter Property="BorderBrush" Value="{ThemeResource TagChipBorder0}" />
@@ -158,6 +148,11 @@
 		<Setter Property="CornerRadius" Value="10" />
 		<Setter Property="Padding" Value="8,2" />
 		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<!-- 既定バッジの隣に並べる、控えめなバッジ -->
+	<Style x:Key="ConfigInfoBadgeStyle" TargetType="Border" BasedOn="{StaticResource ConfigDefaultBadgeStyle}" >
+		<Setter Property="Background" Value="{ThemeResource ManagerCountPillBackgroundBrush}" />
 	</Style>
 
 </ResourceDictionary>

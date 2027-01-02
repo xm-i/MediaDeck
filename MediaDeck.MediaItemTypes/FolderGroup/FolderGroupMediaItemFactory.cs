@@ -6,6 +6,7 @@ using MediaDeck.Composition.Interfaces.Tags;
 using MediaDeck.Composition.Stores.Config.Model;
 using MediaDeck.Composition.Tables;
 using MediaDeck.MediaItemTypes.Base;
+using MediaDeck.MediaItemTypes.Base.ViewModels;
 using MediaDeck.MediaItemTypes.FolderGroup.Models;
 using MediaDeck.MediaItemTypes.FolderGroup.ViewModels;
 
@@ -16,8 +17,8 @@ namespace MediaDeck.MediaItemTypes.FolderGroup;
 [Inject(InjectServiceLifetime.Scoped, typeof(IMediaItemFactory))]
 [Inject(InjectServiceLifetime.Scoped, typeof(IMediaItemFactoryOf<FolderGroupMediaItemViewModel>))]
 public class FolderGroupMediaItemFactory :
-	BaseMediaItemFactory<FolderGroupMediaItemOperator, FolderGroupMediaItemModel, FolderGroupExecutionProgramObjectModel, FolderGroupMediaItemViewModel, FolderGroupExecutionProgramConfigViewModel, FolderGroupThumbnailPickerViewModel>,
-	IMediaItemFactory<FolderGroupMediaItemOperator, FolderGroupMediaItemModel, FolderGroupExecutionProgramObjectModel, FolderGroupMediaItemViewModel, FolderGroupExecutionProgramConfigViewModel, FolderGroupThumbnailPickerViewModel>,
+	BaseMediaItemFactory<FolderGroupMediaItemOperator, FolderGroupMediaItemModel, FolderGroupExecutionProgramObjectModel, FolderGroupMediaItemViewModel, DefaultExecutionProgramConfigViewModel, FolderGroupThumbnailPickerViewModel>,
+	IMediaItemFactory<FolderGroupMediaItemOperator, FolderGroupMediaItemModel, FolderGroupExecutionProgramObjectModel, FolderGroupMediaItemViewModel, DefaultExecutionProgramConfigViewModel, FolderGroupThumbnailPickerViewModel>,
 	IMediaItemFactoryOf<FolderGroupMediaItemViewModel> {
 	private readonly FolderGroupMediaItemOperator _fileOperator;
 	private readonly IServiceProvider _serviceProvider;
@@ -64,8 +65,8 @@ public class FolderGroupMediaItemFactory :
 	}
 
 	/// <inheritdoc />
-	public override FolderGroupExecutionProgramConfigViewModel CreateExecutionProgramConfigViewModel(FolderGroupExecutionProgramObjectModel model) {
-		var vm = this._serviceProvider.GetRequiredService<FolderGroupExecutionProgramConfigViewModel>();
+	public override DefaultExecutionProgramConfigViewModel CreateExecutionProgramConfigViewModel(FolderGroupExecutionProgramObjectModel model) {
+		var vm = this._serviceProvider.GetRequiredService<DefaultExecutionProgramConfigViewModel>();
 		vm.Initialize(model);
 		return vm;
 	}

@@ -1384,11 +1384,38 @@ Restart the app for the change to take effect.</value>
     <value>{0} страниц</value>
   </data>
   <!-- 実行プログラム設定 -->
-  <data name="Execution_Header.Text" xml:space="preserve">
-    <value>Внешние программы</value>
+  <data name="Execution_DefaultOpenMethodLabel.Text" xml:space="preserve">
+    <value>Способ открытия по умолчанию</value>
   </data>
-  <data name="Execution_Description.Text" xml:space="preserve">
-    <value>Настройка внешних программ, в которых открываются медиаэлементы, и аргументов их запуска.</value>
+  <data name="Execution_DefaultOpenMethodNameFormat" xml:space="preserve">
+    <value>Способ открытия по умолчанию: {0}</value>
+  </data>
+  <data name="Execution_DefaultOpenMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Используется при открытии двойным щелчком или клавишей Enter.</value>
+  </data>
+  <data name="Execution_PositionBadge.Text" xml:space="preserve">
+    <value>Позиция</value>
+  </data>
+  <data name="Execution_PositionBadgeToolTipFormat" xml:space="preserve">
+    <value>Также доступна в пункте «{0}» контекстного меню.</value>
+  </data>
+  <data name="Execution_EditProgram.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Изменить эту программу</value>
+  </data>
+  <data name="Execution_EditProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Изменить эту программу</value>
+  </data>
+  <data name="Execution_AddProgramText.Text" xml:space="preserve">
+    <value>Добавить внешнюю программу</value>
+  </data>
+  <data name="Execution_AddProgramNameFormat" xml:space="preserve">
+    <value>Добавить внешнюю программу: {0}</value>
+  </data>
+  <data name="Execution_NoPrograms.Text" xml:space="preserve">
+    <value>Внешние программы не добавлены</value>
+  </data>
+  <data name="Execution_AssociatedAppPath" xml:space="preserve">
+    <value>Открывается приложением, связанным в Windows</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Удалить эту программу</value>
@@ -1396,51 +1423,105 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Удалить эту программу</value>
   </data>
-  <data name="Execution_AddProgramButton.Text" xml:space="preserve">
-    <value>Добавить программу</value>
-  </data>
   <!-- 実行プログラム個別設定 -->
-  <data name="Execution_Help_Expander.Header" xml:space="preserve">
-    <value>Справка по аргументам запуска</value>
+  <data name="ExecutionProgramDialog_AddTitleFormat" xml:space="preserve">
+    <value>Добавить внешнюю программу ({0})</value>
   </data>
-  <data name="Execution_Help_Intro.Text" xml:space="preserve">
-    <value>В аргументах запуска можно использовать следующие заполнители: при запуске вместо них подставляются сведения о файле.</value>
+  <data name="ExecutionProgramDialog_EditTitleFormat" xml:space="preserve">
+    <value>Изменить внешнюю программу ({0})</value>
   </data>
-  <data name="Execution_Help_Path.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
+    <value>Исполняемый файл</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.PlaceholderText" xml:space="preserve">
+    <value>Например: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.Content" xml:space="preserve">
+    <value>Обзор...</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Выбрать исполняемый файл</value>
+  </data>
+  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
+    <value>Если сохранить поле пустым, файлы открываются приложением, связанным в Windows.</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
+    <value>Отображаемое имя</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Имя, которое отображается на этой странице и в контекстном меню. Если поле пустое, отображается имя исполняемого файла.</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
+    <value>Дополнительно (аргументы запуска)</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsDescription.Text" xml:space="preserve">
+    <value>Даже если поля пусты, программе передается путь к файлу. Обычно настраивать ничего не нужно.</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetsLabel.Text" xml:space="preserve">
+    <value>Подставить аргументы для приложения</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenFormat" xml:space="preserve">
+    <value>{0} (во весь экран)</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenDescription" xml:space="preserve">
+    <value>Открывается во весь экран.</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetPositionDescriptionFormat" xml:space="preserve">
+    <value>Делает программу доступной в пункте «{0}» контекстного меню.</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.Header" xml:space="preserve">
+    <value>Аргументы запуска</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.PlaceholderText" xml:space="preserve">
+    <value>Например: --fullscreen {path}</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgs.Header" xml:space="preserve">
+    <value>Аргументы с позицией</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgsDescriptionFormat" xml:space="preserve">
+    <value>Если поле заполнено, эту программу можно выбрать в пункте «{0}» контекстного меню. Если пустое, выбрать нельзя.</value>
+  </data>
+  <data name="ExecutionProgramDialog_MissingPathError.Text" xml:space="preserve">
+    <value>Нет {path}, поэтому файл не передается программе. Добавьте {path} в аргументы.</value>
+  </data>
+  <data name="ExecutionProgramDialog_HiddenArgsError.Text" xml:space="preserve">
+    <value>Сохранить нельзя: в аргументах в разделе «Дополнительно» нет {path}.</value>
+  </data>
+  <data name="ExecutionProgramDialog_PreviewLabel.Text" xml:space="preserve">
+    <value>Выполняемая команда (для файла-примера)</value>
+  </data>
+  <data name="ExecutionProgramDialog_PlaceholderPath" xml:space="preserve">
     <value>Полный путь к файлу (автоматически заключается в двойные кавычки)</value>
   </data>
-  <data name="Execution_Help_Dir.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderDir" xml:space="preserve">
     <value>Путь к родительской папке (автоматически заключается в двойные кавычки)</value>
   </data>
-  <data name="Execution_Help_Name.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderName" xml:space="preserve">
     <value>Имя файла с расширением (например: photo.jpg)</value>
   </data>
-  <data name="Execution_Help_NameNoExt.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderNameNoExt" xml:space="preserve">
     <value>Имя файла без расширения (например: photo)</value>
   </data>
-  <data name="Execution_Help_Ext.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderExt" xml:space="preserve">
     <value>Расширение файла с точкой (например: .jpg)</value>
   </data>
-  <data name="Execution_Help_Note.Text" xml:space="preserve">
-    <value>* Если аргументы запуска не указаны, автоматически передается "{path}".</value>
-  </data>
-  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderSeconds" xml:space="preserve">
     <value>Начальная позиция воспроизведения в секундах (например, 83.5)</value>
   </data>
-  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderMs" xml:space="preserve">
     <value>Начальная позиция воспроизведения в миллисекундах (например, 83500)</value>
   </data>
-  <data name="Execution_Help_Time.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderTime" xml:space="preserve">
     <value>Начальная позиция воспроизведения в формате часы:минуты:секунды (например, 00:01:23.500)</value>
   </data>
-  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms} и {time} можно использовать только в поле «Аргументы с позицией». Программы с заданными аргументами используются при открытии с начальной позиции (например, «Воспроизвести с позиции эскиза» в контекстном меню видео). Примеры: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
-  </data>
-  <data name="Execution_Help_Page.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderPage" xml:space="preserve">
     <value>Номер начальной страницы, считая с 1 (например, 12)</value>
-  </data>
-  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>* {page} можно использовать только в поле «Аргументы с позицией». При выборе программы в пункте «Показать со страницы эскиза» контекстного меню PDF или архива он заменяется номером страницы эскиза. Для архивов это позиция изображения при сортировке по имени. Пример: SumatraPDF: -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -2104,10 +2185,10 @@ Switch display language.</value>
     <value>Если отключено, кнопка закрытия на вкладках скрыта, что защищает от случайного закрытия (вкладки по-прежнему можно закрыть через контекстное меню).</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
-    <value>Внешние программы</value>
+    <value>Открытие и внешние программы</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>Настройка внешних программ для открытия медиафайлов.</value>
+    <value>Для каждого типа медиа задайте, что происходит при двойном щелчке или нажатии Enter (способ открытия по умолчанию), и какие внешние программы можно использовать.</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>Сканирование</value>
@@ -3025,7 +3106,7 @@ Switch display language.</value>
     <value>При открытии файла произошла ошибка.</value>
   </data>
   <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
-    <value>Аргументы «{0}» не содержат {1}, поэтому файл нельзя передать. Добавьте {1} в аргументы в разделе «Внешние программы» в параметрах.</value>
+    <value>Аргументы «{0}» не содержат {1}, поэтому файл нельзя передать. Добавьте {1} в аргументы в разделе «Открытие и внешние программы» в параметрах.</value>
   </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Ошибка</value>
@@ -5354,29 +5435,8 @@ Switch display language.</value>
   <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
     <value>{0} расширений</value>
   </data>
-  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
-    <value>Добавить программу</value>
-  </data>
-  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
-    <value>Выберите тип медиа и добавьте настройку внешней программы.</value>
-  </data>
   <data name="Execution_DefaultBadge.Text" xml:space="preserve">
     <value>По умолчанию</value>
-  </data>
-  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
-    <value>Внешние программы не добавлены</value>
-  </data>
-  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>Медиафайлы, для которых программа не добавлена, открываются в MediaDeck. Чтобы использовать внешнюю программу, добавьте её с помощью «Добавить программу» выше.</value>
-  </data>
-  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
-    <value>Просмотр списка заполнителей, доступных в аргументах запуска.</value>
-  </data>
-  <data name="Execution_ExecutionType_External" xml:space="preserve">
-    <value>Открыть во внешней программе</value>
-  </data>
-  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
-    <value>Открыть в MediaDeck</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>Папки</value>

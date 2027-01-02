@@ -1042,19 +1042,24 @@ foreach ($theme in $Themes) {
     Clear-SearchCondition
   }
 
-  # 外部プログラムを 1 件足し、実行方法を「MediaDeck 内で開く」に変えたときの設定欄を撮る。ほかの画面に影響しないように、最後に消す
+  # 動画に外部プログラムを 1 件足し、既定にしたところまでを撮る。ほかの画面に影響しないように、最後に消す
   Step 'config-execution' {
     $window = Open-ConfigPage 'Config_Execution_Name'
-    # 左の見出しもボタンと同じ文字なので、あとにあるボタンのほうを押す
-    $null = Get-Element $texts['Execution_AddProgramButton.Text'] -Root $window -Type $types::Text
-    Invoke-Click ($automation::FromHandle($window).FindAll($descendants, [System.Windows.Automation.AndCondition]::new(
-      [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, $texts['Execution_AddProgramButton.Text']),
-      [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, $types::Text))) | Select-Object -Last 1)
-    $type = Get-Element '実行方法' -Root $window -Type $types::ComboBox
-    Save-Picture 'config-execution-external' $window
-    Invoke-Element $type
-    Invoke-Element (Get-Element $texts['Execution_ExecutionType_Internal'] -Type $types::ListItem)
-    Save-Picture 'config-execution-internal' $window
+    $video = $texts['Group_MediaType_Video']
+    Invoke-Element (Get-Element ($texts['Execution_AddProgramNameFormat'] -f $video) -Root $window -Type $types::Button)
+    $saveButton = Get-Element $texts['ExecutionProgramDialog.PrimaryButtonText'] -Root $window -Type $types::Button
+    foreach ($field in @{ Path = 'C:\Program Files\VideoLAN\VLC\vlc.exe'; Name = 'VLC' }.GetEnumerator()) {
+      $box = Get-Element $texts["ExecutionProgramDialog_$($field.Key).Header"] -Root $window -Type $types::Edit
+      $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($field.Value)
+    }
+    Save-Picture 'config-execution-dialog' $window
+    Invoke-Element (Get-Element $texts['ExecutionProgramDialog_DetailsHeader.Text'] -Root $window -Type $types::Button)
+    Invoke-Element (Get-Element 'VLC' -Root $window -Type $types::Button)
+    Save-Picture 'config-execution-dialog-details' $window
+    Invoke-Element $saveButton
+    Invoke-Element (Get-Element ($texts['Execution_DefaultOpenMethodNameFormat'] -f $video) -Root $window -Type $types::ComboBox)
+    Invoke-Element (Get-Element 'VLC' -Type $types::ListItem)
+    Save-Picture 'config-execution' $window
     Invoke-Element (Get-Element $texts['Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name'] -Root $window -Type $types::Button)
   }
 

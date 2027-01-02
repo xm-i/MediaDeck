@@ -35,6 +35,20 @@ public interface IExecutionProgramObjectModel {
     }
 
     /// <summary>
+    /// 実行方法（外部プログラムで開くか、MediaDeck の中で開くか）
+    /// </summary>
+    public ReactiveProperty<ExecutionType> ExecutionType {
+        get;
+    }
+
+    /// <summary>
+    /// 外部プログラムのパス。空の場合は、Windows の関連付けで開く
+    /// </summary>
+    public ReactiveProperty<string> Path {
+        get;
+    }
+
+    /// <summary>
     /// 利用者に見せるツールの名前を返します。
     /// </summary>
     /// <returns>ツールの名前。名前を決められない場合は空文字列</returns>

@@ -1294,11 +1294,38 @@ Restart the app for the change to take effect.</value>
     <value>{0} ページ</value>
   </data>
   <!-- 実行プログラム設定 -->
-  <data name="Execution_Header.Text" xml:space="preserve">
-    <value>外部プログラム</value>
+  <data name="Execution_DefaultOpenMethodLabel.Text" xml:space="preserve">
+    <value>既定の開き方</value>
   </data>
-  <data name="Execution_Description.Text" xml:space="preserve">
-    <value>メディアアイテムを開く外部プログラムとその起動引数を設定します。</value>
+  <data name="Execution_DefaultOpenMethodNameFormat" xml:space="preserve">
+    <value>{0}の既定の開き方</value>
+  </data>
+  <data name="Execution_DefaultOpenMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>ダブルクリックや Enter キーで開くときに使います。</value>
+  </data>
+  <data name="Execution_PositionBadge.Text" xml:space="preserve">
+    <value>位置指定</value>
+  </data>
+  <data name="Execution_PositionBadgeToolTipFormat" xml:space="preserve">
+    <value>右クリックメニューの「{0}」でも使えます。</value>
+  </data>
+  <data name="Execution_EditProgram.ToolTipService.ToolTip" xml:space="preserve">
+    <value>このプログラムを編集</value>
+  </data>
+  <data name="Execution_EditProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>このプログラムを編集</value>
+  </data>
+  <data name="Execution_AddProgramText.Text" xml:space="preserve">
+    <value>外部プログラムを追加</value>
+  </data>
+  <data name="Execution_AddProgramNameFormat" xml:space="preserve">
+    <value>{0}の外部プログラムを追加</value>
+  </data>
+  <data name="Execution_NoPrograms.Text" xml:space="preserve">
+    <value>外部プログラムは登録されていません</value>
+  </data>
+  <data name="Execution_AssociatedAppPath" xml:space="preserve">
+    <value>Windows で関連付けられたアプリで開く</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>このプログラムを削除</value>
@@ -1306,51 +1333,105 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>このプログラムを削除</value>
   </data>
-  <data name="Execution_AddProgramButton.Text" xml:space="preserve">
-    <value>プログラムを追加</value>
-  </data>
   <!-- 実行プログラム個別設定 -->
-  <data name="Execution_Help_Expander.Header" xml:space="preserve">
-    <value>起動引数（オプション）の設定ヘルプ</value>
+  <data name="ExecutionProgramDialog_AddTitleFormat" xml:space="preserve">
+    <value>外部プログラムを追加（{0}）</value>
   </data>
-  <data name="Execution_Help_Intro.Text" xml:space="preserve">
-    <value>起動引数（オプション）には、次のプレースホルダーを使用して実行時にファイル情報を動的に埋め込むことができます。</value>
+  <data name="ExecutionProgramDialog_EditTitleFormat" xml:space="preserve">
+    <value>外部プログラムを編集（{0}）</value>
   </data>
-  <data name="Execution_Help_Path.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog.PrimaryButtonText" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
+    <value>実行ファイル</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.PlaceholderText" xml:space="preserve">
+    <value>例: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.Content" xml:space="preserve">
+    <value>参照...</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>実行ファイルを選択</value>
+  </data>
+  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
+    <value>空欄のまま保存すると、Windows で関連付けられたアプリで開きます。</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
+    <value>表示名</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
+    <value>この画面と右クリックメニューに表示する名前です。空欄の場合は、実行ファイルの名前を表示します。</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
+    <value>詳細設定（起動引数）</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsDescription.Text" xml:space="preserve">
+    <value>空欄のままでも、ファイルのパスを渡して開きます。ふだんは設定しなくてかまいません。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetsLabel.Text" xml:space="preserve">
+    <value>アプリに合わせた引数を入れる</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenFormat" xml:space="preserve">
+    <value>{0}（全画面）</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenDescription" xml:space="preserve">
+    <value>全画面で開きます。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetPositionDescriptionFormat" xml:space="preserve">
+    <value>右クリックメニューの「{0}」で使えるようにします。</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.Header" xml:space="preserve">
+    <value>起動引数</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.PlaceholderText" xml:space="preserve">
+    <value>例: --fullscreen {path}</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgs.Header" xml:space="preserve">
+    <value>位置指定の引数</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgsDescriptionFormat" xml:space="preserve">
+    <value>設定すると、右クリックメニューの「{0}」でこのプログラムを選べます。空欄の場合は選べません。</value>
+  </data>
+  <data name="ExecutionProgramDialog_MissingPathError.Text" xml:space="preserve">
+    <value>{path} が入っていないため、ファイルが渡されません。引数に {path} を入れてください。</value>
+  </data>
+  <data name="ExecutionProgramDialog_HiddenArgsError.Text" xml:space="preserve">
+    <value>詳細設定の引数に {path} が入っていないため、保存できません。</value>
+  </data>
+  <data name="ExecutionProgramDialog_PreviewLabel.Text" xml:space="preserve">
+    <value>実行されるコマンド（見本のファイルを開く場合）</value>
+  </data>
+  <data name="ExecutionProgramDialog_PlaceholderPath" xml:space="preserve">
     <value>ファイルのフルパス（自動的にダブルクォーテーションで囲まれます）</value>
   </data>
-  <data name="Execution_Help_Dir.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderDir" xml:space="preserve">
     <value>親フォルダのパス（自動的にダブルクォーテーションで囲まれます）</value>
   </data>
-  <data name="Execution_Help_Name.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderName" xml:space="preserve">
     <value>拡張子を含むファイル名（例: photo.jpg）</value>
   </data>
-  <data name="Execution_Help_NameNoExt.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderNameNoExt" xml:space="preserve">
     <value>拡張子を含まないファイル名（例: photo）</value>
   </data>
-  <data name="Execution_Help_Ext.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderExt" xml:space="preserve">
     <value>ファイル拡張子（ドットを含む。例: .jpg）</value>
   </data>
-  <data name="Execution_Help_Note.Text" xml:space="preserve">
-    <value>※起動引数を空欄にした場合は、自動的に "{path}" が指定されたものとして実行されます。</value>
-  </data>
-  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderSeconds" xml:space="preserve">
     <value>再生開始位置（秒。例: 83.5）</value>
   </data>
-  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderMs" xml:space="preserve">
     <value>再生開始位置（ミリ秒。例: 83500）</value>
   </data>
-  <data name="Execution_Help_Time.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderTime" xml:space="preserve">
     <value>再生開始位置（時:分:秒。例: 00:01:23.500）</value>
   </data>
-  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>※{seconds}・{ms}・{time} は「位置指定の引数」でだけ使えます。位置指定の引数を設定したプログラムは、再生開始位置を指定して開くとき（動画の右クリックメニューの「サムネイルの位置から再生」など）に使われます。例: mpv は --start={seconds} {path}、VLC は --start-time={seconds} {path}、MPC-HC は {path} /start {ms}</value>
-  </data>
-  <data name="Execution_Help_Page.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderPage" xml:space="preserve">
     <value>開始ページ（1 から数えたページ番号。例: 12）</value>
-  </data>
-  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>※{page} は「位置指定の引数」でだけ使えます。PDF やアーカイブの右クリックメニューの「サムネイルのページから表示」でこのプログラムを選ぶと、サムネイルのページ番号が入ります。アーカイブでは、画像を名前順に並べたときの番号です。例: SumatraPDF は -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -1978,10 +2059,10 @@ Switch display language.</value>
     <value>オフにするとタブの閉じるボタンが非表示になり、誤ってタブを閉じるのを防げます（右クリックメニューから閉じることができます）。</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
-    <value>外部プログラム</value>
+    <value>開き方と外部プログラム</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>メディアを開く外部プログラムを設定します。</value>
+    <value>ダブルクリックや Enter キーで開くときの動作（既定の開き方）と、ファイルを開くのに使う外部プログラムを、メディアの種類ごとに設定します。</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>スキャン</value>
@@ -2863,7 +2944,7 @@ Switch display language.</value>
     <value>ファイルを開く際にエラーが発生しました。</value>
   </data>
   <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
-    <value>「{0}」の起動引数に {1} が入っていないため、ファイルを渡せません。設定の「外部プログラム」で引数に {1} を入れてください。</value>
+    <value>「{0}」の起動引数に {1} が入っていないため、ファイルを渡せません。設定の「開き方と外部プログラム」で引数に {1} を入れてください。</value>
   </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>エラー</value>
@@ -4940,29 +5021,8 @@ Switch display language.</value>
   <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
     <value>{0} 件</value>
   </data>
-  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
-    <value>プログラムを追加</value>
-  </data>
-  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
-    <value>メディアタイプを指定して外部プログラムの設定を追加します。</value>
-  </data>
   <data name="Execution_DefaultBadge.Text" xml:space="preserve">
     <value>既定</value>
-  </data>
-  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
-    <value>外部プログラムは登録されていません</value>
-  </data>
-  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>登録がないメディアは MediaDeck 内で開きます。外部プログラムで開くには、上の「プログラムを追加」から登録してください。</value>
-  </data>
-  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
-    <value>起動引数で使用できるプレースホルダーの一覧を確認できます。</value>
-  </data>
-  <data name="Execution_ExecutionType_External" xml:space="preserve">
-    <value>外部プログラムで開く</value>
-  </data>
-  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
-    <value>MediaDeck 内で開く</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>フォルダ</value>

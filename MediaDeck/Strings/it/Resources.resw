@@ -1324,11 +1324,38 @@ Restart the app for the change to take effect.</value>
     <value>{0} pagine</value>
   </data>
   <!-- 実行プログラム設定 -->
-  <data name="Execution_Header.Text" xml:space="preserve">
-    <value>Programmi esterni</value>
+  <data name="Execution_DefaultOpenMethodLabel.Text" xml:space="preserve">
+    <value>Apertura predefinita</value>
   </data>
-  <data name="Execution_Description.Text" xml:space="preserve">
-    <value>Configura i programmi esterni con cui aprire gli elementi multimediali e i relativi argomenti di avvio.</value>
+  <data name="Execution_DefaultOpenMethodNameFormat" xml:space="preserve">
+    <value>Apertura predefinita: {0}</value>
+  </data>
+  <data name="Execution_DefaultOpenMethod.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usata quando si apre un elemento con doppio clic o con il tasto Invio.</value>
+  </data>
+  <data name="Execution_PositionBadge.Text" xml:space="preserve">
+    <value>Posizione</value>
+  </data>
+  <data name="Execution_PositionBadgeToolTipFormat" xml:space="preserve">
+    <value>Disponibile anche in “{0}” nel menu contestuale.</value>
+  </data>
+  <data name="Execution_EditProgram.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Modifica questo programma</value>
+  </data>
+  <data name="Execution_EditProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Modifica questo programma</value>
+  </data>
+  <data name="Execution_AddProgramText.Text" xml:space="preserve">
+    <value>Aggiungi programma esterno</value>
+  </data>
+  <data name="Execution_AddProgramNameFormat" xml:space="preserve">
+    <value>Aggiungi programma esterno: {0}</value>
+  </data>
+  <data name="Execution_NoPrograms.Text" xml:space="preserve">
+    <value>Nessun programma esterno registrato</value>
+  </data>
+  <data name="Execution_AssociatedAppPath" xml:space="preserve">
+    <value>Si apre con l'app associata in Windows</value>
   </data>
   <data name="Execution_RemoveProgram.ToolTipService.ToolTip" xml:space="preserve">
     <value>Rimuovi questo programma</value>
@@ -1336,51 +1363,105 @@ Restart the app for the change to take effect.</value>
   <data name="Execution_RemoveProgram.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Rimuovi questo programma</value>
   </data>
-  <data name="Execution_AddProgramButton.Text" xml:space="preserve">
-    <value>Aggiungi programma</value>
-  </data>
   <!-- 実行プログラム個別設定 -->
-  <data name="Execution_Help_Expander.Header" xml:space="preserve">
-    <value>Guida agli argomenti di avvio (facoltativi)</value>
+  <data name="ExecutionProgramDialog_AddTitleFormat" xml:space="preserve">
+    <value>Aggiungi programma esterno ({0})</value>
   </data>
-  <data name="Execution_Help_Intro.Text" xml:space="preserve">
-    <value>Negli argomenti di avvio (facoltativi) è possibile usare i segnaposto seguenti per inserire dinamicamente le informazioni sul file al momento dell'esecuzione.</value>
+  <data name="ExecutionProgramDialog_EditTitleFormat" xml:space="preserve">
+    <value>Modifica programma esterno ({0})</value>
   </data>
-  <data name="Execution_Help_Path.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="ExecutionProgramDialog.CloseButtonText" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.Header" xml:space="preserve">
+    <value>File eseguibile</value>
+  </data>
+  <data name="ExecutionProgramDialog_Path.PlaceholderText" xml:space="preserve">
+    <value>Es.: C:\Program Files\VideoLAN\VLC\vlc.exe</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.Content" xml:space="preserve">
+    <value>Sfoglia...</value>
+  </data>
+  <data name="ExecutionProgramDialog_BrowseButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Seleziona file eseguibile</value>
+  </data>
+  <data name="ExecutionProgramDialog_EmptyPathNote.Text" xml:space="preserve">
+    <value>Se si salva lasciando vuoto questo campo, viene usata l'app associata in Windows.</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.Header" xml:space="preserve">
+    <value>Nome visualizzato</value>
+  </data>
+  <data name="ExecutionProgramDialog_Name.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Nome visualizzato in questa pagina e nel menu contestuale. Se vuoto, viene visualizzato il nome del file eseguibile.</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsHeader.Text" xml:space="preserve">
+    <value>Avanzate (argomenti di avvio)</value>
+  </data>
+  <data name="ExecutionProgramDialog_DetailsDescription.Text" xml:space="preserve">
+    <value>Anche se vuoto, il percorso del file viene passato al programma. Di solito non serve impostarlo.</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetsLabel.Text" xml:space="preserve">
+    <value>Inserisci gli argomenti per un'app</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenFormat" xml:space="preserve">
+    <value>{0} (schermo intero)</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetFullScreenDescription" xml:space="preserve">
+    <value>Si apre a schermo intero.</value>
+  </data>
+  <data name="ExecutionProgramDialog_PresetPositionDescriptionFormat" xml:space="preserve">
+    <value>Rende il programma disponibile in “{0}” nel menu contestuale.</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.Header" xml:space="preserve">
+    <value>Argomenti di avvio</value>
+  </data>
+  <data name="ExecutionProgramDialog_Args.PlaceholderText" xml:space="preserve">
+    <value>Es.: --fullscreen {path}</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgs.Header" xml:space="preserve">
+    <value>Argomenti con posizione</value>
+  </data>
+  <data name="ExecutionProgramDialog_PositionArgsDescriptionFormat" xml:space="preserve">
+    <value>Se impostato, è possibile scegliere questo programma in “{0}” nel menu contestuale. Se vuoto, non è possibile.</value>
+  </data>
+  <data name="ExecutionProgramDialog_MissingPathError.Text" xml:space="preserve">
+    <value>Manca {path}, quindi il file non viene passato al programma. Aggiungi {path} agli argomenti.</value>
+  </data>
+  <data name="ExecutionProgramDialog_HiddenArgsError.Text" xml:space="preserve">
+    <value>Impossibile salvare perché manca {path} negli argomenti in Avanzate.</value>
+  </data>
+  <data name="ExecutionProgramDialog_PreviewLabel.Text" xml:space="preserve">
+    <value>Comando eseguito (con un file di esempio)</value>
+  </data>
+  <data name="ExecutionProgramDialog_PlaceholderPath" xml:space="preserve">
     <value>Percorso completo del file (racchiuso automaticamente tra virgolette doppie)</value>
   </data>
-  <data name="Execution_Help_Dir.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderDir" xml:space="preserve">
     <value>Percorso della cartella padre (racchiuso automaticamente tra virgolette doppie)</value>
   </data>
-  <data name="Execution_Help_Name.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderName" xml:space="preserve">
     <value>Nome del file con estensione (es.: photo.jpg)</value>
   </data>
-  <data name="Execution_Help_NameNoExt.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderNameNoExt" xml:space="preserve">
     <value>Nome del file senza estensione (es.: photo)</value>
   </data>
-  <data name="Execution_Help_Ext.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderExt" xml:space="preserve">
     <value>Estensione del file, punto incluso (es.: .jpg)</value>
   </data>
-  <data name="Execution_Help_Note.Text" xml:space="preserve">
-    <value>* Se gli argomenti di avvio sono vuoti, viene usato automaticamente "{path}".</value>
-  </data>
-  <data name="Execution_Help_Seconds.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderSeconds" xml:space="preserve">
     <value>Posizione di inizio riproduzione in secondi (es. 83.5)</value>
   </data>
-  <data name="Execution_Help_Ms.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderMs" xml:space="preserve">
     <value>Posizione di inizio riproduzione in millisecondi (es. 83500)</value>
   </data>
-  <data name="Execution_Help_Time.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderTime" xml:space="preserve">
     <value>Posizione di inizio riproduzione in ore:minuti:secondi (es. 00:01:23.500)</value>
   </data>
-  <data name="Execution_Help_StartTimeNote.Text" xml:space="preserve">
-    <value>* {seconds}, {ms} e {time} possono essere usati solo in "Argomenti con posizione". I programmi con questi argomenti vengono usati per aprire da una posizione di inizio (ad esempio "Riproduci dalla posizione della miniatura" nel menu contestuale di un video). Esempi: mpv: --start={seconds} {path}, VLC: --start-time={seconds} {path}, MPC-HC: {path} /start {ms}</value>
-  </data>
-  <data name="Execution_Help_Page.Text" xml:space="preserve">
+  <data name="ExecutionProgramDialog_PlaceholderPage" xml:space="preserve">
     <value>Numero della pagina iniziale, contando da 1 (es. 12)</value>
-  </data>
-  <data name="Execution_Help_PageNote.Text" xml:space="preserve">
-    <value>* {page} può essere usato solo in "Argomenti con posizione". Viene sostituito con il numero di pagina della miniatura quando scegli il programma in "Mostra dalla pagina della miniatura" nel menu contestuale di un PDF o di un archivio compresso. Per gli archivi compressi è la posizione dell'immagine ordinata per nome. Esempio: SumatraPDF: -page {page} {path}</value>
   </data>
   <!-- アルバム新規作成ダイアログ -->
   <data name="NewAlbumDialog.Title" xml:space="preserve">
@@ -2020,10 +2101,10 @@ Switch display language.</value>
     <value>Se disattivato, il pulsante Chiudi delle schede viene nascosto per evitare chiusure accidentali (le schede possono comunque essere chiuse dal menu di scelta rapida).</value>
   </data>
   <data name="Config_Execution_Name" xml:space="preserve">
-    <value>Programmi esterni</value>
+    <value>Apertura e programmi esterni</value>
   </data>
   <data name="Config_Execution_Description" xml:space="preserve">
-    <value>Configura i programmi esterni con cui aprire i contenuti multimediali.</value>
+    <value>Imposta, per ogni tipo di media, cosa succede con il doppio clic o il tasto Invio (apertura predefinita) e quali programmi esterni si possono usare.</value>
   </data>
   <data name="Config_Scan_Name" xml:space="preserve">
     <value>Analisi</value>
@@ -2917,7 +2998,7 @@ Switch display language.</value>
     <value>Si è verificato un errore durante l'apertura del file.</value>
   </data>
   <data name="Viewer_ExecuteError_MissingPathPlaceholder" xml:space="preserve">
-    <value>Gli argomenti di "{0}" non contengono {1}, quindi il file non può essere passato. Aggiungi {1} agli argomenti in "Programmi esterni" nelle Impostazioni.</value>
+    <value>Gli argomenti di "{0}" non contengono {1}, quindi il file non può essere passato. Aggiungi {1} agli argomenti in "Apertura e programmi esterni" nelle Impostazioni.</value>
   </data>
   <data name="UiAction_Error_Title" xml:space="preserve">
     <value>Errore</value>
@@ -5078,29 +5159,8 @@ Switch display language.</value>
   <data name="ScanConfigPage_ExtensionCountFormat_Other" xml:space="preserve">
     <value>{0} estensioni</value>
   </data>
-  <data name="Execution_AddSectionHeader.Text" xml:space="preserve">
-    <value>Aggiungi programma</value>
-  </data>
-  <data name="Execution_AddSectionDescription.Text" xml:space="preserve">
-    <value>Scegli un tipo di media e aggiungi una voce di programma esterno.</value>
-  </data>
   <data name="Execution_DefaultBadge.Text" xml:space="preserve">
     <value>Predefinito</value>
-  </data>
-  <data name="Execution_EmptyStateTitle.Text" xml:space="preserve">
-    <value>Nessun programma esterno registrato</value>
-  </data>
-  <data name="Execution_EmptyStateDescription.Text" xml:space="preserve">
-    <value>I file multimediali senza un programma registrato si aprono in MediaDeck. Per usare un programma esterno, registrarlo con “Aggiungi programma” sopra.</value>
-  </data>
-  <data name="Execution_Help_ExpanderDescription.Text" xml:space="preserve">
-    <value>Visualizza l'elenco dei segnaposto utilizzabili negli argomenti di avvio.</value>
-  </data>
-  <data name="Execution_ExecutionType_External" xml:space="preserve">
-    <value>Apri con un programma esterno</value>
-  </data>
-  <data name="Execution_ExecutionType_Internal" xml:space="preserve">
-    <value>Apri in MediaDeck</value>
   </data>
   <data name="Config_Folder_Name" xml:space="preserve">
     <value>Cartelle</value>
