@@ -59,7 +59,9 @@ public sealed class AnnotationImportSelectionViewModelTests : IAsyncLifetime {
 			CreateFile(1, 4, new("trip", [trip]), new("CAT", [cat, new("三毛猫", calico)]), new("東京", [tokyo])),
 			CreateFile(2, null, new KeywordMatch("東京", [tokyo]))]);
 
-		this._sut.Files.Value.Select(x => (x.ToString(), x.HasMultipleCandidates)).ShouldBe([("1.jpg, ★★★★  " + string.Join(", ", new[] { "旅行", "ネコ", "東京" }.Order(StringComparer.CurrentCulture)), true), ("2.jpg, 東京", false)]);
+		// 名前の並び順は言語の設定によって変わる
+		string[] selectedNames = ["旅行", "ネコ", "東京"];
+		this._sut.Files.Value.Select(x => (x.ToString(), x.HasMultipleCandidates)).ShouldBe([("1.jpg, ★★★★  " + string.Join(", ", selectedNames.Order(StringComparer.CurrentCulture)), true), ("2.jpg, 東京", false)]);
 		this._sut.FirstFile.Value.ShouldBe(this._sut.Files.Value[0]);
 		this._sut.SelectedFiles.Value.ShouldBe([this._sut.Files.Value[0]]);
 		(this._sut.SelectedFilesTitle.Value, this._sut.SelectedFilesDetail.Value).ShouldBe(("1.jpg", Path.GetDirectoryName("/media/1.jpg")));
