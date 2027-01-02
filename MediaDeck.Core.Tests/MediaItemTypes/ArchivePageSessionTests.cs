@@ -90,6 +90,12 @@ public sealed class ArchivePageSessionTests : IDisposable {
 			result.FirstPageBytes.ShouldNotBeNull();
 			result.FirstPageBytes.Length.ShouldBeGreaterThan(8);
 			sevenZipOpenCount.ShouldBe(1);
+
+			// ソリッド 7z の 2 ページ目を同じリーダーで非同期読み出ししても例外にならず再オープンしないこと
+			var sevenZipPage2 = await sevenZipSession.ReadPageAsync(1);
+			sevenZipPage2.Length.ShouldBeGreaterThan(8);
+			sevenZipPage2[1].ShouldBe((byte)'P');
+			sevenZipOpenCount.ShouldBe(1);
 		}
 	}
 

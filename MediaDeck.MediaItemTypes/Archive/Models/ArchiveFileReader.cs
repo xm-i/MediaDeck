@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.IO.Compression;
+using System.Threading;
+using System.Threading.Tasks;
 using SharpCompress.Archives;
 
 namespace MediaDeck.MediaItemTypes.Archive.Models;
@@ -89,6 +91,11 @@ public sealed class ArchiveFileReader : IDisposable {
 	/// <summary>
 	/// 指定したエントリの内容を読み出すストリームを開きます。
 	/// </summary>
+	/// <remarks>
+	/// 同期読み取り用です。非同期読み取り（<see cref="Stream.ReadAsync(Memory{byte}, CancellationToken)"/> や <see cref="Stream.CopyToAsync(Stream, CancellationToken)"/>）を行う場合は、
+	/// <see cref="OpenEntryAsync"/> を使用してください。
+	/// SharpCompress のソリッド 7z 等では、同期オープン時のシークと非同期読み取りを混在させると例外になります。
+	/// </remarks>
 	/// <param name="entryName">エントリ名。</param>
 	/// <returns>読み取り用ストリーム。シークできません。読み出した量が <see cref="MaxEntryBytes"/> を超えると <see cref="InvalidDataException"/> を送出します。</returns>
 	/// <exception cref="FileNotFoundException">エントリが存在しない場合。</exception>
@@ -102,6 +109,34 @@ public sealed class ArchiveFileReader : IDisposable {
 		} else if (this._archiveEntries.TryGetValue(entryName, out var entry)) {
 			EnsureWithinLimit(entry.Size, entryName);
 			return new ArchiveEntryReadLimitStream(entry.OpenEntryStream(), MaxEntryBytes, entryName);
+		}
+		throw new FileNotFoundException($"Archive entry not found: {entryName}", entryName);
+	}
+
+	/// <summary>
+	/// 指定したエントリの内容を非同期で読み出すストリームを開きます。
+	/// </summary>
+	/// <remarks>
+	/// 非同期読み取り（<see cref="Stream.ReadAsync(Memory{byte}, CancellationToken)"/> や <see cref="Stream.CopyToAsync(Stream, CancellationToken)"/>）を行う場合は、
+	/// <see cref="OpenEntry"/> ではなく本メソッドを使用してください。
+	/// SharpCompress のソリッド 7z 等では、同期オープン時のシークと非同期読み取りを混在させると例外になります。
+	/// </remarks>
+	/// <param name="entryName">エントリ名。</param>
+	/// <param name="cancellationToken">キャンセルトークン。</param>
+	/// <returns>読み取り用ストリーム。シークできません。読み出した量が <see cref="MaxEntryBytes"/> を超えると <see cref="InvalidDataException"/> を送出します。</returns>
+	/// <exception cref="FileNotFoundException">エントリが存在しない場合。</exception>
+	/// <exception cref="InvalidDataException">アーカイブに書かれたエントリのサイズが <see cref="MaxEntryBytes"/> を超える場合。</exception>
+	public async ValueTask<Stream> OpenEntryAsync(string entryName, CancellationToken cancellationToken = default) {
+		if (this._zipArchive != null) {
+			if (this._zipEntries.TryGetValue(entryName, out var zipEntry)) {
+				EnsureWithinLimit(zipEntry.Length, entryName);
+				var stream = await zipEntry.OpenAsync(cancellationToken).ConfigureAwait(false);
+				return new ArchiveEntryReadLimitStream(stream, MaxEntryBytes, entryName);
+			}
+		} else if (this._archiveEntries.TryGetValue(entryName, out var entry)) {
+			EnsureWithinLimit(entry.Size, entryName);
+			var stream = await entry.OpenEntryStreamAsync(cancellationToken).ConfigureAwait(false);
+			return new ArchiveEntryReadLimitStream(stream, MaxEntryBytes, entryName);
 		}
 		throw new FileNotFoundException($"Archive entry not found: {entryName}", entryName);
 	}
