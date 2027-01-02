@@ -1307,6 +1307,31 @@ foreach ($theme in $Themes) {
     Save-ToolTip 'main-tooltip-detail' ($box.X + $box.Width / 2) ($box.Y + $box.Height / 2)
   }
 
+  # 詳細の下の一覧でホイールを回すと、選んだファイルはそのままで、一覧だけが横に動く。← → では、選んだファイルの隣に移り、一覧もそこへ戻る
+  Step 'main-detail-strip-wheel' {
+    $waitSelected = { param([string]$File)
+      $null = Wait-For "「$File」が選ばれること" {
+        $item = Find-Element $File -Root $main -Type $types::ListItem
+        $item -and $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+      }
+    }
+    Select-Tab '詳細'
+    Invoke-Click (Get-Element $image -Root $main -Type $types::ListItem)
+    & $waitSelected $image
+    # 選んだファイルを中央へ動かし終えるのを待つ
+    Start-Sleep -Milliseconds 600
+    $strip = Get-Element 'List' -Root $main
+    $scroll = $strip.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+    $before = $scroll.Current.HorizontalScrollPercent
+    Invoke-Wheel $strip -3
+    $null = Wait-For '一覧が右へ動くこと' { $scroll.Current.HorizontalScrollPercent -gt $before }
+    Save-Picture 'main-detail-strip-wheel' $main
+    [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+    & $waitSelected 'ロゴ（背景が透明）.png'
+    [System.Windows.Forms.SendKeys]::SendWait('{LEFT}')
+    & $waitSelected $image
+  }
+
   Stop-App
 
   # 外部プログラムを登録したときの右クリックメニュー。ほかの画面の設定に影響しないように、登録のある設定で起動し直して撮る

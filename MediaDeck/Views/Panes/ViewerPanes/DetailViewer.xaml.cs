@@ -1,14 +1,10 @@
 using CommunityToolkit.WinUI;
-using MediaDeck.Common.Utilities;
 using MediaDeck.ViewModels.Panes.ViewerPanes;
 using MediaDeck.Views.Controls;
-using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Windows.System;
-using Windows.UI.Core;
 
 namespace MediaDeck.Views.Panes.ViewerPanes;
 
@@ -22,8 +18,8 @@ public sealed partial class DetailViewer {
 
 	private readonly SerialDisposable _viewModelDisposable = new();
 	private readonly PointerEventHandler _pointerWheelHandler;
+	private readonly PointerEventHandler _stripPointerWheelHandler;
 	private bool _isWheelHandlerAttached;
-	private readonly WheelStepCounter _wheelStepCounter = new();
 	private DateTime _lastRenderTime = DateTime.MinValue;
 	private bool _isInitialLoaded;
 	private bool _isAnimating;
@@ -40,7 +36,8 @@ public sealed partial class DetailViewer {
 		this.InitializeComponent();
 		this.RegisterListKeyboardShortcuts(this.List);
 		this.RegisterDragOut(this.List);
-		this._pointerWheelHandler = new PointerEventHandler(this.OnPointerWheelChanged);
+		this._pointerWheelHandler = new PointerEventHandler(this.HandleListPointerWheelChanged);
+		this._stripPointerWheelHandler = new PointerEventHandler(this.OnStripPointerWheelChanged);
 		this.KeyDown += (_, e) => this.PreviewView.HandleKeyDown(e);
 		this.PreviewKeyDown += (_, e) => this.PreviewView.HandlePreviewKeyDown(e);
 		this.Loaded += this.OnLoaded;
@@ -91,7 +88,7 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// ScrollViewer 自身の標準ホイールスクロールが発火する前にホイールイベントを捕捉して抑止します。
+	/// ScrollViewer 自身の標準ホイールスクロールが発火する前にホイールイベントを受け取れるようにし、スクロール位置の変化を購読します。
 	/// </summary>
 	private void AttachScrollViewerWheelInterceptor() {
 		var scrollViewer = this.GetScrollViewer();
@@ -109,14 +106,16 @@ public sealed partial class DetailViewer {
 
 		this.DetachScrollViewerWheelInterceptor();
 		this._scrollViewerInnerRoot = innerRoot;
-		this._scrollViewerInnerRoot.AddHandler(PointerWheelChangedEvent, this._pointerWheelHandler, handledEventsToo: false);
+		this._scrollViewerInnerRoot.AddHandler(PointerWheelChangedEvent, this._stripPointerWheelHandler, handledEventsToo: false);
+		scrollViewer.ViewChanged += this.ScrollViewer_ViewChanged;
 	}
 
 	/// <summary>
-	/// ScrollViewer 内部ルートからホイールイベントハンドラを解除します。
+	/// ScrollViewer 内部ルートからホイールイベントハンドラを解除し、スクロール位置の購読もやめます。
 	/// </summary>
 	private void DetachScrollViewerWheelInterceptor() {
-		this._scrollViewerInnerRoot?.RemoveHandler(PointerWheelChangedEvent, this._pointerWheelHandler);
+		this._scrollViewerInnerRoot?.RemoveHandler(PointerWheelChangedEvent, this._stripPointerWheelHandler);
+		this._scrollViewer?.ViewChanged -= this.ScrollViewer_ViewChanged;
 		this._scrollViewerInnerRoot = null;
 	}
 
@@ -271,35 +270,23 @@ public sealed partial class DetailViewer {
 	}
 
 	/// <summary>
-	/// マウスホイール操作ハンドラ。
-	/// Ctrlキー押下時はアイテムサイズ変更、通常時は1ノッチにつき1つずつ選択を前後に移動します。
+	/// サムネイル列の上でのホイール操作。Ctrl キーを押している間はサムネイルの大きさを変え、それ以外は ScrollViewer の標準の動作で列をスクロールします。
+	/// 選択中のファイルは変えません。
 	/// </summary>
-	private void OnPointerWheelChanged(object sender, PointerRoutedEventArgs e) {
-		if (e.Handled) {
-			return;
+	private void OnStripPointerWheelChanged(object sender, PointerRoutedEventArgs e) {
+		this.HandleListPointerWheelChanged(sender, e);
+		if (!e.Handled) {
+			// 選択したファイルを中央へ動かしている途中なら、ホイールでのスクロールを引き戻さないように止める
+			this.StopScrollAnimation();
 		}
+	}
 
-		var ctrlKeyState = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control);
-		if (ctrlKeyState.HasFlag(CoreVirtualKeyStates.Down)) {
-			// Ctrl+ホイール: サムネイルサイズ変更
-			this._wheelStepCounter.Reset();
-			var delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-			this.ViewModel?.AdjustItemSize(delta);
-			e.Handled = true;
-			return;
-		}
-
-		var wheelDelta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-		if (wheelDelta == 0) {
-			return;
-		}
-
-		// デフォルトの水平スクロール（ScrollViewer による勝手な横移動）を抑止
-		e.Handled = true;
-
-		var steps = this._wheelStepCounter.Add(wheelDelta);
-		if (steps != 0) {
-			this.ViewModel?.Preview.MoveSelection(steps);
+	/// <summary>
+	/// ホイールやスクロールバーで動かした位置を覚え、次に選択したファイルへは、そこからスクロールを始められるようにします。
+	/// </summary>
+	private void ScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) {
+		if (!this._isAnimating && sender is ScrollViewer scrollViewer) {
+			this._currentOffset = scrollViewer.HorizontalOffset;
 		}
 	}
 

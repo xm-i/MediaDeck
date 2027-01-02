@@ -19,6 +19,7 @@ $after = @{
   # 詳細の下の一覧は、選んだファイルの近くしか見えない
   'main-detail-image' = 'main-detail-pdf'
   'main-detail-transparent' = 'main-detail-image'
+  'main-detail-strip-wheel' = 'main-detail-image'
   # 「詳細」で開いたファイルは、履歴の先頭と、カレンダーの「閲覧日時」に出る
   'main-history' = 'main-detail-image'
   'main-narrow-calendar' = 'main-detail-image'
