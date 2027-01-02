@@ -974,7 +974,11 @@ public sealed class TabLazyLoadTests : IDisposable {
 		var items = content.LeftPaneViewModel.Items;
 		items.ShouldAllBe(x => x.ActiveCount.Value == 0);
 
-		content.FilterSelectorViewModel.SelectedConditions.Value = [null!, null!];
+		env.SearchDefinitions.AddFilteringCondition();
+		env.SearchDefinitions.AddFilteringCondition();
+		foreach (var condition in content.FilterSelectorViewModel.FilteringConditions) {
+			condition.ToggleCommand.Execute(Unit.Default);
+		}
 
 		items.Select(x => x.ActiveCount.Value).ShouldBe([0, 0, 0, 0, 0, 0, 0, 2]);
 	}
@@ -1300,6 +1304,15 @@ public sealed class TabLazyLoadTests : IDisposable {
 		public UiConfigModel UiConfig {
 			get {
 				return this._rootProvider.GetRequiredService<UiConfigModel>();
+			}
+		}
+
+		/// <summary>
+		/// フィルターなどの検索条件の定義を取得します。
+		/// </summary>
+		public SearchDefinitionsConfigModel SearchDefinitions {
+			get {
+				return this._rootProvider.GetRequiredService<SearchDefinitionsConfigModel>();
 			}
 		}
 

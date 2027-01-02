@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using MediaDeck.Common.Base;
 using MediaDeck.Common.Extensions;
 using MediaDeck.Composition.Interfaces;
@@ -9,9 +8,13 @@ namespace MediaDeck.ViewModels.Panes.FilterPanes;
 /// <summary>
 /// フィルターセレクターViewModel
 /// </summary>
+/// <remarks>
+/// どのフィルターを適用しているかは <see cref="FilterSelector.CurrentFilteringConditions"/> だけが持ち、
+/// 各行の印・件数・名前はすべてそこから求めます。
+/// </remarks>
 [Inject(InjectServiceLifetime.Scoped)]
 public class FilterSelectorViewModel : ViewModelBase {
-	private bool _isSyncStarted;
+	private readonly FilterSelector _model;
 
 	/// <summary>
 	/// <see cref="FilterSelectorViewModel"/> クラスの新しいインスタンスを初期化します。
@@ -19,21 +22,16 @@ public class FilterSelectorViewModel : ViewModelBase {
 	/// <param name="model">フィルターセレクターモデル。</param>
 	/// <param name="stringProvider">多言語リソースプロバイダー。</param>
 	public FilterSelectorViewModel(FilterSelector model, IStringProvider stringProvider) {
-		this.UIReadyCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
-		this.ChangeFilteringConditionSelectionCommand = new ReactiveCommand<FilteringConditionViewModel[]?>().AddTo(this.CompositeDisposable);
-		this.ClearSelectionCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this._model = model;
 
 		this.FilteringConditions = model.FilteringConditions
-			.CreateViewWithDisposal(x => new FilteringConditionViewModel(x, stringProvider))
+			.CreateViewWithDisposal(x => new FilteringConditionViewModel(
+				x,
+				model.CurrentFilteringConditions.Select(selected => selected.Contains(x)),
+				() => this.ToggleCondition(x),
+				stringProvider))
 			.ToNotifyCollectionChangedWithDisposal(SynchronizationContextCollectionEventDispatcher.Current)
 			.AddTo(this.CompositeDisposable);
-		this.FilteringConditions.CollectionChanged += this.OnFilteringConditionsCollectionChanged;
-
-		this.SelectedConditions = model.CurrentFilteringConditions.ToTwoWayReactiveProperty(
-			m => this.FilteringConditions.Where(fc => m.Contains(fc.Model)).ToArray(),
-			vm => [.. vm.Select(fc => fc.Model)],
-			[],
-			this.CompositeDisposable);
 
 		this.IsEmpty = model.FilteringConditions
 			.ObserveCountChanged()
@@ -41,50 +39,51 @@ public class FilterSelectorViewModel : ViewModelBase {
 			.ToBindableReactiveProperty(model.FilteringConditions.Count == 0)
 			.AddTo(this.CompositeDisposable);
 
-		this.SelectedCount = this.SelectedConditions
-			.Select(selected => selected?.Length ?? 0)
-			.ToBindableReactiveProperty(this.SelectedConditions.Value?.Length ?? 0)
+		this.SelectedCount = model.CurrentFilteringConditions
+			.Select(selected => selected.Length)
+			.ToBindableReactiveProperty()
 			.AddTo(this.CompositeDisposable);
 
 		this.HasSelectedConditions = this.SelectedCount
 			.Select(count => count > 0)
-			.ToBindableReactiveProperty(this.SelectedCount.Value > 0)
+			.ToBindableReactiveProperty()
 			.AddTo(this.CompositeDisposable);
 
-		this.ChangeFilteringConditionSelectionCommand
-			.Where(_ => this._isSyncStarted)
-			.Subscribe(selected => {
-				this.SelectedConditions.Value = selected ?? [];
-			}).AddTo(this.CompositeDisposable);
+		this.HasMultipleSelectedConditions = this.SelectedCount
+			.Select(count => count > 1)
+			.ToBindableReactiveProperty()
+			.AddTo(this.CompositeDisposable);
 
-		this.ClearSelectionCommand.Subscribe(_ => {
-			this.SelectedConditions.Value = [];
-		}).AddTo(this.CompositeDisposable);
+		// 適用中の行。一覧を並び替えたときにも、ツールチップの順番を合わせ直す
+		var selectedRows = Observable.Merge(
+				model.CurrentFilteringConditions.AsUnitObservable(),
+				model.FilteringConditions.ObserveChanged().AsUnitObservable())
+			.Select(_ => this.FilteringConditions.Where(x => model.CurrentFilteringConditions.Value.Contains(x.Model)).ToArray());
 
-		this.UIReadyCommand.Subscribe(_ => {
-			this._isSyncStarted = true;
-		}).AddTo(this.CompositeDisposable);
-	}
+		this.SelectedConditionName = selectedRows
+			.Select(rows => rows is [var row] ? row.DisplayName : Observable.Return(string.Empty))
+			.Switch()
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
 
-	/// <summary>
-	/// フィルター条件一覧のコレクション変更通知を View へ先立って伝えるためのイベント。
-	/// </summary>
-	public event Action<NotifyCollectionChangedAction>? BeforeFilteringConditionsChanged;
+		this.SelectionStatusText = this.SelectedCount
+			.CombineLatest(this.SelectedConditionName, (count, name) =>
+				count > 1 ? stringProvider.GetPluralString("Details_Summary_SelectedCountFormat", count) : name)
+			.ToBindableReactiveProperty(string.Empty)
+			.AddTo(this.CompositeDisposable);
 
-	/// <summary>
-	/// UIの準備が完了したことを通知するためのコマンド。これが呼ばれるまでは、ChangeFilteringConditionSelectionCommandの実行を無視する。
-	/// UI都合だけど、Tabを閉じて再度開いた場合UIの再利用がされる。
-	/// そのケースではTabのLoadイベントが入る前にChangeFilteringConditionSelectionCommandが選択フィルターなし状態で呼ばれるため、無視する必要がある。
-	/// </summary>
-	public ReactiveCommand UIReadyCommand {
-		get;
-	}
+		var description = stringProvider.GetString("Filter_CompactButton.ToolTipService.ToolTip");
+		this.SelectionToolTip = selectedRows
+			.Select(rows => rows.Length == 0 ? Observable.Return(description) : ObserveRules(rows))
+			.Switch()
+			.ToBindableReactiveProperty(description)
+			.AddTo(this.CompositeDisposable);
 
-	/// <summary>
-	/// 選択中のフィルター条件（Viewの複数選択と同期）を取得します。
-	/// </summary>
-	public ReactiveProperty<FilteringConditionViewModel[]> SelectedConditions {
-		get;
+		this.ClearSelectionCommand = new ReactiveCommand().AddTo(this.CompositeDisposable);
+		this.ClearSelectionCommand
+			.Where(_ => this.HasSelectedConditions.Value)
+			.Subscribe(_ => model.CurrentFilteringConditions.Value = [])
+			.AddTo(this.CompositeDisposable);
 	}
 
 	/// <summary>
@@ -116,9 +115,30 @@ public class FilterSelectorViewModel : ViewModelBase {
 	}
 
 	/// <summary>
-	/// 選択状態のフィルター条件を変更するコマンドを取得します。
+	/// 2件以上のフィルター条件が適用中であるかどうかを取得します。
 	/// </summary>
-	public ReactiveCommand<FilteringConditionViewModel[]?> ChangeFilteringConditionSelectionCommand {
+	public BindableReactiveProperty<bool> HasMultipleSelectedConditions {
+		get;
+	}
+
+	/// <summary>
+	/// 適用中のフィルターが1件だけのときの、そのフィルターの表示名を取得します。0件と2件以上のときは空の文字列です。
+	/// </summary>
+	public BindableReactiveProperty<string> SelectedConditionName {
+		get;
+	}
+
+	/// <summary>
+	/// 適用中のフィルターを、読み上げソフトに伝える文字列を取得します。1件のときは表示名、2件以上のときは件数、0件のときは空の文字列です。
+	/// </summary>
+	public BindableReactiveProperty<string> SelectionStatusText {
+		get;
+	}
+
+	/// <summary>
+	/// 適用中のフィルターの表示名と全ルールを並べたツールチップを取得します。0件のときはフィルターの説明です。
+	/// </summary>
+	public BindableReactiveProperty<string> SelectionToolTip {
 		get;
 	}
 
@@ -129,15 +149,25 @@ public class FilterSelectorViewModel : ViewModelBase {
 		get;
 	}
 
-	/// <inheritdoc />
-	protected override void Dispose(bool disposing) {
-		if (disposing) {
-			this.FilteringConditions.CollectionChanged -= this.OnFilteringConditionsCollectionChanged;
-		}
-		base.Dispose(disposing);
+	/// <summary>
+	/// 適用中のフィルターの表示名と全ルールを、フィルターごとに改行でつなげます。
+	/// </summary>
+	/// <param name="rows">適用中の行。</param>
+	/// <returns>名前やルールが変わるたびに流れる文字列。</returns>
+	private static Observable<string> ObserveRules(FilteringConditionViewModel[] rows) {
+		return Observable
+			.CombineLatest(rows.Select(x => x.DisplayName.CombineLatest(x.DetailTooltip, (name, rules) => $"{name}{Environment.NewLine}{rules}")))
+			.Select(blocks => string.Join(Environment.NewLine, blocks));
 	}
 
-	private void OnFilteringConditionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
-		this.BeforeFilteringConditionsChanged?.Invoke(e.Action);
+	/// <summary>
+	/// フィルターの適用と解除を切り替えます。ほかのフィルターはそのまま残します。
+	/// </summary>
+	/// <param name="condition">対象のフィルター条件。</param>
+	private void ToggleCondition(FilteringCondition condition) {
+		var selected = this._model.CurrentFilteringConditions.Value;
+		this._model.CurrentFilteringConditions.Value = selected.Contains(condition)
+			? [.. selected.Where(x => x != condition)]
+			: [.. selected, condition];
 	}
 }

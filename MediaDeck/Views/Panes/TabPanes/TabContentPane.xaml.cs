@@ -200,6 +200,22 @@ public sealed partial class TabContentPane {
 	/// <param name="sender">イベント発生元。</param>
 	/// <param name="e">イベント引数。</param>
 	private void SearchToolbarLayout_SizeChanged(object sender, SizeChangedEventArgs e) {
+		this.QueueToolbarPlacement();
+	}
+
+	/// <summary>
+	/// ツールバーのフィルターの一覧が閉じたときに、開いている間は見送っていたツールバーの位置の見直しを予約します。
+	/// </summary>
+	/// <param name="sender">イベント発生元。</param>
+	/// <param name="e">イベント引数。</param>
+	private void ToolbarFilterSelector_CompactListClosed(object? sender, EventArgs e) {
+		this.QueueToolbarPlacement();
+	}
+
+	/// <summary>
+	/// ツールバーの位置の見直しを予約します。すでに予約していれば何もしません。
+	/// </summary>
+	private void QueueToolbarPlacement() {
 		if (this._isToolbarPlacementQueued) {
 			return;
 		}
@@ -211,6 +227,10 @@ public sealed partial class TabContentPane {
 	/// </summary>
 	private void UpdateToolbarPlacement() {
 		this._isToolbarPlacementQueued = false;
+		// フィルターを選ぶとボタンの幅が変わる。一覧を開いたままツールバーを移すと、一覧だけが元の場所に残るため、閉じるまで待つ
+		if (this.ToolbarFilterSelector is { IsCompactListOpen: true }) {
+			return;
+		}
 		var host = this.ResultToolbarHost;
 		var toolbarWidth = host.ActualWidth;
 		var grid = this.SearchToolbarGrid;

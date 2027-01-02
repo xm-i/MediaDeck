@@ -4374,6 +4374,9 @@ To start with an empty database, move "{1}", "{1}-wal", and "{1}-shm" (those tha
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>Filter</value>
   </data>
+  <data name="Filter_CompactLabel.Text" xml:space="preserve">
+    <value>Filter:</value>
+  </data>
   <data name="Sort_CompactLabel.Text" xml:space="preserve">
     <value>Sort:</value>
   </data>

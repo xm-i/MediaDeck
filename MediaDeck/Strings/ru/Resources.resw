@@ -4598,6 +4598,9 @@ Switch display language.</value>
   <data name="Filter_CompactButtonLabel.Text" xml:space="preserve">
     <value>Фильтр</value>
   </data>
+  <data name="Filter_CompactLabel.Text" xml:space="preserve">
+    <value>Фильтр:</value>
+  </data>
   <data name="Sort_CompactLabel.Text" xml:space="preserve">
     <value>Сортировка:</value>
   </data>
